@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Tooling
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Data — synthetic and large, regenerable from scripts/generate_data.py
+data/synthetic/
+data/processed/
+*.parquet
+*.csv
+!evals/golden/*.csv
+
+# Model / cache artifacts
+models/
+.cache/
+*.pkl
+*.pt
+
+# Logs
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/

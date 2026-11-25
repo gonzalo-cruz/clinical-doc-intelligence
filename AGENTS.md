@@ -1,0 +1,60 @@
+# AGENTS.md — clinical-doc-intelligence
+
+Project-local rules for AI agents. Global defaults live in
+`~/.agents/AGENTS.md`; this file adds domain context and the non-negotiables.
+
+## What this is
+
+A clinical document-intelligence pipeline: unstructured documents → validated
+FHIR resources + ICD-10 / CIE-10-ES coding, with a self-correction loop, a
+human-in-the-loop review queue, and an evaluation harness in CI.
+
+Read `docs/01-project-spec.md` for the architecture and `docs/00-master-plan.md`
+for the schedule. Current status: **planning — no code yet.**
+
+## Non-negotiable rules
+
+1. **No real patient data.** Synthetic (Synthea) only. Never commit a `.env`,
+   a real clinical document, or anything that could be PHI.
+2. **Evaluation is the product.** Any extraction change must keep the golden-set
+   eval green; if it regresses, the change doesn't ship.
+3. **Scope discipline.** Two document types, one pipeline, one deploy. No new
+   document types or UIs until v1 ships.
+4. **Cost is a feature.** Log tokens/cost per document; prefer cached and
+   free-tier calls.
+5. **Don't hand-edit labels.** Ground truth comes from the synthetic generator.
+
+## Stack
+
+Python 3.11 · uv · FastAPI · Pydantic + `fhir.resources` · HAPI validator ·
+LiteLLM (Gemini primary, Groq secondary, Ollama fallback) · promptfoo ·
+MLflow · Langfuse · Docker + GitHub Actions.
+
+## Commands (once scaffolded)
+
+```bash
+uv sync                      # install deps
+uv run pytest                # tests
+uv run ruff check .          # lint
+uv run ruff format --check . # format check
+python scripts/generate_data.py   # build the synthetic dataset
+python scripts/run_eval.py        # run the golden-set evaluation
+uv run uvicorn cdi.serve.app:app --reload
+```
+
+## Layout
+
+`src/cdi/{ingest,extract,validate,code,review,serve,eval}` · `evals/golden/`
+(committed) · `data/synthetic/` (gitignored) · `scripts/` · `.github/workflows/`.
+
+## Env vars (names only — never values)
+
+`GEMINI_API_KEY` · `GROQ_API_KEY` · `OLLAMA_HOST` · `CDI_MODEL` · `CDI_CACHE_DIR`
+
+## Conventions
+
+- Match `~/.agents/AGENTS.md`: type hints, Google-style docstrings, 88-char
+  lines, `pathlib.Path`, no mutable defaults, no bare `except`, `logging`.
+- Prefer composing small modules over framework magic.
+- Validate every LLM output against a schema; never trust free text.
+- Document decisions in `docs/03-decisions.md`.
