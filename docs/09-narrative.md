@@ -12,9 +12,9 @@
 
 **The problem.** Enterprises are wiring LLMs into document workflows where a wrong field is expensive — a missed allergy, a wrong code on a claim, a stale medication. The industry's answer is a **confidence score** plus an **accuracy number from a curated test set**. Neither survives contact with a real document.
 
-**The second problem — and the reason v2 exists.** Those workflows are increasingly built as **multi-agent systems**, and almost none of them can answer the only question that matters operationally: *which agent broke this field?* Multi-agent architectures are usually sold on capability and never on attribution.
+**The second problem — and the reason v3 exists.** When a reliability number is reported at all, it's reported as a single average. Coverage collapses exactly where it matters — scanned pages, broken tables, abbreviated Spanish — and a marginal number hides that completely.
 
-**The insight.** The bottleneck isn't extraction quality. It's that **nobody can falsify the reliability claim** — and in an orchestrated system, nobody can even locate the failure.
+**The insight.** The bottleneck isn't extraction quality. It's that **nobody can falsify the reliability claim**, and nobody reports it *per condition*.
 
 > So the interesting problem isn't "extract better". It's **"make the reliability claim falsifiable."**
 
@@ -26,7 +26,7 @@
 
 1. **A hard benchmark** — degradation engine, labels-from-source, a failure taxonomy of *where* extraction breaks.
 2. **Abstention as a statistical contract** — per-field conformal prediction, and a review-volume vs error Pareto curve instead of a hand-picked threshold.
-3. **Grounding and safety** — mandatory evidence spans, document-borne prompt injection, PHI re-identification, an EU AI Act model card.
+3. **Grounding and documentation** — mandatory evidence spans, unsupported-claim rate, strict schema validation, and an EU AI Act–shaped model card.
 4. **The Spanish axis** — CIE-10-ES coding via retrieval, hierarchy-aware metrics, and the first *LLM-era, degradation-conditioned* evaluation on ES/EN code-switched notes. **Not "the first"**: CodiEsp (CLEF eHealth 2020) already covers Spanish clinical coding — cite it, don't claim novelty over it.
 
 ## Proof (what the demo must show)
@@ -70,7 +70,7 @@ Plus: the **Pareto curve** (three lines: heuristic, calibrated, conformal), the 
 | Criterion | Evidence |
 |---|---|
 | Innovation | the falsifiability framing; the benchmark; the Spanish axis |
-| Technical depth | conformal coverage, harm-weighted metrics, degradation ablation, injection + re-ID evals |
+| Technical depth | per-stratum conformal coverage, harm-weighted metrics, degradation ablation, OOD + local-vs-frontier comparison |
 | Rigour | baselines B0–B3, N=3 with CIs, sensitivity tests, no cherry-picked seeds |
 | Impact | transfers to banking/insurance/energy; EU AI Act framing |
 | Polish | deployed demo, eval gate green in CI, README with the metric table |
@@ -95,8 +95,8 @@ A: FHIR because it's the interoperability standard, which makes validation meani
 **Q: Why PySynthea over upstream Synthea?**
 A: Python-native (no JVM in the repro path), seeded and therefore reproducible, resources bundled, FHIR-native output. It has no CSV export, so I own the flattening layer — which is better anyway, since it keeps the ground truth independent of the generator's schema choices.
 
-**Q: Why orchestrate at all? Isn't a single agent simpler?**
-A: It is, and that's why v1 shipped as a single agent first. v2 is measured against it on the same benchmark: accuracy, € per run, latency, and whether I can attribute a wrong field to one agent. If the delta doesn't justify the architecture, I report that — the negative result is the deliverable.
+**Q: Why compare a local model to a frontier one?**
+A: Because in European healthcare, "can it run inside our infrastructure" is a procurement question, not a preference. So I report both on the same error-budget curve: how much more review the self-hosted model costs, and at what €/document. The gap is the answer — not a competition.
 
 **Q: What's the weakest part?**
 A: Synthetic data, and the absence of a downstream-task evaluation. Both are documented in the design, and both are the first things I'd fix with more time.

@@ -1,0 +1,632 @@
+{
+  "kanvas": 1,
+  "title": "clinical-doc-intelligence",
+  "groups": [
+    {
+      "id": "FC",
+      "name": "F1 · Corpus"
+    },
+    {
+      "id": "FE",
+      "name": "F2 · Extraction"
+    },
+    {
+      "id": "F3",
+      "name": "F3 · Contract"
+    },
+    {
+      "id": "FR",
+      "name": "F4 · Reality"
+    },
+    {
+      "id": "FP",
+      "name": "F5 · Paper"
+    },
+    {
+      "id": "GT",
+      "name": "Gates"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "FC-01",
+      "title": "Repo scaffold: uv, ruff, pytest, pre-commit, CI, uv run eval entry point",
+      "state": "doing",
+      "group": "FC",
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 3 h. Acceptance: `uv run pytest` and `ruff check .` pass; `uv run eval --help` works.",
+      "notes": [
+        {
+          "at": "2026-11-25T12:28:03Z",
+          "by": "human",
+          "text": "Started in the board."
+        }
+      ],
+      "started": {
+        "at": "2026-11-25T12:28:03Z",
+        "by": "human"
+      }
+    },
+    {
+      "id": "FC-02",
+      "title": "Schema: 4 FHIR resources + field-level extraction schema + criticality weights",
+      "state": "proposed",
+      "group": "FC",
+      "deps": ["FC-01"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 3 h. Acceptance: a hand-written example validates; required vs optional covered by tests."
+    },
+    {
+      "id": "FC-03",
+      "title": "generate_data.py: pinned PySynthea, seeded to FHIR",
+      "state": "proposed",
+      "group": "FC",
+      "deps": ["FC-02"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 3 h. Acceptance: same seed produces byte-identical output; checksum recorded."
+    },
+    {
+      "id": "FC-04",
+      "title": "Flattening: FHIR to one row per field",
+      "state": "proposed",
+      "group": "FC",
+      "deps": ["FC-03"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 3 h. Acceptance: round-trip fixture asserts known values; no cross-resource references."
+    },
+    {
+      "id": "FC-05",
+      "title": "Renderer: deterministic templates (ES/EN)",
+      "state": "proposed",
+      "group": "FC",
+      "deps": ["FC-04"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 3 h. Acceptance: for every note, an assert proves each critical field appears in the expected form."
+    },
+    {
+      "id": "FC-06",
+      "title": "Renderer: seeded variation + abbreviation sampling",
+      "state": "proposed",
+      "group": "FC",
+      "deps": ["FC-05"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 4 h. Acceptance: two seeds produce different notes with identical ground truth."
+    },
+    {
+      "id": "FC-07",
+      "title": "Degradation engine: text classes (lexical, negation, redundancy/conflict)",
+      "state": "proposed",
+      "group": "FC",
+      "deps": ["FC-06"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 4 h. Acceptance: one unit test per class; manifest records every transform."
+    },
+    {
+      "id": "FC-08",
+      "title": "Degradation engine: layout, capture, encoding and structural loss",
+      "state": "proposed",
+      "group": "FC",
+      "deps": ["FC-07"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 4 h. Acceptance: OCR, table and section-drop tests run offline; manifest records the render parameters."
+    },
+    {
+      "id": "FC-09",
+      "title": "Splits and manifests",
+      "state": "proposed",
+      "group": "FC",
+      "deps": ["FC-08"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 3 h. Acceptance: no patient in two splits; identical degradation across splits."
+    },
+    {
+      "id": "FC-10",
+      "title": "Eval harness: predictions + ground truth to markdown + JSON",
+      "state": "proposed",
+      "group": "FC",
+      "deps": ["FC-09"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 4 h. Acceptance: runs offline from cache; fails loudly on malformed input."
+    },
+    {
+      "id": "FC-11",
+      "title": "Baseline B0: deterministic regex/template extractor",
+      "state": "proposed",
+      "group": "FC",
+      "deps": ["FC-10"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 3 h. Acceptance: `uv run eval --baseline b0` produces the full metric table."
+    },
+    {
+      "id": "FC-12",
+      "title": "Realism-gap study: synthetic vs public Spanish clinical text",
+      "state": "proposed",
+      "group": "FC",
+      "deps": ["FC-03", "FC-05"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 3 h. Acceptance: a table of the gap and a written decision on what it means. Use a public text sample (CodiEsp text, no labels) downloaded and checksummed."
+    },
+    {
+      "id": "GT-01",
+      "title": "Gate 1 - the benchmark bites",
+      "state": "proposed",
+      "group": "GT",
+      "deps": ["FC-09", "FC-10", "FC-11"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "HUMAN GATE, not an agent task. B0 must show dF1 >= 10 pp clean to degraded, paired bootstrap 95% CI lower bound > 0. If not, fix the degradation engine; do not build extraction."
+    },
+    {
+      "id": "FE-01",
+      "title": "Document segmentation (sections, ES/EN)",
+      "state": "proposed",
+      "group": "FE",
+      "deps": ["GT-01"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 4 h. Acceptance: section spans round-trip on a fixture; malformed input fails loudly."
+    },
+    {
+      "id": "FE-02",
+      "title": "Extraction v0: LiteLLM + Gemini, JSON-schema output",
+      "state": "proposed",
+      "group": "FE",
+      "deps": ["FE-01"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 5 h. Acceptance: at least 90% of dev docs schema-valid."
+    },
+    {
+      "id": "FE-03",
+      "title": "Evidence spans mandatory on every field",
+      "state": "proposed",
+      "group": "FE",
+      "deps": ["FE-02"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 4 h. Acceptance: a test asserts the cited span contains the value after normalisation."
+    },
+    {
+      "id": "FE-04",
+      "title": "Validation: Pydantic + fhir.resources",
+      "state": "proposed",
+      "group": "FE",
+      "deps": ["FE-03"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 3 h. Acceptance: invalid output rejected with a named field and reason."
+    },
+    {
+      "id": "FE-05",
+      "title": "Self-correction loop, capped",
+      "state": "proposed",
+      "group": "FE",
+      "deps": ["FE-04"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 4 h. Acceptance: gain and cost measured; a doc failing after N retries is marked failed, not dropped."
+    },
+    {
+      "id": "FE-06",
+      "title": "Coding v0: CIE-10-ES retrieval",
+      "state": "proposed",
+      "group": "FE",
+      "deps": ["FE-05"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 4 h. Acceptance: top-k returns codes that exist in the official table."
+    },
+    {
+      "id": "FE-07",
+      "title": "Coding reranker + retrieval-vs-rerank eval",
+      "state": "proposed",
+      "group": "FE",
+      "deps": ["FE-06"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 5 h. Acceptance: the reranker improves top-1 on the coding fixture, measured separately."
+    },
+    {
+      "id": "FE-08",
+      "title": "Cost and latency logging",
+      "state": "proposed",
+      "group": "FE",
+      "deps": ["FE-07"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 4 h. Acceptance: every call records tokens, euros and milliseconds."
+    },
+    {
+      "id": "FE-09",
+      "title": "Replay cache keyed by model, prompt hash and inputs",
+      "state": "proposed",
+      "group": "FE",
+      "deps": ["FE-08"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 4 h. Acceptance: a second run reads the cache and is bit-for-bit identical."
+    },
+    {
+      "id": "FE-10",
+      "title": "Sampling study N=3 (uncached, one-off)",
+      "state": "proposed",
+      "group": "FE",
+      "deps": ["FE-09"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 4 h. Acceptance: provider-noise estimate reported next to the replayed numbers."
+    },
+    {
+      "id": "FE-11",
+      "title": "clinical-degradations package",
+      "state": "proposed",
+      "group": "FE",
+      "deps": ["FE-10"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 4 h. Acceptance: importable from outside the repo; tests pass standalone."
+    },
+    {
+      "id": "GT-02",
+      "title": "Gate 2 - first real numbers",
+      "state": "proposed",
+      "group": "GT",
+      "deps": ["FE-11"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "HUMAN GATE, not an agent task. Full dev run from replay; metric table with CIs; schema-valid >= 90%. Golden stays sealed."
+    },
+    {
+      "id": "F3-01",
+      "title": "Mondrian CP over 4 observable strata",
+      "state": "proposed",
+      "group": "F3",
+      "deps": ["GT-02"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 5 h. Acceptance: coverage per stratum within the bootstrap CI on dev."
+    },
+    {
+      "id": "F3-02",
+      "title": "Diagnostic: coverage by degradation class",
+      "state": "proposed",
+      "group": "F3",
+      "deps": ["F3-01"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 4 h. Acceptance: a table showing where marginal coverage breaks."
+    },
+    {
+      "id": "F3-03",
+      "title": "Review queue: accept, edit, reject",
+      "state": "proposed",
+      "group": "F3",
+      "deps": ["F3-02"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 5 h. Acceptance: a stranger's document goes through the queue end to end."
+    },
+    {
+      "id": "F3-04",
+      "title": "Review policy at the error budget",
+      "state": "proposed",
+      "group": "F3",
+      "deps": ["F3-03"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 4 h. Acceptance: minimum review volume reproduced from config, not memory."
+    },
+    {
+      "id": "F3-05",
+      "title": "ACI fed by review-queue labels",
+      "state": "proposed",
+      "group": "F3",
+      "deps": ["F3-04"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 4 h. Acceptance: long-run coverage tracked; no drift below target."
+    },
+    {
+      "id": "F3-06",
+      "title": "Baselines B1-B3 on dev",
+      "state": "proposed",
+      "group": "F3",
+      "deps": ["F3-05"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 5 h. Acceptance: three rows, same documents, paired bootstrap."
+    },
+    {
+      "id": "F3-07",
+      "title": "Pareto curve: review volume vs critical-field miss",
+      "state": "proposed",
+      "group": "F3",
+      "deps": ["F3-06"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 5 h. Acceptance: the README figure, reproducible from the harness."
+    },
+    {
+      "id": "F3-08",
+      "title": "Ablation: heuristic vs calibrated vs Mondrian",
+      "state": "proposed",
+      "group": "F3",
+      "deps": ["F3-07"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 4 h. Acceptance: three-row table with coverage checks."
+    },
+    {
+      "id": "F3-09",
+      "title": "Grounding: span-contains-value + unsupported-claim rate",
+      "state": "proposed",
+      "group": "F3",
+      "deps": ["F3-08"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 4 h. Acceptance: reported beside accuracy, not instead of it."
+    },
+    {
+      "id": "F3-10",
+      "title": "FastAPI service",
+      "state": "proposed",
+      "group": "F3",
+      "deps": ["F3-09"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 3 h. Acceptance: one endpoint, validated request/response, tested."
+    },
+    {
+      "id": "F3-11",
+      "title": "Docker deploy",
+      "state": "proposed",
+      "group": "F3",
+      "deps": ["F3-10"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 4 h. Acceptance: `docker compose up` serves the review queue."
+    },
+    {
+      "id": "F3-12",
+      "title": "Eval gate in CI, proven red",
+      "state": "proposed",
+      "group": "F3",
+      "deps": ["F3-11"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 4 h. Acceptance: a deliberately regressed model turns the gate red."
+    },
+    {
+      "id": "GT-03",
+      "title": "Gate 3 - coverage holds per stratum and the gate goes red",
+      "state": "proposed",
+      "group": "GT",
+      "deps": ["F3-12"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "HUMAN GATE, not an agent task. Pass iff, on dev, per-stratum coverage is >= 1-alpha - 0.05 in all four strata AND the CI gate is red on a deliberate regression. If any stratum is below, the gate fails; report the negative result. Benchmark v0.1 ships after this gate."
+    },
+    {
+      "id": "F3-13",
+      "title": "Benchmark v0.1 package + evaluator",
+      "state": "proposed",
+      "group": "F3",
+      "deps": ["GT-03"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 4 h. Acceptance: someone else can run the baseline table."
+    },
+    {
+      "id": "FR-01",
+      "title": "CodiEsp: download, checksum, licence note",
+      "state": "proposed",
+      "group": "FR",
+      "deps": ["F3-13"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 4 h. Acceptance: reproducible fetch; nothing redistributed."
+    },
+    {
+      "id": "FR-02",
+      "title": "CodiEsp OOD: diagnosis-only coding, hierarchy-aware",
+      "state": "proposed",
+      "group": "FR",
+      "deps": ["FR-01"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 6 h. Acceptance: top-1/top-5 reported; synthetic-to-real delta stated."
+    },
+    {
+      "id": "FR-03",
+      "title": "Local model setup: 7-13B quantized on Colab Pro",
+      "state": "proposed",
+      "group": "FR",
+      "deps": ["FR-02"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 6 h. Acceptance: model loads and runs one document; VRAM, quant and tokens/s recorded."
+    },
+    {
+      "id": "FR-04",
+      "title": "Local run: same documents and prompts as the frontier run",
+      "state": "proposed",
+      "group": "FR",
+      "deps": ["FR-03"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 4 h. Acceptance: every document produced; failures recorded, not dropped."
+    },
+    {
+      "id": "FR-05",
+      "title": "Local vs frontier: comparison and report",
+      "state": "proposed",
+      "group": "FR",
+      "deps": ["FR-04"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 4 h. Acceptance: same docs and prompts; GPU, VRAM, quant, tokens/s, euros/doc, p95."
+    },
+    {
+      "id": "FR-06",
+      "title": "Model card + risk register",
+      "state": "proposed",
+      "group": "FR",
+      "deps": ["FR-05"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 4 h. Acceptance: intended use, limits, mitigations; EU AI Act framing."
+    },
+    {
+      "id": "FR-07",
+      "title": "Blind expert review: recruit coder + protocol",
+      "state": "proposed",
+      "group": "FR",
+      "deps": ["FR-06"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 4 h. Acceptance: protocol and rubric written before any field is shown."
+    },
+    {
+      "id": "FR-08",
+      "title": "Blind expert review: 30-50 fields, validate harm weights",
+      "state": "proposed",
+      "group": "FR",
+      "deps": ["FR-07"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 6 h. Acceptance: harm weights validated or corrected; disagreements recorded."
+    },
+    {
+      "id": "FR-09",
+      "title": "Final golden run (unsealed, once)",
+      "state": "proposed",
+      "group": "FR",
+      "deps": ["FR-08"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 5 h. Acceptance: the one reported number; no tuning afterwards."
+    },
+    {
+      "id": "FR-10",
+      "title": "Benchmark v1.0: package, DOI, dataset card",
+      "state": "proposed",
+      "group": "FR",
+      "deps": ["FR-09"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 6 h. Acceptance: versioned, citable, licence clear."
+    },
+    {
+      "id": "GT-04",
+      "title": "Gate 4 - comparison holds and a stranger can run it",
+      "state": "proposed",
+      "group": "GT",
+      "deps": ["FR-10"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "HUMAN GATE, not an agent task. Clean-room check: fresh container, documented command, baseline table reproduced. If the local model loses, report the gap."
+    },
+    {
+      "id": "FR-11",
+      "title": "Leaderboard, submissions and evaluator docs",
+      "state": "proposed",
+      "group": "FR",
+      "deps": ["GT-04"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 6 h. Acceptance: leaderboard live, submissions workflow verified, evaluator docs published (after Gate 4)."
+    },
+    {
+      "id": "FR-12",
+      "title": "clinical-degradations on PyPI + docs",
+      "state": "proposed",
+      "group": "FR",
+      "deps": ["GT-04"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 5 h. Acceptance: installable, documented."
+    },
+    {
+      "id": "FP-01",
+      "title": "Choose the paper spine and outline",
+      "state": "proposed",
+      "group": "FP",
+      "deps": ["GT-04"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 4 h. Acceptance: decision recorded in docs/09-narrative.md."
+    },
+    {
+      "id": "FP-02",
+      "title": "Draft methods",
+      "state": "proposed",
+      "group": "FP",
+      "deps": ["FP-01"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 4 h. Acceptance: every method statement traceable to 08-evaluation-design.md."
+    },
+    {
+      "id": "FP-03",
+      "title": "Draft results",
+      "state": "proposed",
+      "group": "FP",
+      "deps": ["FP-02"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 6 h. Acceptance: every number traceable to the harness and the dataset card."
+    },
+    {
+      "id": "FP-04",
+      "title": "Internal review + figures",
+      "state": "proposed",
+      "group": "FP",
+      "deps": ["FP-03"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 6 h. Acceptance: a second reader reviews; figures regenerated from the harness."
+    },
+    {
+      "id": "FP-05",
+      "title": "Workshop submission",
+      "state": "proposed",
+      "group": "FP",
+      "deps": ["FP-04"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 5 h. Acceptance: submitted before the deadline."
+    },
+    {
+      "id": "FP-06",
+      "title": "Revisions and camera-ready",
+      "state": "proposed",
+      "group": "FP",
+      "deps": ["FP-05"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 6 h. Acceptance: reviewer points answered."
+    },
+    {
+      "id": "FP-07",
+      "title": "Artifact appendix + reproducibility check",
+      "state": "proposed",
+      "group": "FP",
+      "deps": ["FP-05"],
+      "at": "2026-11-25T12:18:18Z",
+      "by": "Planner",
+      "desc": "Budget 4 h. Acceptance: a stranger reproduces one table from the appendix."
+    }
+  ]
+}

@@ -1,8 +1,11 @@
 # Progress
 
 Check things off as they land. Zero during exam weeks — that's expected, not a
-failure. Spec: [01-project-spec.md](01-project-spec.md) (v2, evaluation-first).
-Decisions: [03-decisions.md](03-decisions.md).
+failure. Spec: [01-project-spec.md](01-project-spec.md) (v3). Decisions:
+[03-decisions.md](03-decisions.md). Plan: [07-build-plan.md](07-build-plan.md).
+
+**Source of truth for task state is the Kanvas board.** This file is the
+human-readable copy; if the two disagree about state, Kanvas wins.
 
 ## Pre-work — Sep 2026 → Jan 2027
 
@@ -19,73 +22,79 @@ Decisions: [03-decisions.md](03-decisions.md).
 
 *Pause: late Oct–Nov midterms, then January exams.*
 
-## Dec 2026 — Pillar 1 (pulled forward)
+## F1 · Corpus y benchmark — Dec 2026 + Feb 2027 (40 h)
 
-Pillar 1 is LLM-independent and the highest-value piece, so it lands before the
-crunch instead of inside it. This is the scheduling fix from the v2 revision.
+- [ ] 1.1 Repo scaffold: uv, ruff, pytest, pre-commit, CI, `uv run eval`
+- [ ] 1.2 Schema: 4 FHIR resources + field schema + criticality weights
+- [ ] 1.3 `generate_data.py`: pinned PySynthea, seeded → FHIR
+- [ ] 1.4 Flattening: FHIR → one row per field
+- [ ] 1.5 Renderer: deterministic templates (ES/EN)
+- [ ] 1.6 Renderer: seeded variation + abbreviation sampling
+- [ ] 1.7 Degradation engine: text classes
+- [ ] 1.8 Degradation engine: layout, capture, encoding, structural loss
+- [ ] 1.9 Splits + manifests (dev 200 / calibration 300 / golden 60)
+- [ ] 1.10 Eval harness: predictions + ground truth → markdown + JSON
+- [ ] 1.11 Baseline B0: deterministic regex/template extractor
+- [ ] 1.12 Realism-gap study vs public non-PHI text
+- [ ] **Gate 1 — the benchmark bites** (B0 ΔF1 ≥ 10 pp, paired bootstrap CI > 0)
 
-- [ ] Repo scaffold committed (uv, ruff, pytest, pre-commit, CI)
-- [ ] Synthetic generator: **PySynthea** (pinned) cohort → discharge + referral notes (ES + EN)
-- [ ] FHIR → field-level ground-truth flattening (we own this layer)
-- [ ] **Degradation engine** (capture / layout / lexical / negation / conflict / loss / encoding)
-- [ ] **Realism-gap study** vs public non-PHI corpora (comparison only, never redistributed)
-- [ ] FHIR-subset Pydantic schema (Patient, Encounter, Condition, meds, labs)
-- [ ] Eval harness skeleton + first 10 labelled golden docs
+## F2 · Extracción y validación — Mar–Apr 2027 (45 h)
 
-## Feb 2027 — foundation
+- [ ] 2.1 Document segmentation (sections, ES/EN)
+- [ ] 2.2 Extraction v0: LiteLLM + Gemini, JSON-schema output
+- [ ] 2.3 Evidence spans mandatory on every field
+- [ ] 2.4 Validation: Pydantic + `fhir.resources`
+- [ ] 2.5 Self-correction loop, capped
+- [ ] 2.6 Coding v0: CIE-10-ES retrieval
+- [ ] 2.7 Coding reranker + retrieval-vs-rerank eval
+- [ ] 2.8 Cost and latency logging
+- [ ] 2.9 Replay cache keyed by model, prompt hash and inputs
+- [ ] 2.10 Sampling study N=3 (uncached, one-off)
+- [ ] 2.11 `clinical-degradations` package
+- [ ] **Gate 2 — first real numbers** (dev table with CIs; schema-valid ≥ 90%)
 
-- [ ] Baseline extraction with LiteLLM + Gemini free tier
-- [ ] Evidence spans required on every extracted field
-- [ ] Validation layer (Pydantic + fhir.resources)
-- [ ] Self-correction loop (errors → agent retry, capped)
-- [ ] **Conformal layer v1** (per-field nonconformity + calibrated quantile)
-- [ ] Databricks Data Engineer Associate — booked/passed
+## F3 · El contrato — May–Jun 2027 (55 h)
 
-## Mar 2027 — the statistical contract
+- [ ] 3.1 Mondrian CP over 4 observable strata
+- [ ] 3.2 Diagnostic: coverage by degradation class
+- [ ] 3.3 Review queue: accept / edit / reject
+- [ ] 3.4 Review policy at the error budget
+- [ ] 3.5 ACI fed by review-queue labels
+- [ ] 3.6 Baselines B1–B3 on dev
+- [ ] 3.7 Pareto curve: review volume vs critical-field miss
+- [ ] 3.8 Ablation: heuristic vs calibrated vs Mondrian
+- [ ] 3.9 Grounding: span-contains-value + unsupported-claim rate
+- [ ] 3.10 FastAPI service
+- [ ] 3.11 Docker deploy
+- [ ] 3.12 Eval gate in CI, proven red
+- [ ] **Gate 3 — coverage per stratum + the gate goes red**
+- [ ] 3.13 Benchmark v0.1 package + evaluator (after the gate)
 
-- [ ] Calibrated **review policy** + **review-volume vs error Pareto curve**
-- [ ] Ablation: heuristic threshold vs calibrated probability vs conformal
-- [ ] Human review queue wired to the policy
-- [ ] Field-level F1 + **critical-field weighted miss rate** harness
-- [ ] Per-degradation ablation table (the failure taxonomy)
+## F4 · Realidad y soberanía — Jul–Aug 2027, Phase 2 (60 h)
 
-## Apr 2027 — ship and gate
+- [ ] 4.1 CodiEsp: download, checksum, licence note
+- [ ] 4.2 CodiEsp OOD: diagnosis-only coding, hierarchy-aware
+- [ ] 4.3 Local model setup: 7–13B quantized on Colab Pro
+- [ ] 4.4a Local run: same documents and prompts as the frontier run
+- [ ] 4.4b Local vs frontier: comparison and report
+- [ ] 4.5 Model card + risk register
+- [ ] 4.6 Blind expert review: recruit coder + protocol
+- [ ] 4.7 Blind expert review: 30–50 fields, validate harm weights
+- [ ] 4.8 Final golden run (unsealed, once)
+- [ ] 4.9 Benchmark v1.0 package: dataset card, DOI, licence
+- [ ] **Gate 4 — comparison holds; a stranger can run it**
+- [ ] 4.10 Public release: leaderboard, `submissions/`, evaluator docs
+- [ ] 4.11 `clinical-degradations` on PyPI + docs
 
-- [ ] FastAPI service (upload → structured FHIR + coding + evidence spans)
-- [ ] Docker image + deploy (HF Space or Render/Fly)
-- [ ] **Eval gate in GitHub Actions (fails on regression)**
-- [ ] Injection eval on the document path
-- [ ] PHI re-identification red-team + defence
-- [ ] Golden set expanded to ~40 docs
+## F5 · Paper — Sep 2027, Phase 2 (35 h)
 
-## May 2027 — coding and the Spanish axis
-
-- [ ] CIE-10-ES retrieval + reranking over the terminology
-- [ ] Hierarchy-aware coding metrics (exact / parent / sibling, top-k)
-- [ ] Spanish-native document type + ES/EN comparison results
-- [ ] Model card + risk register (EU AI Act framing)
-- [ ] Cost + p95 latency table
-- [ ] **v2 · orchestration:** typed state + ledger schema
-- [ ] **v2 · orchestration:** supervised graph at v1 parity
-- [ ] **v2 · orchestration:** Verifier + Reconciler agents
-- [ ] **v2 · orchestration:** Coder as an MCP tool + tool server
-- [ ] **v2 · orchestration metrics table** (routing, hand-offs, €/run, attribution, retries)
-- [ ] **v2 · delta report vs v1**
-
-## Jun 2027 — tell the story
-
-- [ ] README: problem → architecture → eval table → cost
-- [ ] Public benchmark + leaderboard + dataset card + Zenodo DOI
-- [ ] Demo (video or hosted)
-- [ ] Write-up (vault + Medium)
-- [ ] Portfolio profile updated
-- [ ] 3–5 applications out (enterprise + TietAI)
-
-## Jul 2027 — interviews
-
-- [ ] Interview prep (ML system design, LLM, Python/SQL)
-- [ ] Mock interviews
-- [ ] Offers / decision
+- [ ] 5.1 Choose the paper spine and outline
+- [ ] 5.2a Draft methods
+- [ ] 5.2b Draft results
+- [ ] 5.3 Internal review + figures
+- [ ] 5.4 Workshop submission
+- [ ] 5.5 Revisions and camera-ready
+- [ ] 5.6 Artifact appendix + reproducibility check
 
 ## General skills & life — Phase 1
 

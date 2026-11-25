@@ -57,12 +57,17 @@ but less differentiated; both (more work).
 abstraction + Gemini free tier (primary) + Groq (bulk eval) + Ollama 3B
 (offline demo).
 
+**Revised 2026-11-25.** No paid *API* budget. Colab Pro for the local-vs-frontier study (FR-03 to FR-05) is
+a capped compute cost (one month), not an API budget; record it in the model card.
+
 **Alternatives:** local-only (weaker accuracy); paid API (cost).
 
 **Revisit:** if free-tier limits block evaluation throughput, or once a role
 pays for API access.
 
 ## D6 — Documents: discharge summary + referral note
+
+> **Superseded 2026-11-25** — v3 uses a single document type, the Discharge Summary (D18). Kept for history.
 
 **Why:** the discharge summary is field-rich (diagnoses, meds, allergies, labs
 → many FHIR resources); the referral note is narrative and simpler. Together
@@ -166,6 +171,8 @@ bug this fixes).
 
 ## D14 — A2 (guardrails / injection) absorbed into Pillar 3
 
+> **Superseded 2026-11-25** — injection and PHI evals are cut from scope (D18). A2 is **retired**, not absorbed.
+
 **Why:** the portfolio backlog carried "A2 — Guardrails & Injection Eval Suite" as a
 separate Phase-2 project. Document-borne prompt injection and PHI re-identification
 belong *in* the flagship, where they get a real attack surface instead of a toy one.
@@ -205,6 +212,8 @@ realism proves too thin for the failure taxonomy.
 
 ## D16 — Supervised multi-agent orchestration (the agentic control plane)
 
+> **Superseded 2026-11-25** — the multi-agent v2 is cut (D18). Replaced by CodiEsp OOD + local-vs-frontier (D20, D21).
+
 **Why:** the flagship should demonstrate the system shape a health-AI company actually builds —
 a supervisor over specialist agents exchanging **typed state**, an auditable hand-off trail, a
 human checkpoint, and a tool plane decoupled from the agents. A single tool loop teaches the
@@ -239,9 +248,74 @@ LangChain agents (rejected — LiteLLM already covers model abstraction).
 **Revisit:** if orchestration loses on accuracy-at-cost against v1, report the negative result.
 That is a legitimate deliverable and a better story than a win.
 
+## D18 — Scope v3: one document, four resources, four build phases + paper
+
+**Decided 2026-11-25.** Discharge Summary only; four FHIR resources (Patient, Condition, MedicationRequest,
+AllergyIntolerance); four build phases (F1–F4) plus the paper (F5), instead of seven phases and two releases.
+
+**Why:** a vertical slice that runs end to end is worth more than a broad schema that never deploys. The four resources
+still carry the four things degradation attacks — codes, doses, dates, negations — so the failure taxonomy survives the
+cut. Multi-agent orchestration is dropped as the lowest value-per-hour item (+45 h for a measurement the project doesn't
+need); injection and PHI evals are dropped because they need separate security expertise and, on synthetic identities,
+have no real referent.
+
+**Alternatives:** keep two document types and seven resources (more surface, later end-to-end); keep the orchestration
+v2 (dilutes the measurement).
+
+**Consequence:** **235 h**, not 175. Cutting orchestration (−45), injection/PHI (−10) and the second
+document (−8) saves 63 h, but Mondrian (+8), CodiEsp (+15), local-vs-frontier (+18), benchmark
+publication (+12) and the paper (+25) add 78 h: 220 − 63 + 78 = 235. One release instead of two;
+Phase 1 carries F1–F3 (140 h); Phase 2 carries F4–F5 (95 h).
+
+**Revisit:** add a second document type only after v1 is deployed and the benchmark is public.
+
+## D19 — Mondrian over four observable strata, with degradation as a diagnostic
+
+**Why:** marginal coverage hides exactly the failure this project is about — it collapses under degradation. Mondrian
+conformal gives coverage **within a stratum**, but only if the stratum is **observable at inference**. The degradation
+class is not: in production nobody tells you the document was scanned at 200 dpi with a broken table.
+
+**Design:**
+- **Deployed guarantee:** 4 strata = `quality bucket (2) × criticality (2)`, fields pooled. The quality bucket comes
+  from a cheap observable proxy (parse confidence / OCR-quality score), never from the degradation class.
+- **Why 4 and not 28:** 4 resources × 7 classes ≈ 10 docs per group → unstable quantiles and vacuous prediction sets.
+  Four strata keep ~75 docs each.
+- **Diagnostic:** coverage per degradation class, reported as a table. Not a guarantee — the class is unobservable —
+  but it shows *where* the marginal claim breaks, and that is a result.
+- **ACI (adaptive conformal inference):** the review queue produces labels, so α can be updated online. This is the
+  only mechanism that handles *unobserved* shift, and it closes the loop between review and calibration.
+
+**Alternatives:** single marginal CP (what v2 had — hides the failure); 28 strata (vacuous); calibrating by degradation
+class (unobservable at test time).
+
+**Revisit:** if the quality proxy proves unreliable, fall back to marginal coverage plus the diagnostic, and say so.
+
+## D20 — The benchmark is a public deliverable
+
+**Why:** external dependence is the only controllable path to S, and datasets get cited far more than a junior's paper.
+A leaderboard plus a runnable evaluator turns a download into infrastructure.
+
+**Design:** dataset card + DOI + versioned splits + `submissions/` + evaluator + baseline table. **v0.1 in spring**
+(a subset, shipped alongside v1, so it exists during the job hunt) and **v1.0 in August** (full corpus, leaderboard).
+
+**Alternatives:** keep the corpus inside the repo (no adoption path); publish only the paper.
+
+**Guard:** never redistribute CodiEsp, or any public clinical corpus — download + checksum only.
+
+## D21 — The paper is on the flagship, separate from the TFG
+
+**Why:** two findings here are publishable — (a) coverage breaks under degradation and observable strata fix it, (b) the
+cost-of-trust frontier between a self-hosted open model and a frontier API. The flagship is not gated by the tutor, so
+it can be submitted on its own schedule.
+
+**Decision:** one paper, on the flagship, Sep 2027. The TFG (PDASC / ANN) paper, if it happens, is a *separate*
+decision with its own venue and its own tutor conversation.
+
+**Guard:** do not conflate the two in the narrative or the CV. Different contribution, different venue.
+
 ## D17 — Kanvas for task state (markdown keeps rationale)
 
-**Why:** the build plan is a ~40-task DAG across 7 phases and 2 releases — exactly the shape a
+**Why:** the build plan is a ~50-task DAG across four build phases plus the paper, one release — exactly the shape a
 board handles and prose does not. Kanvas also puts a **review gate on every task**: agents can
 propose and finish, only a human marks done. That targets the actual failure mode (projects that
 never finish) rather than productivity.
@@ -257,3 +331,14 @@ about why → the markdown. Do not migrate prose into cards.
 either finishes a task or it is over.
 
 **Revisit:** if the board and `07-build-plan.md` diverge twice, drop one of them.
+
+## D22 — Budget v3: 235 h, split 140 / 95
+
+**Decided 2026-11-25.** The v3 build plan is **235 h**, not 175. D18 counted the cuts but not the
+additions; the arithmetic is in D18 and in `07-build-plan.md` §Budget.
+
+**Split:** F1–F3 (140 h) in Phase 1, inside the 150–180 h career-prep budget; F4–F5 (95 h) in
+Phase 2, where capacity is 8–10 h/week.
+
+**If it does not fit:** cut benchmark publication (−12) or CodiEsp (−15) before the pillars. Do not
+cut the corpus, the conformal contract, or the local-vs-frontier comparison.

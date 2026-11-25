@@ -1,278 +1,152 @@
-# Project spec — Clinical Document Intelligence
+# Project spec — Clinical Document Intelligence v3
 
-An agent that converts unstructured clinical documents into **validated FHIR
-resources with ICD-10 / CIE-10-ES coding**, with a self-correction loop, a
-human-in-the-loop review queue, and an evaluation harness wired into CI.
+An agentic pipeline that turns clinical documents into **validated FHIR resources with CIE-10-ES coding**, and that
+**knows when it isn't reliable**: a per-stratum coverage guarantee and a review policy that hits a stated error budget at
+minimum human review.
 
-The patterns are the point: **unstructured → validated structured data, measured
-and reviewed**. That is the universal enterprise document-AI job (banking,
-insurance, energy, healthcare), which is why this transfers even though the demo
-is clinical.
+The patterns are the point: **unstructured → validated structured data, measured and reviewed.** That is the universal
+enterprise document-AI job (banking, insurance, energy, healthcare).
 
-## What changed (v2, Oct 2026 — the A+ revision)
+> **v3 (2026-11-25).** Narrower and more sellable. One document type, four FHIR resources, deterministic templates,
+> Mondrian + ACI instead of plain conformal, CodiEsp as real OOD, local-vs-frontier on the same Pareto curve, and a
+> published benchmark. The multi-agent v2, the injection/PHI evals and the second document type are **cut** — see D18.
 
-v1 was a good engineering design with a weak moat: strip the FHIR vocabulary and
-it reads as "LLM extracts JSON from documents", the most common junior project of
-2026–27, and **synthetic data with perfect labels removes exactly the part that is
-hard**. v2 keeps the domain and the scope discipline but changes the centre of
-gravity: **the evaluation is the product**.
+## Positioning
 
-Four pillars, in priority order:
-
-1. **A hard, public benchmark corpus** — a degradation engine over labelled
-   synthetic documents, plus a per-degradation failure taxonomy.
-2. **Abstention as a statistical contract** — conformal prediction per field, and
-   a **review-volume vs error** Pareto curve instead of a hand-picked threshold.
-3. **Grounding and safety as product features** — evidence spans, document-borne
-   prompt injection, PHI re-identification, model card + risk register.
-4. **Coding as retrieval, and the Spanish axis** — CIE-10-ES with hierarchy-aware
-   metrics; the only cross-lingual clinical extraction benchmark around.
-
-Pillars 1–3 are what make an interviewer stop reading. Pillar 4 is what makes this
-impossible to copy.
-
-## Positioning (the one-line story)
-
-> "I built the test: a hard, degraded, Spanish-and-English benchmark for clinical
-> extraction, and a conformal review policy that holds a 2% error budget at a
-> fraction of the review cost."
+> "I don't sell extraction, I sell the guarantee: how much human review you need to trust the output, and how much it
+> costs per document."
 
 ## Scope
 
 **In**
-- Two document types: **discharge summary** and **referral / consultation note**
-  (Spanish-native templates plus English, so the bilingual comparison is intrinsic).
-- Synthetic data only, with labels derived from the structured source.
-- A **degradation engine** producing realistic corrupted variants, ablated by type.
-- FHIR subset + ICD-10 / CIE-10-ES coding, with hierarchy-aware scoring.
-- Per-field **conformal abstention** and a calibrated human review policy.
-- **Evidence spans** on every extracted field + unsupported-claim rate.
-- Injection and re-identification evals, and a model card / risk register.
-- One FastAPI service, one deploy.
+
+- **One document type:** Discharge Summary, in **Spanish and English**.
+- **Four FHIR resources:** `Patient`, `Condition`, `MedicationRequest`, `AllergyIntolerance` — which between them carry
+  the four things degradation attacks: codes, doses, dates, negations.
+- Synthetic data only, labels from the generator's source record.
+- A **deterministic** corpus pipeline: pinned `tietai-synthea` → deterministic templates + **seeded variation** →
+  clinical noise (Spanish abbreviations, broken tables, OCR).
+- Per-stratum conformal (Mondrian) + ACI + a diagnostic by degradation class.
+- Evidence spans on every field; strict schema validation; lightweight model card.
+- CIE-10-ES via retrieval + reranking, hierarchy-aware metrics.
+- CodiEsp as **out-of-distribution** coding validation.
+- Local open model vs frontier API on the **same** review-volume/error curve.
+- One FastAPI service, one deploy, one CLI entry point (`uv run eval`).
 
 **Out**
-- Real EHR integration, real patient data, a full FHIR server.
-- More than two document types.
-- A heavy front end (the review queue is the only UI).
-- Fine-tuning.
-- Redistributing any public real-world corpus (comparison only).
 
-## Architecture — the control plane
+- Real patient data, EHR integration, a full FHIR server.
+- A second document type; more than four resources.
+- Fine-tuning; a UI beyond the review queue.
+- Multi-agent orchestration (cut in v3).
+- Document-borne injection and PHI re-identification evals (cut in v3 — they need separate security work).
+- Redistributing any public clinical corpus.
 
-The pipeline is wrapped in a **supervised multi-agent graph**. This is not a fifth pillar: it is
-*how* pillars 1–3 are implemented, and it is measured like everything else.
+## Architecture
 
 ```
- document ──► ORCHESTRATOR (deterministic rules + DAG; bounded retries)
-                 │
-                 ├─ Segmenter   sections + doc type
-                 ├─ Extractor   section → FHIR draft + evidence spans
-                 ├─ Coder       condition → CIE-10-ES candidates      [MCP tool]
-                 ├─ Verifier    span contains value? → bounded repair
-                 └─ Reconciler  cross-section contradictions
-                 │
-                 ├─ interrupt ──► human review (checkpointed, resumable)
-                 │
-                 └─ typed artifacts + ledger
-                        │
-                        ▼
-             DETERMINISTIC PLANE (never inside the loop)
-             conformal coverage · metrics · cost · CI gate
+document (ES / EN)
+  │
+  ├─ segmentation              sections
+  ├─ extraction                LLM + JSON-schema → FHIR draft
+  │     └─ evidence span per field (mandatory)
+  ├─ validation                Pydantic + fhir.resources
+  │     └─ errors → self-correction (capped)
+  ├─ coding                    CIE-10-ES retrieval + reranking
+  ├─ conformal                 Mondrian over 4 observable strata (+ ACI)
+  │     └─ review policy: error budget at minimum review volume
+  ├─ review queue              accept / edit / reject
+  └─ evaluation               field F1 · critical miss · coverage · Pareto ·
+                                grounding · €/doc · OOD · local vs frontier
 ```
 
-### Agent contracts — typed state, never free text
+**The measurement plane never sits inside the loop.** Whatever path the pipeline takes, the evaluation sees
+`(document, artifacts, cost, latency)` and computes the guarantee deterministically.
 
-| Agent | In | Out | Tools |
-|---|---|---|---|
-| **Segmenter** | raw text | `[{section_id, name, span}]`, `doc_type` | layout heuristics |
-| **Extractor** | one section + target resource | FHIR draft + `{field, span, confidence}` | — |
-| **Coder** | condition text | ranked `[{code, system, score}]` | `search_terminology` |
-| **Verifier** | draft + spans | pass/fail per field → repair signal | `validate_fhir` |
-| **Reconciler** | all sections | resolved conflicts + audit note | — |
+## The four pillars
 
-Agents exchange **Pydantic objects**, never conversation. That is the difference between an
-enterprise orchestration and a toy.
+### Pillar 1 — A corpus that bites, without circularity
 
-### The ledger
+The corpus is **rendered deterministically** from the structured record: labels come from the source, never from another
+LLM. Templates carry **seeded variation** (template families, section order, abbreviation choices) so the task can't be
+memorised.
 
-Every run appends one JSONL record per step: `trace_id, step, agent, input_hash, output_hash,
-tokens, eur, ms, retry_index, verdict`. The ledger is what makes **failure attribution**
-possible — "which agent produced the wrong field" — and attribution is the question most
-multi-agent systems cannot answer.
+Seven degradation classes, each seeded and manifested:
 
-### Orchestration metrics (reported separately from extraction metrics)
+| Class | Corruptions | Victims |
+|---|---|---|
+| Capture | render→OCR round-trip, skew, contrast | codes, doses, dates |
+| Layout | table flattening, column bleed | medication tables |
+| Lexical | Spanish abbreviations (HTA, DM2, c/8h), ES/EN switching | conditions, allergies |
+| Negation / uncertainty | "niega", "posible", "descartar" | conditions |
+| Redundancy / conflict | duplicated sections, contradictions | current meds |
+| Structural loss | section drop, truncation | whole-resource recall |
+| Encoding | mojibake, non-ASCII damage | names, units |
 
-| Metric | Definition |
+### Pillar 2 — Abstention as a statistical contract
+
+Plain conformal gives **marginal** coverage, which hides the failure the project is about. So:
+
+- **Mondrian CP over 4 observable strata** — `quality bucket (2) × criticality (2)`, fields pooled. The quality bucket
+  comes from a **cheap observable proxy**, never from the degradation class (unobservable in production).
+- **Diagnostic by degradation class** — a table showing *where* marginal coverage would break. Not a guarantee; a result.
+- **ACI** fed by review-queue labels — the only mechanism that handles unobserved shift.
+
+See `08-evaluation-design.md` for the protocol, the power calculation and the traps.
+
+### Pillar 3 — Grounding, validation, documentation
+
+- **Evidence spans mandatory** → groundedness and unsupported-claim rate.
+- **Strict schema validation** — Pydantic + `fhir.resources`, errors fed back to the model.
+- **Model card + light risk register** (EU AI Act framing). Clinical coding support is high-risk; document intended use,
+  limits and mitigations. **Do not claim compliance** — claim that it is designed to be defensible.
+
+### Pillar 4 — Spanish, OOD, and sovereignty
+
+- **CIE-10-ES by retrieval + reranking**, hierarchy-aware metrics (exact / parent / sibling, top-k).
+- **CodiEsp as real OOD** — clinical case reports in Spanish, real codes. It measures the **coding step** on real text,
+  not the full pipeline; say so.
+- **Local vs frontier on the same curve** — a 7–13B quantized open model (self-hostable on commodity hardware) against
+  an API model, at equal error budget: review volume, €/doc, p95, tokens/s. Report the gap; don't claim parity.
+- **Do not claim "first"** — CodiEsp (CLEF eHealth 2020) already covers Spanish clinical coding. The claim is *LLM-era,
+  degradation-conditioned, with a coverage guarantee*.
+
+## Data strategy
+
+1. Generate with **`tietai-synthea`**, pinned and seeded.
+2. Flatten FHIR → one row per field (ground truth). Keep it independent of the resource graph so the evaluation doesn't
+   inherit the generator's modelling choices.
+3. Render templates (ES/EN) with **seeded variation**; assert that every critical field appears verbatim.
+4. Degrade with the seven classes, seeded, with a manifest.
+5. Split: **dev 200** (gates) · **calibration 300** (quantiles) · **golden 60** (reported once) · pool.
+6. **Realism-gap study** against public non-PHI text — comparison only, never redistributed.
+
+## Metrics (the deliverable)
+
+| Metric | Detail |
 |---|---|
-| Routing accuracy | % of documents sent down the correct path |
-| Hand-offs per document | complexity and cost driver |
-| € per run, incl. retries and wasted calls | the enterprise question |
-| **Failure attribution rate** | % of wrong fields traceable to a single agent |
-| Retry distribution | where the system actually struggles |
-| Conflict detection / resolution rate | the Reconciler's own score |
+| Field-level P/R/F1 | per resource per field; per-field table, never only micro |
+| **Critical-field weighted miss** | harm weights: critical 5 (allergy, dose/frequency, condition code) · important 3 (drug name, onset, DOB) · contextual 1 (sex, name); two alternative weightings tested |
+| **Coverage per stratum** | Mondrian, pooled within stratum, cluster bootstrap CI; a per-stratum CI wider than ±10 pp is descriptive |
+| Coverage by degradation class | diagnostic table |
+| **Review volume @ error budget** | % fields **and** % documents to hold ≤2% critical miss |
+| **Pareto curve** | heuristic vs calibrated vs Mondrian — the README figure |
+| Groundedness / unsupported-claim rate | span contains the value? |
+| Coding accuracy | exact / parent / sibling, top-1 and top-5 |
+| **OOD coding (CodiEsp)** | diagnosis-only, hierarchy-aware, real Spanish text |
+| **Local vs frontier** | same curve; €/doc, p95, tokens/s |
+| Cost + latency | per document, per model |
+| ES vs EN delta | the bilingual comparison |
+| Failure taxonomy | ΔF1 per degradation class |
 
-### Invariants
-
-1. **Typed state.** No free-text hand-offs between agents.
-2. **Deterministic supervisor.** Routing is code; an LLM router is a separate measured sub-task.
-3. **The guarantee is last.** Nothing stochastic between final artifacts and the conformal layer.
-4. **The ledger is mandatory.** No step exists without a record.
-
-The **self-correction loop**, the **conformal review policy** and the **groundedness metric**
-are what make this production-shaped. The orchestration is what makes it *auditable* — and it
-only earns its place if the orchestration metrics table above exists.
-
-## Extraction targets
-
-**Discharge summary →**
-`Patient` · `Encounter` · `Condition` (with ICD-10 / CIE-10-ES) ·
-`MedicationStatement` · `AllergyIntolerance` · `Observation` · `DocumentReference`.
-
-**Referral / consultation note →**
-`Patient` · `ServiceRequest` (+ reason) · `Condition` · *(optional)*
-`Practitioner` / `Organization`.
-
-Each field carries a **source span** (`char_start`, `char_end`) and a declaration
-of whether the value is *present*, *absent*, or *negated* in the document. Absence
-is a first-class outcome — see Pillar 2.
-
-## Data strategy (the key trick, now with the realism argument)
-
-1. **Generate** synthetic patients with **PySynthea** (`tietai-synthea`, version-pinned) —
-   Python-native, **seeded**, resources bundled. Emits **FHIR R4 / JSON only** (CSV is not
-   implemented on 1.4.1), so labels come from FHIR and are flattened to field level by our own
-   code. See D15.
-2. **Render** discharge summaries and referral notes from the structured data
-   (templated; optionally LLM-paraphrased while keeping the structured source).
-3. **Labels come from the structured source**, so ground truth is exact and
-   evaluation is trustworthy. Zero PHI.
-4. Split into a small committed **golden set (~40 docs)** and a larger gitignored
-   training/dev set.
-
-Then close the gap v1 pretended did not exist:
-
-5. **Degrade** every rendered document with the parameterised engine below.
-6. **Measure the realism gap — committed to v1 (2026-10-18).** Compute degradation
-   statistics on a small sample of *public, non-PHI* real clinical-like text (e.g.
-   PubMed Central Open Access case reports; verify each corpus's licence and usage
-   terms first) and show the synthetic corpus sits in a comparable range. Comparison
-   only — **the real data is never redistributed and never mixed into the labelled set.**
-
-## Pillar 1 — Degradation engine and failure taxonomy
-
-| Class | Corruptions | Typical victim fields |
-|---|---|---|
-| Capture | render → Tesseract round-trip, skew, stamps, contrast | codes, doses, dates |
-| Layout | table flattening, multi-column bleed, footnotes | labs, medication tables |
-| Lexical | abbreviations, clinical shorthand, ES/EN code-switching | conditions, allergies |
-| Negation / uncertainty | "niega", "posible", "descartar", "no constatar" | conditions, family history |
-| Redundancy / conflict | duplicated sections, stale copy-paste, contradictions | current meds, active problems |
-| Structural loss | missing section, truncation, reordering | whole-resource recall |
-| Encoding | mojibake, non-ASCII damage | names, units, accents |
-
-Deliverable: an **ablation table** showing how each degradation class moves each
-field's F1. "We built a hard benchmark and mapped where extraction breaks" is the
-quotable result; a single accuracy number is not.
-
-## Pillar 2 — Abstention as a statistical contract
-
-Replace the v1 "model-reported or heuristic" confidence score with the machinery in
-`[[Calibration & Conformal Prediction]]`:
-
-- Compute a **per-field nonconformity score** (exact-match failure, normalised
-  string distance, or code-hierarchy distance for coding).
-- Learn a **quantile on a held-out calibration split** → per-field prediction sets
-  with finite-sample, distribution-free coverage.
-- Define the product decision as a **review budget**: choose the policy that holds
-  a target error budget (e.g. ≤2% critical-field miss) at **minimum review volume**.
-- Publish the **review-volume vs error Pareto curve**, and ablate heuristic
-  threshold vs calibrated probability vs conformal.
-
-Two traps to handle explicitly: calibrate **per document type** (exchangeability
-breaks across types), and model **absence separately from value-correctness** — a
-field that is not in the document is not a miss.
-
-## Pillar 3 — Grounding, safety, privacy
-
-- **Evidence spans** are mandatory on every field → measure **groundedness** (does
-  the cited span contain the value?) and **unsupported-claim rate**.
-- **Documents are an attack surface.** A PDF can carry a prompt injection aimed at
-  the extraction agent; measure attack success rate, and measure the effect of the
-  defence. This is under-explored and genuinely quotable.
-- **PHI re-identification red-team** — attack the "de-identified" path with LLM
-  re-identification, then defend it, with the adversarial test in CI.
-- **Model card + risk register** (`[[Mitchell et al. (2019) — Model Cards]]`).
-  Clinical coding support is high-risk under the EU AI Act; intended use,
-  limitations, and mitigations documented is rare in a junior portfolio and
-  directly relevant to EU employers.
-
-## Pillar 4 — Coding as retrieval, and the Spanish axis
-
-**Committed to v1 (decided 2026-10-18).** This is the axis no competitor can copy, so it does
-not get cut for time — the floor is coding-only if the bilingual document type slips.
-
-- **ICD-10 / CIE-10-ES assignment as hybrid retrieval + reranking** over the
-  terminology, not "ask the LLM for a code". Evaluate with **hierarchy-aware
-  metrics**: exact / parent / sibling credit, plus top-k so the retrieval and
-  ranking steps can be judged separately.
-- **Spanish + cross-lingual**: CIE-10-ES, Spanish clinical shorthand, ES/EN
-  code-switching, and Spanish-native document templates. Framed as: *the first
-  public evaluation of clinical extraction and coding on Spanish / code-switched
-  notes.* Ties to `[[Cross-lingual Sentiment Study]]`.
-
-## LLM wiring
-
-- **LiteLLM** abstraction so the provider is swappable.
-- **Primary:** Gemini Flash free tier (long context, good structured output).
-- **Secondary:** Groq (fast Llama) for bulk evaluation runs.
-- **Fallback:** Ollama (`qwen2.5:3b` / `llama3.2:3b`) for offline demos.
-- **Response caching** for deterministic evaluation.
-- **Per-call cost + latency logging** (a metric, not an afterthought).
-
-## Validation and human-in-the-loop
-
-- **Structural:** Pydantic models + `fhir.resources`.
-- **Profile/terminology:** HAPI FHIR validator (run in CI, not on every request).
-- **Self-correction:** validation errors go back to the agent, capped retries.
-- **Review queue:** simple CLI or Streamlit table (accept / edit / reject) — the UI
-  is unchanged from v1; what changed is that the **conformal policy decides what
-  reaches it**, and the curve justifies the volume.
-
-## Evaluation (the deliverable)
-
-Committed golden set (~40 docs, degraded variants included). Metrics:
-
-| Metric | Detail | Role |
-|---|---|---|
-| Field-level P/R/F1 | per resource per field, normalised match | baseline strength |
-| **Critical-field miss rate** | harm-weighted (meds, allergies, doses) | the clinically meaningful number |
-| **Empirical coverage vs target** | per-field conformal validity at each alpha | proves Pillar 2 holds |
-| **Review volume @ error budget** | % fields escalated to hold ≤2% critical miss | the product claim |
-| **Review-cost vs error curve** | Pareto figure | the headline figure |
-| Groundedness / unsupported-claim rate | span contains the value? | Pillar 3 |
-| Injection attack success rate | on the document path | Pillar 3 |
-| Re-identification rate | before/after defence | Pillar 3 |
-| Coding accuracy | exact / parent / sibling, top-k | Pillar 4 |
-| Per-degradation F1 delta | failure taxonomy | Pillar 1 |
-| Spanish vs English delta | bilingual comparison | Pillar 4 |
-| Self-correction gain vs cost | ablation, diminishing returns | quotable negative result |
-| Schema-valid first-pass rate | % passing validation on first try | ops |
-| Cost / latency | per document, per model; total project cost | enterprise credibility |
-
-CI (GitHub Actions) runs the eval on the golden set and **fails the build on
-regression**. The eval report is generated as a markdown table that drops straight
-into the README.
+**Baselines:** B0 deterministic regex · B1 zero-shot LLM · B2 + validation/self-correction · B3 + Mondrian review policy.
+`B1 → B3` is the claimed contribution, stated as a delta.
 
 ## Stack
 
-Python 3.11 · uv · FastAPI · Pydantic + `fhir.resources` · HAPI validator ·
-LiteLLM · **LangGraph (control plane only)** · **MCP (tool server)** ·
-promptfoo (or a small custom harness) · MAPIE (conformal) · MLflow (tracking) ·
-Tesseract (degradation) · Docker + GitHub Actions · HF Space or Render/Fly.
-
-**Framework rule:** `src/cdi/{ingest,degrade,extract,validate,conformal,code,review,safety,eval}`
-must not import LangGraph. The graph lives in `src/cdi/orchestration/` and composes them. If the
-framework churns, one directory is deleted.
+Python 3.11 · uv · FastAPI · Pydantic + `fhir.resources` · HAPI validator · LiteLLM · MAPIE (conformal) · MLflow ·
+Tesseract (degradation) · Docker + GitHub Actions · HF Space or Render/Fly · **`uv run eval` as the only entry point**
+(no notebooks in the core).
 
 ## Repo layout
 
@@ -280,113 +154,75 @@ framework churns, one directory is deleted.
 clinical-doc-intelligence/
 ├── src/cdi/
 │   ├── ingest/         # PDF/text → sections
-│   ├── degrade/        # Pillar 1: the degradation engine + realism-gap stats
-│   ├── extract/        # LLM extraction + schemas + evidence spans
+│   ├── degrade/        # degradation engine (published as clinical-degradations)
+│   ├── extract/        # extraction + schemas + evidence spans
 │   ├── validate/       # Pydantic + FHIR + self-correction
-│   ├── conformal/      # Pillar 2: nonconformity, quantiles, review policy
-│   ├── code/           # Pillar 4: ICD-10 / CIE-10-ES retrieval + reranking
+│   ├── conformal/      # Mondrian strata, quantiles, ACI, review policy
+│   ├── code/           # CIE-10-ES retrieval + reranking
 │   ├── review/         # human-in-the-loop queue
-│   ├── safety/         # Pillar 3: injection + re-identification evals
-│   ├── orchestration/  # v2: supervisor, agents, typed state, MCP client
-│   ├── ledger/         # v2: append-only per-document trace records
 │   ├── serve/          # FastAPI
-│   └── eval/           # metrics + harness + report generator
-├── tools/                  # MCP tool server (search_terminology, validate_fhir, …)
-├── evals/golden/           # committed labelled set (incl. degraded variants)
-├── evals/failure-catalogue/ # Pillar 1 documented failure cases
-├── evals/orchestration/    # v2: routing set + orchestration metrics reports
+│   └── eval/           # metrics, harness, report
+├── evals/golden/           # 60 docs, committed, sealed
+├── evals/benchmark/        # public release: dataset card, splits, submissions
 ├── data/synthetic/         # generated (gitignored)
-├── docs/                   # spec, decisions, build plan, model card, risk register
+├── docs/                   # this spec, decisions, build plan, model card
 ├── scripts/
-│   ├── generate_data.py
-│   ├── degrade_corpus.py
-│   └── run_eval.py
 ├── tests/
-├── .github/workflows/ci.yml
-├── pyproject.toml
-└── README.md
+└── pyproject.toml
 ```
 
 ## Milestones
 
-The v1 schedule put the whole build in Feb–Jun 2027 — the worst quarter of the
-year (thesis Phase E/F/G, elective, post-exam recovery, job hunt). v2 pulls the
-LLM-independent, highest-value piece forward into **Dec 2026**, which the tracker
-already reserves for the scaffold.
+| Phase | Window | Hours | Ships | Gate |
+|---|---|---|---|---|
+| **F1 · Corpus y benchmark** | Dec 2026 + Feb 2027 | 40 | Schema · generator · templates · degradation engine · splits · harness · **B0 baseline** · realism-gap study | **The benchmark bites** |
+| **F2 · Extracción y validación** | Mar – Apr 2027 | 45 | Segmentation · extraction · spans · validation · self-correction · coding + reranker · replay cache · sampling study · `clinical-degradations` | First numbers on dev |
+| **F3 · El contrato** | May – Jun 2027 | 55 | Mondrian · diagnostic · review queue · ACI · baselines B1–B3 · Pareto · ablation · grounding · FastAPI + Docker · CI gate · **benchmark v0.1** | Coverage per stratum **and** the gate goes red |
+| **F4 · Realidad y soberanía** | Jul – Aug 2027 (Phase 2) | 60 | CodiEsp OOD · local vs frontier · model card · expert review · **final golden run** · **benchmark v1.0 package** · leaderboard · PyPI package | Comparison holds; a stranger can run it |
+| **F5 · Paper** | Sep 2027 (Phase 2) | 35 | Draft · figures · submission · revisions · artifact appendix — **flagship, separate from the TFG** | Submitted |
+| | **Total** | **235** | | |
 
-| Month | Deliverable | Hours |
-|-------|-------------|-------|
-| **Dec 2026** | scaffold · **PySynthea** generator (pinned) · **degradation engine + realism-gap study** · FHIR-subset schema · eval harness · first 10 gold docs | ~25 |
-| **Feb 2027** | baseline extraction · self-correction loop · validation layer · **conformal layer v1** | ~35 |
-| **Mar 2027** | review policy + Pareto curve · evidence-span grounding · review queue · field-F1 harness | ~35 |
-| **Apr 2027** | FastAPI + Docker + deploy (**v1**) · **eval gate in CI** · injection + re-identification evals · gold set → ~40 docs | ~30 |
-| **May 2027** | CIE-10-ES retrieval + reranking · hierarchy-aware metrics · Spanish doc type · model card + risk register | ~25 |
-| **Jun–Jul 2027** | **v2: supervised multi-agent orchestration** · typed state · ledger · orchestration metrics · **delta report vs v1** | ~45 |
-| **Jul–Aug 2027** | README v2 (v1 → v2 delta) · public benchmark + leaderboard · demo · write-up | ~25 |
-| | **Total** | **~220** |
+v1 deploys at the end of **F3 (June 2027)**. Benchmark v0.1 ships with it, so the artifact exists during the job hunt. **Phase 1 carries F1–F3 (140 h); F4–F5 (95 h) are Phase 2.**
 
-**Two releases, not one.** v1 ships in April with the single-agent pipeline and the eval gate
-green. v2 is a re-architecture in the post-graduation window, measured against v1. The delta
-between them is the story — and if orchestration loses on accuracy-at-cost, that negative result
-is still the deliverable. **The trade:** the summer was the fallback slot for the optional
-tier-1 interview-prep block; building v2 spends it.
+## Definition of done
 
-**Hours are the binding constraint.** ~220 h does not fit Feb–Jun 2027 at 5 h/wk — see
-`07-build-plan.md` §"The cost of everything". The 2026-10-24 capacity re-baseline puts the whole
-term at ~106–150 h, so the flagship as specced is roughly *half of everything available*. That is
-why v1 and v2 are separate releases, and why the cut list in
-`~/AI-vault/01-Projects/CV Portfolio Plan (2026–2027).md` is **pending rather than settled**.
+1. **Benchmark v1.0 public** — full corpus, DOI, dataset card, licence, leaderboard, `submissions/`, runnable evaluator.
+2. A **headline number**: X% of critical-field errors caught at Y% review volume, coverage per stratum validated.
+3. **Coverage diagnostic by degradation class** — the table showing where marginal coverage breaks.
+4. **CodiEsp OOD** results with hierarchy-aware metrics.
+5. **Local vs frontier** on the same curve, with hardware and cost stated honestly.
+6. Eval gate in CI — **proven to fail** on a deliberate regression.
+7. `clinical-degradations` on PyPI.
+8. **Blind expert review** with a clinical coder validating the harm weights.
+9. Model card + risk register.
+10. Paper submitted (flagship, not TFG).
+11. The 60-second cold walkthrough.
 
-## Definition of done (A+ checklist)
-
-1. Public benchmark corpus + harness + leaderboard that **others can run**
-   (Zenodo DOI, dataset card, licence).
-2. A **headline number**: "X% of critical-field errors caught at Y% review volume,
-   with distribution-free coverage."
-3. Per-degradation **failure taxonomy** table.
-4. Groundedness + unsupported-claim rate; **injection eval on the document path**.
-5. **Spanish / CIE-10-ES results** nobody else has.
-6. Eval gate in CI; cost per document and p95 latency; one-command repro; Docker;
-   deployed demo.
-7. **External validation**: workshop/arXiv preprint, or a module merged upstream,
-   or someone adopting the benchmark.
-8. The 60-second cold walkthrough.
-9. **Orchestration (v2):** typed state, a per-document ledger, an MCP tool server, the
-   orchestration metrics table, and a **v1 → v2 delta report** that says whether the
-   architecture paid for itself.
-
-## Risks and scope guards
+## Risks
 
 | Risk | Guard |
-|------|-------|
-| Free-tier rate limits | Cache responses; keep the golden set small |
-| Flaky structured output | Validation + self-correction loop |
-| FHIR complexity | Fixed resource subset only |
-| Scope creep | Two doc types, one pipeline; no real UI beyond the review queue |
-| Synthetic realism | Labels stay authoritative; never hand-edit labels; report the realism gap |
-| Cost | Log every call; prefer cached/free tiers |
-| Schedule | Pillar 1 lands in Dec 2026, before the crunch |
-| Public corpus licences | Comparison only; never redistribute; check terms per corpus |
-| Conformal validity breaks | Calibrate per document type; check empirical coverage in CI |
+|---|---|
+| Templates too uniform | seeded variation, families, abbreviation sampling |
+| Mondrian strata too thin | 4 strata, fields pooled; 300 calibration docs |
+| Quality proxy unreliable | fall back to marginal + diagnostic, and say so |
+| Local model too weak to be interesting | that *is* the result — report the gap, with GPU/quant/tokens-s |
+| False OOD claim | CodiEsp measures coding only; state it |
+| Free-tier rate limits | cache responses; version the cache; check the daily cap before designing the sweep |
+| Scope creep | one document type, four resources, no new pillar mid-phase |
 
-## Cut from v1 (deliberately)
+## Cut from earlier versions (deliberately)
 
-- "Improve segmentation" as a module — folded into Pillar 1's degradation realism.
-- Optional push to a real FHIR server (HAPI / Medplum) — skipped.
-- A standalone "confidence-calibration note" — promoted into Pillar 2, the centrepiece.
+Multi-agent orchestration · document-borne injection · PHI re-identification · second document type · three FHIR
+resources (Encounter, Observation, DocumentReference) · the two-release v1/v2 structure.
 
 ## Stretch (only after v1 ships)
 
-- A third document type (insurance claim) — strongest TietAI signal.
-- Retrieval/reranking ablations (lexical vs embedding vs hybrid) for coding.
-- Confidence-calibration report across models and providers.
-- Adopt the benchmark in a course/workshop so outside users exist.
+Second document type · Observation (labs) for a richer numeric degradation case · a Spanish hospital pilot under a data
+agreement · an MCP server exposing terminology + FHIR validation.
 
 ## Related
 
-- `[[Document AI Evaluation]]` — the vault technique note for the metrics and the
-  degradation taxonomy
-- `[[Calibration & Conformal Prediction]]` — Pillar 2's method
-- `[[Cross-lingual Sentiment Study]]` — the multilingual evaluation patterns
-- `[[Mitchell et al. (2019) — Model Cards]]` — Pillar 3's documentation standard
-- `docs/00-master-plan.md` · `docs/03-decisions.md` · `docs/04-progress.md`
+- `03-decisions.md` — D18–D21 are the v3 decisions
+- `07-build-plan.md` — tasks and acceptance criteria
+- `08-evaluation-design.md` — splits, metrics, Mondrian protocol
+- `09-narrative.md` — the interview story

@@ -12,14 +12,14 @@ human-in-the-loop review queue, and an evaluation harness in CI.
 Read `docs/01-project-spec.md` for the architecture and `docs/00-master-plan.md`
 for the schedule. Current status: **planning — no code yet.**
 
+Plan and track work on the Kanvas board; follow `.agents/skills/kanvas/SKILL.md`.
+
 ## Non-negotiable rules
 
 1. **No real patient data.** Synthetic (Synthea) only. Never commit a `.env`,
    a real clinical document, or anything that could be PHI.
-2. **Evaluation is the product.** Any extraction change must keep the golden-set
-   eval green; if it regresses, the change doesn't ship.
-3. **Scope discipline.** Two document types, one pipeline, one deploy. No new
-   document types or UIs until v1 ships.
+2. **Evaluation is the product.** Any extraction change must keep the **dev-set eval gate** green; if it regresses, the change doesn't ship. Golden is reported **once**, at the end, and is never gated.
+3. **Scope discipline.** One document type (Discharge Summary), four FHIR resources, one pipeline, one deploy. No new document types or UIs until v1 ships.
 4. **Cost is a feature.** Log tokens/cost per document; prefer cached and
    free-tier calls.
 5. **Don't hand-edit labels.** Ground truth comes from the synthetic generator.
@@ -38,7 +38,7 @@ uv run pytest                # tests
 uv run ruff check .          # lint
 uv run ruff format --check . # format check
 python scripts/generate_data.py   # build the synthetic dataset
-python scripts/run_eval.py        # run the golden-set evaluation
+uv run eval                      # run the evaluation (dev; golden only at the end)
 uv run uvicorn cdi.serve.app:app --reload
 ```
 

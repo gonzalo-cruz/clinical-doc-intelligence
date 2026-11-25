@@ -1,212 +1,204 @@
-# Build plan — Clinical Document Intelligence v2
+# Build plan — Clinical Document Intelligence v3
 
-> The **execution order** for the spec. `01-project-spec.md` says *what and why*; `03-decisions.md` says *why this way*; this file says **what I do next, in what order, and how I know it's done**.
+> The **execution order**. `01-project-spec.md` says *what and why*; `03-decisions.md` says *why this way*; this file says **what I do next, in what order, and how I know it's done**.
 >
-> Supersedes `00-master-plan.md`, which still describes the old (pre-v2) flagship and a stale thesis. Track progress in `04-progress.md`.
+> **Revised 2026-11-25.** v3 is narrower and more sellable: one document type, four FHIR resources, deterministic templates, Mondrian + ACI, CodiEsp as real OOD, local vs frontier on the same Pareto curve, and a published benchmark. The multi-agent v2 is gone.
 
 ## How to read this
 
-- **Tasks are ordered by dependency, not importance.** The order *is* the risk control.
+- **Tasks are ordered by dependency.** The order is the risk control.
 - Every task has an **acceptance criterion**. If you can't check it, it isn't done.
-- **One working session = one task.** If it doesn't fit 3 hours, split it.
-- Commit at the end of every session, even if the task is only partly done — with the acceptance criterion still unticked.
+- **One task = one or two sessions (3–6 h).** Split anything bigger; a task that never reaches review is not a task.
+- **`uv run eval` is the only entry point.** No notebooks in the core.
 
-## Why this order
+## The scope, fixed
 
-The benchmark and the eval harness come **first**, for three reasons:
+| | |
+|---|---|
+| Document types | **1** — Discharge Summary (ES + EN) |
+| FHIR resources | **4** — Patient · Condition · MedicationRequest · AllergyIntolerance |
+| Corpus | `tietai-synthea` (pinned, seeded) → deterministic templates + seeded variation → clinical noise |
+| Guarantee | Mondrian CP over **4 observable strata** + ACI, with the 7 degradation classes as a diagnostic |
+| Externals | CodiEsp (OOD coding) · local open model vs frontier on the same Pareto curve |
+| Deliverables | Benchmark público (DOI + leaderboard) · `clinical-degradations` (PyPI) · paper (separate from the TFG) |
 
-1. They are **LLM-independent**, so they fit the December slack window.
-2. Everything else is *measured by them* — build extraction first and you can't tell whether a change helped.
-3. The benchmark is the moat. If it's thin, no amount of extraction polish earns the grade.
-
-Extraction is second, the statistical layer third, and the Spanish axis last — because it is the most likely thing to be cut, and it must not block the deploy.
-
-## The dependency chain
-
-```
-schema ──► generator ──► flattening ──► renderer ──► degradation ──► splits ──► eval harness
-                                                                                  │
-                                                          extraction ──► validation ──► self-correction
-                                                                                  │
-                                                    conformal ──► review policy ──► queue ──► serve ──► CI gate
-                                                                                  │
-                                                       safety evals · coding retrieval · Spanish · docs
-```
-
-## The four data splits — decide now or you will leak
+## The four splits
 
 | Split | Size | Purpose | Committed? | Gated? |
 |---|---|---|---|---|
-| **dev** | 200 docs | prompt iteration, error analysis, **and every gate** | no | **yes** |
-| **calibration** | 250 docs | **conformal quantiles only** | no | no |
-| **golden (test)** | 60 docs | **reported exactly once, at the end** | yes | **never** |
-| **pool** | remainder | regeneration source | no | no |
+| **dev** | 200 | iteration, error analysis, **every gate** | no | **yes** |
+| **calibration** | 300 | conformal quantiles per stratum | no | no |
+| **golden** | 60 | reported **once**, at the end | yes | **never** |
+| **pool** | rest | regeneration source | no | no |
 
-Non-negotiables:
+Non-negotiables: calibration ≠ dev · no patient in two splits · degradation seeded and identical across splits · gates on dev, golden never gated.
 
-- **The calibration split is not the dev split.** Reusing dev for both invalidates the coverage guarantee — the single easiest way to destroy Pillar 2.
-- **No patient appears in two splits** (assert by patient ID in a test).
-- **Degradation is deterministic and identical across all splits**, or the numbers aren't comparable.
-- **Gates run on dev; golden is never gated.** A gate that runs on golden every commit turns golden into a dev set. Report golden once, at the end, and lock it.
+## Critical traps
 
-## Critical traps (each of these silently ruins the project)
-
-- **Split leakage** — tuning prompts on calibration, then claiming coverage.
-- **Non-deterministic degradation** — the eval stops being reproducible after the first `pip upgrade`.
-- **Circular ground truth** — deriving labels from the model's own output format instead of the generator's source.
+- **Split leakage** — tuning on calibration, then claiming coverage.
+- **Templates that are too uniform** — one fixed template turns the task into memorisation. Variation must be *seeded*, not absent.
+- **Mondrian without an observable stratum** — degradation class is unknown at inference; stratifying by it guarantees nothing in production.
+- **Too many strata** — 4 resources × 7 classes = 28 groups makes quantiles unstable and sets vacuous.
 - **Micro-F1 only** — hides 0.4 on allergies behind 0.94 overall.
-- **A threshold picked by eye** with no empirical coverage check.
-- **An eval gate that can never fail.** A gate that has never gone red is theatre, not a gate.
-- **Presenting synthetic-perfect labels as a result.**
+- **A gate that can never fail.** A gate that has never gone red is theatre.
+- **Claiming "on-premise" from a Colab run.** Say "self-hostable open model on commodity hardware".
 
-## Phase 0 — lock these before writing code (this week, ~2 h)
+## Calendar
 
-- [ ] Lock the two document types and their section lists (discharge summary, referral note; **ES + EN**).
-- [ ] Lock the FHIR subset: 7 resources for discharge, 3–4 for referral.
-- [ ] Define the **field-level extraction schema** per resource, and mark which fields are **critical** (harm-weighted: meds, allergies, doses first).
-- [ ] Write the **metric definitions down** (field P/R/F1, critical-field miss, coverage, review volume, groundedness, coding accuracy) — before any implementation, so the numbers survive a rewrite.
-- [ ] Pin `tietai-synthea` to an exact version; read `CHANGELOG.md`'s limitations; confirm the licence.
-- [ ] Define the four splits, their sizes, and the degradation config.
-
-**Acceptance:** `docs/08-evaluation-design.md` that a stranger could implement from without asking a question.
-
-## Phase 1 — Dec 2026 (~25 h): the benchmark (LLM-independent)
-
-| # | Task | Acceptance criterion |
+| Window | Hours | Work |
 |---|---|---|
-| 1.1 | Repo scaffold: uv, ruff, pytest, pre-commit, CI skeleton | `uv run pytest` and `ruff check .` pass on the empty repo |
-| 1.2 | FHIR-subset Pydantic schema + field-level extraction schema | a hand-written example validates; unit tests cover required vs optional |
-| 1.3 | `scripts/generate_data.py` — pinned PySynthea, seeded, N patients → FHIR | **same seed → byte-identical output**; checksum recorded |
-| 1.4 | Flattening: FHIR → one row per field (ground truth) | round-trip fixture asserts known values; output has no cross-resource references |
-| 1.5 | Renderer: templates → discharge + referral notes (ES + EN) | for every note, an assert proves each critical field appears verbatim in the text |
-| 1.6 | **Degradation engine**: 7 classes, config-driven, deterministic | one unit test per class; a manifest records which transforms ran on which doc |
-| 1.7 | Splits built, each with degraded variants + manifest | no patient in two splits; identical degradation across splits |
-| 1.8 | **Realism-gap study** vs a public non-PHI corpus | a comparison table + a written conclusion |
-| 1.9 | Eval harness skeleton: (predictions, ground truth) → markdown report | runs against a stub predictor; fails loudly on malformed input |
+| **Dec 2026** | 15 | F1 start: scaffold, schema, generator |
+| **Jan 2027 (exams)** | **0** | Nothing external |
+| **Feb 2027** | 25 | F1 finish; Gate 1 |
+| **Mar 2027** | 20 | F2 start |
+| **Apr 2027** | 25 | F2 finish; Gate 2 |
+| **May 2027** | 25 | F3 start |
+| **Jun 2027** | 30 | F3 finish; Gate 3 |
+| **Jul 2027** | 30 | F4 start (Phase 2) |
+| **Aug 2027** | 30 | F4 finish; Gate 4 |
+| **Sep 2027** | 35 | F5 paper |
 
-**Gate 1 — the benchmark works.** The harness must show a **measurable F1 drop** between clean and degraded docs. If it doesn't, the degradations are too weak: fix the engine before building anything else. Do not proceed on a benchmark that doesn't bite.
+**Phase 1 (Sep 2026–Jun 2027) carries F1–F3: 140 h.** Phase 2 (Jul–Sep 2027) carries F4 and F5: 95 h. Total **235 h** — see §Budget. Monthly loads: 3–4 h/week in Dec, **5–6 h/week Feb–Jun**, 8–10 h/week Jul–Sep. Feb–Jun averages ~5.5 h/week and June runs hot at ~7 h/week. If that is not realistic, move **3.12 and 3.13 into July**: Gate 3 slips one month and nothing else moves.
 
-## Phase 2 — Feb 2027 (~35 h): extraction and the statistical layer
+---
 
-| # | Task | Acceptance criterion |
+## F1 · Corpus y benchmark — Dec 2026 + Feb 2027 (40 h)
+
+| # | Task | h | Acceptance criterion |
+|---|---|---|---|
+| 1.1 | Repo scaffold: uv, ruff, pytest, pre-commit, CI, **`uv run eval` entry point** | 3 | `uv run pytest` and `ruff check .` pass; `uv run eval --help` works |
+| 1.2 | Schema: 4 FHIR resources + field-level extraction schema + **criticality weights** | 3 | a hand-written example validates; required vs optional covered by tests |
+| 1.3 | `generate_data.py` — pinned PySynthea, seeded → FHIR | 3 | **same seed → byte-identical output**; checksum recorded |
+| 1.4 | Flattening: FHIR → one row per field | 3 | round-trip fixture asserts known values; no cross-resource references |
+| 1.5 | Renderer: deterministic templates, ES (HTA, DM2, c/8h) + EN | 3 | for every note, an assert proves each critical field appears in the expected form |
+| 1.6 | Renderer: **seeded variation** + abbreviation sampling | 4 | two seeds produce different notes with identical ground truth |
+| 1.7 | Degradation engine: text classes (lexical, negation, redundancy/conflict) | 4 | one unit test per class; manifest records every transform |
+| 1.8 | Degradation engine: layout, capture, encoding, **structural loss** | 4 | OCR, table and section-drop tests run offline; manifest records the render parameters |
+| 1.9 | Splits + manifests | 3 | no patient in two splits; identical degradation across splits |
+| 1.10 | Eval harness: predictions + ground truth → markdown + JSON | 4 | runs offline from cache; fails loudly on malformed input |
+| 1.11 | **Baseline B0**: deterministic regex/template extractor | 3 | `uv run eval --baseline b0` produces the full metric table |
+| 1.12 | **Realism-gap study**: synthetic sample vs CodiEsp text, documented | 3 | a table of the gap and a written decision on what it means |
+
+**Gate 1 — the benchmark bites.** B0 must show a **ΔF1 ≥ 10 pp** clean → degraded, paired bootstrap 95% CI lower bound > 0. If not, fix the degradation engine. **Do not build extraction on a benchmark that doesn't hurt.**
+
+---
+
+## F2 · Extracción y validación — Mar–Apr 2027 (45 h)
+
+| # | Task | h | Acceptance criterion |
+|---|---|---|---|
+| 2.1 | **Document segmentation** (sections, ES/EN) | 4 | section spans round-trip on a fixture; malformed input fails loudly |
+| 2.2 | Extraction v0: LiteLLM + Gemini, JSON-schema output | 5 | ≥90% of dev docs schema-valid |
+| 2.3 | **Evidence spans** mandatory on every field | 4 | a test asserts the cited span contains the value after normalisation |
+| 2.4 | Validation: Pydantic + `fhir.resources` | 3 | invalid output rejected with a named field and reason |
+| 2.5 | Self-correction loop (capped) | 4 | **measured**: gain and cost reported; a doc failing after N retries is marked failed, not dropped |
+| 2.6 | Coding v0: CIE-10-ES **retrieval** | 4 | top-k returns codes that exist in the official table |
+| 2.7 | Coding **reranker** + retrieval-vs-rerank eval | 5 | the reranker improves top-1 on the coding fixture, measured separately |
+| 2.8 | **Cost + latency logging** | 4 | every call records tokens, €, ms |
+| 2.9 | **Replay cache** keyed by (model, prompt hash, inputs) | 4 | a second run reads the cache and is bit-for-bit identical |
+| 2.10 | **Sampling study N=3** (uncached, one-off) | 4 | provider-noise estimate reported next to the replayed numbers |
+| 2.11 | `clinical-degradations` extracted as a package | 4 | importable from outside the repo; tests pass standalone |
+
+**Gate 2 — first real numbers.** Full run on dev from replay; metric table populated with CIs; schema-valid ≥90%. Golden stays sealed.
+
+---
+
+## F3 · El contrato — May–Jun 2027 (55 h)
+
+| # | Task | h | Acceptance criterion |
+|---|---|---|---|
+| 3.1 | **Mondrian CP** over 4 observable strata (2 quality buckets × critical/non-critical), fields pooled | 5 | coverage per stratum within the bootstrap CI on dev |
+| 3.2 | **Diagnostic**: coverage by degradation class | 4 | a table showing *where* marginal coverage breaks |
+| 3.3 | **Review queue** (accept/edit/reject) | 5 | a stranger's document goes through the queue end to end |
+| 3.4 | Review policy: minimum review volume at the error budget | 4 | reproduced from config, not memory |
+| 3.5 | **ACI** fed by review-queue labels | 4 | long-run coverage tracked; no drift below target |
+| 3.6 | **Baselines B1–B3** on dev | 5 | three rows, same documents, paired bootstrap |
+| 3.7 | **Pareto curve**: review volume vs critical-field miss | 5 | the README figure, reproducible from the harness |
+| 3.8 | Ablation: heuristic vs calibrated vs Mondrian | 4 | three-row table with coverage checks |
+| 3.9 | Grounding: span-contains-value + unsupported-claim rate | 4 | reported beside accuracy, not instead of it |
+| 3.10 | **FastAPI service** | 3 | one endpoint, validated request/response, tested |
+| 3.11 | **Docker deploy** | 4 | `docker compose up` serves the review queue |
+| 3.12 | **Eval gate in CI** | 4 | **prove it fails**: a deliberately regressed model turns it red |
+| 3.13 | **Benchmark v0.1** package + evaluator | 4 | someone else can run the baseline table |
+
+**Gate 3 — coverage holds per stratum, and the gate goes red.** Pass iff, on dev, per-stratum coverage is **≥ 1−α − 0.05 in all four strata** and the CI gate is red on a deliberate regression. If any stratum is below, the gate fails; report the negative result. Benchmark v0.1 ships **after** this gate.
+
+---
+
+## F4 · Realidad y soberanía — Jul–Aug 2027, Phase 2 (60 h)
+
+| # | Task | h | Acceptance criterion |
+|---|---|---|---|
+| 4.1 | **CodiEsp**: download + checksum + licence note | 4 | reproducible fetch; nothing redistributed |
+| 4.2 | **CodiEsp OOD**: diagnosis-only coding, hierarchy-aware metrics | 6 | top-1/top-5 reported; synthetic→real delta stated |
+| 4.3 | **Local model setup**: 7–13B quantized on Colab Pro | 6 | model loads and runs one document; VRAM/quant/tokens-s recorded |
+| 4.4a | **Local run**: same documents and prompts as the frontier run | 4 | every document produced; failures recorded, not dropped |
+| 4.4b | **Local vs frontier**: comparison and report | 4 | same docs and prompts; GPU, VRAM, quant, tokens/s, €/doc, p95 |
+| 4.5 | Model card + light risk register (EU AI Act framing) | 4 | intended use, limits, mitigations |
+| 4.6 | **Blind expert review**: recruit coder + protocol | 4 | protocol and rubric written before any field is shown |
+| 4.7 | **Blind expert review**: 30–50 fields, validate harm weights | 6 | harm weights validated or corrected; disagreements recorded |
+| 4.8 | **Final golden run** (unsealed, once) | 5 | the one reported number; no tuning afterwards |
+| 4.9 | **Benchmark v1.0 package**: dataset card, DOI, licence | 6 | versioned, citable; the package builds from the repo |
+| **Gate 4** | **Clean-room check** | — | fresh container, documented command, baseline table reproduced; local-vs-frontier gap reported |
+| 4.10 | **Public release**: leaderboard + `submissions/` + evaluator docs | 6 | leaderboard live, `submissions/` workflow verified, evaluator docs published (after Gate 4) |
+| 4.11 | `clinical-degradations` on PyPI + docs | 5 | installable, documented; publish **after** Gate 4 |
+
+**Gate 4 — the comparison holds and a stranger can run it.** Clean-room check: fresh container, documented command, baseline table reproduced. If the local model loses catastrophically, that *is* the result: report the gap. **Public release happens after this gate, not before.**
+
+---
+
+## F5 · Paper — Sep 2027, Phase 2 (35 h)
+
+Two publishable findings, pick one as the spine:
+
+1. **Coverage breaks under degradation, and how to fix it** — Mondrian over observable strata + the diagnostic by class. Workshop: BioNLP, ClinicalNLP, ML4H.
+2. **The cost of trust** — local open model vs frontier on the same error-budget/review-volume frontier. Procurement-relevant, less crowded.
+
+| # | Task | h | Acceptance criterion |
+|---|---|---|---|
+| 5.1 | Choose the spine and outline | 4 | decision recorded in `09-narrative.md` |
+| 5.2a | Draft methods | 4 | every method statement traceable to `08-evaluation-design.md` |
+| 5.2b | Draft results | 6 | every number traceable to the harness and the dataset card |
+| 5.3 | Internal review + figures | 6 | a second reader reviews; figures regenerated from the harness |
+| 5.4 | Workshop submission | 5 | submitted before the deadline |
+| 5.5 | Revisions / camera-ready | 6 | reviewer points answered |
+| 5.6 | Artifact appendix + reproducibility check | 4 | a stranger reproduces one table from the appendix |
+
+**This paper is on the flagship, not the TFG.** The TFG is PDASC (ANN); its paper, if it happens, is a separate decision with its own tutor and venue.
+
+---
+
+## Budget
+
+| Phase | Hours | Window |
 |---|---|---|
-| 2.1 | Extraction v0: LiteLLM + Gemini, JSON-schema output | ≥90% of dev docs produce schema-valid JSON |
-| 2.2 | **Evidence spans** required on every field | a test asserts the cited span contains the value |
-| 2.3 | Validation: Pydantic + `fhir.resources` + HAPI validator (CI) | invalid output rejected with actionable errors |
-| 2.4 | Self-correction loop (errors → retry, capped N) | **measured**: gain and cost reported; a doc failing after N retries is *marked failed*, not dropped |
-| 2.5 | Coding v0: ICD-10 / CIE-10-ES via terminology lookup + LLM candidates | top-k returns codes that exist in the official table |
-| 2.6 | **Conformal v1**: per-field nonconformity + quantile on the calibration split | **pooled** coverage on **dev** within ±5 pp of target, with a bootstrap CI |
-| 2.7 | Cost + latency logging on every call | each run records tokens, €, latency |
+| F1 | 40 | Dec 2026 + Feb 2027 |
+| F2 | 45 | Mar–Apr 2027 |
+| F3 | 55 | May–Jun 2027 |
+| F4 | 60 | Jul–Aug 2027 (Phase 2) |
+| F5 (paper) | 35 | Sep 2027 (Phase 2) |
+| **Total** | **235** | |
 
-**Gate 2 — first real numbers.** A full run on **dev** with the metric table populated. **Golden stays sealed.**
+**Why 235 and not 175.** v2 was ~220 h (D10, D16). Removing multi-agent orchestration (−45), injection/PHI (−10) and the second document type (−8) saves 63 h, leaving 157. Adding Mondrian (+8), CodiEsp (+15), local-vs-frontier (+18), benchmark publication (+12) and the paper (+25) adds 78, giving **235 h**. The earlier "175" counted the cuts but not the additions.
 
-## Phase 3 — Mar 2027 (~35 h): the contract (this is the differentiator)
+**Phase split.** Phase 1 (Sep 2026–Jun 2027) has a 150–180 h budget; F1–F3 take ~140 h, leaving room for interview prep and the deploy-depth Kubernetes block. F4–F5 (95 h) land in Phase 2, where capacity rises to 8–10 h/week.
 
-| # | Task | Acceptance criterion |
-|---|---|---|
-| 3.1 | **Review policy**: the threshold meeting the error budget at minimum review volume | policy reproduced from a config, not from memory |
-| 3.2 | **Pareto curve**: review volume vs critical-field miss | the figure for the README |
-| 3.3 | Ablation: heuristic threshold vs calibrated probability vs conformal | a three-row table with the coverage check for each |
-| 3.4 | Grounding metric: span-contains-value + unsupported-claim rate | reported alongside accuracy, not instead of it |
-| 3.5 | Review queue: accept / edit / reject, wired to the policy | a flagged doc can be resolved end-to-end |
-| 3.6 | Field-level F1 + **critical-field-weighted miss** harness | per-field table, never only micro-averaged |
-| 3.7 | **Failure taxonomy**: per-degradation-class delta table | every cell explained in one sentence — no unexplained numbers |
-
-## Phase 4 — Apr 2027 (~30 h): ship and gate
-
-| # | Task | Acceptance criterion |
-|---|---|---|
-| 4.1 | FastAPI: upload → FHIR + coding + evidence spans | documented example request/response |
-| 4.2 | Docker image + deploy (HF Space or Render/Fly) | a stranger's document goes through it |
-| 4.3 | **Eval gate in CI**: fail the build on regression | **prove it fails**: a deliberately degraded model turns it red |
-| 4.4 | Injection eval on the document path | attack success rate before/after the defence |
-| 4.5 | PHI re-identification red-team + defence | before/after leak rate, test in CI |
-| 4.6 | Golden set locked at 60 docs, **still unread** | frozen; never opened before the final report |
-
-**Gate 3 — the gate works.** If the eval gate has never gone red on a deliberate regression, it isn't a gate.
-
-## Phase 5 — May 2027 (~25 h): coding and the Spanish axis
-
-| # | Task | Acceptance criterion |
-|---|---|---|
-| 5.1 | CIE-10-ES retrieval + reranking over the terminology | beats "ask the LLM for a code" on exact match |
-| 5.2 | Hierarchy-aware metrics (exact / parent / sibling, top-k) | retrieval and ranking judged separately |
-| 5.3 | Spanish-native document type | rendered, extracted, evaluated end-to-end |
-| 5.4 | ES vs EN comparison table | a result nobody else has |
-| 5.5 | Model card + risk register (EU AI Act framing) | intended use, limitations, mitigations written |
-| 5.6 | Cost + p95 latency table | € and ms per document |
-
-## The cost of "everything"
-
-v1 + orchestration is **~220 h**, not 165. It does not fit Feb–Jun 2027, so the plan is
-explicit about the shape:
-
-- **v1 ships April 2027** — single agent, eval gate green, deployed.
-- **v2 (orchestration) ships Jun–Jul 2027** — after the thesis defense, ~15–20 h/wk, measured
-  against v1 on the same benchmark.
-- **The trade:** the summer was the fallback slot for the optional tier-1 interview-prep block
-  (see `07-Interviews/Interview Prep Plan`). Building v2 spends it. "Flagship as good as it can
-  be" and "tier-1 block" are alternatives, not both.
-
-The v1 → v2 delta is the story, not a compromise: *"I shipped it, then re-architected it as a
-supervised multi-agent system, and measured whether the architecture actually paid for itself."*
-A negative delta is still a deliverable.
-
-## Phase 6 — Jun–Jul 2027 (~45 h): orchestration v2, measured
-
-This is a re-architecture with a before/after, not a bigger v1.
-
-| # | Task | Acceptance criterion |
-|---|---|---|
-| 6.1 | Typed document state + ledger schema | every step of v1 is representable |
-| 6.2 | v1 pipeline re-expressed as a supervised graph | **parity** with v1 on the benchmark (within CI) |
-| 6.3 | Verifier agent (bounded repair) | unsupported-claim rate compared to v1 |
-| 6.4 | Reconciler agent | conflict detection rate on the *seeded* contradictions |
-| 6.5 | Coder as an MCP tool | accuracy + cost vs v1's retrieval-in-prompt |
-| 6.6 | MCP tool server | the same tools callable from Cursor/Claude |
-| 6.7 | Orchestration metrics table | routing accuracy, hand-offs, €/run, attribution, retries |
-| 6.8 | **Delta report vs v1** | the table that justifies (or refutes) the architecture |
-
-**Gate 6 — the delta justifies itself.** If orchestration loses on accuracy-at-cost, report it.
-The negative result is a legitimate deliverable and makes the better interview story.
-
-## Phase 7 — Jul–Aug 2027 (~25 h): the story
-
-| # | Task | Acceptance criterion |
-|---|---|---|
-| 7.1 | README v2: v1 → v2 delta front and centre | a non-specialist gets it in 60 s |
-| 7.2 | Public benchmark + leaderboard + dataset card + Zenodo DOI | someone else can run it |
-| 7.3 | Demo (video or hosted) | recorded, not promised |
-| 7.4 | Write-up (vault + Medium) | published |
-| 7.5 | 60-second walkthrough | given cold, out loud, without notes |
+**If 235 h does not fit:** cut **benchmark publication** (−12) or **CodiEsp** (−15) before the pillars. Do not cut the corpus, the conformal contract, or the local-vs-frontier comparison.
 
 ## Gates summary
 
-| Gate | When | If it fails |
-|---|---|---|
-| 1 · Benchmark bites | end of Phase 1 | fix the degradation engine; do not build extraction yet |
-| 2 · Coverage holds (pooled, on **dev**) | end of Phase 2 | fall back to a calibrated threshold and **report the negative result** — it is still a finding |
-| 3 · Gate goes red | end of Phase 4 | don't ship the deploy; the gate is the product |
-| 6 · Delta justifies itself | end of Phase 6 | report the negative result; **do not keep an architecture that didn't pay** |
+| Gate | When | Pass condition | If it fails |
+|---|---|---|---|
+| 1 · Benchmark bites | end F1 | B0 ΔF1 ≥ 10 pp, paired bootstrap CI > 0 | fix the degradation engine; do not build extraction |
+| 2 · Numbers on dev | end F2 | full dev table with CIs; schema-valid ≥90% | fix extraction or schema, not the metric |
+| 3 · Coverage + red gate | end F3 | per-stratum coverage ≥ 1−α − 0.05 in all four strata; CI gate proven red | report the negative result; a gate that never fails is theatre |
+| 4 · Comparison + stranger | end F4 | clean-room Docker reproduces the baseline table | report the gap; it is the finding |
 
-## The weekly shape
+## Weekly shape
 
-- **One 3 h block:** one task, acceptance criterion checked, commit.
-- **One 30 min block:** one paper or vault note, logged in `02-Techniques/`.
-- **Friday:** update `04-progress.md` — tick what's public and documented, not what merely runs.
-
-Zero during exam weeks (late Oct–Nov, January). Don't catch up; resume.
-
-## What I am NOT doing (phase guards)
-
-- No real patient data, ever. Synthetic only.
-- No third document type. No fine-tuning. No UI beyond the review queue.
-- No push to a real FHIR server. No "improve segmentation" as its own module — it lives in Phase 1.
-- No new pillar mid-phase. New ideas go to `docs/03-decisions.md` and get decided, not built.
+One 3–6 h block = one task. One 30 min block = one paper or vault note. Friday: update `04-progress.md`. Zero during exam weeks.
 
 ## Related
 
-- `01-project-spec.md` — what and why
-- `03-decisions.md` — D10–D15 (v2, conformal, Spanish axis, scheduling, A2 absorption, PySynthea)
+- `01-project-spec.md` · `03-decisions.md` · `08-evaluation-design.md` · `09-narrative.md`
 - `04-progress.md` — the tickable checklist
-- `08-evaluation-design.md` — Phase 0's deliverable

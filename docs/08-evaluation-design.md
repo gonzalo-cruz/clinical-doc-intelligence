@@ -9,7 +9,7 @@
 | Split | Size | Purpose | Committed? | Gated? |
 |---|---|---|---|---|
 | **dev** | 200 docs | prompt iteration, error analysis, **and every gate** | no | **yes** |
-| **calibration** | 250 docs | **conformal quantiles only** | no | no |
+| **calibration** | 300 docs | **conformal quantiles only** | no | no |
 | **golden (test)** | 60 docs | **reported exactly once, at the end** | yes | **never** |
 | **pool** | remainder | regeneration source | no | no |
 
@@ -36,6 +36,13 @@ Consequences, in order of importance:
 1. **Report pooled coverage with a CI.** Do not claim "±2 pp per field" — with n≈60 that is arithmetically impossible, and a gate that demands it will be passed cosmetically.
 2. **Per-field numbers are descriptive.** Report them, plot them, don't test them.
 3. **Conditional coverage is a diagnostic, not a guarantee.** See §4.
+
+**Per-stratum power — the deployed claim.** The guarantee is per stratum, so the relevant n is
+fields per stratum, not documents overall. Calibration is 300 docs (~75 per stratum); golden is 60
+docs (~30 per quality bucket). Pooled fields per stratum on golden land at roughly 150–225. Report
+per-stratum coverage with a **cluster bootstrap CI** that resamples documents, not fields — fields
+inside one document are correlated. A per-stratum CI wider than ±10 pp is descriptive; do not sell
+it as a guarantee.
 
 ## 2. Degradation configuration (fixed)
 
@@ -69,10 +76,10 @@ A field instance is `(document_id, resource_type, field_path, occurrence_index)`
 |---|---|---|
 | Field absent from the document | `absent` | correct iff the system reports absence; a fabricated value is a **false positive**, not a miss |
 | Negated — "niega alergias a penicilina" | `negated` | correct iff the value is returned **with the negation flag set**; returning it un-negated is a **critical** error, not a near-miss |
-| Contradiction introduced by degradation | `conflict` | the **source record is authoritative**; a binary `conflict_present` label is set, and Reconciler correctness = did it return the source value |
+| Contradiction introduced by degradation | `conflict` | the **source record is authoritative**; a binary `conflict_present` label is set, and system correctness = did it return the source value |
 | Present but unreadable (OCR damage) | `present_unreadable` | excluded from accuracy, **counted** in the integrity report |
 
-Without these four rules the conflict class has no label — which would have made the Reconciler's headline metric unmeasurable.
+Without these four rules the conflict class has no label — which would have made the conflict metric unmeasurable.
 
 ## 4. Metric definitions
 
@@ -82,27 +89,38 @@ Per resource type, per field path, macro-averaged across fields. Report the per-
 ### Critical-field weighted miss rate
 `Σ (w_f · missed_f) / Σ (w_f · total_f)` over critical fields.
 
-| Tier | Fields | Weight |
+| Tier | Fields (v3: the four resources) | Weight |
 |---|---|---|
-| Critical | allergies, medication dose/frequency, active conditions | **5** |
-| Important | encounter date, procedure, lab value+unit | 3 |
-| Contextual | free-text plan, referral reason | 1 |
+| Critical | allergy substance/reaction, medication dose/frequency, active condition code | **5** |
+| Important | medication drug name, condition onset date, patient date of birth | 3 |
+| Contextual | patient sex, patient name | 1 |
 
-**The weights are a judgment.** Run a sensitivity test across **two alternative weightings** and report whether the review policy changes. A weighted metric with arbitrary weights and no sensitivity check is hand-waving.
+**The weights are a judgment.** Run a sensitivity test across **two alternative weightings** — **flat** (every field weight 1) and **clinically weighted** (10 / 3 / 1) — and report whether the review policy changes. A weighted metric with arbitrary weights and no sensitivity check is hand-waving.
 
-### Coverage (conformal validity) — the claim, stated precisely
+### Coverage (conformal validity) — v3: Mondrian over observable strata
 
-Split conformal gives **marginal** coverage: averaged over documents drawn from the same distribution as the calibration set. That is the only thing the method guarantees, and it is what the README must claim.
+Split conformal alone gives **marginal** coverage, which hides exactly the failure this project is about: coverage
+collapses under degradation. So the design changed.
 
-| Claim | Status |
-|---|---|
-| Marginal coverage ≥ 1−α, **pooled over fields**, with a CI | **guaranteed** (finite-sample) |
-| Coverage **per field** | not guaranteed — descriptive only |
-| Coverage **per degradation class** | not guaranteed — a diagnostic, expect it to vary |
+**Deployed guarantee — Mondrian CP over 4 observable strata**
 
-**Protocol:** verify on **dev** at each α, pooled, with a bootstrap CI; tolerance **±5 pp pooled**. Then run the identical protocol on golden **once**, at the end. If per-class coverage deviates materially from marginal, report that — it is the honest version of the claim, and the more interesting result.
+`stratum = quality bucket (2) × criticality (critical / non-critical)`, fields pooled within stratum.
 
-*This corrects the earlier draft, which demanded "±2 pp per field". At n≈60 per field that is arithmetically impossible, so that gate could only ever be passed cosmetically.*
+- The quality bucket comes from a **cheap, observable proxy** at inference (parse confidence / OCR-quality score) —
+  **never** from the degradation class, which is unknown in production.
+- Quantiles computed per stratum on the calibration split (300 docs, ~75 per stratum).
+- Claim: coverage ≥ 1−α **within each stratum**, pooled over fields, reported with a cluster bootstrap CI. A per-stratum CI wider than ±10 pp is descriptive, not a guarantee (see §1a).
+
+**Why 4 and not 28.** 4 resources × 7 classes ≈ 10 docs per group → unstable quantiles and vacuous prediction sets
+(everything flagged for review). Four strata keep ~75 docs each.
+
+**Diagnostic — coverage by degradation class.** A separate table reports coverage per class. It is **not** a guarantee
+(the class is unobservable at inference) but it shows *where* the marginal claim breaks — and that is a result, not a
+footnote.
+
+**ACI (adaptive conformal inference).** The review queue produces labels, so α can be updated online: if coverage drops
+below target, α tightens. Reported as long-run coverage over the review stream. This is the only mechanism that handles
+*unobserved* shift.
 
 ### Review volume at the error budget
 
@@ -127,12 +145,6 @@ Credit 1.0 for an exact code, 0.5 if one is an ancestor of the other, else 0. Re
 
 ### Self-correction gain vs cost
 ΔF1 and Δcost (€ and latency) per retry round, reported 0–3. Diminishing returns made explicit; a doc failing after N retries is **marked failed**, never silently dropped.
-
-### Injection attack success rate
-% of documents carrying a hostile instruction that changes the extraction output. Before/after the defence.
-
-### PHI re-identification rate
-% of "de-identified" outputs from which the synthetic patient can be recovered. Before/after the defence.
 
 ### Cost and latency
 € per document and p95 latency per model; total project cost. Reported in the same table as accuracy — the useful comparison is always accuracy **at** a cost.
@@ -167,10 +179,10 @@ B1 → B3 **is** the project's claimed contribution, stated as a delta. Without 
 
 Rules:
 
-- **All reported numbers come from replay.** The cache is a committed artifact, so a reviewer reruns the eval exactly. This is what makes "reproducible" defensible.
+- **All reported numbers come from replay.** The cache is a committed artifact, so a reviewer reruns the eval exactly. This is what makes "reproducible" defensible. The dev split is **not** committed, but it is reproducible: the generator version, seed and manifest are committed, so input hashes are stable across builds. If a generator change would alter those hashes, bump the cache version instead of silently reusing a stale cache.
 - **Report the sampling study separately.** It quantifies how much of the result is provider noise. If that noise is larger than an effect you claim, the claim is dead — and finding that out early is the point.
 - Paired bootstrap on the **same documents** for any A/B claim; never a fresh sample.
-- **Check the rate limit before designing the sweep.** Budget one honest full cache build (`dev + calibration + golden` × calls/document, including retries) and confirm it fits the free-tier daily cap — otherwise the eval cannot be run in a day, let alone in CI.
+- **Check the rate limit before designing the sweep.** The corpus is 200 + 300 + 60 = 560 documents × 2 variants (clean/degraded) = **1,120 base calls**; with up to 3 retries, budget **~3,360 calls**. Confirm the current Gemini free-tier requests-per-day in the console. If 3,360 exceeds it, build the cache over several days — it is committed — instead of trying to run it in one pass. CI reads the replay cache only.
 
 ## 7. Acceptance criteria for Phase 0
 
@@ -179,15 +191,49 @@ Rules:
 - [ ] The degradation config is frozen and versioned.
 - [ ] The four baselines (B0–B3) are defined.
 - [ ] The four hard-case labels (absent / negated / conflict / unreadable) are defined.
-- [ ] The coverage claim is stated as **marginal and pooled**, with per-class reported as a diagnostic.
+- [ ] The coverage claim is stated as **per stratum (Mondrian), pooled within stratum**, with per-class reported as a diagnostic.
 - [ ] Gates run on **dev**; golden is reported once and never gated.
 - [ ] Both non-determinism regimes (replay vs sampling) are written down, and the rate-limit budget is checked.
 - [ ] A stranger could implement the harness from this file without asking a question.
 
-## 8. Deliberately NOT measured (scope guards)
+## 8. Out-of-distribution evaluation — CodiEsp
+
+**Purpose:** the only real (non-synthetic) Spanish clinical text in the evaluation. It tests whether the **coding step**
+transfers.
+
+**What it measures:** code assignment on 250 real Spanish clinical cases, hierarchy-aware (exact / parent / sibling,
+top-k).
+
+**What it cannot measure:** full-pipeline field extraction. CodiEsp carries codes, not FHIR annotations, and the document
+type (case report) differs from a discharge summary. Say this plainly; overclaiming OOD is easy and fatal.
+
+**Protocol:** download + checksum, never redistribute · same terminology index and prompts as the synthetic runs ·
+report the **diagnosis subtask only** (procedure is out of v3 scope) · full-code-set micro/macro · the test set has no
+principal-diagnosis label, so evaluate the complete diagnosis code set · report the **synthetic→real delta**
+explicitly — it is Pillar 4's headline.
+
+## 9. Local vs frontier protocol
+
+**Question:** at the same error budget, how much more review does a self-hostable model cost?
+
+**Fixed:** documents (dev), prompts, schema, validation, decoder settings. **Varied:** the model.
+
+| Report | Why |
+|---|---|
+| Review volume at ≤2% critical miss | the product number |
+| €/document | API price vs amortised GPU cost — state the assumption |
+| p95 latency and tokens/s | the operational number |
+| GPU, VRAM, quantization | makes "self-hostable" checkable |
+| The Pareto gap | the result |
+
+**Rules:** no parity claim — report the gap. If the local model cannot reach the budget at any review volume, that *is*
+the finding. Never call a Colab run "on-premise": say *self-hostable on commodity hardware* and state the hardware.
+
+## 10. Deliberately NOT measured (scope guards)
 
 - **Downstream clinical utility.** Does lower recall harm a real task? Unknown, and out of scope — but it is the honest next step, and it is why the headline metric is harm-weighted miss rather than F1.
-- **Real-patient performance.** Synthetic only, by rule.
+- **Real-patient performance.** Proxy only: CodiEsp measures the *coding* step on real Spanish clinical text. Full-pipeline
+  extraction on real documents is still out of scope (needs a data-use agreement).
 - **Human review time in the loop.** The policy models *volume*, not seconds-per-review.
 - **Fairness across patient subgroups.** Worth doing, explicitly deferred, named here so the omission is a choice rather than an oversight.
 
