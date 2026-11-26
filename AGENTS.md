@@ -10,7 +10,9 @@ FHIR resources + ICD-10 / CIE-10-ES coding, with a self-correction loop, a
 human-in-the-loop review queue, and an evaluation harness in CI.
 
 Read `docs/01-project-spec.md` for the architecture and `docs/00-master-plan.md`
-for the schedule. Current status: **planning — no code yet.**
+for the schedule. Current status: **schema and seeded corpus generator landed** —
+the four FHIR resources, the field catalogue and `scripts/generate_data.py` (pinned
+`tietai-synthea==1.5.0`, Spain locale) exist; flattening comes next.
 
 Plan and track work on the Kanvas board; follow `.agents/skills/kanvas/SKILL.md`.
 
@@ -37,7 +39,7 @@ uv sync                      # install deps
 uv run pytest                # tests
 uv run ruff check .          # lint
 uv run ruff format --check . # format check
-python scripts/generate_data.py   # build the synthetic dataset
+python scripts/generate_data.py --seed 20260101   # build the synthetic corpus
 uv run eval                      # run the evaluation (dev; golden only at the end)
 uv run uvicorn cdi.serve.app:app --reload
 ```

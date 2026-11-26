@@ -43,8 +43,21 @@ Writing docs live with the writing identity, in the personal vault:
 
 ## Status
 
-**Planning.** No code yet. First execution step: scaffold the project with
-`~/.agents/scripts/bootstrap-project.sh`, then generate synthetic data.
+**Scaffolded, schema and corpus generator landed.** `uv sync`, `uv run pytest`,
+`uv run ruff check .` and `uv run eval --help` work; `cdi.extract` validates the four
+FHIR resources, the field-level extraction schema and the criticality weights, and
+`scripts/generate_data.py` builds the seeded FHIR corpus. Next is flattening FHIR to
+one row per field.
+
+## Generating the corpus
+
+```bash
+uv run python scripts/generate_data.py --seed 20260101 --population 620 --verify-determinism
+```
+
+Pinned to `tietai-synthea==1.5.0`, Spain locale, plain R4. Same seed and reference date
+produce byte-identical bundles; the corpus SHA-256 lands in `data/corpus-checksum.json`
+and the per-file hashes in `data/synthetic/manifest.json`.
 
 ## Ground rules
 

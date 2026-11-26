@@ -196,6 +196,19 @@ maturity, and it *does* implement CSV export) driven via the JAR; the PyPI packa
 named `pysynthea` (a prebuilt **OMOP** example database — not a generator, wrong tool);
 `syntha-ehr` (Turkish cohort, different thing).
 
+**Pinned 2026-11-25: `tietai-synthea==1.5.0`, locale `es`, export profile `none`.**
+1.4.1 cannot produce the corpus: 1.5.0 fixed the engine defects that left every patient without
+type 2 diabetes, chronic kidney disease or heart disease and gave 92% of them valve stenosis, so
+a 1.4.1 seed cannot produce a usable cohort (and 1.5.0 documents that generated data is outside
+its version contract). 1.5.0 also ships the **Spain locale pack**: Spanish names and addresses,
+DNI/NIE/NUSS numbers with deliberately invalid check digits, `ES` country, EUR. `--profile none`
+keeps **one plain R4 bundle per patient**; the `ehds` default splits a patient across five
+document-type bundles, which breaks one-record-per-patient for flattening. `generate_data.py`
+enforces the pin, requires both a seed and a reference date (PySynthea defaults the latter to
+"today", which would move every date), and records the corpus SHA-256 in
+`data/corpus-checksum.json`. Known limitations carried forward and relevant to the realism study
+(FC-12): heart failure ~0.3%, stroke below survey prevalence, obesity about half the US rate.
+
 **Consequences and guards:**
 - **CSV export is not implemented on 1.4.1 and is refused with an error** (it was advertised in
   1.1.0 — walked back). Labels therefore come from FHIR/JSON, and **we own the flattening layer**
@@ -342,3 +355,115 @@ Phase 2, where capacity is 8–10 h/week.
 
 **If it does not fit:** cut benchmark publication (−12) or CodiEsp (−15) before the pillars. Do not
 cut the corpus, the conformal contract, or the local-vs-frontier comparison.
+
+## D23 — Extraction schema: closed field catalogue, presence + evidence, R4B models
+
+**Decided 2026-11-25.** `cdi.extract` owns three things: the `ClinicalRecord` (the four FHIR
+resources), the `DocumentExtraction` (flattened field instances) and the criticality catalogue.
+
+**Field identity** is `(resource_type, field_path, occurrence_index)`. `field_path` uses the FHIR
+element name (`Condition.code`, `MedicationRequest.dosageInstruction.timing`), so flattening and
+scoring share one vocabulary. The catalogue is **closed**: an uncatalogued field is a validation
+error, not a silent weight of 1. That forces every scored field to have a deliberate harm tier.
+`occurrence_index` is the index of the **owning resource instance** in the document, not the
+index among rows of that path: a condition with no onset keeps that condition's index, so a
+missing sibling field cannot shift later indices onto the wrong patient finding. Nested repeats
+(`doseAndRate`, `reaction`) score their first entry in v1.
+
+**Presence model.** `present` / `absent` / `negated`, with the value held separately. `present`
+and `negated` require both a value and an evidence span; `absent` must carry no value, but may
+cite the sentence that states the absence ("no known allergies"). Conflict is a separate boolean.
+This mirrors §3 of `08-evaluation-design.md`, where presence and correctness are two events.
+
+**Values are canonical strings**, but the per-path selector and canonicaliser (code vs display
+text, `5 mg` vs `5mg`) land with flattening in FC-04, one test per catalogue path. Until then the
+committed fixture is hand-normalised, and FC-04 owns making selector and canonicaliser agree.
+
+**Weights.** Clinical 5 / 3 / 1 is the headline; flat 1 / 1 / 1 and 10 / 3 / 1 are computed from
+the same tiers for the sensitivity test. The three tiers collapse to two for Mondrian strata.
+`Condition.clinicalStatus` is catalogued at important (3) because the spec weights the *active*
+condition code: without the status, a resolved condition's code would collect critical weight.
+
+**Status is a transport hint, not the contract.** Pydantic enforcement stays authoritative: the
+JSON Schema generated for LLM structured output cannot express catalogue membership or the
+presence/evidence rules, so FE-02 re-validates every model output with `DocumentExtraction`.
+
+**FHIR models.** `fhir.resources` 8.x ships R5 at the top level, R4B and STU3 as subpackages, and
+runs on Pydantic v2. `7.x` gives R4 but is Pydantic v1, which cannot nest cleanly inside the
+package's v2 models. We import `fhir.resources.R4B.*`: for these four resources R4B keeps the R4
+shape (`medicationCodeableConcept`, not R5's `medication`). This is an R4-*shaped* contract, not
+proof of R4 conformance: FC-03 smoke-tests real Synthea R4 output against it, and the HAPI R4
+differential stays at FE-04. If HAPI rejects anything R4B accepted, pin `fhir.resources<8` and
+wrap the v1 models in an adapter rather than loosening the schema.
+
+**Project-level requirement.** A `Patient` must carry a name or an identifier. FHIR itself allows
+an empty Patient; a record without either cannot be scored or reviewed, so the record schema
+rejects it.
+
+## D24 — Flattening: ground-truth rows, canonical values, no references followed
+
+**Decided 2026-11-25.** `cdi.ingest.flatten` turns a `ClinicalRecord` into a `GroundTruthDocument`
+of `GroundTruthField` rows. It emits **one row per catalogue path per resource instance**, including
+`absent` rows for values the record does not state, and keeps the owning resource's
+`occurrence_index`. The row carries `(resource_type, field_path, occurrence_index, presence, value)`
+and nothing else: no resource id, no reference, no evidence.
+
+**Why a separate type, not `ExtractedField`.** D23 makes evidence mandatory for a present field, and
+that rule is right for extractor output. Ground truth comes from the structured source before a
+document exists; evidence spans are attached when FC-05 renders the note. Keeping the ground-truth
+row free of evidence also means the ES and EN renders of one record share identical labels. FHIR
+ground truth is never `negated`: negation is a property of the text, not of the source record.
+
+**Canonical values**, so the labels and an extractor's output meet under the matching normalisation:
+
+| Path | Canonical form | Example |
+|---|---|---|
+| `Patient.name` | given names then family, whitespace collapsed | `Lucía García Ruiz` |
+| `Patient.birthDate`, `Condition.onsetDateTime` | ISO-8601, date part only; partial dates keep precision | `1962-03-14`, `2015` |
+| `Condition.code` | first coding's code, upper-cased; text fallback | `I10` |
+| `Condition.clinicalStatus`, `Patient.gender` | FHIR code as stated (codes are case-sensitive) | `active`, `female` |
+| `MedicationRequest.medicationCodeableConcept`, `AllergyIntolerance.code`, `AllergyIntolerance.reaction.manifestation` | text, then coding display, then code | `ramipril`, `Tree pollen (substance)` |
+| `MedicationRequest.dosageInstruction.doseAndRate.doseQuantity` | `<value> <unit>`, unit falling back to the UCUM code | `5 mg` |
+| `MedicationRequest.dosageInstruction.timing` | `<frequency>/<period> <periodUnit>` | `1/1 d` |
+
+Nested repeats score their first entry (D23); absent optional elements are `absent` rows, not
+omitted rows, so reporting absence stays scoreable.
+
+**No cross-resource references.** Flattening reads only the four resource objects it is given and
+never follows `subject`, `patient`, `encounter` or `reasonReference`. A dangling reference changes
+no label; the test mutates every reference and asserts the rows are unchanged. That keeps the
+ground truth independent of the generator's resource graph (D15).
+
+
+
+## D25 — Renderer: deterministic ES/EN templates with evidence spans
+
+**Decided 2026-11-26.** `cdi.render` turns one `GroundTruthDocument` into a
+discharge-summary note and records, for every present field, the character span
+where the note states it. FC-05 renders one fixed template family per language;
+FC-06 adds seeded variation and abbreviation sampling on top of it.
+
+**Language-specific forms.** Names, condition codes, medication names, doses and
+allergy values are written verbatim. Dates, sex, clinical status and timing are
+mapped per language: full dates are `14/03/1962` in ES and ISO-8601 in EN, while
+partial dates such as `2015` stay as stated. Canonical timing
+`<frequency>/<period> <unit>` becomes prose (`1/1 d` → "cada 24 h" / "every 24
+hours"; `2/1 d` → "dos veces al día" / "twice daily"). A named timing such as
+`QD` is left as stated. The mapping is exported as `expected_form`, so the
+acceptance check and the tests assert the exact string the renderer claims to
+write instead of a second, drifting definition.
+
+**Spans.** A span is the exact substring of the note for one
+`(resource_type, field_path, occurrence_index)`. `verify_render` checks that
+every present row has one, every absent row has none, and every span still
+matches its offsets. `verify_critical_fields` then proves every present critical
+field's span is the language's expected form and that the text contains it. The
+renderer runs both before returning, so a bad template fails at render time.
+
+**Empty instances are omitted.** A resource with no present values contributes
+no line; its `absent` rows stay absent rather than being written as a negation.
+Negation and contradiction belong to FC-07, not to the clean renderer.
+
+**Why build text and spans in one pass.** A span is recorded while the value is
+appended. Formatting the value afterwards could not prove which occurrence of a
+repeated value (two conditions, two medicines) a span belonged to.

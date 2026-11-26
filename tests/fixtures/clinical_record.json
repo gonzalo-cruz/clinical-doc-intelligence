@@ -1,0 +1,168 @@
+{
+  "patient": {
+    "resourceType": "Patient",
+    "id": "pat-000123",
+    "identifier": [
+      {
+        "system": "urn:oid:1.2.3.4.5",
+        "value": "MRN-000123"
+      }
+    ],
+    "name": [
+      {
+        "use": "official",
+        "family": "García Ruiz",
+        "given": ["Lucía"]
+      }
+    ],
+    "gender": "female",
+    "birthDate": "1962-03-14"
+  },
+  "conditions": [
+    {
+      "resourceType": "Condition",
+      "id": "cond-000123-1",
+      "clinicalStatus": {
+        "coding": [
+          {
+            "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+            "code": "active"
+          }
+        ]
+      },
+      "verificationStatus": {
+        "coding": [
+          {
+            "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+            "code": "confirmed"
+          }
+        ]
+      },
+      "code": {
+        "coding": [
+          {
+            "system": "http://hl7.org/fhir/sid/icd-10",
+            "code": "I10",
+            "display": "Essential (primary) hypertension"
+          }
+        ],
+        "text": "hipertensión arterial esencial"
+      },
+      "subject": {"reference": "Patient/pat-000123"},
+      "onsetDateTime": "2015"
+    },
+    {
+      "resourceType": "Condition",
+      "id": "cond-000123-2",
+      "clinicalStatus": {
+        "coding": [
+          {
+            "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+            "code": "active"
+          }
+        ]
+      },
+      "code": {
+        "coding": [
+          {
+            "system": "http://hl7.org/fhir/sid/icd-10",
+            "code": "E11",
+            "display": "Type 2 diabetes mellitus"
+          }
+        ],
+        "text": "diabetes mellitus tipo 2"
+      },
+      "subject": {"reference": "Patient/pat-000123"}
+    }
+  ],
+  "medication_requests": [
+    {
+      "resourceType": "MedicationRequest",
+      "id": "med-000123-1",
+      "status": "active",
+      "intent": "order",
+      "medicationCodeableConcept": {
+        "coding": [
+          {
+            "system": "http://www.whocc.no/atc",
+            "code": "C09AA05",
+            "display": "Ramipril"
+          }
+        ],
+        "text": "ramipril"
+      },
+      "subject": {"reference": "Patient/pat-000123"},
+      "authoredOn": "2026-11-20",
+      "dosageInstruction": [
+        {
+          "text": "ramipril 5 mg cada 24 h",
+          "timing": {
+            "repeat": {"frequency": 1, "period": 1, "periodUnit": "d"}
+          },
+          "doseAndRate": [
+            {
+              "doseQuantity": {
+                "value": 5,
+                "unit": "mg",
+                "system": "http://unitsofmeasure.org",
+                "code": "mg"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "allergy_intolerances": [
+    {
+      "resourceType": "AllergyIntolerance",
+      "id": "alg-000123-1",
+      "clinicalStatus": {
+        "coding": [
+          {
+            "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+            "code": "active"
+          }
+        ]
+      },
+      "verificationStatus": {
+        "coding": [
+          {
+            "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+            "code": "confirmed"
+          }
+        ]
+      },
+      "type": "allergy",
+      "category": ["medication"],
+      "criticality": "high",
+      "code": {
+        "coding": [
+          {
+            "system": "http://www.whocc.no/atc",
+            "code": "J01CA04",
+            "display": "Amoxicillin"
+          }
+        ],
+        "text": "amoxicilina"
+      },
+      "patient": {"reference": "Patient/pat-000123"},
+      "reaction": [
+        {
+          "manifestation": [
+            {
+              "coding": [
+                {
+                  "system": "http://snomed.info/sct",
+                  "code": "271807003",
+                  "display": "Eruption of skin"
+                }
+              ],
+              "text": "exantema"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

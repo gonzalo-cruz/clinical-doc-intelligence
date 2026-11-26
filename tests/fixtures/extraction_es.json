@@ -1,0 +1,102 @@
+{
+  "document_id": "syn-es-000123",
+  "language": "es",
+  "fields": [
+    {
+      "resource_type": "Patient",
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "value": "Lucía García Ruiz",
+      "evidence": {"text": "Lucía García Ruiz", "start": 10, "end": 27}
+    },
+    {
+      "resource_type": "Patient",
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "value": "1962-03-14",
+      "evidence": {"text": "14/03/1962", "start": 47, "end": 57}
+    },
+    {
+      "resource_type": "Patient",
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "value": "female",
+      "evidence": {"text": "mujer", "start": 29, "end": 34}
+    },
+    {
+      "resource_type": "Condition",
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "value": "I10",
+      "evidence": {
+        "text": "hipertensión arterial esencial (I10)",
+        "start": 76,
+        "end": 112
+      }
+    },
+    {
+      "resource_type": "Condition",
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "value": "2015",
+      "evidence": {"text": "2015", "start": 127, "end": 131}
+    },
+    {
+      "resource_type": "Condition",
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "value": "E11",
+      "evidence": {
+        "text": "diabetes mellitus tipo 2 (E11)",
+        "start": 231,
+        "end": 261
+      }
+    },
+    {
+      "resource_type": "MedicationRequest",
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "value": "ramipril",
+      "evidence": {"text": "ramipril", "start": 182, "end": 190}
+    },
+    {
+      "resource_type": "MedicationRequest",
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 0,
+      "presence": "present",
+      "value": "5 mg",
+      "evidence": {"text": "5 mg", "start": 191, "end": 195}
+    },
+    {
+      "resource_type": "MedicationRequest",
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 0,
+      "presence": "present",
+      "value": "cada 24 h",
+      "evidence": {"text": "cada 24 h", "start": 196, "end": 205}
+    },
+    {
+      "resource_type": "AllergyIntolerance",
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "value": "penicilina",
+      "evidence": {"text": "Niega alergia a penicilina", "start": 133, "end": 159}
+    },
+    {
+      "resource_type": "AllergyIntolerance",
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "value": null,
+      "evidence": null
+    }
+  ]
+}
