@@ -1,8 +1,8 @@
-"""Deterministic ES/EN discharge-summary renderer.
+"""Seeded ES/EN discharge-summary renderer.
 
-Public surface: render a flattened record into note text plus evidence spans,
-the expected form of a field in either language, and the two checks the
-renderer runs on its own output.
+Public surface: render a flattened record into note text plus evidence spans
+(with or without seeded scaffolding variation), the expected form of a field in
+either language, and the two checks the renderer runs on its own output.
 """
 
 from cdi.render.model import (

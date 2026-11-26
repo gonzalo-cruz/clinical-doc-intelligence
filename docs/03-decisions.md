@@ -467,3 +467,70 @@ Negation and contradiction belong to FC-07, not to the clean renderer.
 **Why build text and spans in one pass.** A span is recorded while the value is
 appended. Formatting the value afterwards could not prove which occurrence of a
 repeated value (two conditions, two medicines) a span belonged to.
+
+## D26 — Seeded variation: sampled scaffolding, fixed field values
+
+**Decided 2026-11-26.** `render_document(document, language, seed=None)` keeps one
+structural template and samples its **scaffolding**: the title, the order of the clinical
+sections, and heading wording (canonical form or an abbreviation such as `Dx`, `Tto. al
+alta`, `DOB`, `Rx at discharge`). Sampling reaches only the wording around a field, never
+the field value: codes, doses, dates and names go through `expected_form` unchanged for
+every seed. That is what keeps FC-05's critical-form guarantee true across the whole
+varied corpus, and it leaves *corrupting* values to the seeded degradation engine (FC-07),
+where every change is manifested. Concretely, `HTA`, `DM2` or `c/8h` written *instead of*
+a condition or timing value is lexical degradation, not rendering: the text that supports
+the label changes, so it has to ship with a transform record.
+
+**Seeding.** The generator is `SHA-256(seed:document_id:language)`, so the same seed and
+record replay the note byte for byte, while two records under one corpus seed do not share
+a template. Hashing the document id matters: one draw per seed would give all 200 dev
+notes the same wording, which is the uniformity this task exists to remove. SHA-256
+instead of `hash()` because the builtin is salted per process and the corpus must not
+depend on the run.
+
+`seed=None` (the default) renders the canonical template; that is the reference form
+FC-05 checks and the docs quote. The corpus builder must always pass a seed, and the note
+records it (`RenderedNote.seed`) for the split manifest (FC-09).
+
+**Reproducibility cost.** The variant tables are code, so editing them changes what a fixed
+seed produces. Seeds are comparable only within one corpus version: changing the tables is
+a corpus-version bump, the same rule as the degradation config in
+`08-evaluation-design.md` §2.
+
+## D27 — Realism gap: a schema benchmark, not a language benchmark
+
+**Decided 2026-11-26.** FC-12 measured 200 rendered synthetic Spanish notes against 200
+unannotated CodiEsp background cases. The full table, provenance and checksums are in
+`10-realism-gap.md`; the numbers are reproducible with `scripts/generate_data.py` followed by
+`scripts/realism_gap.py --download`.
+
+**The gap is structural, not cosmetic.** The median synthetic note is 796 tokens, and 95.5%
+of synthetic lines are bullets: 101 `Condition` resources (27 distinct SNOMED codes) spanning
+40 years, written as bare codes, plus 19 medication requests. CodiEsp is a median 334 tokens
+of prose. Synthetic notes
+have 124.6 six-digit codes per 1,000 tokens against 0.20 in real text, a type–token ratio of
+0.17 against 0.73, and no negation cues; 92% of real notes carry at least one. Synthea's US
+drug names put 40.2 English pharmacy terms per 1,000 into a Spanish note.
+
+**Decision.** Keep the synthetic corpus, but call it what it is: a controlled benchmark for
+schema, validation, scoring and degradation mechanics. It is not evidence about real Spanish
+clinical text. Do not pool synthetic and CodiEsp numbers; CodiEsp stays the only real-text
+measurement and covers coding only. Report the table as a limitation in the dataset card,
+README and paper.
+
+**Two fixes before v1, because they distort labels.** (1) Render the discharge episode or
+active problem list, not the patient's lifetime condition history — 101 historical events
+inflate recall and misstate the document type. (2) Render a Spanish display term per
+condition instead of the bare code — extracting a code already printed verbatim measures
+copying, not coding. Both are follow-up tasks; FC-12 measures the gap, it does not close it.
+
+**Why not chase prose realism now.** Negation, abbreviations and narrative connective tissue
+belong to the seeded degradation engine, where every change is a recorded transform and can
+be attributed. Spending Phase-1 hours making synthetic notes read like case reports would not
+create real-text validity.
+
+**Revisit.** If the two fixes leave code density above 50 per 1,000 and clean-text negation at
+zero, drop "realistic Spanish discharge summaries" from the README and call them "synthetic
+structured notes". If a licensed real discharge-summary corpus appears, rerun the study
+against it; CodiEsp is case reports, so the document-type difference is separate and
+unquantified by this table.

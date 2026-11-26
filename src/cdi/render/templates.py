@@ -1,10 +1,13 @@
-"""Deterministic ES/EN discharge-summary templates.
+"""Seeded ES/EN discharge-summary templates.
 
 The renderer reads only the flattened ground truth, never the FHIR resources,
-so the note and its labels cannot drift apart. One template family per
-language is fixed on purpose: FC-06 adds seeded variation and abbreviation
-sampling on top, and the clean corpus must stay reproducible from the record
-alone.
+so the note and its labels cannot drift apart. The structure is fixed: patient
+header, then the clinical sections. Seeded variation samples the **scaffolding**
+-- title, section order and heading wording, abbreviations included -- while
+every field value keeps its one canonical form. That split is what lets a
+varied corpus stay checkable: FC-05's critical-form guarantee holds for every
+seed, and corrupting values is the degradation engine's job (FC-07), not the
+renderer's.
 
 Every present field is written through ``_Builder.field``, which records the
 exact span it occupies. The renderer then checks its own output: present rows
@@ -15,9 +18,11 @@ and the renderer share one definition of "the expected form".
 
 from __future__ import annotations
 
+import hashlib
+import random
 import re
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from cdi.extract import (
     EvidenceSpan,
@@ -39,7 +44,7 @@ from cdi.render.model import (
 
 @dataclass(frozen=True, slots=True)
 class _Lexicon:
-    """Fixed wording of one language's template."""
+    """One language's template wording, canonical by default."""
 
     title: str
     patient: str
@@ -82,6 +87,111 @@ _LEXICONS: dict[Language, _Lexicon] = {
         unspecified_substance="unspecified substance",
     ),
 }
+
+# Wording variants per language. The first option is the canonical form; the
+# rest are abbreviations or short headings met in real notes. Sampling touches
+# only this scaffolding, never a field value (D26).
+_WORDING_VARIANTS: dict[Language, dict[str, tuple[str, ...]]] = {
+    Language.ES: {
+        "title": (
+            "Informe de alta hospitalaria",
+            "Informe de alta",
+            "Epicrisis de alta",
+        ),
+        "birth_date": ("Fecha de nacimiento", "Fecha nac.", "F. nacimiento"),
+        "diagnoses": ("Diagnósticos", "Diagnósticos principales", "Dx"),
+        "allergies": ("Alergias", "Alergias conocidas"),
+        "treatment": (
+            "Tratamiento al alta",
+            "Tto. al alta",
+            "Tratamiento al alta hospitalaria",
+        ),
+        "uncoded_condition": ("diagnóstico no codificado", "dx no codificado"),
+        "unspecified_medication": (
+            "medicamento no especificado",
+            "medicamento no espec.",
+        ),
+        "unspecified_substance": ("sustancia no especificada", "sustancia no espec."),
+    },
+    Language.EN: {
+        "title": (
+            "Discharge Summary",
+            "Discharge Report",
+            "Hospital Discharge Summary",
+        ),
+        "birth_date": ("Date of birth", "DOB", "Date of birth (DOB)"),
+        "diagnoses": ("Diagnoses", "Principal diagnoses", "Dx"),
+        "allergies": ("Allergies", "Known allergies"),
+        "treatment": (
+            "Treatment at discharge",
+            "Discharge treatment",
+            "Rx at discharge",
+        ),
+        "uncoded_condition": ("uncoded diagnosis", "diagnosis uncoded"),
+        "unspecified_medication": ("unspecified medication", "medication unspecified"),
+        "unspecified_substance": ("unspecified substance", "substance unspecified"),
+    },
+}
+
+# Probability that a sampled heading uses an abbreviation instead of its
+# canonical wording. Most notes keep the full heading; a minority abbreviate.
+_ABBREVIATION_RATE = 0.4
+
+# Allowed orders of the three clinical sections. Varying the order stops a
+# model from learning "the third block is the treatment list" as a shortcut.
+_SECTION_ORDERS: tuple[tuple[str, ...], ...] = (
+    ("conditions", "allergies", "medications"),
+    ("allergies", "conditions", "medications"),
+    ("conditions", "medications", "allergies"),
+    ("allergies", "medications", "conditions"),
+)
+
+
+@dataclass(frozen=True, slots=True)
+class _Variation:
+    """One note's sampled scaffolding: its wording and section order."""
+
+    lexicon: _Lexicon
+    section_order: tuple[str, ...]
+
+
+def _canonical_variation(language: Language) -> _Variation:
+    """Return the unsampled template used when no seed is given."""
+    return _Variation(lexicon=_LEXICONS[language], section_order=_SECTION_ORDERS[0])
+
+
+def _stable_rng(seed: int, document_id: str, language: Language) -> random.Random:
+    """Return a generator fixed by seed, record and language.
+
+    Hashing the document id matters: one draw per corpus seed would give every
+    document the same template, which is the uniformity this variation exists
+    to remove. SHA-256 rather than ``hash()`` because the builtin is salted per
+    process and the corpus must not depend on the run.
+    """
+    digest = hashlib.sha256(f"{seed}:{document_id}:{language.value}".encode()).digest()
+    return random.Random(int.from_bytes(digest[:8], "big"))
+
+
+def _choose(rng: random.Random, options: tuple[str, ...]) -> str:
+    """Return the canonical option, or an abbreviation at the sampling rate."""
+    if len(options) == 1 or rng.random() >= _ABBREVIATION_RATE:
+        return options[0]
+    return options[1 + int(rng.random() * (len(options) - 1))]
+
+
+def _sample_variation(document_id: str, language: Language, seed: int) -> _Variation:
+    """Sample one record's scaffolding from its seed."""
+    rng = _stable_rng(seed, document_id, language)
+    choices = {
+        name: _choose(rng, options)
+        for name, options in _WORDING_VARIANTS[language].items()
+    }
+    order = _SECTION_ORDERS[int(rng.random() * len(_SECTION_ORDERS))]
+    return _Variation(
+        lexicon=replace(_LEXICONS[language], **choices),
+        section_order=order,
+    )
+
 
 _GENDERS: dict[Language, dict[str, str]] = {
     Language.ES: {
@@ -516,12 +626,32 @@ def _render_medications(
     builder.line("")
 
 
-def render_document(document: GroundTruthDocument, language: Language) -> RenderedNote:
-    """Render one flattened record into a deterministic discharge summary.
+_SectionRenderer = Callable[
+    [_Builder, dict[FieldInstance, GroundTruthField], _Lexicon, Language], None
+]
+
+_SECTION_RENDERERS: dict[str, _SectionRenderer] = {
+    "conditions": _render_conditions,
+    "allergies": _render_allergies,
+    "medications": _render_medications,
+}
+
+
+def render_document(
+    document: GroundTruthDocument,
+    language: Language,
+    seed: int | None = None,
+) -> RenderedNote:
+    """Render one flattened record into a discharge summary.
 
     Args:
         document: Ground-truth rows of one record.
         language: Template language, Spanish or English.
+        seed: Variation seed. An integer samples the scaffolding (title,
+            heading wording and abbreviations, section order) deterministically
+            for this record; ``None`` renders the canonical template. Field
+            values never depend on the seed, so the ground truth is identical
+            across seeds.
 
     Returns:
         The note text plus one span per present field.
@@ -530,20 +660,25 @@ def render_document(document: GroundTruthDocument, language: Language) -> Render
         RenderError: If the output does not carry a present field exactly, or
             a present critical field is not in its expected form.
     """
-    lexicon = _LEXICONS[language]
+    variation = (
+        _canonical_variation(language)
+        if seed is None
+        else _sample_variation(document.document_id, language, seed)
+    )
+    lexicon = variation.lexicon
     rows = _index(document.fields)
     builder = _Builder()
 
     builder.line(lexicon.title)
     builder.line("")
     _render_patient(builder, rows, lexicon, language)
-    _render_conditions(builder, rows, lexicon, language)
-    _render_allergies(builder, rows, lexicon, language)
-    _render_medications(builder, rows, lexicon, language)
+    for section in variation.section_order:
+        _SECTION_RENDERERS[section](builder, rows, lexicon, language)
 
     note = RenderedNote(
         document_id=document.document_id,
         language=language,
+        seed=seed,
         text=builder.text(),
         fields=builder.fields,
     )

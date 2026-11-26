@@ -37,6 +37,7 @@ review of low-confidence fields → FHIR JSON + ICD-10 → evaluation report.
 | [docs/04-progress.md](docs/04-progress.md) | Trackable checklist by month |
 | [docs/05-general-skills.md](docs/05-general-skills.md) | Prioritised general skills & life: system design, Chinese, health, finance, personal brand |
 | [docs/06-networking.md](docs/06-networking.md) | Networking cadence + personal CRM (lives in `~/AI-vault/05-People/`) |
+| [docs/10-realism-gap.md](docs/10-realism-gap.md) | Synthetic vs CodiEsp text: the measured gap and what it means |
 
 Writing docs live with the writing identity, in the personal vault:
 `~/Gonzalo/Personal/Gonzalo's vault/01-Projects/Long Futures — Publication/`.

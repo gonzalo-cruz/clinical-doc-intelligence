@@ -22,6 +22,9 @@ htmlcov/
 # Data — synthetic and large, regenerable from scripts/generate_data.py
 data/synthetic/
 data/processed/
+
+# External corpora — downloaded and checksummed, never redistributed
+data/external/
 *.parquet
 *.csv
 !evals/golden/*.csv

@@ -41,12 +41,19 @@ class RenderedField(BaseModel):
 
 
 class RenderedNote(BaseModel):
-    """Deterministic note text plus one span per stated field."""
+    """Note text plus one span per stated field."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     document_id: str = Field(min_length=1)
     language: Language
+    seed: int | None = Field(
+        default=None,
+        description=(
+            "Variation seed the note was rendered with; None is the canonical "
+            "template. Recorded so a split manifest can replay the note."
+        ),
+    )
     text: str = Field(min_length=1)
     fields: list[RenderedField] = Field(default_factory=list)
 

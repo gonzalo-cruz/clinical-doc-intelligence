@@ -180,12 +180,23 @@
     {
       "id": "FC-06",
       "title": "Renderer: seeded variation + abbreviation sampling",
-      "state": "todo",
+      "state": "done",
       "group": "FC",
       "deps": ["FC-05"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 4 h. Acceptance: two seeds produce different notes with identical ground truth."
+      "desc": "Budget 4 h. Acceptance: two seeds produce different notes with identical ground truth.",
+      "notes": [
+        {
+          "at": "2026-11-26T18:59:33Z",
+          "by": "DeepSeek Volume",
+          "text": "Seeded scaffolding variation: same ground truth, different notes per seed.\n\nWhat now works:\n- `render_document(document, language, seed=None)` samples the template scaffolding from `SHA-256(seed:document_id:language)`: title variant, order of the three clinical sections, and heading wording with abbreviation sampling (Dx, Tto. al alta, Fecha nac., DOB, Rx at discharge) at a 40 % rate. `seed=None` is the canonical reference template; the corpus builder must pass a seed.\n- Field values never depend on the seed: everything still goes through `expected_form`, and `verify_render` + `verify_critical_fields` run on every render, so FC-05 holds for every seed. HTA/DM2/c/8h-style abbreviation of a value stays FC-07 lexical degradation (D26).\n- Per-document hashing means one corpus seed gives different templates across records, while the same seed + record replays byte for byte. `RenderedNote.seed` records the seed for the FC-09 manifest.\n\nVerified:\n- `uv run pytest` — 133 passed (20 new in tests/test_render.py). Acceptance test: seeds 1 and 2 produce different ES and EN notes with identical field keys and identical span text; both re-verified against the same ground truth. Also covered: same-seed replay, 8 seeds → 8 distinct texts, per-document variation, abbreviations observed while full headings remain, section order varies, every present field stays in expected form under all 8 seeds, and repeated conditions/medications/allergies keep distinct spans.\n- `uv run ruff check .` and `uv run ruff format --check .` — clean.\n- Corpus smoke: 25 real Synthea bundles x ES/EN x 4 seeds = 200 renders, all self-verified; every record produced multiple distinct notes (23/25 records gave 4 distinct texts, 2 sparse records 3).\n\nTo check: tests/test_render.py::test_two_seeds_produce_different_notes_with_identical_ground_truth and `_sample_variation` in src/cdi/render/templates.py. Decision record: D26 in docs/03-decisions.md.\n\nNon-blocking follow-up: FC-09 must require a non-None seed in the corpus builder and record it in every manifest, or the uniform-template trap returns silently."
+        }
+      ],
+      "started": {
+        "at": "2026-11-26T18:50:59Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "FC-07",
@@ -240,12 +251,23 @@
     {
       "id": "FC-12",
       "title": "Realism-gap study: synthetic vs public Spanish clinical text",
-      "state": "todo",
+      "state": "review",
       "group": "FC",
       "deps": ["FC-03", "FC-05"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 3 h. Acceptance: a table of the gap and a written decision on what it means. Use a public text sample (CodiEsp text, no labels) downloaded and checksummed."
+      "desc": "Budget 3 h. Acceptance: a table of the gap and a written decision on what it means. Use a public text sample (CodiEsp text, no labels) downloaded and checksummed.",
+      "notes": [
+        {
+          "at": "2026-11-26T19:24:08Z",
+          "by": "DeepSeek Volume",
+          "text": "Realism-gap study is ready for review.\n\nDeliverable: docs/10-realism-gap.md — a 12-metric comparison of 200 CodiEsp background cases (unannotated, downloaded from Zenodo) against 200 rendered synthetic ES notes, plus the decision recorded as D27 in docs/03-decisions.md.\n\nWhat it says: the synthetic note is a code list, not clinical prose — 95.5% bullet lines, 124.6 six-digit codes per 1,000 tokens vs 0.20 in real text, TTR 0.17 vs 0.73, no negation cues vs 92% of real notes, and 40.2 English pharmacy terms per 1,000. Decision: keep synthetic for v1 as a schema/degradation benchmark, never as real-language evidence; fix episode filtering and Spanish display terms before v1; CodiEsp stays the coding-only real-text check.\n\nProvenance: archive MD5 matches Zenodo and SHA-256 is recorded; sample SHA-256, synthetic corpus SHA-256 and structural counts are in data/codiesp-checksum.json and data/realism-gap-metrics.json. Nothing from CodiEsp is committed or redistributed.\n\nReproduce: uv run python scripts/generate_data.py --seed 20260101 --population 620 (clean checkout), then uv run python scripts/realism_gap.py --download.\n\nVerified: uv run pytest -q → 148 passed; ruff check and ruff format --check clean; isolated rerun reproduced both JSON files byte-for-byte; the committed doc table matches the generated table. An independent advisor reviewed the method and the three findings (abbreviation dots counted as sentence ends, percentages dropped from measurements, length-confounded TTR) are fixed and re-checked.\n\nPlease check: accept D27 and confirm the two follow-up fixes (discharge-episode filter, Spanish condition display text) belong in v1."
+        }
+      ],
+      "started": {
+        "at": "2026-11-26T19:01:58Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "GT-01",

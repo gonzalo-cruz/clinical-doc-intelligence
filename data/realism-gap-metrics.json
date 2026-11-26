@@ -1,0 +1,129 @@
+{
+  "study": "realism-gap",
+  "sample_size": 200,
+  "synthetic_seed": 20260101,
+  "codiesp": {
+    "archive_sha256": "52b290233906a2eb589ac7b1d9429adeac88f6a9cae8b0d3c180504afbe61688",
+    "sample_sha256": "c0d96092b2e0e1fce074a31d1da0d4b0779edccb53a564b9811b836476c6c819",
+    "summary": {
+      "documents": 200.0,
+      "tokens_median": 333.5,
+      "tokens_p25": 223.5,
+      "tokens_p75": 497.0,
+      "tokens_per_line_median": 88.66666666666666,
+      "long_line_pct": 98.5,
+      "sentence_end_per_100": 4.1877600120294725,
+      "bullet_line_pct": 8.46286701208981,
+      "ttr100_median": 0.73,
+      "ttr_documents": 185.0,
+      "long_code_per_1k": 0.2004912034484487,
+      "negation_per_1k": 12.919151922209412,
+      "negation_doc_pct": 91.5,
+      "measurement_per_1k": 12.16730990927773,
+      "english_pharmacy_per_1k": 0.0,
+      "abbreviation_per_1k": 1.8670743321136785
+    }
+  },
+  "synthetic": {
+    "corpus_sha256": "1504838176180356ea1f3443a80a31bea37bd392637ebbb08c02e3f3adea0521",
+    "sample_sha256": "a4f84348af4d51346bfa0630d365b3e2333e65aa7ee76b690883a312590bc294",
+    "structure": {
+      "conditions_median": 101.0,
+      "distinct_condition_codes_median": 27.0,
+      "medication_requests_median": 19.0,
+      "history_span_years_median": 40.0
+    },
+    "summary": {
+      "documents": 200.0,
+      "tokens_median": 795.5,
+      "tokens_p25": 460.0,
+      "tokens_p75": 1241.25,
+      "tokens_per_line_median": 5.87218045112782,
+      "long_line_pct": 0.0,
+      "sentence_end_per_100": 0.0,
+      "bullet_line_pct": 95.51803634391104,
+      "ttr100_median": 0.17,
+      "ttr_documents": 178.0,
+      "long_code_per_1k": 124.56813819577735,
+      "negation_per_1k": 0.0,
+      "negation_doc_pct": 0.0,
+      "measurement_per_1k": 34.90459523540702,
+      "english_pharmacy_per_1k": 40.194196680591624,
+      "abbreviation_per_1k": 0.4516201874223778
+    }
+  },
+  "rows": [
+    {
+      "metric": "Tokens per note, median [IQR]",
+      "codiesp": "334 [224–497]",
+      "synthetic": "796 [460–1241]",
+      "gap": "synthetic 2.4× longer"
+    },
+    {
+      "metric": "Tokens per non-empty line, median",
+      "codiesp": "89",
+      "synthetic": "6",
+      "gap": "synthetic 15× shorter lines"
+    },
+    {
+      "metric": "Notes with a ≥40-token line",
+      "codiesp": "98%",
+      "synthetic": "0%",
+      "gap": "98% → 0%"
+    },
+    {
+      "metric": "Sentence-ending punctuation per 100 tokens",
+      "codiesp": "4.19",
+      "synthetic": "0.00",
+      "gap": "absent in synthetic"
+    },
+    {
+      "metric": "Bullet-list lines",
+      "codiesp": "8.5%",
+      "synthetic": "95.5%",
+      "gap": "synthetic 11.3× more"
+    },
+    {
+      "metric": "Type–token ratio, first 100 words, median",
+      "codiesp": "0.73 (n=185)",
+      "synthetic": "0.17 (n=178)",
+      "gap": "synthetic 4.3× less diverse"
+    },
+    {
+      "metric": "6+ digit code tokens per 1,000",
+      "codiesp": "0.20",
+      "synthetic": "124.6",
+      "gap": "synthetic 621.3× more"
+    },
+    {
+      "metric": "Negation / uncertainty cues per 1,000",
+      "codiesp": "12.9",
+      "synthetic": "0.0",
+      "gap": "absent in synthetic"
+    },
+    {
+      "metric": "Notes with ≥1 negation cue",
+      "codiesp": "92%",
+      "synthetic": "0%",
+      "gap": "absent in synthetic"
+    },
+    {
+      "metric": "Measurement tokens per 1,000",
+      "codiesp": "12.2",
+      "synthetic": "34.9",
+      "gap": "synthetic 2.9× more"
+    },
+    {
+      "metric": "English pharmacy terms per 1,000",
+      "codiesp": "0.0",
+      "synthetic": "40.2",
+      "gap": "absent in CodiEsp"
+    },
+    {
+      "metric": "Clinical abbreviations per 1,000",
+      "codiesp": "1.9",
+      "synthetic": "0.5",
+      "gap": "CodiEsp 4.1× more"
+    }
+  ]
+}
