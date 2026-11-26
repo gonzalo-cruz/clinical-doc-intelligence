@@ -8,6 +8,9 @@ the seeded corpus, with seed `20260101`. The real side is CodiEsp's
 **background** split, which ships without annotations. No labels are used on
 either side.
 
+This section is the **pre-fix** measurement. The post-fix rerun after episode
+filtering (FC-13) and Spanish display terms (FC-14) is appended at the end.
+
 ## Provenance
 
 | Field | Value |
@@ -26,8 +29,10 @@ either side.
 
 The archive is downloaded to `data/external/codiesp/` (gitignored) and is
 **never committed or redistributed**. `data/codiesp-checksum.json` records the
-hashes; `data/realism-gap-metrics.json` records every number in the table, the
-structural counts below, and the synthetic sample digest. Reproduce with:
+hashes; at the time of this run `data/realism-gap-metrics.json` recorded every
+number in the table, the structural counts below and the synthetic sample
+digest. The file now carries the post-fix rerun appended at the end of this
+document. Reproduce the current run with:
 
 ```bash
 uv run python scripts/generate_data.py --seed 20260101 --population 620  # clean checkout
@@ -152,3 +157,102 @@ degradation benchmark, not a clinical-language benchmark.**
 - **One deterministic sample.** 200 documents are enough to see the direction
   and the size of the gap; the table is descriptive, not a confidence
   interval.
+
+## Post-fix rerun (FC-13 + FC-14)
+
+**Measured:** 2026-11-26, after the two label-visible fixes D27 required: one
+discharge episode per note (FC-13, D29) and a Spanish display term per
+diagnosis instead of its SNOMED code (FC-14, D30). The CodiEsp sample is
+unchanged (`c0d96092…c6c819`), the FHIR corpus is unchanged (`1504838176…0521`),
+and the seed is still `20260101`. Only the rendered text changed; its sample
+SHA-256 is now `39e12aeab338df597d9f7c932eaf546c67545b835473bf636c2034fc1d55c614`.
+`data/realism-gap-metrics.json` carries the table metrics, the structure counts
+and both cue summaries; the cue-word breakdown is reported below.
+
+| Metric | CodiEsp (n=200) | Synthetic ES (n=200) | Gap |
+|---|---:|---:|---|
+| Tokens per note, median [IQR] | 334 [224–497] | 125 [86–172] | CodiEsp 2.7× longer |
+| Tokens per non-empty line, median | 88.7 | 5.8 | CodiEsp 15.3× longer lines |
+| Notes with a ≥40-token line | 98% | 0% | 98% → 0% |
+| Sentence-ending punctuation per 100 tokens | 4.19 | 0.00 | absent in synthetic |
+| Bullet-list lines | 8.5% | 70.5% | synthetic 8.3× more |
+| Type–token ratio, first 100 words, median | 0.73 (n=185) | 0.62 (n=79) | synthetic 1.2× less diverse |
+| 6+ digit code tokens per 1,000 | 0.20 | 0.0 | absent in synthetic |
+| Negation / uncertainty cues per 1,000 | 12.9 | 8.8 | CodiEsp 1.5× more |
+| Notes with ≥1 negation cue | 92% | 100% | synthetic 1.1× more |
+| Measurement tokens per 1,000 | 12.2 | 31.1 | synthetic 2.6× more |
+| English pharmacy terms per 1,000 | 0.0 | 34.0 | absent in CodiEsp |
+| Clinical abbreviations per 1,000 | 1.9 | 2.9 | synthetic 1.6× more |
+
+Both columns count the text as written; the synthetic side is not masked here.
+The label-masked diagnostic is reported separately below and stored as
+`summary_excluding_labels`.
+
+### What moved
+
+| Structure (median per note) | Pre-fix | Post-fix |
+|---|---:|---:|
+| `Condition` rows | 101 | 10 |
+| Distinct condition codes | 27 | 10 |
+| Medication requests | 19 | 3 |
+| Onset span, years | 40 | 39 |
+
+- **Code density is gone.** 6+ digit code tokens fall from 124.6 to **0.0** per
+  1,000: every condition now prints a label, and no label contains a code. The
+  rendered note carries no diagnosis code at all, so FC-11's copy-code check
+  now measures something real.
+- **Length overcorrected.** The median note is 125 tokens against CodiEsp's
+  334. Episode filtering removed the lifetime dump, and ten diagnoses plus
+  three medicines are shorter than a real case report. The document-type
+  mismatch from the original study still applies; this direction is new.
+- **Repetition is less extreme.** Type–token ratio on the first 100 words rises
+  from 0.17 to 0.62 against 0.73. Only 79 of 200 notes reach the 100-word
+  window, because the notes are short; the cell reports its own `n`.
+- **The list shape survives.** 70.5% of lines are bullets (CodiEsp 8.5%), the
+  median non-empty line is 5.8 tokens, and there is still no sentence-ending
+  punctuation. This is by design until FC-07 adds prose-shaped degradation.
+- **English pharmacy names linger.** 34.0 terms per 1,000, down from 40.2: the
+  episode filter cut medication requests from 19 to 3, but Synthea still prints
+  US product names. Translating drug names was not part of FC-14.
+- **Abbreviations went up, not down.** 0.5 → 2.9 per 1,000 against 1.9 in
+  CodiEsp. Sampled headings (`Dx`, `Tto.`, `F.`) are a larger share of a
+  125-token note. The FC-06 variation is unchanged; the denominator shrank.
+
+### Cue counting and diagnosis labels
+
+The clean renderer still adds no negation; FC-07 owns that. Condition labels are
+a fixed vocabulary, not narrative, and two clinically faithful terms contain
+cue words: `revisión de medicación pendiente` (every note) and `migraña crónica
+intratable sin aura`, plus one English fallback label, `Concussion with no loss
+of consciousness (disorder)`. The symmetric table counts raw text on both
+sides, so those labels produce **8.8 cues per 1,000 and at least one in all 200
+notes** (200 `pendiente`, 29 `sin`, 1 `no`). That is the honest surface number,
+and it is a property of the table, not of the note.
+
+A separate diagnostic masks rendered `Condition.code` spans before matching:
+**0.0 cues per 1,000 and 0% of notes**. It is stored as
+`summary_excluding_labels` and is the clean baseline FC-07 should compare
+against. It is deliberately **not** the headline table: masking only the
+synthetic side would compare two different text treatments and flatter the
+synthetic column. The labels were not reworded to fit the metric; clinical
+fidelity wins, and both numbers are reported.
+
+Consequence for FC-07: compare degraded notes against the masked baseline, and
+keep the detector's limits in mind — it is a string proxy, not a language-aware
+parser.
+
+### D27 revisit threshold
+
+D27 said to drop "realistic Spanish discharge summaries" from the README if the
+two fixes **still** left code density above 50 per 1,000 **and** clean-text
+negation at zero. Code density is 0.0, so the conjunction is false and the
+trigger does not fire. The README already calls the corpus a controlled schema
+and degradation benchmark rather than realistic prose; that wording stands.
+Raw negation is 8.8 per 1,000 from label vocabulary; the masked narrative count
+is 0.0. Either way, the code-density half decides the threshold, and both
+numbers are reported rather than tuned away.
+
+The threshold does not certify realism, only that the two label-visible
+artefacts are fixed. What remains is structural: short list-shaped notes with
+no prose, no sentence boundaries and English drug names. Those are FC-07 and
+later work, not evidence that the corpus now resembles CodiEsp.

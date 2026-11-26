@@ -21,6 +21,10 @@ after the matching normalisation in ``docs/08-evaluation-design.md`` §3:
 - doses: ``<value> <unit>`` (``5 mg``);
 - timing: ``<frequency>/<period> <periodUnit>`` (``1/1 d``).
 
+A condition's human label is kept beside its code in ``display``, never in
+``value``: the code is what the evaluation scores, and the label is what the
+note prints.
+
 The catalogue in ``cdi.extract.criticality`` is closed; every emitted row names
 one of its paths, and a selector set that drifts from the catalogue raises
 instead of leaving a silent gap.
@@ -79,6 +83,15 @@ class GroundTruthField(BaseModel):
         min_length=1,
         description="Canonical value; absent rows carry none.",
     )
+    display: str | None = Field(
+        default=None,
+        min_length=1,
+        description=(
+            "Human label the source states for a code, kept for rendering. "
+            "Only Condition.code carries one today; it is never the scored "
+            "value."
+        ),
+    )
 
     @model_validator(mode="after")
     def _check_contract(self) -> GroundTruthField:
@@ -94,6 +107,8 @@ class GroundTruthField(BaseModel):
             )
         if (self.presence is Presence.PRESENT) != (self.value is not None):
             raise ValueError("presence must be present exactly when a value is set")
+        if self.display is not None and self.presence is not Presence.PRESENT:
+            raise ValueError("display is only meaningful on a present row")
         return self
 
     @property
@@ -204,6 +219,24 @@ def _condition_code(concept: CodeableConcept | None) -> str | None:
     return _clean(concept.text)
 
 
+def _condition_display(concept: CodeableConcept | None) -> str | None:
+    """Return a condition's human label: stated text, then coding display.
+
+    The code is deliberately not a fallback: a label is what the note prints,
+    and printing the code would turn coding into copying (D27). Whitespace-only
+    text is missing text, so the coding display still gets a chance.
+    """
+    if concept is None:
+        return None
+    text = _clean(concept.text)
+    if text is not None:
+        return text
+    coding = _first_coding(concept)
+    if coding is not None and coding.display:
+        return _clean(coding.display)
+    return None
+
+
 def _named_concept(concept: CodeableConcept | None) -> str | None:
     """Return the human name of a concept: text, then display, then code."""
     if concept is None:
@@ -274,38 +307,41 @@ def _manifestation(allergy: AllergyIntolerance) -> str | None:
     return _named_concept(manifestations[0])
 
 
-def _patient_rows(patient: Patient) -> Iterable[tuple[str, str | None]]:
+def _patient_rows(patient: Patient) -> Iterable[tuple[str, str | None, str | None]]:
     """Yield the catalogue paths of a Patient with their canonical values."""
-    yield "name", _human_name(patient.name)
-    yield "birthDate", _date(patient.birthDate)
-    yield "gender", _clean(patient.gender)
+    yield "name", _human_name(patient.name), None
+    yield "birthDate", _date(patient.birthDate), None
+    yield "gender", _clean(patient.gender), None
 
 
-def _condition_rows(condition: Condition) -> Iterable[tuple[str, str | None]]:
+def _condition_rows(
+    condition: Condition,
+) -> Iterable[tuple[str, str | None, str | None]]:
     """Yield the catalogue paths of a Condition with their canonical values."""
-    yield "code", _condition_code(condition.code)
-    yield "clinicalStatus", _concept_code(condition.clinicalStatus)
-    yield "onsetDateTime", _date(condition.onsetDateTime)
+    yield "code", _condition_code(condition.code), _condition_display(condition.code)
+    yield "clinicalStatus", _concept_code(condition.clinicalStatus), None
+    yield "onsetDateTime", _date(condition.onsetDateTime), None
 
 
 def _medication_rows(
     medication: MedicationRequest,
-) -> Iterable[tuple[str, str | None]]:
+) -> Iterable[tuple[str, str | None, str | None]]:
     """Yield the catalogue paths of a MedicationRequest."""
     yield (
         "medicationCodeableConcept",
         _named_concept(medication.medicationCodeableConcept),
+        None,
     )
-    yield "dosageInstruction.doseAndRate.doseQuantity", _dose(medication)
-    yield "dosageInstruction.timing", _timing(medication)
+    yield "dosageInstruction.doseAndRate.doseQuantity", _dose(medication), None
+    yield "dosageInstruction.timing", _timing(medication), None
 
 
 def _allergy_rows(
     allergy: AllergyIntolerance,
-) -> Iterable[tuple[str, str | None]]:
+) -> Iterable[tuple[str, str | None, str | None]]:
     """Yield the catalogue paths of an AllergyIntolerance."""
-    yield "code", _named_concept(allergy.code)
-    yield "reaction.manifestation", _manifestation(allergy)
+    yield "code", _named_concept(allergy.code), None
+    yield "reaction.manifestation", _manifestation(allergy), None
 
 
 ResourceT = TypeVar("ResourceT")
@@ -321,20 +357,20 @@ def _catalogue_paths(resource_type: ResourceType) -> tuple[str, ...]:
 def _rows(
     resource_type: ResourceType,
     resources: Sequence[ResourceT],
-    select: Callable[[ResourceT], Iterable[tuple[str, str | None]]],
+    select: Callable[[ResourceT], Iterable[tuple[str, str | None, str | None]]],
 ) -> list[GroundTruthField]:
     """Turn resource instances into one row per catalogue path and instance."""
     expected = _catalogue_paths(resource_type)
     rows: list[GroundTruthField] = []
     for index, resource in enumerate(resources):
         selected = tuple(select(resource))
-        emitted = tuple(field_path for field_path, _ in selected)
+        emitted = tuple(field_path for field_path, _, _ in selected)
         if emitted != expected:
             raise RuntimeError(
                 f"{resource_type} selectors {emitted} do not match catalogue "
                 f"paths {expected}"
             )
-        for field_path, value in selected:
+        for field_path, value, display in selected:
             rows.append(
                 GroundTruthField(
                     resource_type=resource_type,
@@ -344,6 +380,7 @@ def _rows(
                         Presence.PRESENT if value is not None else Presence.ABSENT
                     ),
                     value=value,
+                    display=display if value is not None else None,
                 )
             )
     return rows
@@ -360,6 +397,8 @@ def flatten_record(record: ClinicalRecord, document_id: str) -> GroundTruthDocum
         One row per catalogue path per resource instance, ordered patient,
         conditions, medication requests, allergy intolerances. Missing values
         become ``absent`` rows that keep their resource's occurrence index.
+        A condition code row also carries the source's human label in
+        ``display``; the code itself stays the scored value.
     """
     fields = _rows(ResourceType.PATIENT, [record.patient], _patient_rows)
     fields += _rows(ResourceType.CONDITION, record.conditions, _condition_rows)

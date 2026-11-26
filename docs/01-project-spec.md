@@ -23,9 +23,8 @@ enterprise document-AI job (banking, insurance, energy, healthcare).
 - **One document type:** Discharge Summary, in **Spanish and English**.
 - **Four FHIR resources:** `Patient`, `Condition`, `MedicationRequest`, `AllergyIntolerance` — which between them carry
   the four things degradation attacks: codes, doses, dates, negations.
-- Synthetic data only, labels from the generator's source record.
-- A **deterministic** corpus pipeline: pinned `tietai-synthea` → deterministic templates + **seeded variation** →
-  clinical noise (Spanish abbreviations, broken tables, OCR).
+- Synthetic data only, labels from the generator's source record — framed honestly as a **controlled schema and degradation benchmark** with a measured realism gap (`10-realism-gap.md`, D27), not realistic Spanish clinical prose.
+- A **deterministic** corpus pipeline: pinned `tietai-synthea` → discharge-episode filtering → reference-free flattening → deterministic templates with Spanish condition display terms + **seeded variation** → clinical noise (Spanish abbreviations, broken tables, OCR).
 - Per-stratum conformal (Mondrian) + ACI + a diagnostic by degradation class.
 - Evidence spans on every field; strict schema validation; lightweight model card.
 - CIE-10-ES via retrieval + reranking, hierarchy-aware metrics.
@@ -114,12 +113,12 @@ See `08-evaluation-design.md` for the protocol, the power calculation and the tr
 ## Data strategy
 
 1. Generate with **`tietai-synthea`**, pinned and seeded.
-2. Flatten FHIR → one row per field (ground truth). Keep it independent of the resource graph so the evaluation doesn't
-   inherit the generator's modelling choices.
-3. Render templates (ES/EN) with **seeded variation**; assert that every critical field appears verbatim.
-4. Degrade with the seven classes, seeded, with a manifest.
-5. Split: **dev 200** (gates) · **calibration 300** (quantiles) · **golden 60** (reported once) · pool.
-6. **Realism-gap study** against public non-PHI text — comparison only, never redistributed.
+2. Filter each bundle to the **discharge episode** (active problem list + encounter-scoped meds/allergies) at record construction, *before* flattening (D28).
+3. Flatten FHIR → one row per field (ground truth). Keep it independent of the resource graph so the evaluation doesn't inherit the generator's modelling choices (D24).
+4. Render templates (ES/EN) using **condition display terms** (top 30–50 Spanish table, English display fallback — never bare codes) with **seeded variation**; assert that every critical field appears in its expected form.
+5. Degrade with the seven classes, seeded, with a manifest.
+6. Split: **dev 200** (gates) · **calibration 300** (quantiles) · **golden 60** (reported once) · pool.
+7. **Realism-gap study** against public non-PHI text (`10-realism-gap.md`, CodiEsp background cases) — comparison only, never redistributed, rerun after episode/display fixes.
 
 ## Metrics (the deliverable)
 
@@ -131,7 +130,7 @@ See `08-evaluation-design.md` for the protocol, the power calculation and the tr
 | Coverage by degradation class | diagnostic table |
 | **Review volume @ error budget** | % fields **and** % documents to hold ≤2% critical miss |
 | **Pareto curve** | heuristic vs calibrated vs Mondrian — the README figure |
-| Groundedness / unsupported-claim rate | span contains the value? |
+| Groundedness / unsupported-claim rate | span contains the expected surface form (display term for conditions)? |
 | Coding accuracy | exact / parent / sibling, top-1 and top-5 |
 | **OOD coding (CodiEsp)** | diagnosis-only, hierarchy-aware, real Spanish text |
 | **Local vs frontier** | same curve; €/doc, p95, tokens/s |
@@ -175,14 +174,14 @@ clinical-doc-intelligence/
 
 | Phase | Window | Hours | Ships | Gate |
 |---|---|---|---|---|
-| **F1 · Corpus y benchmark** | Dec 2026 + Feb 2027 | 40 | Schema · generator · templates · degradation engine · splits · harness · **B0 baseline** · realism-gap study | **The benchmark bites** |
+| **F1 · Corpus y benchmark** | Dec 2026 + Feb 2027 | 49 | Schema · generator · episode filter · display-term templates · degradation engine · splits · harness · **B0 + copy-code check** · realism-gap study | **The benchmark bites** |
 | **F2 · Extracción y validación** | Mar – Apr 2027 | 45 | Segmentation · extraction · spans · validation · self-correction · coding + reranker · replay cache · sampling study · `clinical-degradations` | First numbers on dev |
 | **F3 · El contrato** | May – Jun 2027 | 55 | Mondrian · diagnostic · review queue · ACI · baselines B1–B3 · Pareto · ablation · grounding · FastAPI + Docker · CI gate · **benchmark v0.1** | Coverage per stratum **and** the gate goes red |
-| **F4 · Realidad y soberanía** | Jul – Aug 2027 (Phase 2) | 60 | CodiEsp OOD · local vs frontier · model card · expert review · **final golden run** · **benchmark v1.0 package** · leaderboard · PyPI package | Comparison holds; a stranger can run it |
+| **F4 · Realidad y soberanía** | Jul – Aug 2027 (Phase 2) | 58 | CodiEsp OOD · local vs frontier · model card · expert review · **final golden run** · **benchmark v1.0 package** · leaderboard · PyPI package | Comparison holds; a stranger can run it |
 | **F5 · Paper** | Sep 2027 (Phase 2) | 35 | Draft · figures · submission · revisions · artifact appendix — **flagship, separate from the TFG** | Submitted |
-| | **Total** | **235** | | |
+| | **Total** | **242** | | |
 
-v1 deploys at the end of **F3 (June 2027)**. Benchmark v0.1 ships with it, so the artifact exists during the job hunt. **Phase 1 carries F1–F3 (140 h); F4–F5 (95 h) are Phase 2.**
+v1 deploys at the end of **F3 (June 2027)**. Benchmark v0.1 ships with it, so the artifact exists during the job hunt. **Phase 1 carries F1–F3 (149 h); F4–F5 (93 h) are Phase 2.**
 
 ## Definition of done
 

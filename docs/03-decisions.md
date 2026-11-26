@@ -534,3 +534,120 @@ zero, drop "realistic Spanish discharge summaries" from the README and call them
 structured notes". If a licensed real discharge-summary corpus appears, rerun the study
 against it; CodiEsp is case reports, so the document-type difference is separate and
 unquantified by this table.
+
+## D28 — Post-FC-12 plan revision: episode filtering, display terms, copy-code check (+7 h)
+
+**Decided 2026-11-26.** Following D27 and the FC-12 review, the F1 build plan and Kanvas DAG
+are revised before degradation (`FC-07`) and splits (`FC-09`) run:
+
+1. **Episode filtering at record construction (`FC-13`, 4 h).** Filter each Synthea bundle to
+   the discharge encounter + active problem list and encounter-scoped medications/allergies
+   *before* `flatten_record`. This preserves D24's reference-free flattening invariant while
+   removing the 101-condition lifetime dump that inflated recall.
+2. **Pragmatic Spanish condition display terms (`FC-14`, 4 h).** Replace bare SNOMED codes in
+   rendered notes with a curated Spanish label table covering the top 30–50 SNOMED codes in
+   the 620-patient corpus (explicitly declared as partial), falling back to Synthea's English
+   `coding.display` for the long tail — never bare numeric codes. Rerun `scripts/realism_gap.py`
+   and append the post-fix table to `10-realism-gap.md`.
+3. **Extraction vs coding boundary + copy-code check (`FC-11`, +1 h).** Once bare codes leave
+   the note text, condition mention extraction produces the display text + evidence span, and
+   `Condition.code` is scored in the coding step (`FE-06`/`FE-07`). `B0` (`FC-11`) adds an
+   explicit copy-the-code shortcut check to confirm zero verbatim-code leakage on conditions.
+4. **CodiEsp fetch credit (`FR-01`, −2 h).** Because `FC-12` already downloaded, checksummed
+   (`data/codiesp-checksum.json`) and documented the CC-BY-4.0 licence for CodiEsp, `FR-01`
+   trims from 4 h to 2 h (loading the annotated diagnosis splits only).
+
+**Budget impact.** F1 moves from 40 h to **49 h** (+9 h); F4 moves from 60 h to **58 h** (−2 h).
+Total moves from 235 h (D22) to **242 h** (+7 h net): Phase 1 (`F1–F3`) is **149 h** (still
+inside the 150–180 h Phase 1 cap), Phase 2 (`F4–F5`) is **93 h**.
+
+**Claim impact.** The project is framed everywhere as a **controlled synthetic schema and
+degradation benchmark with a measured realism gap, plus coding-only real-text OOD (CodiEsp)** —
+never as "realistic Spanish discharge summaries". Finding and fixing a benchmark-validity bug
+before running LLMs is part of the engineering deliverable, not a detour.
+
+## D29 — Discharge episode: one encounter, one row per problem, current medication
+
+**Decided 2026-11-26.** `cdi.ingest.episode` narrows a lifetime Synthea bundle to one discharge
+episode at record construction, before `flatten_record` (FC-13, D28). The filter follows
+references; flattening still reads only the four resource objects it is given and follows none,
+so D24 holds unchanged.
+
+**Selection rules.**
+
+- **Encounter**: the latest `IMP` encounter by `(period.start, id)`; patients who were never
+  admitted (306 of 620 bundles) fall back to the latest encounter of any class. A discharge
+  summary belongs to a hospital stay, and the fallback keeps one deterministic note per patient.
+  Encounters with `cancelled`, `entered-in-error` or `planned` status are skipped.
+- **Problem list**: `Condition`s that are active (`active`, `recurrence`, `relapse`) plus those
+  recorded at the discharge encounter, collapsed to one row per distinct `(system, code)`. For a
+  duplicate code, an active row wins over a resolved encounter row — never combine a status from
+  one row with an onset from another — and the earliest onset describes when the problem began.
+  Synthea re-emits a condition at every follow-up, so the raw bundle carries the same problem
+  dozens of times.
+- **Medication**: requests with `status=active` plus those authored at the discharge encounter,
+  excluding `cancelled`, `entered-in-error` and `draft`, collapsed to one row per drug code with
+  the latest `authoredOn`. Synthea has no stop date, so `active` is the only signal of what the
+  patient takes at discharge.
+- **Allergies**: all of them. Synthea never links an allergy to an encounter (0 of 620 bundles)
+  and every generated allergy is active; encounter-scoping would erase the critical allergy
+  fields. They are a patient-level list, which is what a discharge summary states.
+
+Every output list is sorted by a total key (date, then code identity, then id), so bundle entry
+order cannot move an `occurrence_index` or a label.
+
+**Measured effect (seed 20260101, 620 bundles).** Median `Condition` rows per note falls from
+103 to **10** (IQR 6–14), median medication requests from 20 to **3**, and allergies stay at 1.
+All 620 bundles filter, validate, flatten and render with the critical-field check green; the
+same process run twice produces the same digest over the rows and note text.
+
+**Why deduplicate by code.** A problem list names distinct problems. Keeping active-only rows
+would still write 49 near-identical lines per note; collapsing to distinct codes is what makes
+the note episode-sized and stops recall from counting the same diagnosis at every follow-up.
+
+## D30 — Diagnosis display terms: partial Spanish table, declared fallback
+
+**Decided 2026-11-26.** FC-14 replaces the SNOMED code a rendered note printed
+for each diagnosis with a human label (D27, D28). `cdi.render.terms` holds a
+curated Spanish table for the **top 50 SNOMED codes**, which cover 5,763 of the
+6,486 condition rows (88.9%) the episode filter keeps in the 620-patient
+corpus. The remaining **148** distinct codes fall back to Synthea's English
+`coding.display`; a Spanish note is therefore mixed-language for the long tail,
+and that is declared rather than hidden. English notes require that source
+display; the Spanish table is not an English fallback, so a missing label
+raises instead of silently switching language. If neither a curated term nor a
+source display exists, or the only display is the code itself, rendering raises;
+the code is never a fallback.
+
+**Storage.** `GroundTruthField.display` carries the source label beside
+`value`, which stays the canonical code. `expected_form` renders `Condition.code`
+through the table, so the span check proves the note prints the label. Scoring
+is two-step (`08-evaluation-design.md` §3): the mention step returns the label
+and its evidence span, and the coding step maps that mention to a canonical
+code with hierarchy-aware accuracy. Flattening remains reference-free (D24):
+the label comes from the same `Condition` object.
+
+**Why a partial hand-curated table.** A licensed SNOMED Spanish edition is not
+available, and machine translation would be unauditable and could invent
+clinical wording. Translating all 198 distinct episode codes would spend the
+4 h budget on codes that the episode filter rarely keeps; the top 50 carry
+nearly nine in ten rows. The table is code, so changing it is a corpus-version
+bump, the same rule as D26.
+
+**Labels are clinically faithful, not metric-tuned.** `revisión de medicación
+pendiente` and `migraña crónica intratable sin aura` keep their cue words.
+Because diagnosis labels are a fixed vocabulary rather than narrative, the
+realism study keeps the raw cue count in the symmetric table and reports a
+label-masked diagnostic (0.0 per 1,000) separately (`10-realism-gap.md`);
+rewording clinical terms to fit a regex would corrupt the label to flatter the
+table.
+
+**Measured effect.** 6+ digit code tokens fall from 124.6 to 0.0 per 1,000 in
+the 200-note study, and no rendered note contains a diagnosis code. The notes
+also became shorter (median 796 → 125 tokens). FC-13's condition-count drop
+(101 → 10) dominates that change; this study did not isolate the label-length
+contribution, and labels are generally longer than the codes they replace.
+
+**Revisit.** When the corpus seed, locale or episode rule changes, recompute the
+top-50 coverage and refresh the table; when a licensed Spanish terminology
+edition is available, replace the hand translations and declare the source.

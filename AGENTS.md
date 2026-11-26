@@ -10,9 +10,14 @@ FHIR resources + ICD-10 / CIE-10-ES coding, with a self-correction loop, a
 human-in-the-loop review queue, and an evaluation harness in CI.
 
 Read `docs/01-project-spec.md` for the architecture and `docs/00-master-plan.md`
-for the schedule. Current status: **schema and seeded corpus generator landed** —
-the four FHIR resources, the field catalogue and `scripts/generate_data.py` (pinned
-`tietai-synthea==1.5.0`, Spain locale) exist; flattening comes next.
+for the schedule. Current status: **F1 corpus pipeline through episode filtering
+and diagnosis display terms (`FC-01`–`FC-06` done, `FC-13` done, `FC-12` and
+`FC-14` in review)** — schema, seeded generator (`tietai-synthea==1.5.0`, Spain
+locale), reference-free flattening, deterministic ES/EN renderer with seeded
+variation, discharge-episode filtering, Spanish diagnosis labels, and the CodiEsp
+realism-gap measurement before and after the two fixes
+(`docs/10-realism-gap.md`, D27/D28). Next before degradation (`FC-07`): clear
+FC-14 review.
 
 Plan and track work on the Kanvas board; follow `.agents/skills/kanvas/SKILL.md`.
 

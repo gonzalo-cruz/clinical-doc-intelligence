@@ -19,6 +19,7 @@ from realism_gap import (
     Sample,
     build_rows,
     document_metrics,
+    load_synthetic_samples,
     render_markdown,
     sample_digest,
     select_sample,
@@ -76,6 +77,15 @@ def test_document_metrics_counts_lists_codes_and_negation() -> None:
     assert stats.negation_cues == 1
     assert stats.has_long_line is False
     assert stats.sentence_ends == 1
+
+
+def test_document_metrics_can_exclude_a_label_from_cue_counting() -> None:
+    """A cue word inside a fixed diagnosis label is not narrative negation."""
+    text = "revisión de medicación pendiente\nNo presenta dolor.\n"
+    masked = "revisión de medicación          \nNo presenta dolor.\n"
+
+    assert document_metrics(text).negation_cues == 2
+    assert document_metrics(text, masked).negation_cues == 1
 
 
 def test_document_metrics_detects_a_long_prose_line() -> None:
@@ -218,31 +228,94 @@ def test_summarise_handles_one_document() -> None:
     assert summary["tokens_p75"] == 80
 
 
-def test_synthetic_structure_counts_the_lifetime_history(
+def _patient() -> dict:
+    """Build the single Patient a bundle needs for record construction."""
+    return {
+        "resourceType": "Patient",
+        "id": "pat",
+        "name": [{"family": "García"}],
+    }
+
+
+def _active_condition(
+    code: str, onset: str | None = None, display: str | None = None
+) -> dict:
+    """Build an active Condition as the episode filter keeps it."""
+    coding: dict[str, str] = {"code": code}
+    if display is not None:
+        coding["display"] = display
+    condition = {
+        "resourceType": "Condition",
+        "id": f"cond-{code}",
+        "clinicalStatus": {
+            "coding": [
+                {
+                    "system": "http://terminology.hl7.org/CodeSystem/"
+                    "condition-clinical",
+                    "code": "active",
+                }
+            ]
+        },
+        "code": {"coding": [coding]},
+        "subject": {"reference": "Patient/pat"},
+    }
+    if onset is not None:
+        condition["onsetDateTime"] = onset
+    return condition
+
+
+def test_synthetic_samples_mask_labels_for_the_cue_count(tmp_path: Path) -> None:
+    """The rendered note keeps its labels; only negative counting is masked."""
+    path = tmp_path / "patient.json"
+    path.write_text(
+        json.dumps(
+            {
+                "resourceType": "Bundle",
+                "entry": [
+                    {"resource": _patient()},
+                    {
+                        "resource": _active_condition(
+                            "314529007", display="Medication review due (situation)"
+                        )
+                    },
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    sample = load_synthetic_samples([path], seed=1)[0]
+
+    assert "revisión de medicación pendiente" in sample.text
+    assert "revisión de medicación pendiente" not in sample.negation_text
+    assert "pendiente" not in sample.negation_text
+    assert document_metrics(sample.text).negation_cues == 1
+    assert document_metrics(sample.text, sample.negation_text).negation_cues == 0
+
+
+def test_synthetic_structure_counts_the_discharge_episode(
     tmp_path: Path,
 ) -> None:
-    """The structural counts explain why the rendered note is a code list."""
+    """The structural counts explain what the rendered note carries."""
     first = tmp_path / "first.json"
     first.write_text(
         json.dumps(
             {
                 "resourceType": "Bundle",
                 "entry": [
+                    {"resource": _patient()},
+                    {"resource": _active_condition("A", "2000-01-01")},
+                    {"resource": _active_condition("B", "2010-01-01")},
                     {
                         "resource": {
-                            "resourceType": "Condition",
-                            "code": {"coding": [{"code": "A"}]},
-                            "onsetDateTime": "2000-01-01",
+                            "resourceType": "MedicationRequest",
+                            "id": "med",
+                            "status": "active",
+                            "intent": "order",
+                            "subject": {"reference": "Patient/pat"},
+                            "medicationCodeableConcept": {"coding": [{"code": "M1"}]},
                         }
                     },
-                    {
-                        "resource": {
-                            "resourceType": "Condition",
-                            "code": {"coding": [{"code": "B"}]},
-                            "onsetDateTime": "2010-01-01",
-                        }
-                    },
-                    {"resource": {"resourceType": "MedicationRequest"}},
                 ],
             }
         ),
@@ -254,26 +327,10 @@ def test_synthetic_structure_counts_the_lifetime_history(
             {
                 "resourceType": "Bundle",
                 "entry": [
-                    {
-                        "resource": {
-                            "resourceType": "Condition",
-                            "code": {"coding": [{"code": "A"}]},
-                            "onsetDateTime": "1990-01-01",
-                        }
-                    },
-                    {
-                        "resource": {
-                            "resourceType": "Condition",
-                            "code": {"coding": [{"code": "C"}]},
-                            "onsetDateTime": "2020-01-01",
-                        }
-                    },
-                    {
-                        "resource": {
-                            "resourceType": "Condition",
-                            "code": {"coding": [{"code": "D"}]},
-                        }
-                    },
+                    {"resource": _patient()},
+                    {"resource": _active_condition("A", "1990-01-01")},
+                    {"resource": _active_condition("C", "2020-01-01")},
+                    {"resource": _active_condition("D")},
                 ],
             }
         ),
@@ -316,6 +373,30 @@ def test_zero_baseline_gap_names_the_missing_side() -> None:
     assert (
         rows["Sentence-ending punctuation per 100 tokens"]["gap"]
         == "absent in synthetic"
+    )
+
+
+def test_gap_names_the_larger_side_without_assuming_direction() -> None:
+    """The note-length and abbreviation rows follow whichever side is larger."""
+    real = summarise([_stats(tokens=300, lines=10, abbreviations=1)])
+    synthetic = summarise([_stats(tokens=100, lines=10, abbreviations=3)])
+
+    rows = {row["metric"]: row for row in build_rows(real, synthetic)}
+
+    assert rows["Tokens per note, median [IQR]"]["gap"] == "CodiEsp 3.0× longer"
+    assert rows["Clinical abbreviations per 1,000"]["gap"] == "synthetic 9.0× more"
+
+
+def test_a_single_stray_token_is_effectively_absent() -> None:
+    """One cue in 200 notes is not reported as a tiny multiple."""
+    real = summarise([_stats(tokens=1000, negation_cues=100)])
+    synthetic = summarise([_stats(tokens=2000, negation_cues=1)])
+
+    rows = {row["metric"]: row for row in build_rows(real, synthetic)}
+
+    assert (
+        rows["Negation / uncertainty cues per 1,000"]["gap"]
+        == "effectively absent in synthetic"
     )
 
 

@@ -70,6 +70,21 @@ A field instance is `(document_id, resource_type, field_path, occurrence_index)`
 
 **Presence is separate from correctness.** A field absent from the document is not a miss. Model `{present, absent, negated}` and `value_correct` as two events, or the calibration is meaningless.
 
+**Coded condition fields are scored in two steps.** `Condition.code` has a
+mention and a code (D28/D30):
+
+1. **Mention.** The system returns the diagnosis surface text and an evidence
+   span. The span must contain the expected surface form, which is
+   `expected_form(row, language)` — the Spanish label in the curated table, or
+   the declared English `coding.display` fallback. It must **not** be required
+   to contain the code: FC-14 removed bare codes from the text so coding cannot
+   be solved by copying.
+2. **Coding.** The mention is mapped to a canonical code and scored by the
+   hierarchy-aware coding metric in §4, against the code, not the span.
+
+The same split applies wherever a field is coded rather than stated: span
+containment proves the mention, the value metric proves the code.
+
 ### Labels for the hard cases (previously undefined)
 
 | Case | Label | Correctness rule |
@@ -85,6 +100,21 @@ Without these four rules the conflict class has no label — which would have ma
 
 ### Field-level P/R/F1
 Per resource type, per field path, macro-averaged across fields. Report the per-field table — **never only micro-F1**. A 0.94 micro-F1 can hide 0.4 on allergies, which is the field that matters.
+
+**A coded condition enters every aggregate once.** `Condition.code` is one field
+instance — critical, weight 5 — not a mention field plus a code field.
+
+- **F1 and miss counts:** correct only when the coding step returns the
+  canonical code after normalisation. A correct mention with a wrong code is a
+  coding miss.
+- **Weighted miss, flat/clinical-ten sensitivity, conformal strata:** use the
+  same single instance. Adding the mention separately would double-weight
+  conditions and make the review-volume and coverage numbers depend on an
+  implementation detail.
+- **Coding accuracy:** hierarchy-aware credit (exact 1.0, parent 0.5) is
+  reported only here, never folded into F1.
+- **Groundedness:** the only metric that consumes the mention span; it does not
+  change the field count.
 
 ### Critical-field weighted miss rate
 `Σ (w_f · missed_f) / Σ (w_f · total_f)` over critical fields.
@@ -135,7 +165,7 @@ Field-percentage alone is gameable by inflating the field count. Report both.
 x = review volume (% fields), y = critical-field miss rate. Three lines: heuristic threshold, calibrated probability, conformal. **This is the README figure.**
 
 ### Groundedness / unsupported-claim rate
-A field is *grounded* if its cited span contains the matched value. `unsupported-claim rate = 1 − grounded fraction`. Reported next to accuracy, never instead of it.
+A mention field is *grounded* if its cited span contains the expected surface form — `expected_form` for a condition, which is its display term, not its code (§3). A coded value is grounded through its mention, never by the code appearing in the text. `unsupported-claim rate = 1 − grounded fraction`. Reported next to accuracy, never instead of it.
 
 ### Coding accuracy (hierarchy-aware)
 Credit 1.0 for an exact code, 0.5 if one is an ancestor of the other, else 0. Report top-1 and top-5. **Retrieval and ranking are judged separately** so a good candidate list with a bad reranker is visible.
@@ -161,7 +191,7 @@ Every headline number is reported against **four** rows:
 
 | Row | What it is |
 |---|---|
-| **B0 · naive** | deterministic regex/template extraction — the floor that says the task is non-trivial |
+| **B0 · naive** | deterministic regex/template extraction + **copy-the-code shortcut check** — the floor that says the task is non-trivial and confirms conditions aren't being solved by copying verbatim codes from the text (see D27/D28) |
 | **B1 · zero-shot LLM** | one call, no validation, no self-correction, no conformal |
 | **B2 · + validation & self-correction** | adds the loop |
 | **B3 · full** | adds evidence spans + conformal review policy |
@@ -232,8 +262,7 @@ the finding. Never call a Colab run "on-premise": say *self-hostable on commodit
 ## 10. Deliberately NOT measured (scope guards)
 
 - **Downstream clinical utility.** Does lower recall harm a real task? Unknown, and out of scope — but it is the honest next step, and it is why the headline metric is harm-weighted miss rather than F1.
-- **Real-patient performance.** Proxy only: CodiEsp measures the *coding* step on real Spanish clinical text. Full-pipeline
-  extraction on real documents is still out of scope (needs a data-use agreement).
+- **Real-patient performance & real Spanish clinical prose.** The synthetic corpus is a controlled benchmark for schema enforcement, validation, scoring and degradation mechanics — **not** evidence about real Spanish clinical language (see `10-realism-gap.md`, D27). CodiEsp measures the *coding* step only on published Spanish case reports (not discharge summaries). Full-pipeline extraction on real discharge summaries is out of scope without a data-use agreement.
 - **Human review time in the loop.** The policy models *volume*, not seconds-per-review.
 - **Fairness across patient subgroups.** Worth doing, explicitly deferred, named here so the omission is a choice rather than an oversight.
 

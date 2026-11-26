@@ -203,7 +203,7 @@
       "title": "Degradation engine: text classes (lexical, negation, redundancy/conflict)",
       "state": "proposed",
       "group": "FC",
-      "deps": ["FC-06"],
+      "deps": ["FC-14"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
       "desc": "Budget 4 h. Acceptance: one unit test per class; manifest records every transform."
@@ -240,18 +240,18 @@
     },
     {
       "id": "FC-11",
-      "title": "Baseline B0: deterministic regex/template extractor",
+      "title": "Baseline B0: deterministic regex/template extractor + copy-code check",
       "state": "proposed",
       "group": "FC",
       "deps": ["FC-10"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 3 h. Acceptance: `uv run eval --baseline b0` produces the full metric table."
+      "desc": "Budget 4 h. Deterministic regex/template extractor plus an explicit copy-the-code shortcut check quantifying how much of B0 comes from verbatim code copying (expected ~0 on conditions after FC-14; Condition.code is scored in the coding step FE-06/FE-07). Acceptance: uv run eval --baseline b0 produces the full metric table and reports the copy-code check."
     },
     {
       "id": "FC-12",
       "title": "Realism-gap study: synthetic vs public Spanish clinical text",
-      "state": "review",
+      "state": "done",
       "group": "FC",
       "deps": ["FC-03", "FC-05"],
       "at": "2026-11-25T12:18:18Z",
@@ -262,6 +262,11 @@
           "at": "2026-11-26T19:24:08Z",
           "by": "DeepSeek Volume",
           "text": "Realism-gap study is ready for review.\n\nDeliverable: docs/10-realism-gap.md — a 12-metric comparison of 200 CodiEsp background cases (unannotated, downloaded from Zenodo) against 200 rendered synthetic ES notes, plus the decision recorded as D27 in docs/03-decisions.md.\n\nWhat it says: the synthetic note is a code list, not clinical prose — 95.5% bullet lines, 124.6 six-digit codes per 1,000 tokens vs 0.20 in real text, TTR 0.17 vs 0.73, no negation cues vs 92% of real notes, and 40.2 English pharmacy terms per 1,000. Decision: keep synthetic for v1 as a schema/degradation benchmark, never as real-language evidence; fix episode filtering and Spanish display terms before v1; CodiEsp stays the coding-only real-text check.\n\nProvenance: archive MD5 matches Zenodo and SHA-256 is recorded; sample SHA-256, synthetic corpus SHA-256 and structural counts are in data/codiesp-checksum.json and data/realism-gap-metrics.json. Nothing from CodiEsp is committed or redistributed.\n\nReproduce: uv run python scripts/generate_data.py --seed 20260101 --population 620 (clean checkout), then uv run python scripts/realism_gap.py --download.\n\nVerified: uv run pytest -q → 148 passed; ruff check and ruff format --check clean; isolated rerun reproduced both JSON files byte-for-byte; the committed doc table matches the generated table. An independent advisor reviewed the method and the three findings (abbreviation dots counted as sentence ends, percentages dropped from measurements, length-confounded TTR) are fixed and re-checked.\n\nPlease check: accept D27 and confirm the two follow-up fixes (discharge-episode filter, Spanish condition display text) belong in v1."
+        },
+        {
+          "at": "2026-11-26T19:34:48Z",
+          "by": "Reviewer",
+          "text": "Independent review of commit 540ecb4 (unpushed, tree clean).\n\nReproduced and verified:\n- pytest 148 passed, ruff check + format --check clean — matches the completion note.\n- Rebuilt the doc table from data/realism-gap-metrics.json and diffed against docs/10-realism-gap.md: byte-identical.\n- Zenodo API record 3837305 confirms codiesp.zip MD5 0642277ab2e7234f7053316b57c5e28c, 11,239,591 bytes, CC-BY-4.0, correct DOI. Local archive hashes to both committed digests. Zenodo publishes only MD5; the doc honestly labels SHA-256 as recorded rather than published.\n- No CodiEsp content committed: git ls-files data/ shows only the 3 JSON records; data/external/ ignored in .gitignore and .cursorignore. 2,751 background files extracted, matching the doc.\n- Reran the synthetic side in memory (no files touched): 200-note sample digest matches committed sample_sha256; bullet 95.5%, codes 124.6/1k reproduce. Sample uses only the unannotated background split; selection is deterministic by filename hash.\n- Advisor findings confirmed fixed: sentence-end regex requires a capital after the mark (test covers Tto./F.), percentages counted as measurements, TTR uses a fixed 100-word window and reports its own n.\n\nFindings (minor, non-blocking):\n1. Citation is a paraphrase, not the published title. Committed: 'Overview of automatic clinical coding at CodiEsp, CLEF eHealth 2020.' Official (Zenodo): 'Overview of automatic clinical coding: annotations, guidelines, and solutions for non-English clinical cases at CodiEsp track of CLEF eHealth 2020. In CLEF (Working Notes). 2020.' Fix in docs/10-realism-gap.md and data/codiesp-checksum.json before this feeds the paper's references.\n2. Latent metric bias in NEGATION (\\bno\\b, IGNORECASE): it matches the renderer's own wording — 'diagnóstico no codificado', 'medicamento no especificado' and the FC-06 variant 'dx no codificado'. Zero occurrences in this 200-note sample (verified in memory), so the committed 0.0 stands, but a different seed or a corpus with uncoded conditions would count template wording as clinical negation. Exclude those phrases (or the bare 'no' after dx/medicamento/sustancia) before the study is rerun.\n3. Process: FC-06 (seeded variation, 161 lines of templates.py + 234 lines of tests in this same commit) was self-marked 'done' and never entered review, while FC-05 passed a review gate. The Kanvas rule is that the human marks tasks done. Its changes feed the study's synthetic side, so this FC-12 review covers it incidentally (suite verifies seed replay, value invariance and span integrity), but FC-06 should be consciously accepted or moved to review, not left self-done.\n\nAcceptance: table + written decision delivered (D27). The decision is defensible — declaring the synthetic corpus a schema/degradation benchmark, refusing pooled numbers, and scoping the episode-filter and Spanish-display-term fixes as label-visible evaluation bugs rather than realism polish. Those two fixes do belong in v1: 101 lifetime conditions per note inflates recall and bare-code extraction measures copying. Acceptance is the human's call."
         }
       ],
       "started": {
@@ -277,7 +282,7 @@
       "deps": ["FC-09", "FC-10", "FC-11"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "HUMAN GATE, not an agent task. B0 must show dF1 >= 10 pp clean to degraded, paired bootstrap 95% CI lower bound > 0. If not, fix the degradation engine; do not build extraction."
+      "desc": "HUMAN GATE, not an agent task. B0 must show dF1 >= 10 pp clean to degraded, paired bootstrap 95% CI lower bound > 0, AND the post-fix realism-gap table (FC-14) + copy-code check (FC-11) must be recorded. If not, fix the renderer or degradation engine; do not build extraction."
     },
     {
       "id": "FE-01",
@@ -307,7 +312,14 @@
       "deps": ["FE-02"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 4 h. Acceptance: a test asserts the cited span contains the value after normalisation."
+      "desc": "Budget 4 h. Acceptance: a test asserts the cited span contains the expected surface form after normalisation — a condition's display term, not its code (FC-14/D30).",
+      "notes": [
+        {
+          "at": "2026-11-26T20:33:11Z",
+          "by": "DeepSeek Volume",
+          "text": "Align acceptance with the display-term contract."
+        }
+      ]
     },
     {
       "id": "FE-04",
@@ -481,13 +493,20 @@
     },
     {
       "id": "F3-09",
-      "title": "Grounding: span-contains-value + unsupported-claim rate",
+      "title": "Grounding: span contains expected surface form + unsupported-claim rate",
       "state": "proposed",
       "group": "F3",
       "deps": ["F3-08"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 4 h. Acceptance: reported beside accuracy, not instead of it."
+      "desc": "Budget 4 h. Acceptance: reported beside accuracy, not instead of it.",
+      "notes": [
+        {
+          "at": "2026-11-26T20:33:11Z",
+          "by": "DeepSeek Volume",
+          "text": "Align title with the display-term contract."
+        }
+      ]
     },
     {
       "id": "F3-10",
@@ -541,13 +560,13 @@
     },
     {
       "id": "FR-01",
-      "title": "CodiEsp: download, checksum, licence note",
+      "title": "CodiEsp: annotated diagnosis split loader",
       "state": "proposed",
       "group": "FR",
       "deps": ["F3-13"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 4 h. Acceptance: reproducible fetch; nothing redistributed."
+      "desc": "Budget 2 h. Archive download, checksum (data/codiesp-checksum.json) and CC-BY-4.0 licence note already landed in FC-12. Wire the loader for the annotated diagnosis splits (train/dev/test) with zero redistribution. Acceptance: reproducible load of annotated diagnosis cases from the checksummed archive; nothing redistributed."
     },
     {
       "id": "FR-02",
@@ -738,6 +757,68 @@
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
       "desc": "Budget 4 h. Acceptance: a stranger reproduces one table from the appendix."
+    },
+    {
+      "id": "FC-13",
+      "title": "Discharge-episode filtering at record construction",
+      "state": "done",
+      "group": "FC",
+      "deps": ["FC-06", "FC-12"],
+      "at": "2026-11-26T19:40:24Z",
+      "by": "gemini",
+      "desc": "Budget 4 h. Filter each FHIR bundle to the discharge encounter + active problem list / encounter-scoped medications & allergies before flatten_record, preserving D24's reference-free flattening invariant. Acceptance: median conditions per note drops from 101 to an episode-sized count; D24 reference-free flattening tests remain green; deterministic per seed.",
+      "notes": [
+        {
+          "at": "2026-11-26T19:44:03Z",
+          "by": "DeepSeek Volume",
+          "text": "Plan: read corpus pipeline + D24 flattening tests, add episode filtering at record construction, verify determinism per seed, run tests + lint."
+        },
+        {
+          "at": "2026-11-26T19:56:06Z",
+          "by": "DeepSeek Volume",
+          "text": "Measurements on the real corpus (seed 20260101, 620 bundles): median Condition rows per note 103 -> 10 (IQR 6-14), medication requests 20 -> 3, allergies stay at 1. All 620 bundles select, validate, flatten and render with the critical-field check green. Two separate processes produce the same digest over rows + note text. Rule written up as D29: latest IMP encounter with ambulatory fallback; conditions = active union discharge-encounter, one row per distinct code, active row wins; meds = active union discharge-encounter, latest prescription per drug; allergies patient-level."
+        },
+        {
+          "at": "2026-11-26T19:56:10Z",
+          "by": "DeepSeek Volume",
+          "text": "Each synthetic note is now a discharge episode instead of a lifetime dump. Median conditions per note falls from 103 to 10 (IQR 6–14); median medication requests from 20 to 3; allergies stay at 1 per note.\n\n- New `cdi.ingest.episode` selects the episode before flattening: latest inpatient encounter (ambulatory latest as fallback for the ~half of patients never admitted), active problem list plus discharge-encounter conditions deduplicated by code, active plus discharge medication deduplicated by drug, and all allergies (Synthea never scopes them to an encounter). Record construction in the realism-gap study uses it.\n- `flatten_record` and its D24 tests are untouched: filtering follows references upstream; flattening still follows none.\n- The realism-gap structure numbers now describe the episode that is actually rendered, not the raw bundle.\n\nVerified: `uv run pytest` 160 passed (incl. 12 new episode tests); `ruff check` and `ruff format --check` clean; all 620 bundles filter, validate, flatten and render with the critical-field check green; two separate runs give the same digest over rows and note text.\n\nCheck: whether latest-inpatient-then-ambulatory is the encounter you want, and whether collapsing to one row per code matches your idea of a problem list. The rule and the measured numbers are recorded as D29 in `docs/03-decisions.md`."
+        }
+      ],
+      "started": {
+        "at": "2026-11-26T19:44:03Z",
+        "by": "DeepSeek Volume"
+      }
+    },
+    {
+      "id": "FC-14",
+      "title": "Condition display terms (top-N Spanish table) + post-fix realism-gap rerun",
+      "state": "done",
+      "group": "FC",
+      "deps": ["FC-13"],
+      "at": "2026-11-26T19:40:24Z",
+      "by": "gemini",
+      "desc": "Budget 4 h. Render diagnosis display terms instead of bare SNOMED codes using a curated Spanish label table for the top 30-50 corpus SNOMED codes (declared partial), falling back to Synthea's English coding.display for the long tail — never bare numeric codes. Update expected_form / span verification, rerun scripts/realism_gap.py, append the post-fix table to docs/10-realism-gap.md, and check D27's revisit threshold. Acceptance: 6+ digit code density drops from 124.6/1,000 to near zero; all critical-field span assertions pass; updated gap table committed.",
+      "notes": [
+        {
+          "at": "2026-11-26T20:33:46Z",
+          "by": "DeepSeek Volume",
+          "text": "Condition display terms + post-fix gap rerun.\n\nWhat changed:\n- New cdi.render.terms: 50-code curated Spanish table (5,763/6,486 episode condition rows, 88.9%; 148-code English coding.display fallback, declared partial). Labels are clinically faithful; no metric-driven rewording.\n- flatten keeps the source label in GroundTruthField.display while value stays the scored code; expected_form renders Condition.code as the label, so critical span checks prove the label, and code-bearing/blank displays raise instead of leaking a code.\n- Whitespace-only code.text now falls back to coding.display.\n- realism_gap: direction-aware table cells; raw text kept in the symmetric table; label-masked negation kept only as synthetic.summary_excluding_labels diagnostic. No CodiEsp masking.\n- Docs: appended post-fix table + structure + cue artefact + D27 threshold check to 10-realism-gap.md; D30 in 03-decisions; mention-vs-code contract and single-count aggregation in 08-evaluation-design; stale span-contains-value wording fixed in 01/04/07; AGENTS/README status updated.\n- Kanvas: FE-03/F3-09 acceptance text aligned with the display-term contract.\n\nVerified:\n- ruff check + format clean; 183 tests pass.\n- realism_gap rerun: 6+ digit codes 124.6 -> 0.0 per 1,000; median note 125 tokens; raw negation 8.8/1,000 and 100% notes from label vocabulary ('pendiente', 'sin aura', one English fallback), masked 0.0/0%; D27 conjunction not triggered because code density is 0.0.\n- Full 620-bundle render: 0 long-code tokens, 0 numeric condition spans, every critical span verified.\n- data/realism-gap-metrics.json updated with raw and label-masked summaries; no commit made."
+        },
+        {
+          "at": "2026-11-26T20:38:28Z",
+          "by": "Reviewer",
+          "text": "Independent review of the uncommitted working tree (branch main, 1 unpushed commit; all FC-13+FC-14 changes are unstaged/untracked).\n\nReproduced independently, not just trusted from the completion note:\n- ruff check + ruff format --check clean; pytest -q 183 passed.\n- Full 620-bundle render (seed 20260101, in memory, no files touched): 0 notes contain a 6+ digit token, 0 numeric Condition.code spans, verify_render green on every note. Label provenance matches the claim exactly: 5,763 curated + 723 English fallback = 6,486 rows (88.9%).\n- 200-note study sample reproduced: 230 raw negation cues (8.79/1k, 200/200 notes) and 0 after label masking — the docs' '200 pendiente, 29 sin, 1 no' arithmetic is exact. data/realism-gap-metrics.json matches the docs table cell for cell, including the direction-aware gap wording (e.g. 15.3x from the raw 5.79 tokens/line median, not the rounded cell).\n- D27 revisit threshold honestly evaluated: conjunction false because code density is 0.0; raw and masked numbers both reported, labels were not reworded to fit the metric. Masking is synthetic-side only and stored as summary_excluding_labels, not folded into the symmetric table — correct call.\n- test_terms corpus-coverage test actually ran here (corpus present): the table provably covers the real top-50 codes at >=0.88. GroundTruthField contract: display only on present rows, value stays the scored code, absent-with-display rejected by test.\n- Kanvas DAG edits (FC-07 deps, FC-11 copy-code check, FE-03/F3-09 wording, FR-01 4h->2h) are all declared in the note and grounded in D28. No metric gaming found; scope is FC-14 plus consistency edits, all declared.\n\nMinor, non-blocking:\n1. Latent EN fallback: condition_display(Language.EN) falls back to the curated Spanish term when the source display is missing, so an English note could print a Spanish label. Unreachable today (0 of 6,486 rows have display=None) and undeclared in D30, which only declares the Spanish-side mixed language. Either declare it or make EN raise; no test covers it.\n2. Acceptance says 'updated gap table committed' — nothing is committed; the whole FC-13+FC-14 change sits uncommitted alongside FC-13's new files (episode.py, test_episode.py). Fine if you commit after review, but the criterion is not yet literally met.\n3. Cosmetic: the docs table prints '6' tokens/line while the gap cell says 15.3x longer lines (computed from the raw median); a reader can't reproduce 15.3 from the printed cell.\n4. Process: FC-12 moved review->done inside this same working-tree diff with no reviewer note recording the transition, and FC-13 is done with no reviewer note at all — confirm both state changes were yours, not agent self-approval.\n\nVerdict: no defects blocking done. Recommend: fix (1) with a one-line D30 amendment or an EN raise, then commit."
+        },
+        {
+          "at": "2026-11-26T21:06:09Z",
+          "by": "DeepSeek Volume",
+          "text": "Non-blocking reviewer findings addressed, no code or board state changes beyond the declared fixes:\n1. EN fallback declared/closed: condition_display(EN) no longer falls back to the curated Spanish table; a missing English display raises, matching 'never print a code'. Test added; D30 amended.\n2. Commit status: the acceptance line says 'committed', but this session is barred from committing. The tree remains for the human to commit after review; data/realism-gap-metrics.json and docs are updated.\n3. Tokens/line rounding: the table now prints 88.7 vs 5.8, so the 15.3x gap is reproducible from the cells; metrics rows regenerated.\n4. Process: this session did not mark FC-12 or FC-13 done. At FC-14 start FC-13 was already done; FC-12 carries a Reviewer note. Both state transitions predate this task and need the human's confirmation, not an agent's.\nRe-verified after the fixes: ruff check/format clean, 184 tests pass, realism-gap rerun unchanged on code density (0.0) and raw/masked negation (8.8 / 0.0 per 1,000)."
+        }
+      ],
+      "started": {
+        "at": "2026-11-26T20:04:58Z",
+        "by": "DeepSeek Volume"
+      }
     }
   ]
 }

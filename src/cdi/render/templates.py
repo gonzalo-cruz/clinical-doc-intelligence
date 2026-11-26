@@ -40,6 +40,7 @@ from cdi.render.model import (
     RenderError,
     verify_render,
 )
+from cdi.render.terms import condition_display
 
 
 @dataclass(frozen=True, slots=True)
@@ -347,7 +348,6 @@ _FORMATTERS: dict[FieldKey, _Formatter] = {
     FieldKey(ResourceType.PATIENT, "name"): _verbatim,
     FieldKey(ResourceType.PATIENT, "birthDate"): _date,
     FieldKey(ResourceType.PATIENT, "gender"): _gender,
-    FieldKey(ResourceType.CONDITION, "code"): _verbatim,
     FieldKey(ResourceType.CONDITION, "clinicalStatus"): _status,
     FieldKey(ResourceType.CONDITION, "onsetDateTime"): _date,
     FieldKey(ResourceType.MEDICATION_REQUEST, "medicationCodeableConcept"): _verbatim,
@@ -364,11 +364,20 @@ _FORMATTERS: dict[FieldKey, _Formatter] = {
 }
 
 
+def _diagnosis(field: GroundTruthField, language: Language) -> str:
+    """Render a diagnosis as a label, never as its code (D27)."""
+    if field.value is None:
+        raise RenderError(f"{field.key} is absent and has no expected form")
+    return condition_display(field.value, field.display, language)
+
+
 def expected_form(field: GroundTruthField, language: Language) -> str:
     """Return the exact text a note uses to state a present field.
 
     The mapping is language-specific for dates, sex, clinical status and
-    timing, and verbatim for names, codes, doses and allergy values.
+    timing, and verbatim for names, doses and allergy values. A diagnosis
+    code renders as a display term: the code stays metadata, because a code
+    printed in the note would be extractable by copying, not by coding (D27).
 
     Args:
         field: A flattened row.
@@ -378,10 +387,14 @@ def expected_form(field: GroundTruthField, language: Language) -> str:
         The substring the renderer must write for this field.
 
     Raises:
-        RenderError: If the row is absent or its path has no formatter.
+        RenderError: If the row is absent, its path has no formatter, or a
+            diagnosis has neither a curated nor a stated label.
     """
     if field.presence is not Presence.PRESENT or field.value is None:
         raise RenderError(f"{field.key} is absent and has no expected form")
+
+    if field.key == FieldKey(ResourceType.CONDITION, "code"):
+        return _diagnosis(field, language)
 
     formatter = _FORMATTERS.get(FieldKey(field.resource_type, field.field_path))
     if formatter is None:

@@ -22,21 +22,23 @@ human-readable copy; if the two disagree about state, Kanvas wins.
 
 *Pause: late Oct–Nov midterms, then January exams.*
 
-## F1 · Corpus y benchmark — Dec 2026 + Feb 2027 (40 h)
+## F1 · Corpus y benchmark — Dec 2026 + Feb 2027 (49 h)
 
-- [ ] 1.1 Repo scaffold: uv, ruff, pytest, pre-commit, CI, `uv run eval`
-- [ ] 1.2 Schema: 4 FHIR resources + field schema + criticality weights
-- [ ] 1.3 `generate_data.py`: pinned PySynthea, seeded → FHIR
-- [ ] 1.4 Flattening: FHIR → one row per field
-- [ ] 1.5 Renderer: deterministic templates (ES/EN)
-- [ ] 1.6 Renderer: seeded variation + abbreviation sampling
+- [x] 1.1 Repo scaffold: uv, ruff, pytest, pre-commit, CI, `uv run eval`
+- [x] 1.2 Schema: 4 FHIR resources + field schema + criticality weights
+- [x] 1.3 `generate_data.py`: pinned PySynthea, seeded → FHIR
+- [x] 1.4 Flattening: FHIR → one row per field
+- [x] 1.5 Renderer: deterministic templates (ES/EN)
+- [x] 1.6 Renderer: seeded variation + abbreviation sampling
+- [ ] 1.12 Realism-gap study vs CodiEsp text (in review — D27)
+- [ ] 1.13 Discharge-episode filtering at record construction (before flattening)
+- [ ] 1.14 Condition display terms (top 30–50 Spanish table) + post-fix realism-gap rerun
 - [ ] 1.7 Degradation engine: text classes
 - [ ] 1.8 Degradation engine: layout, capture, encoding, structural loss
 - [ ] 1.9 Splits + manifests (dev 200 / calibration 300 / golden 60)
 - [ ] 1.10 Eval harness: predictions + ground truth → markdown + JSON
-- [ ] 1.11 Baseline B0: deterministic regex/template extractor
-- [ ] 1.12 Realism-gap study vs public non-PHI text
-- [ ] **Gate 1 — the benchmark bites** (B0 ΔF1 ≥ 10 pp, paired bootstrap CI > 0)
+- [ ] 1.11 Baseline B0: deterministic regex/template extractor + copy-code check
+- [ ] **Gate 1 — the benchmark bites** (B0 ΔF1 ≥ 10 pp, paired bootstrap CI > 0; post-fix gap + copy-code check recorded)
 
 ## F2 · Extracción y validación — Mar–Apr 2027 (45 h)
 
@@ -63,16 +65,16 @@ human-readable copy; if the two disagree about state, Kanvas wins.
 - [ ] 3.6 Baselines B1–B3 on dev
 - [ ] 3.7 Pareto curve: review volume vs critical-field miss
 - [ ] 3.8 Ablation: heuristic vs calibrated vs Mondrian
-- [ ] 3.9 Grounding: span-contains-value + unsupported-claim rate
+- [ ] 3.9 Grounding: span-contains-display-term + unsupported-claim rate
 - [ ] 3.10 FastAPI service
 - [ ] 3.11 Docker deploy
 - [ ] 3.12 Eval gate in CI, proven red
 - [ ] **Gate 3 — coverage per stratum + the gate goes red**
 - [ ] 3.13 Benchmark v0.1 package + evaluator (after the gate)
 
-## F4 · Realidad y soberanía — Jul–Aug 2027, Phase 2 (60 h)
+## F4 · Realidad y soberanía — Jul–Aug 2027, Phase 2 (58 h)
 
-- [ ] 4.1 CodiEsp: download, checksum, licence note
+- [ ] 4.1 CodiEsp: annotated diagnosis split loader (archive/checksum landed in 1.12)
 - [ ] 4.2 CodiEsp OOD: diagnosis-only coding, hierarchy-aware
 - [ ] 4.3 Local model setup: 7–13B quantized on Colab Pro
 - [ ] 4.4a Local run: same documents and prompts as the frontier run

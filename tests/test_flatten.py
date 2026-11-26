@@ -37,6 +37,11 @@ EXPECTED_VALUES: dict[tuple[ResourceType, str, int], str | None] = {
     (ResourceType.ALLERGY_INTOLERANCE, "reaction.manifestation", 0): "exantema",
 }
 
+EXPECTED_DISPLAYS: dict[tuple[ResourceType, str, int], str | None] = {
+    (ResourceType.CONDITION, "code", 0): "hipertensión arterial esencial",
+    (ResourceType.CONDITION, "code", 1): "diabetes mellitus tipo 2",
+}
+
 
 def load_payload() -> dict[str, Any]:
     """Load the hand-written discharge-summary record."""
@@ -80,6 +85,46 @@ def test_fixture_flattening_yields_known_values(
 
     assert {key: field.value for key, field in rows.items()} == EXPECTED_VALUES
     assert flattened.document_id == DOCUMENT_ID
+
+
+def test_condition_rows_keep_the_label_beside_the_code(
+    flattened: GroundTruthDocument,
+) -> None:
+    """A condition's human label is display, never its scored value."""
+    rows = index(flattened)
+    displays = {
+        key: field.display for key, field in rows.items() if field.display is not None
+    }
+
+    assert displays == EXPECTED_DISPLAYS
+    for field in flattened.fields:
+        if field.display is not None:
+            assert field.display != field.value
+
+
+def test_condition_label_falls_back_to_the_coding_display() -> None:
+    """A concept with no stated text still contributes its coded label."""
+    payload = load_payload()
+    del payload["conditions"][0]["code"]["text"]
+    record = ClinicalRecord.model_validate(payload)
+
+    document = flatten_record(record, DOCUMENT_ID)
+
+    code = index(document)[(ResourceType.CONDITION, "code", 0)]
+    assert code.value == "I10"
+    assert code.display == "Essential (primary) hypertension"
+
+
+def test_whitespace_text_does_not_suppress_the_coding_display() -> None:
+    """Missing text is missing even when the JSON carries spaces."""
+    payload = load_payload()
+    payload["conditions"][0]["code"]["text"] = "   "
+    record = ClinicalRecord.model_validate(payload)
+
+    document = flatten_record(record, DOCUMENT_ID)
+
+    code = index(document)[(ResourceType.CONDITION, "code", 0)]
+    assert code.display == "Essential (primary) hypertension"
 
 
 def test_every_catalogue_path_is_emitted(flattened: GroundTruthDocument) -> None:
@@ -164,6 +209,7 @@ def test_a_resource_with_no_optional_values_still_yields_rows() -> None:
         field.presence is Presence.ABSENT and field.value is None
         for field in conditions
     )
+    assert all(field.display is None for field in conditions)
 
 
 def test_names_join_given_names_before_family() -> None:
@@ -252,6 +298,12 @@ def test_timing_is_structured_not_language_specific() -> None:
         {
             "resource_type": "Condition",
             "field_path": "code",
+            "presence": "absent",
+            "display": "Essential hypertension",
+        },
+        {
+            "resource_type": "Condition",
+            "field_path": "code",
             "presence": "present",
         },
         {
@@ -266,7 +318,13 @@ def test_timing_is_structured_not_language_specific() -> None:
             "presence": "absent",
         },
     ],
-    ids=["absent-with-value", "present-without-value", "negated", "uncatalogued"],
+    ids=[
+        "absent-with-value",
+        "absent-with-display",
+        "present-without-value",
+        "negated",
+        "uncatalogued",
+    ],
 )
 def test_ground_truth_contract_is_enforced(payload: dict[str, Any]) -> None:
     """Rows cannot claim a presence the source record cannot support."""

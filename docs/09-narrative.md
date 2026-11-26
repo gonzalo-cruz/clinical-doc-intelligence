@@ -18,7 +18,7 @@
 
 > So the interesting problem isn't "extract better". It's **"make the reliability claim falsifiable."**
 
-**The solution.** I built the test *and* the contract. A clinical extraction benchmark with **deliberately degraded** documents and labels derived from the generator's source — so ground truth is exact and the evaluation is trustworthy. Plus a **conformal layer** that converts confidence into a review policy with a distribution-free error budget.
+**The solution.** I built the test *and* the contract. A **controlled synthetic** clinical extraction benchmark with **deliberately degraded** documents, labels derived from the generator's source, and a measured realism gap against public Spanish text (`10-realism-gap.md`) — paired with coding-only OOD validation on CodiEsp and a **conformal layer** that converts confidence into a review policy with a distribution-free error budget.
 
 **One sentence:** *an extraction pipeline whose reliability claim is falsifiable — a benchmark that bites, and a review policy that holds a stated error budget with a proved guarantee.*
 
@@ -78,7 +78,7 @@ Plus: the **Pareto curve** (three lines: heuristic, calibrated, conformal), the 
 ## Likely questions, with honest answers
 
 **Q: Why synthetic data and not MIMIC or i2b2?**
-A: MIMIC is DUA-gated, so a reviewer can't rerun my numbers — that kills the point. And I need to *vary* degradation to attribute failures, which curated data doesn't allow. I measured the realism gap against public non-PHI text and report it. Limitation: synthetic won't match the messiest real inputs.
+A: MIMIC is DUA-gated, so a reviewer can't rerun my numbers — that kills the point. And I need to *vary* degradation to attribute failures, which curated data doesn't allow. I measured the realism gap against 200 unannotated CodiEsp cases (`10-realism-gap.md`), caught two validity bugs in my own renderer (101-condition lifetime dumps and bare SNOMED codes printed verbatim), fixed both before running any LLM, and report the remaining gap as a declared limitation. CodiEsp stays the coding-only real-text check; the synthetic side is a controlled schema and degradation benchmark, not real Spanish clinical prose.
 
 **Q: Isn't this just prompt engineering plus a schema validator?**
 A: The extractor is the least interesting part, deliberately — it's boring so the measurement isn't confounded. The contributions are the benchmark and the guarantee.
@@ -106,7 +106,7 @@ A: Real-data validation under a data-use agreement, a downstream retrieval/codin
 
 ## Limitations (state them before you're asked — it scores higher)
 
-- Synthetic only; the realism gap is measured but not eliminated.
+- Controlled synthetic corpus for extraction/degradation mechanics; the realism gap against CodiEsp is measured (`10-realism-gap.md`, D27) and reported, not hidden. Real-text validation (CodiEsp) covers coding only over case reports, not discharge summaries.
 - Absence and negation are modelled, but temporal reasoning across encounters is not.
 - The harm weights are a documented judgment with a sensitivity test, not clinical ground truth.
 - Review *volume* is modelled; review *time* is not.
@@ -114,9 +114,9 @@ A: Real-data validation under a data-use agreement, a downstream retrieval/codin
 
 ## CV bullets
 
-- `Built a clinical document-extraction benchmark (degraded synthetic corpus, labels derived from source) and a conformal review policy holding a 2% critical-field error budget at Y% review volume, with validated distribution-free coverage and a published failure taxonomy.`
-- `Measured where LLM extraction breaks: per-degradation ablation over 7 corruption classes with harm-weighted field metrics, four baselines, N=3 runs and bootstrap CIs.`
-- `Shipped a Spanish / CIE-10-ES coding path with hierarchy-aware metrics, evaluated on ES/EN code-switched notes against the CodiEsp baseline.`
+- `Built a controlled synthetic clinical extraction benchmark (degraded ES/EN corpus, labels derived from source, measured realism gap against CodiEsp) and a conformal review policy holding a 2% critical-field error budget at Y% review volume, with validated distribution-free coverage and a published failure taxonomy.`
+- `Measured where LLM extraction breaks: per-degradation ablation over 7 corruption classes with harm-weighted field metrics, four baselines (incl. copy-code shortcut check), N=3 runs and bootstrap CIs.`
+- `Shipped a Spanish / CIE-10-ES coding path with hierarchy-aware metrics, evaluated on ES/EN synthetic notes and out-of-distribution on CodiEsp.`
 
 ## README hero block
 

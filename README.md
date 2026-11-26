@@ -44,11 +44,7 @@ Writing docs live with the writing identity, in the personal vault:
 
 ## Status
 
-**Scaffolded, schema and corpus generator landed.** `uv sync`, `uv run pytest`,
-`uv run ruff check .` and `uv run eval --help` work; `cdi.extract` validates the four
-FHIR resources, the field-level extraction schema and the criticality weights, and
-`scripts/generate_data.py` builds the seeded FHIR corpus. Next is flattening FHIR to
-one row per field.
+**F1 corpus pipeline through episode filtering + diagnosis display terms (`FC-01`–`FC-06` done, `FC-13` done, `FC-12`/`FC-14` in review).** The synthetic corpus is a **controlled schema and degradation benchmark** (not realistic Spanish clinical prose — see [docs/10-realism-gap.md](docs/10-realism-gap.md) and D27/D28). Next before degradation (`FC-07`): clear FC-14 review.
 
 ## Generating the corpus
 

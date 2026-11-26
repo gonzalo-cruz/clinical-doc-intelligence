@@ -41,6 +41,7 @@ Non-negotiables: calibration ≠ dev · no patient in two splits · degradation 
 - **Too many strata** — 4 resources × 7 classes = 28 groups makes quantiles unstable and sets vacuous.
 - **Micro-F1 only** — hides 0.4 on allergies behind 0.94 overall.
 - **A gate that can never fail.** A gate that has never gone red is theatre.
+- **Printing bare codes or lifetime histories** — rendering bare SNOMED codes measures copying instead of coding, and dumping 100+ lifetime conditions inflates recall (FC-12 / D27). Filter to the discharge episode and render display terms before degradation.
 - **Claiming "on-premise" from a Colab run.** Say "self-hostable open model on commodity hardware".
 
 ## Calendar
@@ -49,20 +50,20 @@ Non-negotiables: calibration ≠ dev · no patient in two splits · degradation 
 |---|---|---|
 | **Dec 2026** | 15 | F1 start: scaffold, schema, generator |
 | **Jan 2027 (exams)** | **0** | Nothing external |
-| **Feb 2027** | 25 | F1 finish; Gate 1 |
+| **Feb 2027** | 34 | F1 finish (incl. FC-13/FC-14 fixes); Gate 1 |
 | **Mar 2027** | 20 | F2 start |
 | **Apr 2027** | 25 | F2 finish; Gate 2 |
 | **May 2027** | 25 | F3 start |
 | **Jun 2027** | 30 | F3 finish; Gate 3 |
-| **Jul 2027** | 30 | F4 start (Phase 2) |
+| **Jul 2027** | 28 | F4 start (Phase 2) |
 | **Aug 2027** | 30 | F4 finish; Gate 4 |
 | **Sep 2027** | 35 | F5 paper |
 
-**Phase 1 (Sep 2026–Jun 2027) carries F1–F3: 140 h.** Phase 2 (Jul–Sep 2027) carries F4 and F5: 95 h. Total **235 h** — see §Budget. Monthly loads: 3–4 h/week in Dec, **5–6 h/week Feb–Jun**, 8–10 h/week Jul–Sep. Feb–Jun averages ~5.5 h/week and June runs hot at ~7 h/week. If that is not realistic, move **3.12 and 3.13 into July**: Gate 3 slips one month and nothing else moves.
+**Phase 1 (Sep 2026–Jun 2027) carries F1–F3: 149 h.** Phase 2 (Jul–Sep 2027) carries F4 and F5: 93 h. Total **242 h** — see §Budget (revised in D28 after FC-12). Monthly loads: 3–4 h/week in Dec, **5–7 h/week Feb–Jun**, 8–10 h/week Jul–Sep. If that is not realistic, move **3.12 and 3.13 into July**: Gate 3 slips one month and nothing else moves.
 
 ---
 
-## F1 · Corpus y benchmark — Dec 2026 + Feb 2027 (40 h)
+## F1 · Corpus y benchmark — Dec 2026 + Feb 2027 (49 h)
 
 | # | Task | h | Acceptance criterion |
 |---|---|---|---|
@@ -70,16 +71,18 @@ Non-negotiables: calibration ≠ dev · no patient in two splits · degradation 
 | 1.2 | Schema: 4 FHIR resources + field-level extraction schema + **criticality weights** | 3 | a hand-written example validates; required vs optional covered by tests |
 | 1.3 | `generate_data.py` — pinned PySynthea, seeded → FHIR | 3 | **same seed → byte-identical output**; checksum recorded |
 | 1.4 | Flattening: FHIR → one row per field | 3 | round-trip fixture asserts known values; no cross-resource references |
-| 1.5 | Renderer: deterministic templates, ES (HTA, DM2, c/8h) + EN | 3 | for every note, an assert proves each critical field appears in the expected form |
+| 1.5 | Renderer: deterministic templates, ES + EN | 3 | for every note, an assert proves each critical field appears in the expected form |
 | 1.6 | Renderer: **seeded variation** + abbreviation sampling | 4 | two seeds produce different notes with identical ground truth |
+| 1.12 | **Realism-gap study**: synthetic sample vs CodiEsp text, documented | 3 | a table of the gap and a written decision on what it means (D27) |
+| 1.13 | **Episode filtering** at record construction (before flattening) | 4 | median conditions/note drops from 101 to episode scope; D24 reference-free flattening preserved |
+| 1.14 | **Condition display terms** (top 30–50 Spanish table, English display fallback) + post-fix realism-gap rerun | 4 | 6+ digit code density drops near zero; critical-field span checks pass; `10-realism-gap.md` updated |
 | 1.7 | Degradation engine: text classes (lexical, negation, redundancy/conflict) | 4 | one unit test per class; manifest records every transform |
 | 1.8 | Degradation engine: layout, capture, encoding, **structural loss** | 4 | OCR, table and section-drop tests run offline; manifest records the render parameters |
 | 1.9 | Splits + manifests | 3 | no patient in two splits; identical degradation across splits |
 | 1.10 | Eval harness: predictions + ground truth → markdown + JSON | 4 | runs offline from cache; fails loudly on malformed input |
-| 1.11 | **Baseline B0**: deterministic regex/template extractor | 3 | `uv run eval --baseline b0` produces the full metric table |
-| 1.12 | **Realism-gap study**: synthetic sample vs CodiEsp text, documented | 3 | a table of the gap and a written decision on what it means |
+| 1.11 | **Baseline B0**: deterministic regex/template extractor + **copy-code check** | 4 | `uv run eval --baseline b0` produces the full metric table and reports the copy-code shortcut check |
 
-**Gate 1 — the benchmark bites.** B0 must show a **ΔF1 ≥ 10 pp** clean → degraded, paired bootstrap 95% CI lower bound > 0. If not, fix the degradation engine. **Do not build extraction on a benchmark that doesn't hurt.**
+**Gate 1 — the benchmark bites.** B0 must show a **ΔF1 ≥ 10 pp** clean → degraded, paired bootstrap 95% CI lower bound > 0, and the post-fix realism-gap table (1.14) + copy-code check (1.11) must be recorded. If not, fix the renderer or degradation engine. **Do not build extraction on a benchmark that doesn't hurt.**
 
 ---
 
@@ -89,7 +92,7 @@ Non-negotiables: calibration ≠ dev · no patient in two splits · degradation 
 |---|---|---|---|
 | 2.1 | **Document segmentation** (sections, ES/EN) | 4 | section spans round-trip on a fixture; malformed input fails loudly |
 | 2.2 | Extraction v0: LiteLLM + Gemini, JSON-schema output | 5 | ≥90% of dev docs schema-valid |
-| 2.3 | **Evidence spans** mandatory on every field | 4 | a test asserts the cited span contains the value after normalisation |
+| 2.3 | **Evidence spans** mandatory on every field | 4 | a test asserts the cited span contains the expected surface form after normalisation — a condition's display term, not its code |
 | 2.4 | Validation: Pydantic + `fhir.resources` | 3 | invalid output rejected with a named field and reason |
 | 2.5 | Self-correction loop (capped) | 4 | **measured**: gain and cost reported; a doc failing after N retries is marked failed, not dropped |
 | 2.6 | Coding v0: CIE-10-ES **retrieval** | 4 | top-k returns codes that exist in the official table |
@@ -115,7 +118,7 @@ Non-negotiables: calibration ≠ dev · no patient in two splits · degradation 
 | 3.6 | **Baselines B1–B3** on dev | 5 | three rows, same documents, paired bootstrap |
 | 3.7 | **Pareto curve**: review volume vs critical-field miss | 5 | the README figure, reproducible from the harness |
 | 3.8 | Ablation: heuristic vs calibrated vs Mondrian | 4 | three-row table with coverage checks |
-| 3.9 | Grounding: span-contains-value + unsupported-claim rate | 4 | reported beside accuracy, not instead of it |
+| 3.9 | Grounding: span contains expected surface form (display term for conditions) + unsupported-claim rate | 4 | reported beside accuracy, not instead of it |
 | 3.10 | **FastAPI service** | 3 | one endpoint, validated request/response, tested |
 | 3.11 | **Docker deploy** | 4 | `docker compose up` serves the review queue |
 | 3.12 | **Eval gate in CI** | 4 | **prove it fails**: a deliberately regressed model turns it red |
@@ -125,11 +128,11 @@ Non-negotiables: calibration ≠ dev · no patient in two splits · degradation 
 
 ---
 
-## F4 · Realidad y soberanía — Jul–Aug 2027, Phase 2 (60 h)
+## F4 · Realidad y soberanía — Jul–Aug 2027, Phase 2 (58 h)
 
 | # | Task | h | Acceptance criterion |
 |---|---|---|---|
-| 4.1 | **CodiEsp**: download + checksum + licence note | 4 | reproducible fetch; nothing redistributed |
+| 4.1 | **CodiEsp**: annotated diagnosis split loader (archive/checksum landed in 1.12) | 2 | reproducible load of annotated diagnosis cases; nothing redistributed |
 | 4.2 | **CodiEsp OOD**: diagnosis-only coding, hierarchy-aware metrics | 6 | top-1/top-5 reported; synthetic→real delta stated |
 | 4.3 | **Local model setup**: 7–13B quantized on Colab Pro | 6 | model loads and runs one document; VRAM/quant/tokens-s recorded |
 | 4.4a | **Local run**: same documents and prompts as the frontier run | 4 | every document produced; failures recorded, not dropped |
@@ -172,24 +175,24 @@ Two publishable findings, pick one as the spine:
 
 | Phase | Hours | Window |
 |---|---|---|
-| F1 | 40 | Dec 2026 + Feb 2027 |
+| F1 | 49 | Dec 2026 + Feb 2027 |
 | F2 | 45 | Mar–Apr 2027 |
 | F3 | 55 | May–Jun 2027 |
-| F4 | 60 | Jul–Aug 2027 (Phase 2) |
+| F4 | 58 | Jul–Aug 2027 (Phase 2) |
 | F5 (paper) | 35 | Sep 2027 (Phase 2) |
-| **Total** | **235** | |
+| **Total** | **242** | |
 
-**Why 235 and not 175.** v2 was ~220 h (D10, D16). Removing multi-agent orchestration (−45), injection/PHI (−10) and the second document type (−8) saves 63 h, leaving 157. Adding Mondrian (+8), CodiEsp (+15), local-vs-frontier (+18), benchmark publication (+12) and the paper (+25) adds 78, giving **235 h**. The earlier "175" counted the cuts but not the additions.
+**Why 242 and not 235.** D22 set v3 at 235 h. After FC-12 exposed lifetime-condition dumps and bare SNOMED codes (D27), D28 added episode filtering (+4), Spanish display terms + gap rerun (+4) and the B0 copy-code check (+1) to F1, while crediting the already-completed CodiEsp download/checksum in F4 (−2), for +7 h net (**242 h**).
 
-**Phase split.** Phase 1 (Sep 2026–Jun 2027) has a 150–180 h budget; F1–F3 take ~140 h, leaving room for interview prep and the deploy-depth Kubernetes block. F4–F5 (95 h) land in Phase 2, where capacity rises to 8–10 h/week.
+**Phase split.** Phase 1 (Sep 2026–Jun 2027) has a 150–180 h budget; F1–F3 take **149 h**, leaving room for interview prep and the deploy-depth Kubernetes block. F4–F5 (93 h) land in Phase 2, where capacity rises to 8–10 h/week.
 
-**If 235 h does not fit:** cut **benchmark publication** (−12) or **CodiEsp** (−15) before the pillars. Do not cut the corpus, the conformal contract, or the local-vs-frontier comparison.
+**If 242 h does not fit:** cut **benchmark publication** (−12) or **CodiEsp** (−15) before the pillars. Do not cut the corpus, the conformal contract, or the local-vs-frontier comparison.
 
 ## Gates summary
 
 | Gate | When | Pass condition | If it fails |
 |---|---|---|---|
-| 1 · Benchmark bites | end F1 | B0 ΔF1 ≥ 10 pp, paired bootstrap CI > 0 | fix the degradation engine; do not build extraction |
+| 1 · Benchmark bites | end F1 | B0 ΔF1 ≥ 10 pp, paired bootstrap CI > 0; post-fix realism-gap table (1.14) and copy-code check (1.11) recorded | fix the renderer or degradation engine; do not build extraction |
 | 2 · Numbers on dev | end F2 | full dev table with CIs; schema-valid ≥90% | fix extraction or schema, not the metric |
 | 3 · Coverage + red gate | end F3 | per-stratum coverage ≥ 1−α − 0.05 in all four strata; CI gate proven red | report the negative result; a gate that never fails is theatre |
 | 4 · Comparison + stranger | end F4 | clean-room Docker reproduces the baseline table | report the gap; it is the finding |

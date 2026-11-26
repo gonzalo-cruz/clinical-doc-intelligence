@@ -125,13 +125,19 @@ def document() -> GroundTruthDocument:
     return build_document(load_payload())
 
 
-def row(resource_type: ResourceType, field_path: str, value: str) -> GroundTruthField:
+def row(
+    resource_type: ResourceType,
+    field_path: str,
+    value: str,
+    display: str | None = None,
+) -> GroundTruthField:
     """Build one present row for a formatter test."""
     return GroundTruthField(
         resource_type=resource_type,
         field_path=field_path,
         presence=Presence.PRESENT,
         value=value,
+        display=display,
     )
 
 
@@ -300,6 +306,33 @@ def test_repeated_values_keep_their_own_spans_under_variation(seed: int) -> None
     assert len(condition_starts) == 3
 
 
+def test_same_label_on_two_codes_keeps_distinct_spans() -> None:
+    """Two codes with one shared label are still two separate occurrences."""
+    payload = load_payload()
+    twin = copy.deepcopy(payload["conditions"][0])
+    twin["id"] = "cond-000123-twin"
+    twin["code"] = {
+        "coding": [
+            {
+                "system": "http://hl7.org/fhir/sid/icd-10",
+                "code": "I10.0",
+                "display": "Essential hypertension",
+            }
+        ],
+        "text": "hipertensión arterial esencial",
+    }
+    payload["conditions"].append(twin)
+    document = build_document(payload)
+    note = render_document(document, Language.ES, seed=3)
+    rendered = note.field_index()
+
+    first = rendered[(ResourceType.CONDITION, "code", 0)]
+    second = rendered[(ResourceType.CONDITION, "code", 2)]
+    assert first.span.text == second.span.text == "hipertensión arterial esencial"
+    assert first.span.start != second.span.start
+    verify_critical_fields(note, document, Language.ES)
+
+
 def test_section_order_varies_across_seeds(document: GroundTruthDocument) -> None:
     """The three clinical sections are not always in the same position."""
     resource_types = (
@@ -374,17 +407,50 @@ def test_titles_and_sections_follow_the_language(
 def test_every_ground_truth_value_used_in_the_fixture_appears(
     document: GroundTruthDocument,
 ) -> None:
-    """The committed fixture's codes, doses and allergy values are stated."""
+    """The committed fixture's labels, doses and allergy values are stated."""
     note = render_document(document, Language.ES)
 
-    for value in ("I10", "E11", "5 mg", "cada 24 h", "amoxicilina", "exantema"):
+    for value in (
+        "hipertensión arterial esencial",
+        "diabetes mellitus tipo 2",
+        "5 mg",
+        "cada 24 h",
+        "amoxicilina",
+        "exantema",
+    ):
         assert value in note.text
+    for code in ("I10", "E11"):
+        assert code not in note.text
+
+
+def test_condition_labels_replace_codes_in_every_language(
+    document: GroundTruthDocument,
+) -> None:
+    """A diagnosis is a display term; its code never leaks into the note."""
+    for language in LANGUAGES:
+        note = render_document(document, language)
+        rendered = note.field_index()
+
+        for index in (0, 1):
+            code = rendered[(ResourceType.CONDITION, "code", index)]
+            source = next(
+                field
+                for field in document.fields
+                if field.resource_type is ResourceType.CONDITION
+                and field.field_path == "code"
+                and field.occurrence_index == index
+            )
+            assert source.value not in note.text
+            assert code.span.text == expected_form(source, language)
+            assert code.span.text != source.value
 
 
 def test_tampered_note_is_rejected(document: GroundTruthDocument) -> None:
     """A note whose text no longer matches its spans fails both checks."""
     note = render_document(document, Language.ES)
-    tampered = note.model_copy(update={"text": note.text.replace("I10", "I99", 1)})
+    tampered = note.model_copy(
+        update={"text": note.text.replace("hipertensión arterial esencial", "HTA", 1)}
+    )
 
     with pytest.raises(RenderError):
         verify_render(tampered, document)
@@ -568,3 +634,41 @@ def test_expected_forms(
 ) -> None:
     """Language-specific fields have one fixed, proven rendering."""
     assert expected_form(row(resource_type, field_path, value), language) == expected
+
+
+@pytest.mark.parametrize(
+    ("code", "display", "language", "expected"),
+    [
+        ("44054006", None, Language.ES, "diabetes mellitus tipo 2"),
+        (
+            "44054006",
+            "Diabetes mellitus type 2 (disorder)",
+            Language.EN,
+            "Diabetes mellitus type 2 (disorder)",
+        ),
+        (
+            "123456789",
+            "Rare finding (finding)",
+            Language.ES,
+            "Rare finding (finding)",
+        ),
+        (
+            "123456789",
+            "Rare finding (finding)",
+            Language.EN,
+            "Rare finding (finding)",
+        ),
+    ],
+    ids=["curated-es", "curated-en", "fallback-es", "fallback-en"],
+)
+def test_expected_forms_for_condition_labels(
+    code: str,
+    display: str | None,
+    language: Language,
+    expected: str,
+) -> None:
+    """A diagnosis is rendered as a label, never as its code."""
+    field = row(ResourceType.CONDITION, "code", code, display)
+
+    assert expected_form(field, language) == expected
+    assert expected != code

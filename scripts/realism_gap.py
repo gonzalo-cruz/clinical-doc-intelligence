@@ -33,9 +33,16 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from cdi.extract import ClinicalRecord, Language
-from cdi.ingest import flatten_record
-from cdi.render import render_document
+from cdi.extract import ClinicalRecord, Language, ResourceType
+from cdi.ingest import (
+    EpisodeError,
+    flatten_record,
+    select_episode,
+)
+from cdi.ingest import (
+    record_from_bundle as _episode_record,
+)
+from cdi.render import RenderedNote, render_document
 
 CODIESP_DOI = "10.5281/zenodo.3837305"
 CODIESP_URL = "https://zenodo.org/records/3837305/files/codiesp.zip?download=1"
@@ -96,10 +103,17 @@ class RealismGapError(RuntimeError):
 
 @dataclass(frozen=True, slots=True)
 class Sample:
-    """One text document and the name that identifies it in a digest."""
+    """One text document and the name that identifies it in a digest.
+
+    ``negation_text`` lets a synthetic sample count cues outside rendered
+    diagnosis labels: those labels are a fixed vocabulary, not narrative, so a
+    word such as "pendiente" is not a negation the renderer added. ``None``
+    means the full text is counted.
+    """
 
     name: str
     text: str
+    negation_text: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -268,34 +282,37 @@ def load_codiesp_samples(paths: Sequence[Path]) -> list[Sample]:
 
 
 def record_from_bundle(bundle: dict[str, Any], source: Path) -> ClinicalRecord:
-    """Build the four-resource record from one FHIR Bundle.
+    """Build the validated record of one discharge episode from a bundle.
+
+    The study renders the note a discharge summary describes, so the lifetime
+    bundle is narrowed to the discharge encounter, the active problem list and
+    the discharge medication before flattening (D28).
 
     Raises:
         RealismGapError: If the bundle has no Patient or the resources do not
             validate.
     """
-    resources: dict[str, list[dict[str, Any]]] = {}
-    for entry in bundle.get("entry") or []:
-        resource = entry.get("resource") or {}
-        resource_type = resource.get("resourceType")
-        if resource_type in {
-            "Patient",
-            "Condition",
-            "MedicationRequest",
-            "AllergyIntolerance",
-        }:
-            resources.setdefault(resource_type, []).append(resource)
-    patients = resources.get("Patient", [])
-    if len(patients) != 1:
-        raise RealismGapError(
-            f"{source} must carry exactly one Patient, found {len(patients)}"
-        )
-    return ClinicalRecord(
-        patient=patients[0],
-        conditions=resources.get("Condition", []),
-        medication_requests=resources.get("MedicationRequest", []),
-        allergy_intolerances=resources.get("AllergyIntolerance", []),
-    )
+    try:
+        return _episode_record(bundle)
+    except EpisodeError as exc:
+        raise RealismGapError(f"{source}: {exc}") from exc
+
+
+def mask_condition_labels(note: RenderedNote) -> str:
+    """Blank diagnosis-label spans so cue counting sees narrative, not labels.
+
+    The label table is a fixed vocabulary (FC-14) and two clinically faithful
+    terms contain cue words ("pendiente", "sin aura"). Counting them as
+    clean-text negation would measure the table, not the renderer. CodiEsp has
+    no label spans to mask; the adjustment touches only the synthetic side and
+    is declared in ``docs/10-realism-gap.md``.
+    """
+    characters = list(note.text)
+    for field in note.fields:
+        if field.resource_type is ResourceType.CONDITION and field.field_path == "code":
+            start, end = field.span.start, field.span.end
+            characters[start:end] = " " * (end - start)
+    return "".join(characters)
 
 
 def load_synthetic_samples(
@@ -311,15 +328,21 @@ def load_synthetic_samples(
             language,
             seed=seed,
         )
-        samples.append(Sample(name=path.name, text=note.text))
+        samples.append(
+            Sample(
+                name=path.name,
+                text=note.text,
+                negation_text=mask_condition_labels(note),
+            )
+        )
     return samples
 
 
 def synthetic_structure(paths: Sequence[Path]) -> dict[str, float]:
-    """Describe what the renderer puts into one synthetic note.
+    """Describe what the episode filter puts into one synthetic note.
 
-    These counts explain the surface metrics: the current renderer writes
-    every ``Condition`` in the bundle, not just the discharge episode.
+    These counts explain the surface metrics: the renderer writes the discharge
+    problem list and medication, not the patient's lifetime history (FC-13).
     """
     condition_counts: list[int] = []
     distinct_code_counts: list[int] = []
@@ -327,30 +350,19 @@ def synthetic_structure(paths: Sequence[Path]) -> dict[str, float]:
     history_spans: list[int] = []
     for path in paths:
         bundle = json.loads(path.read_text(encoding="utf-8"))
-        resources = [entry.get("resource") or {} for entry in bundle.get("entry") or []]
-        conditions = [
-            resource
-            for resource in resources
-            if resource.get("resourceType") == "Condition"
-        ]
-        condition_counts.append(len(conditions))
-        medication_counts.append(
-            sum(
-                1
-                for resource in resources
-                if resource.get("resourceType") == "MedicationRequest"
-            )
-        )
+        episode = select_episode(bundle)
+        condition_counts.append(len(episode.conditions))
+        medication_counts.append(len(episode.medication_requests))
         codes = {
             coding.get("code")
-            for condition in conditions
+            for condition in episode.conditions
             for coding in (condition.get("code") or {}).get("coding") or []
             if coding.get("code")
         }
         distinct_code_counts.append(len(codes))
         years = [
             int(match.group(1))
-            for condition in conditions
+            for condition in episode.conditions
             if (match := YEAR.match(str(condition.get("onsetDateTime", ""))))
         ]
         if years:
@@ -376,8 +388,14 @@ def sample_digest(samples: Sequence[Sample]) -> str:
     return digest.hexdigest()
 
 
-def document_metrics(text: str) -> DocStats:
-    """Count the surface features of one document."""
+def document_metrics(text: str, negation_text: str | None = None) -> DocStats:
+    """Count the surface features of one document.
+
+    Args:
+        text: The document as written; every metric except cue counting uses it.
+        negation_text: Optional variant with rendered diagnosis labels blanked,
+            so a fixed label vocabulary is not counted as narrative negation.
+    """
     lines = [line for line in text.splitlines() if line.strip()]
     tokens = TOKEN.findall(text)
     token_count = len(tokens)
@@ -395,7 +413,9 @@ def document_metrics(text: str) -> DocStats:
         ttr_window=len(set(window)) / len(window) if eligible else 0.0,
         ttr_eligible=eligible,
         long_codes=len(LONG_CODE.findall(text)),
-        negation_cues=len(NEGATION.findall(text)),
+        negation_cues=len(
+            NEGATION.findall(text if negation_text is None else negation_text)
+        ),
         measurements=len(MEASUREMENT.findall(text)),
         english_pharmacy=len(ENGLISH_PHARMACY.findall(text)),
         abbreviations=len(ABBREVIATION.findall(text)),
@@ -474,19 +494,22 @@ def _ratio(numerator: float, denominator: float) -> float:
     return numerator / denominator if denominator else 0.0
 
 
-def _multiple(
-    numerator: float,
-    denominator: float,
-    adjective: str,
-    subject: str = "synthetic",
-    baseline: str = "CodiEsp",
-) -> str:
-    """Describe how many times larger one value is, naming both sides."""
-    if denominator == 0:
-        return f"absent in {baseline}" if numerator else "absent in both"
-    if numerator == 0:
-        return f"absent in {subject}"
-    return f"{subject} {numerator / denominator:,.1f}× {adjective}"
+def _larger(real: float, synthetic: float, adjective: str) -> str:
+    """Describe the larger side, naming it instead of assuming a direction.
+
+    Zero is absent. A count below one per 1,000 that is also under a tenth of
+    the other side is reported as effectively absent: a single stray token in
+    200 notes is not a multiple worth printing.
+    """
+    if abs(synthetic) <= 1e-9:
+        return "absent in synthetic" if abs(real) > 1e-9 else "absent in both"
+    if abs(real) <= 1e-9:
+        return "absent in CodiEsp"
+    if synthetic >= real:
+        return f"synthetic {synthetic / real:,.1f}× {adjective}"
+    if synthetic <= 0.1 * real and abs(synthetic) < 1.0:
+        return "effectively absent in synthetic"
+    return f"CodiEsp {real / synthetic:,.1f}× {adjective}"
 
 
 def _row(label: str, real: str, synthetic: str, gap: str) -> dict[str, str]:
@@ -503,11 +526,13 @@ def build_rows(
     real: dict[str, float], synthetic: dict[str, float]
 ) -> list[dict[str, str]]:
     """Turn the two summaries into the comparison table."""
-    longer = _ratio(synthetic["tokens_median"], real["tokens_median"])
-    shorter = _ratio(
-        real["tokens_per_line_median"], synthetic["tokens_per_line_median"]
-    )
     diversity = _ratio(real["ttr100_median"], synthetic["ttr100_median"])
+    if abs(synthetic["ttr100_median"]) <= 1e-9:
+        ttr_gap = "absent in synthetic"
+    elif diversity >= 1:
+        ttr_gap = f"synthetic {diversity:.1f}× less diverse"
+    else:
+        ttr_gap = f"synthetic {1 / diversity:.1f}× more diverse"
     return [
         _row(
             "Tokens per note, median [IQR]",
@@ -515,13 +540,17 @@ def build_rows(
             f"{real['tokens_p75']:.0f}]",
             f"{synthetic['tokens_median']:.0f} [{synthetic['tokens_p25']:.0f}–"
             f"{synthetic['tokens_p75']:.0f}]",
-            f"synthetic {longer:.1f}× longer",
+            _larger(real["tokens_median"], synthetic["tokens_median"], "longer"),
         ),
         _row(
             "Tokens per non-empty line, median",
-            f"{real['tokens_per_line_median']:.0f}",
-            f"{synthetic['tokens_per_line_median']:.0f}",
-            f"synthetic {shorter:.0f}× shorter lines",
+            f"{real['tokens_per_line_median']:.1f}",
+            f"{synthetic['tokens_per_line_median']:.1f}",
+            _larger(
+                real["tokens_per_line_median"],
+                synthetic["tokens_per_line_median"],
+                "longer lines",
+            ),
         ),
         _row(
             "Notes with a ≥40-token line",
@@ -533,59 +562,57 @@ def build_rows(
             "Sentence-ending punctuation per 100 tokens",
             f"{real['sentence_end_per_100']:.2f}",
             f"{synthetic['sentence_end_per_100']:.2f}",
-            _multiple(
+            _larger(
                 real["sentence_end_per_100"],
                 synthetic["sentence_end_per_100"],
                 "more",
-                subject="CodiEsp",
-                baseline="synthetic",
             ),
         ),
         _row(
             "Bullet-list lines",
             f"{real['bullet_line_pct']:.1f}%",
             f"{synthetic['bullet_line_pct']:.1f}%",
-            _multiple(synthetic["bullet_line_pct"], real["bullet_line_pct"], "more"),
+            _larger(real["bullet_line_pct"], synthetic["bullet_line_pct"], "more"),
         ),
         _row(
             "Type–token ratio, first 100 words, median",
             f"{real['ttr100_median']:.2f} (n={real['ttr_documents']:.0f})",
             f"{synthetic['ttr100_median']:.2f} (n={synthetic['ttr_documents']:.0f})",
-            f"synthetic {diversity:.1f}× less diverse",
+            ttr_gap,
         ),
         _row(
             "6+ digit code tokens per 1,000",
             f"{real['long_code_per_1k']:.2f}",
             f"{synthetic['long_code_per_1k']:.1f}",
-            _multiple(synthetic["long_code_per_1k"], real["long_code_per_1k"], "more"),
+            _larger(real["long_code_per_1k"], synthetic["long_code_per_1k"], "more"),
         ),
         _row(
             "Negation / uncertainty cues per 1,000",
             f"{real['negation_per_1k']:.1f}",
             f"{synthetic['negation_per_1k']:.1f}",
-            _multiple(synthetic["negation_per_1k"], real["negation_per_1k"], "more"),
+            _larger(real["negation_per_1k"], synthetic["negation_per_1k"], "more"),
         ),
         _row(
             "Notes with ≥1 negation cue",
             f"{real['negation_doc_pct']:.0f}%",
             f"{synthetic['negation_doc_pct']:.0f}%",
-            _multiple(synthetic["negation_doc_pct"], real["negation_doc_pct"], "more"),
+            _larger(real["negation_doc_pct"], synthetic["negation_doc_pct"], "more"),
         ),
         _row(
             "Measurement tokens per 1,000",
             f"{real['measurement_per_1k']:.1f}",
             f"{synthetic['measurement_per_1k']:.1f}",
-            _multiple(
-                synthetic["measurement_per_1k"], real["measurement_per_1k"], "more"
+            _larger(
+                real["measurement_per_1k"], synthetic["measurement_per_1k"], "more"
             ),
         ),
         _row(
             "English pharmacy terms per 1,000",
             f"{real['english_pharmacy_per_1k']:.1f}",
             f"{synthetic['english_pharmacy_per_1k']:.1f}",
-            _multiple(
-                synthetic["english_pharmacy_per_1k"],
+            _larger(
                 real["english_pharmacy_per_1k"],
+                synthetic["english_pharmacy_per_1k"],
                 "more",
             ),
         ),
@@ -593,11 +620,10 @@ def build_rows(
             "Clinical abbreviations per 1,000",
             f"{real['abbreviation_per_1k']:.1f}",
             f"{synthetic['abbreviation_per_1k']:.1f}",
-            _multiple(
+            _larger(
                 real["abbreviation_per_1k"],
                 synthetic["abbreviation_per_1k"],
                 "more",
-                subject="CodiEsp",
             ),
         ),
     ]
@@ -754,6 +780,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     synthetic = summarise(
         [document_metrics(sample.text) for sample in synthetic_samples]
     )
+    synthetic_excluding_labels = summarise(
+        [
+            document_metrics(sample.text, sample.negation_text)
+            for sample in synthetic_samples
+        ]
+    )
     rows = build_rows(real, synthetic)
 
     checksum = write_checksum_record(args.checksum_file, digests, codiesp_samples)
@@ -771,6 +803,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "sample_sha256": sample_digest(synthetic_samples),
             "structure": synthetic_structure(synthetic_paths),
             "summary": synthetic,
+            "summary_excluding_labels": synthetic_excluding_labels,
         },
         "rows": rows,
     }
