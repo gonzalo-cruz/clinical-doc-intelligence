@@ -205,7 +205,7 @@
     {
       "id": "FC-07",
       "title": "Degradation engine: text classes (lexical, negation, redundancy/conflict)",
-      "state": "doing",
+      "state": "done",
       "group": "FC",
       "deps": ["FC-14"],
       "at": "2026-11-25T12:18:18Z",
@@ -216,10 +216,40 @@
           "at": "2026-11-27T16:53:37Z",
           "by": "DeepSeek Volume",
           "text": "Plan: read the corpus pipeline and docs on degradation, implement the text-degradation classes (lexical, negation, redundancy/conflict) with per-class unit tests and manifest recording, then run tests and lint."
+        },
+        {
+          "at": "2026-11-27T17:32:53Z",
+          "by": "DeepSeek Volume",
+          "text": "Added the text-class degradation engine in `src/cdi/degrade/`. A rendered note now degrades through three seeded classes: lexical (abbreviations, clinical shorthand, ES/EN code-switch), negation/uncertainty cue insertion, and redundancy/conflict (verbatim section copy plus a contradictory stale line).\n\n- **Every transform is recorded** in a per-note manifest: class, kind, target field, removed/inserted text, final offsets, seed and frozen config. Field spans and earlier transform ranges are remapped after every edit, so both stay valid in the final text.\n- **Labels live beside the text**: `negated`, `uncertain`, `conflict_present`; the source value and its span stay authoritative. Contradictions are conservative — a decoy is rejected when it shares any concept with the current value, and no conflict is claimed when no real change exists.\n- **Verified**: `198 passed` (14 degradation tests, one per class plus determinism, alias, nested-edit and edge-layout regressions); `ruff check` and `ruff format --check` clean; all 620 corpus records degraded in ES and EN (1,240 notes) with spans/ranges verified; 18,378 conflict candidates, 0 same-concept false conflicts.\n- **Check**: D32 in `docs/03-decisions.md` for the config defaults, class order and label rules. FC-08 can extend the same transform surface.\n\nFiles: `src/cdi/degrade/{config,model,tables,engine,__init__}.py`, `tests/test_degrade.py`, `docs/03-decisions.md` (D32)."
+        },
+        {
+          "at": "2026-11-27T17:38:41Z",
+          "by": "Reviewer",
+          "text": "Reviewed diff (5 new modules in src/cdi/degrade/, tests/test_degrade.py, D32, kanvas state) plus independent verification: 198 tests pass, ruff check + format --check clean, and a 600-run stress (rate 1.0, seeds 0-299, ES+EN) confirmed the span/transform invariants, replay determinism and label rules the author claimed.\n\nAcceptance met: one unit test per class plus compose/determinism/alias/nested/edge regressions; every transform is recorded with class, kind, target, removed/inserted text and final offsets; DegradedNote validates both invariants on construction. Labels stay beside the text (negated/uncertain/conflict_present) with the source value authoritative, matching 08-evaluation-design.md §3. Conflict conservatism holds: alias disjointness rejects same-concept decoys (HTA vs hipertensión arterial esencial; combined Acetaminophen/Ibuprofen vs either drug), uncertain fields are excluded. No PHI, no secrets, no scope creep; D32 defaults and class order match the code.\n\nFindings (minor, non-blocking):\n1. Conflict placement is always adjacent: _introduce_conflict inserts the stale copy directly beneath the original line (engine.py:277-293). RedundancyConfig.conflict_rate's docstring says the copy lands 'elsewhere in the note' (config.py:75-77), which is not what the code does. Adjacent contradictions are easier for the model than the stale-copy-paste-in-another-section artifact the design describes, which could inflate conflict-class delta-F1. Fix the docstring, or move the copy (e.g. into the duplicated section) in a later task.\n2. Concept disjointness fully guards the decoy side (every decoy string is aliased) but can under-detect concepts on the current-value side (e.g. a surface not in _CONCEPT_ALIASES could be 'contradicted' by a same-family drug). Bounded: decoys come from a fixed small tuple; extend the alias table when the generator vocabulary grows.\n3. Minor: degrade() docstring says it returns the note and the manifest but returns one DegradedNote; tests import tables via the package's incidental attribute rather than cdi.degrade.tables; the _shift partial-overlap DegradationError branch (engine.py:408-410) is defensive and untested.\n\nNo defects that block; state left in review for the human decision."
+        },
+        {
+          "at": "2026-11-27T17:40:36Z",
+          "by": "human",
+          "text": "Sent back: sort out the minor non blocking things"
+        },
+        {
+          "at": "2026-11-27T17:46:30Z",
+          "by": "DeepSeek Volume",
+          "text": "Plan: read spec + existing corpus code, inspect CodiEsp realism gap doc, implement degradation classes with manifest tracking, add one test per class."
+        },
+        {
+          "at": "2026-11-27T17:58:37Z",
+          "by": "DeepSeek Volume",
+          "text": "Addressed the review's three minor findings; the degradation engine is unchanged in scope.\n\n- **Conflict placement now matches the design.** The stale contradictory line is appended at the end of the note, separated by a blank line, instead of sitting directly beneath the authoritative line. `config.py` and D32 now describe that placement, and the redundancy test asserts the stale line is the final block.\n- **Alias coverage tightened on the current-value side.** Added `sulfamethoxazole`, `sulfametoxazol`, `co-trimoxazole` and `cotrimoxazole` to the concept alias table so a sulfonamide combination is not \"contradicted\" by the sulfa decoy. A unit test checks the shared concept.\n- **Docstring and test hygiene.** `degrade()` and the module docstring no longer claim a separate return value; tests import `cdi.degrade.tables` explicitly; the defensive partial-overlap branch in `_shift` now has a unit test and the state-unchanged assertion.\n\nVerified: `199 passed` (15 degradation tests); `ruff check` and `ruff format --check` clean; all 620 corpus records degraded in ES and EN (1,240 notes) with span/transform invariants, byte-identical replay and end-of-note conflict placement checked. Every decoy resolves to a concept.\n\nCheck D32's placement wording and the new sulfa alias entries. FC-08 can build on the same transform surface."
+        },
+        {
+          "at": "2026-11-27T18:09:54Z",
+          "by": "Reviewer",
+          "text": "Re-review after send-back: verified all three minor findings are fixed, independently.\n\n1. Conflict placement (fixed): _introduce_conflict now appends the stale line at the end of the note with a blank-line separator (engine.py:249-295); config.py:75-79 and D32 describe that placement; the redundancy test asserts lines[-1] == stale line and lines[-2] == '' (tests/test_degrade.py:205-211). Corpus stress (all 620 records, ES+EN, all rates 1.0): 1,186 conflict transforms, 1,186 correctly placed as the final block, 0 placement errors.\n2. Current-value-side alias coverage (fixed): sulfametoxazol/sulfamethoxazole/co-trimoxazole/cotrimoxazole added to _CONCEPT_ALIASES (tables.py:253-257) with a unit test (tests/test_degrade.py:263-269). Same stress: 0 same-concept false conflicts across 1,240 degraded notes.\n3. Hygiene (fixed): degrade() and module docstrings match the single DegradedNote return (engine.py:52-69); tests import cdi.degrade.tables explicitly (tests/test_degrade.py:16); the _shift partial-overlap branch is now tested with state-unchanged assertions (tests/test_degrade.py:380-408).\n\nIndependent verification: 199 tests pass (15 degrade), ruff check + format --check clean, byte-identical replay on a 40-note sample, no uncertain/negated field ever carries conflict_present. Scope unchanged: src/cdi/degrade/ + tests/test_degrade.py + D32 only; no PHI, no secrets, no drive-by edits.\n\nResidual nit (non-blocking, no action requested): conflict_value casefolds CONDITION_STATUS for the lookup but returns the lowercase table value (tables.py:371-373), so a capitalized 'Activo' gets a lowercase 'resuelto' stale copy. Still a genuine contradiction; cosmetic only.\n\nAcceptance remains met. No blocking defects; leaving state in review for the human decision."
         }
       ],
       "started": {
-        "at": "2026-11-27T16:53:37Z",
+        "at": "2026-11-27T17:46:30Z",
         "by": "DeepSeek Volume"
       }
     },

@@ -720,3 +720,64 @@ consistent with current IDs.
 6 h) and `FO-11` (Terraform, 6 h) into early July (Phase 2) without blocking `FO-06` (CI eval gate),
 `FO-08` (drift/coverage alerts), `FO-09` (live public URL), or `F3-13` (Benchmark v0.1).
 
+
+## D32 — Text degradation: three seeded classes, labels beside the text, one manifest
+
+**Decided 2026-11-27.** FC-07 implements the three text classes the evaluation design fixes
+(`08-evaluation-design.md` §2) in `src/cdi/degrade/`: **lexical** (abbreviation, clinical
+shorthand, ES/EN code-switch), **negation** (negation and uncertainty cue insertions) and
+**redundancy/conflict** (section duplication, a stale copied line with a contradictory value).
+The engine takes one `RenderedNote` and returns a `DegradedNote` carrying a per-note
+`DegradationManifest`. FC-08 adds layout, capture, encoding and structural loss to the same
+surface.
+
+**The ground truth does not change.** Degradation corrupts the text, not the labels. A negation
+cue flips the affected field's `presence` to `negated`; an uncertainty cue sets `uncertain`; a
+contradictory copy sets `conflict_present` while the authoritative span and value stay on the
+original occurrence. The source record remains authoritative, as `08-evaluation-design.md` §3
+requires for the `conflict` label.
+
+**Spans move with the text.** Every edit remaps field spans and already-recorded transform
+ranges, so in the final note `text[span.start:span.end] == span.text` and
+`text[transform.start:transform.end] == transform.replacement` always hold. `DegradedNote`
+validates both invariants on construction. This is what lets the eval harness locate a cue or a
+duplicated section in the degraded document instead of replaying a patch.
+
+**One manifest entry per transform.** Each `Transform` records class, kind, target field (when
+there is one), removed text, inserted text and the final range. The manifest also carries the
+document id, language, root seed, config version and the frozen per-class config, which is what
+FC-09's split manifest needs to replay a document exactly. `DegradedNote` rejects a manifest
+from another document.
+
+**Seeding and config.** Each class block has a seed and a rate; the generator is
+`SHA-256(seed:document_id:language:class)`, the renderer's pattern. Class order is fixed
+(lexical, negation, redundancy/conflict) and part of the config version. The tables are code:
+changing them is a corpus-version bump (D26). Defaults are `lexical.rate=0.5`,
+`negation.rate=0.35` with a 0.4 uncertainty share, `duplication_rate=0.4`,
+`conflict_rate=0.25`.
+
+**Scope.**
+1. Lexical candidates are diagnosis labels, allergy substances and medication timing. The
+   abbreviation table is small and auditable, not a generated abbreviation for every label.
+2. Negation and uncertainty target diagnosis and allergy values only.
+3. Redundancy duplicates one clinical section verbatim and conflicts one field per note. The
+   contradictory value is a decoy table for coded values and a deterministic mutation for doses,
+   timings and statuses; it never overwrites the authoritative line. The stale line is appended
+   at the end of the note, separated by a blank line, so resolving it needs the section context
+   rather than the line next to it.
+
+**A contradiction must really contradict.** For coded values the decoy has to name a different
+concept. The alias table maps translations, abbreviations, qualified labels such as `Asthma
+(disorder)` and product names such as `Acetaminophen 325 MG Oral Tablet` or `Sulfamethoxazole /
+Trimethoprim` to their concepts, and a decoy is rejected when it shares **any** concept with the
+value (a combined `Acetaminophen / Ibuprofen` line is not contradicted by either drug). Timing,
+dose and status return no conflict when no different value can be produced instead of appending
+an annotation. Uncertain fields are not eligible: a copied uncertain line would contradict the
+uncertainty, not the value. Nested edits compose into the earlier transform's replacement text,
+and an edit that would overwrite a recorded transform raises `DegradationError` rather than
+leaving a false manifest entry.
+
+**Why not corrupt the model's labels directly.** Writing a negated or contradictory value into
+`GroundTruthDocument` would make the source record and the scored label disagree by design, and
+would break D24's reference-free flattening. Labels that describe the text belong beside the
+text, which is also where FC-10 reads them.
