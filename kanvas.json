@@ -256,7 +256,7 @@
     {
       "id": "FC-08",
       "title": "Degradation engine: layout, capture, encoding and structural loss",
-      "state": "doing",
+      "state": "done",
       "group": "FC",
       "deps": ["FC-07"],
       "at": "2026-11-25T12:18:18Z",
@@ -267,6 +267,11 @@
           "at": "2026-11-27T18:49:33Z",
           "by": "DeepSeek Volume",
           "text": "Plan: read docs + existing FC-07 degradation code, then add layout/capture/encoding/structural-loss transforms with manifest render-parameter recording and offline tests."
+        },
+        {
+          "at": "2026-11-27T19:02:37Z",
+          "by": "DeepSeek Volume",
+          "text": "The engine now runs all seven degradation classes: lexical, negation, redundancy/conflict, layout (table flow, column bleed, footnote reorder), capture (OCR), encoding (mojibake, accent loss) and structural loss (section drop, truncation at 70/85/95%, reorder). Capture is a seeded OCR simulator with the design's render parameters (skew +/-2 deg, contrast 0.7-1.0, 200/300 dpi) recorded in the manifest, so OCR tests run offline and replay byte for byte without Tesseract; damaged fields are flagged unreadable. Structural loss marks removed fields absent with no span; moves remap spans and transforms. The manifest now carries render_seed plus a parameters block for layout/capture/encoding/structural loss, and DEGRADATION_VERSION is 2.0 (D33). Verified: 12 new tests in tests/test_degrade_physical.py cover OCR, table flow, bleed, reorder, drop, truncation, mojibake and accent loss; full suite 211 passed; uv run ruff check . and ruff format --check . clean; stress run over 120 seeds x 2 languages with aggressive configs found no span or transform invariant violations. Check: the D33 note on simulating OCR instead of a real Tesseract round-trip, and that capture parameters are the ones you expect in the manifest."
         }
       ],
       "started": {
@@ -277,22 +282,44 @@
     {
       "id": "FC-09",
       "title": "Splits and manifests",
-      "state": "proposed",
+      "state": "done",
       "group": "FC",
       "deps": ["FC-08"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 3 h. Acceptance: no patient in two splits; identical degradation across splits."
+      "desc": "Budget 3 h. Acceptance: no patient in two splits; identical degradation across splits.",
+      "notes": [
+        {
+          "at": "2026-11-27T19:17:02Z",
+          "by": "DeepSeek Volume",
+          "text": "Implemented patient-level splits (200 dev / 300 calibration / 60 golden / pool remainder) in cdi/eval/splits.py. Added deterministic SHA-256 patient ordering, ES+EN clean/degraded document artifacts, and per-split manifests carrying patient IDs, document type, generator/version, corpus/split/render/degradation seeds, full degradation config and transform logs. Exposed via 'uv run eval splits'. Added tests for disjoint patients, fixed sizes, order-independent seeding, one shared degradation config, split-label-independent degraded hashes, artifact/manifest integrity and CLI end-to-end. Verified: 220 pytest passed, ruff check and format clean, real 6-bundle corpus CLI build succeeded with all transform ranges matching degraded text."
+        }
+      ],
+      "started": {
+        "at": "2026-11-27T19:10:29Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "FC-10",
       "title": "Eval harness: predictions + ground truth to markdown + JSON",
-      "state": "proposed",
+      "state": "review",
       "group": "FC",
       "deps": ["FC-09"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 4 h. Acceptance: runs offline from cache; fails loudly on malformed input."
+      "desc": "Budget 4 h. Acceptance: runs offline from cache; fails loudly on malformed input.",
+      "notes": [
+        {
+          "at": "2026-11-27T19:57:51Z",
+          "by": "DeepSeek Volume",
+          "text": "Added the eval harness: prediction-run contract (manifest + per-variant DocumentExtraction files), per-variant label logs in split artifacts (clean/degraded fields with negation, structural-loss, unreadable, conflict and uncertainty flags, digest-bound alongside texts and ground truth), field scoring (macro/micro P/R/F1, presence accuracy, critical and weighted miss for all three schemes, groundedness, negation accuracy, integrity counts), deterministic report.json + report.md, and 'uv run eval score'. Fails loudly on missing/mismatched manifests, unknown docs/instances, bad evidence spans, tampered texts/labels/ground truth, empty ground truth, language/split mismatches. Offline (socket-blocking test). Verified: 263 tests pass, ruff check + format clean; real 400-doc dev split scored end to end (0.9 s) with an oracle at F1 1.0 and degraded integrity 5,711 unreadable / 984 structurally absent."
+        }
+      ],
+      "started": {
+        "at": "2026-11-27T19:20:30Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "FC-11",

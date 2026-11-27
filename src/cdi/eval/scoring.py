@@ -1,0 +1,446 @@
+"""Field-level scoring of predictions against a variant's field labels.
+
+``docs/08-evaluation-design.md`` §3 fixes the scored unit and the hard-case
+labels; §4 fixes the metrics. This module implements both:
+
+- a field instance is ``(resource_type, field_path, occurrence_index)`` inside
+  one document variant;
+- the label is **per variant**: a clean note states a field, a degraded note may
+  state it, negate it, drop it (structural loss) or damage it (OCR), and the
+  label log is the authority, not the source record alone;
+- a field the variant does not state is not a miss: a structurally removed
+  field is ``absent``, so reporting absence is correct;
+- a negated field is correct only when returned with the negation flag and the
+  source value, as §3's hard-case table requires;
+- an OCR-unreadable field is excluded from accuracy and counted separately, as
+  the integrity rule requires;
+- a conflict keeps the source value authoritative: returning the stale copied
+  value is wrong even though the note contains it;
+- precision and recall are field-level: a wrong value is both a missed field
+  and a fabricated one, because the system named something the document does
+  not support;
+- groundedness consumes the evidence span, never the value: a claim is grounded
+  when its span contains the mention this variant prints for the field.
+
+A coded condition enters every aggregate exactly once (D30): the code field is
+scored as one instance, not as a mention plus a code.
+
+The functions here are pure: no file or network access, so the harness can run
+them offline and tests can exercise the arithmetic directly.
+"""
+
+from __future__ import annotations
+
+import unicodedata
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
+from typing import NamedTuple
+
+from cdi.extract import (
+    DocumentExtraction,
+    ExtractedField,
+    FieldKey,
+    HarmTier,
+    Language,
+    Presence,
+    ResourceType,
+    WeightScheme,
+    tier_for,
+    weight_for,
+)
+
+
+class FieldInstance(NamedTuple):
+    """Identity of one scored field inside one document."""
+
+    resource_type: ResourceType
+    field_path: str
+    occurrence_index: int
+
+
+@dataclass(frozen=True, slots=True)
+class ExpectedField:
+    """One field instance as the variant's label log states it.
+
+    Attributes:
+        instance: The field identity inside the document.
+        presence: What the variant states: present, absent or negated.
+        value: Canonical source value the field stands for, if it has one.
+        expected_form: Text this variant prints for the field, used for
+            grounding. ``None`` when the variant does not state the field.
+        uncertain: An uncertainty cue ("posible", "descartar") was inserted.
+            The field is still scored as present; the cue is reported as an
+            integrity count because the schema has no uncertainty flag.
+        conflict_present: Degradation planted a contradictory stale copy; the
+            source value stays authoritative.
+        unreadable: OCR damage makes the mention unreliable. The field is
+            excluded from accuracy and counted in the integrity report.
+        structural_absent: The source record states the field but structural
+            loss removed it from this variant. Reporting absence is correct;
+            the count explains why the variant states fewer fields.
+    """
+
+    instance: FieldInstance
+    presence: Presence
+    value: str | None
+    expected_form: str | None
+    uncertain: bool = False
+    conflict_present: bool = False
+    unreadable: bool = False
+    structural_absent: bool = False
+
+    @property
+    def key(self) -> FieldKey:
+        """Return the field catalogue key of this instance."""
+        return FieldKey(self.instance.resource_type, self.instance.field_path)
+
+
+def normalise_value(value: str) -> str:
+    """Return the comparison form of a field value.
+
+    Matching happens after NFKC normalisation, case folding and whitespace
+    collapse. Units and dates are already canonical in the flattened rows, so
+    the harness does not re-canonicalise them; both sides of a comparison go
+    through this function, which keeps the comparison symmetric.
+
+    Args:
+        value: Raw value from the ground truth or a prediction.
+
+    Returns:
+        The normalised string.
+    """
+    return " ".join(unicodedata.normalize("NFKC", value).casefold().split())
+
+
+@dataclass(slots=True)
+class Tally:
+    """Running counters for one field (or a group of fields)."""
+
+    gt_instances: int = 0
+    gt_stated: int = 0
+    gt_present: int = 0
+    predicted_present: int = 0
+    correct: int = 0
+    presence_correct: int = 0
+    grounded_claims: int = 0
+    grounded: int = 0
+    negated_total: int = 0
+    negated_expected: int = 0
+    negated_correct: int = 0
+    unreadable: int = 0
+    structural_absent: int = 0
+    conflict: int = 0
+    uncertain: int = 0
+
+    @property
+    def missed(self) -> int:
+        """Count stated instances the system did not return correctly."""
+        return self.gt_stated - self.correct
+
+    @property
+    def fabricated(self) -> int:
+        """Count returned instances that are not correct ground truth."""
+        return self.predicted_present - self.correct
+
+    def merge(self, other: Tally) -> None:
+        """Add another tally's counters into this one."""
+        self.gt_instances += other.gt_instances
+        self.gt_stated += other.gt_stated
+        self.gt_present += other.gt_present
+        self.predicted_present += other.predicted_present
+        self.correct += other.correct
+        self.presence_correct += other.presence_correct
+        self.grounded_claims += other.grounded_claims
+        self.grounded += other.grounded
+        self.negated_total += other.negated_total
+        self.negated_expected += other.negated_expected
+        self.negated_correct += other.negated_correct
+        self.unreadable += other.unreadable
+        self.structural_absent += other.structural_absent
+        self.conflict += other.conflict
+        self.uncertain += other.uncertain
+
+
+def _ratio(numerator: int, denominator: int) -> float | None:
+    """Return ``numerator / denominator``, or ``None`` for an empty group."""
+    if denominator == 0:
+        return None
+    return numerator / denominator
+
+
+@dataclass(frozen=True, slots=True)
+class Summary:
+    """Counts and derived metrics for a field group."""
+
+    gt_instances: int
+    gt_stated: int
+    gt_present: int
+    predicted_present: int
+    correct: int
+    missed: int
+    fabricated: int
+    precision: float | None
+    recall: float | None
+    f1: float | None
+    presence_accuracy: float | None
+    negated_total: int
+    negated_expected: int
+    negated_correct: int
+    negated_accuracy: float | None
+    unreadable: int
+    structural_absent: int
+    conflict: int
+    uncertain: int
+    critical_stated: int
+    critical_missed: int
+    critical_miss: float | None
+    grounded_claims: int
+    grounded: int
+    grounded_fraction: float | None
+    weighted_miss: Mapping[WeightScheme, float | None]
+
+
+def _precision(tally: Tally) -> float | None:
+    """Return precision, with an empty prediction set scoring zero when needed."""
+    if tally.predicted_present:
+        return tally.correct / tally.predicted_present
+    if tally.gt_stated:
+        return 0.0
+    return None
+
+
+def _recall(tally: Tally) -> float | None:
+    """Return recall; a field the variant does not state is not evaluated."""
+    return _ratio(tally.correct, tally.gt_stated)
+
+
+def _f1(precision: float | None, recall: float | None) -> float | None:
+    """Return the harmonic mean, or zero when recall is zero."""
+    if precision is None or recall is None:
+        return None
+    if precision + recall == 0.0:
+        return 0.0
+    return 2 * precision * recall / (precision + recall)
+
+
+def _weighted_miss(
+    by_field: Mapping[FieldKey, Tally],
+) -> dict[WeightScheme, float | None]:
+    """Return the weighted miss rate under every weighting scheme."""
+    weighted: dict[WeightScheme, float | None] = {}
+    for scheme in WeightScheme:
+        missed = 0
+        total = 0
+        for key, tally in by_field.items():
+            weight = weight_for(key.resource_type, key.field_path, scheme)
+            missed += weight * tally.missed
+            total += weight * tally.gt_stated
+        weighted[scheme] = _ratio(missed, total)
+    return weighted
+
+
+def summarise(by_field: Mapping[FieldKey, Tally]) -> Summary:
+    """Aggregate per-field tallies into one summary.
+
+    Args:
+        by_field: Counters keyed by field identity. The mapping may hold a
+            single field, one language's fields or a whole variant.
+
+    Returns:
+        The pooled counts and the derived metrics the report prints.
+    """
+    total = Tally()
+    critical = Tally()
+    for key, tally in by_field.items():
+        total.merge(tally)
+        if tier_for(key.resource_type, key.field_path) is HarmTier.CRITICAL:
+            critical.merge(tally)
+
+    precision = _precision(total)
+    recall = _recall(total)
+    return Summary(
+        gt_instances=total.gt_instances,
+        gt_stated=total.gt_stated,
+        gt_present=total.gt_present,
+        predicted_present=total.predicted_present,
+        correct=total.correct,
+        missed=total.missed,
+        fabricated=total.fabricated,
+        precision=precision,
+        recall=recall,
+        f1=_f1(precision, recall),
+        presence_accuracy=_ratio(total.presence_correct, total.gt_instances),
+        negated_total=total.negated_total,
+        negated_expected=total.negated_expected,
+        negated_correct=total.negated_correct,
+        negated_accuracy=_ratio(total.negated_correct, total.negated_expected),
+        unreadable=total.unreadable,
+        structural_absent=total.structural_absent,
+        conflict=total.conflict,
+        uncertain=total.uncertain,
+        critical_stated=critical.gt_stated,
+        critical_missed=critical.missed,
+        critical_miss=_ratio(critical.missed, critical.gt_stated),
+        grounded_claims=total.grounded_claims,
+        grounded=total.grounded,
+        grounded_fraction=_ratio(total.grounded, total.grounded_claims),
+        weighted_miss=_weighted_miss(by_field),
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class MacroMetrics:
+    """Macro-averaged P/R/F1 over the fields the variant states."""
+
+    fields: int
+    precision: float | None
+    recall: float | None
+    f1: float | None
+
+
+def macro_metrics(summaries: Iterable[Summary]) -> MacroMetrics:
+    """Average precision, recall and F1 over one common field population.
+
+    All three rates use the fields that have a defined recall (the variant
+    states at least one instance). Averaging precision over a wider set would
+    let a field the note never states dilute a number it is not part of.
+
+    Args:
+        summaries: One summary per field.
+
+    Returns:
+        The macro metrics and the number of eligible fields.
+    """
+    eligible = [item for item in summaries if item.recall is not None]
+    precisions = [item.precision for item in eligible if item.precision is not None]
+    recalls = [item.recall for item in eligible if item.recall is not None]
+    f1s = [item.f1 for item in eligible if item.f1 is not None]
+    return MacroMetrics(
+        fields=len(eligible),
+        precision=sum(precisions) / len(precisions) if precisions else None,
+        recall=sum(recalls) / len(recalls) if recalls else None,
+        f1=sum(f1s) / len(f1s) if f1s else None,
+    )
+
+
+def _index_prediction(
+    prediction: DocumentExtraction,
+    known: set[FieldInstance],
+    text: str,
+) -> dict[FieldInstance, ExtractedField]:
+    """Index a prediction and reject anything the document cannot support.
+
+    Raises:
+        ValueError: If a predicted instance is not in the variant's labels, or
+            its evidence span does not sit at its offsets in the variant text.
+    """
+    index: dict[FieldInstance, ExtractedField] = {}
+    for field in prediction.fields:
+        instance = FieldInstance(
+            field.resource_type, field.field_path, field.occurrence_index
+        )
+        if instance not in known:
+            raise ValueError(
+                f"field {instance} is not in the variant's ground truth of "
+                f"{prediction.document_id}"
+            )
+        if field.evidence is not None:
+            span = field.evidence
+            if span.end > len(text) or text[span.start : span.end] != span.text:
+                raise ValueError(
+                    f"evidence span for {instance} does not match the document text"
+                )
+        index[instance] = field
+    return index
+
+
+def score_document(
+    expected: Iterable[ExpectedField],
+    prediction: DocumentExtraction | None,
+    language: Language,
+    text: str,
+    tallies: dict[tuple[Language, FieldKey], Tally],
+) -> None:
+    """Score one document variant into the running tallies.
+
+    Args:
+        expected: The variant's labels for every ground-truth instance,
+            including instances the record does not state (``absent``).
+        prediction: The system's extraction, or ``None`` when the run produced
+            no output for this document. A missing prediction is scored as an
+            entirely empty extraction, so the document shows up as missed
+            rather than disappearing from the run; it earns no presence credit,
+            because a failed document is not a claim of absence.
+        language: Language of the variant being scored.
+        text: The clean or degraded text the evidence spans must match.
+        tallies: Mutable counters keyed by language and field.
+
+    Raises:
+        ValueError: If the prediction names an unknown instance or carries an
+            evidence span that does not match the text.
+    """
+    labels = list(expected)
+    known = {label.instance for label in labels}
+    index = {} if prediction is None else _index_prediction(prediction, known, text)
+    has_output = prediction is not None
+
+    for label in labels:
+        key = label.key
+        tally = tallies.setdefault((language, key), Tally())
+
+        if label.structural_absent:
+            tally.structural_absent += 1
+        if label.conflict_present:
+            tally.conflict += 1
+        if label.uncertain:
+            tally.uncertain += 1
+        if label.presence is Presence.NEGATED:
+            tally.negated_total += 1
+        if label.unreadable:
+            # Accuracy excludes the damaged mention; the integrity counts above
+            # still describe the label, because the flags can co-occur.
+            tally.unreadable += 1
+            continue
+
+        tally.gt_instances += 1
+        if label.presence is Presence.NEGATED:
+            tally.negated_expected += 1
+
+        claim = index.get(label.instance)
+        predicted_presence = Presence.ABSENT if claim is None else claim.presence
+        if has_output and predicted_presence is label.presence:
+            tally.presence_correct += 1
+
+        stated = label.presence is not Presence.ABSENT
+        predicted_stated = predicted_presence is not Presence.ABSENT
+        if stated:
+            tally.gt_stated += 1
+            if label.presence is Presence.PRESENT:
+                tally.gt_present += 1
+        if predicted_stated:
+            tally.predicted_present += 1
+
+        correct = (
+            stated
+            and predicted_presence is label.presence
+            and claim is not None
+            and claim.value is not None
+            and label.value is not None
+            and normalise_value(claim.value) == normalise_value(label.value)
+        )
+        if correct:
+            tally.correct += 1
+            if label.presence is Presence.NEGATED:
+                tally.negated_correct += 1
+
+        if (
+            predicted_stated
+            and claim is not None
+            and claim.evidence is not None
+            and label.expected_form is not None
+        ):
+            tally.grounded_claims += 1
+            if normalise_value(label.expected_form) in normalise_value(
+                claim.evidence.text
+            ):
+                tally.grounded += 1

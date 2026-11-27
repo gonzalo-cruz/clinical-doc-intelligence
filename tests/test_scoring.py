@@ -1,0 +1,318 @@
+"""Unit tests for field scoring, independent of the corpus and the filesystem."""
+
+from __future__ import annotations
+
+import pytest
+
+from cdi.eval.scoring import (
+    ExpectedField,
+    FieldInstance,
+    Tally,
+    macro_metrics,
+    normalise_value,
+    score_document,
+    summarise,
+)
+from cdi.extract import (
+    DocumentExtraction,
+    EvidenceSpan,
+    ExtractedField,
+    FieldKey,
+    Language,
+    Presence,
+    ResourceType,
+    WeightScheme,
+)
+
+TEXT = "Paciente: Ana\n"
+NAME = FieldInstance(ResourceType.PATIENT, "name", 0)
+BIRTH = FieldInstance(ResourceType.PATIENT, "birthDate", 0)
+
+
+def expected_fields(
+    *,
+    name_presence: Presence = Presence.PRESENT,
+    name_value: str | None = "Ana",
+    name_form: str | None = "Ana",
+    unreadable: bool = False,
+    conflict: bool = False,
+    uncertain: bool = False,
+) -> list[ExpectedField]:
+    """Return the name label and one source-absent field."""
+    return [
+        ExpectedField(
+            instance=NAME,
+            presence=name_presence,
+            value=name_value,
+            expected_form=name_form,
+            uncertain=uncertain,
+            conflict_present=conflict,
+            unreadable=unreadable,
+        ),
+        ExpectedField(
+            instance=BIRTH,
+            presence=Presence.ABSENT,
+            value=None,
+            expected_form=None,
+        ),
+    ]
+
+
+def name_claim(
+    *,
+    value: str | None = "Ana",
+    presence: Presence = Presence.PRESENT,
+    start: int = 10,
+    end: int = 13,
+    text: str = "Ana",
+) -> ExtractedField:
+    """Return a patient-name prediction with a span inside ``TEXT``."""
+    return ExtractedField(
+        resource_type=ResourceType.PATIENT,
+        field_path="name",
+        presence=presence,
+        value=value,
+        evidence=EvidenceSpan(text=text, start=start, end=end),
+    )
+
+
+def extraction(*fields: ExtractedField) -> DocumentExtraction:
+    """Return a prediction document holding the given fields."""
+    return DocumentExtraction(
+        document_id="doc", language=Language.ES, fields=list(fields)
+    )
+
+
+def summary_of(
+    tallies: dict[tuple[Language, FieldKey], Tally],
+    language: Language = Language.ES,
+):
+    """Summarise every field scored for one language."""
+    return summarise(
+        {
+            key: tally
+            for (row_language, key), tally in tallies.items()
+            if row_language is language
+        }
+    )
+
+
+def score(
+    expected: list[ExpectedField],
+    prediction: DocumentExtraction | None,
+) -> dict[tuple[Language, FieldKey], Tally]:
+    """Score one document and return its running tallies."""
+    tallies: dict[tuple[Language, FieldKey], Tally] = {}
+    score_document(expected, prediction, Language.ES, TEXT, tallies)
+    return tallies
+
+
+def test_normalise_value_folds_case_unicode_and_whitespace() -> None:
+    """Matching is exact after a symmetric normalisation."""
+    assert normalise_value("  Hipertensión\tARTERIAL ") == "hipertensión arterial"
+    assert normalise_value("５ mg") == normalise_value("5 mg")
+
+
+def test_correct_and_absent_predictions_score_perfectly() -> None:
+    """A correct value plus an absent field leaves nothing missed or invented."""
+    summary = summary_of(score(expected_fields(), extraction(name_claim())))
+
+    assert summary.gt_instances == 2
+    assert summary.gt_stated == 1
+    assert summary.gt_present == 1
+    assert summary.predicted_present == 1
+    assert summary.correct == 1
+    assert summary.missed == 0
+    assert summary.fabricated == 0
+    assert summary.precision == 1.0
+    assert summary.recall == 1.0
+    assert summary.f1 == 1.0
+    assert summary.presence_accuracy == 1.0
+    assert summary.grounded_fraction == 1.0
+
+
+def test_wrong_value_is_missed_and_fabricated() -> None:
+    """A wrong value costs recall and precision, and is ungrounded when cited elsewhere."""
+    claim = name_claim(value="Bea", start=0, end=8, text="Paciente")
+
+    summary = summary_of(score(expected_fields(), extraction(claim)))
+
+    assert summary.correct == 0
+    assert summary.missed == 1
+    assert summary.fabricated == 1
+    assert summary.precision == 0.0
+    assert summary.recall == 0.0
+    assert summary.f1 == 0.0
+    assert summary.grounded == 0
+    assert summary.grounded_fraction == 0.0
+
+
+def test_negated_label_is_correct_only_with_the_negation_flag() -> None:
+    """Returning a negated finding un-negated is a critical error, not a near miss."""
+    expected = expected_fields(name_presence=Presence.NEGATED)
+    negated = name_claim(presence=Presence.NEGATED)
+
+    correct = summary_of(score(expected, extraction(negated)))
+    assert correct.correct == 1
+    assert correct.negated_expected == 1
+    assert correct.negated_correct == 1
+    assert correct.negated_accuracy == 1.0
+    assert correct.f1 == 1.0
+
+    unnegated = summary_of(score(expected, extraction(name_claim())))
+    assert unnegated.correct == 0
+    assert unnegated.missed == 1
+    assert unnegated.fabricated == 1
+    assert unnegated.negated_correct == 0
+    assert unnegated.negated_accuracy == 0.0
+    assert unnegated.presence_accuracy == 0.5
+
+
+def test_structurally_absent_field_is_not_a_miss() -> None:
+    """A field the degraded document no longer states is correct as absent."""
+    expected = expected_fields(
+        name_presence=Presence.ABSENT, name_value=None, name_form=None
+    )
+
+    honest = summary_of(score(expected, extraction()))
+    assert honest.gt_stated == 0
+    assert honest.missed == 0
+    assert honest.fabricated == 0
+    assert honest.presence_accuracy == 1.0
+    assert honest.f1 is None
+
+    fabricated = summary_of(score(expected, extraction(name_claim())))
+    assert fabricated.fabricated == 1
+    assert fabricated.presence_accuracy == 0.5
+
+
+def test_unreadable_field_is_excluded_and_counted() -> None:
+    """OCR-damaged labels leave accuracy and enter the integrity count."""
+    expected = expected_fields(unreadable=True)
+
+    summary = summary_of(score(expected, extraction()))
+
+    assert summary.unreadable == 1
+    assert summary.gt_instances == 1
+    assert summary.gt_stated == 0
+    assert summary.missed == 0
+    assert summary.predicted_present == 0
+    assert summary.f1 is None
+
+
+def test_unreadable_keeps_overlapping_integrity_flags() -> None:
+    """Excluding a damaged mention from accuracy must not hide its flags."""
+    expected = expected_fields(
+        name_presence=Presence.NEGATED,
+        unreadable=True,
+        conflict=True,
+        uncertain=True,
+    )
+
+    summary = summary_of(score(expected, extraction()))
+
+    assert summary.unreadable == 1
+    assert summary.negated_total == 1
+    assert summary.negated_expected == 0
+    assert summary.conflict == 1
+    assert summary.uncertain == 1
+    assert summary.gt_instances == 1
+
+
+def test_conflict_and_uncertainty_are_counted_but_scored() -> None:
+    """A conflict keeps the source value authoritative; a cue does not change the value."""
+    expected = expected_fields(conflict=True, uncertain=True)
+
+    summary = summary_of(score(expected, extraction(name_claim())))
+
+    assert summary.conflict == 1
+    assert summary.uncertain == 1
+    assert summary.correct == 1
+    assert summary.f1 == 1.0
+
+
+def test_missing_prediction_document_is_scored_as_absent() -> None:
+    """A run with no output for a document misses it instead of dropping it."""
+    summary = summary_of(score(expected_fields(), None))
+
+    assert summary.gt_stated == 1
+    assert summary.predicted_present == 0
+    assert summary.missed == 1
+    assert summary.fabricated == 0
+    assert summary.recall == 0.0
+    assert summary.presence_accuracy == 0.0
+
+
+def test_unknown_instance_fails_loudly() -> None:
+    """A field the variant's labels do not contain is malformed input."""
+    claim = ExtractedField(
+        resource_type=ResourceType.PATIENT,
+        field_path="gender",
+        presence=Presence.PRESENT,
+        value="female",
+        evidence=EvidenceSpan(text="Ana", start=10, end=13),
+    )
+
+    with pytest.raises(ValueError, match="not in the variant's ground truth"):
+        score(expected_fields(), extraction(claim))
+
+
+def test_evidence_span_must_sit_at_its_offsets() -> None:
+    """A span that does not match the text is malformed input, not a miss."""
+    claim = name_claim(value="Bea", start=0, end=3, text="Ana")
+
+    with pytest.raises(ValueError, match="evidence span"):
+        score(expected_fields(), extraction(claim))
+
+
+def test_weighted_miss_uses_each_scheme() -> None:
+    """The three weightings disagree, which is the point of the sensitivity test."""
+    name = FieldKey(ResourceType.PATIENT, "name")
+    code = FieldKey(ResourceType.CONDITION, "code")
+    tallies = {
+        name: Tally(gt_instances=1, gt_stated=1, gt_present=1),
+        code: Tally(
+            gt_instances=1,
+            gt_stated=1,
+            gt_present=1,
+            predicted_present=1,
+            correct=1,
+        ),
+    }
+
+    summary = summarise(tallies)
+
+    assert summary.critical_miss == 0.0
+    assert summary.missed == 1
+    assert summary.weighted_miss[WeightScheme.CLINICAL] == pytest.approx(1 / 6)
+    assert summary.weighted_miss[WeightScheme.FLAT] == pytest.approx(1 / 2)
+    assert summary.weighted_miss[WeightScheme.CLINICAL_TEN] == pytest.approx(1 / 11)
+
+
+def test_macro_metrics_use_one_common_field_population() -> None:
+    """A field with no stated instances cannot dilute precision or recall."""
+    perfect = summarise(
+        {
+            FieldKey(ResourceType.PATIENT, "name"): Tally(
+                gt_instances=1,
+                gt_stated=1,
+                gt_present=1,
+                predicted_present=1,
+                correct=1,
+            )
+        }
+    )
+    fabrication_only = summarise(
+        {
+            FieldKey(ResourceType.PATIENT, "gender"): Tally(
+                gt_instances=1, gt_stated=0, predicted_present=1
+            )
+        }
+    )
+
+    macro = macro_metrics([perfect, fabrication_only])
+
+    assert macro.fields == 1
+    assert macro.precision == 1.0
+    assert macro.recall == 1.0
+    assert macro.f1 == 1.0

@@ -815,3 +815,106 @@ they described, because they no longer describe the degraded document.
 capture 0.4, encoding 0.25/0.25 and structural loss 0.15/0.15/0.15. The manifest also carries
 `render_seed`, the seed the clean note was rendered with, so a split manifest names both halves
 of the pipeline.
+
+## D34 — Splits are patient partitions; one degradation config for all four
+
+**Decided 2026-11-27.** FC-09 implements the four splits of `08-evaluation-design.md` §1 in
+`src/cdi/eval/splits.py`. Assignment is by **patient id**, not by document or language variant:
+patients are ordered by `SHA-256(split-seed:patient-id)` and cut at 200 (dev), 300
+(calibration) and 60 (golden), with the remainder in the pool. Hashing makes the partition
+independent of bundle order and stable across processes. Both language variants of a patient
+(ES and EN) follow that patient into the same split, so the bilingual comparison never leaks a
+patient across the dev/calibration/golden boundary.
+
+**Degradation cannot depend on the split.** Every split manifest embeds the same frozen
+`DegradationConfig`, corpus seed, render seed and degradation seed. A document's transform
+stream is derived from its own id, language and class (D32/D33), and the document id is
+`syn-<language>-<patient-id>` — it never contains the split label. Re-splitting the same corpus
+with a different split seed can move patients between splits but must leave every document's
+degraded bytes unchanged; the test suite checks exactly that.
+
+**Manifest and artifacts.** `uv run eval splits` writes
+`<out>/<split>/manifest.json` plus `<out>/<split>/documents/<document-id>.json`. The manifest
+carries the split name, document type, generator name and pinned version, corpus/split/render/
+degradation seeds, corpus digest, languages, the full degradation config, sorted patient ids and
+one row per document (clean/degraded text SHA-256, ground-truth SHA-256, clean/degraded
+label-log SHA-256, artifact path, transform log). Each document
+artifact carries the clean text, degraded text, shared ground truth, the full degradation
+manifest and the two per-variant field label logs D35 scores against, so FC-10 can score
+without re-reading FHIR. Default output is `data/splits`
+(gitignored); golden is copied to `evals/golden` when the sealed set is released.
+
+**Why hash order rather than RNG or a committed list.** A committed list would drift from the
+corpus; an unseeded RNG would be process-dependent. SHA-256 gives a reproducible partition from
+the seed alone. The cost is that adding or removing patients can move a boundary, so a
+population change is a corpus-version change rather than an in-place re-split.
+
+## D35 — The eval harness contract: per-variant labels, one report, loud failures
+
+**Decided 2026-11-27.** FC-10 adds `cdi.eval.scoring`, `predictions`, `report` and `harness`,
+and the `uv run eval score` command. It consumes the split artifacts FC-09 writes and produces
+`report.json` plus `report.md`; it never reads FHIR and never calls a provider.
+
+**A prediction run is a directory.** `manifest.json` names `run_id`, `split`, `regime`
+(`replay` / `sampling`), `predictor`, the declared `variants` and optional `metadata` (model id,
+prompt hash) for lineage. Each variant is a sub-directory of `<document-id>.json` files holding
+a `DocumentExtraction`. The variant is the directory, not a field: clean and degraded twins
+share one document id (D26), so a flat file name cannot express which half was extracted. A
+clean-only run declares only `clean`; it is reported as clean-only rather than silently scored
+against an absent degraded set. Declaring a variant and writing no files is an error.
+
+**Labels are per variant.** A degraded note is not scored against the clean labels: structural
+loss marks a field `absent`, negation marks it `negated`, OCR damage marks it `unreadable`, a
+planted contradiction sets `conflict_present` and an uncertainty cue sets `uncertain`. The split
+artifact therefore carries `clean_fields` and `degraded_fields` beside the shared source record;
+the harness rejects an artifact whose label log does not cover the document's present fields
+exactly. The manifest records a SHA-256 of the ground truth and of each log, every span must
+sit at its offsets in the variant text, and a clean log must be unflagged `present` — a
+corrupted value or log cannot quietly move a metric. This is what keeps §3's rule — a field the document
+does not state is not a miss — true for degraded notes. A structurally removed field is
+correct as absent and counted as
+structurally absent; a negated field is correct only when returned with the negation flag and
+the source value; an unreadable field leaves accuracy and enters the integrity counts; a
+conflict keeps the source value authoritative, so returning the stale copy is wrong; an
+uncertain cue does not change the value and is counted. Integrity counts are independent of
+accuracy exclusion: an unreadable label still contributes its conflict, uncertainty and
+negation counts, while negation accuracy is computed over the scored (non-unreadable) negated
+labels, so damage cannot hide a critical error.
+
+**Scoring choices.** The scored unit is the field instance of §3. Values match exactly after
+NFKC, case folding and whitespace collapse; units and dates are already canonical in the
+flattened rows. A wrong value is **both** a missed field and a fabricated one, so precision
+and recall stay honest at the field level. Presence is tallied separately over every scored
+instance. Precision, recall and F1 share one eligible population — the fields the variant
+states at least once — so a field the note never states cannot dilute macro precision. The
+report carries per-field rows, macro P/R/F1, pooled micro counts and the three weighted-miss
+schemes from `criticality.py`, plus an unweighted critical-tier miss rate.
+
+**Groundedness is a citation check.** A claim is grounded when its evidence span contains the
+mention this variant prints for the field — the recorded span text, not the clean renderer's
+expected form. Degradation abbreviates and corrupts text, so requiring the clean surface would
+score a correct citation as unsupported. Claims without a label or a printed mention are
+excluded from the denominator; they already count as fabricated. A wrong value cited against
+unrelated text is ungrounded, while a wrong value whose span still states the right mention
+remains grounded: the mention is supported, the value is not.
+
+**Failure is loud.** A prediction for a document outside the split, an unknown field instance,
+a duplicate variant declaration, a stray file in a variant directory, a language mismatch, an
+evidence span that does not sit at its offsets, a truncated manifest, a malformed or empty
+ground truth, a missing or non-covering label log, a label log whose digest or spans do not
+match, or a document text that no longer hashes to the split manifest all raise before
+scoring starts. A document the run simply did not produce stays in the denominator and is
+listed as missing: a failed document is never silently dropped, and it earns no presence
+credit — an empty output is a failure, not a claim that every field is absent.
+
+**Deterministic and offline.** Reports carry no timestamp, JSON is written with sorted keys and
+markdown is generated from the same typed model, so identical inputs produce identical bytes.
+The harness opens no socket; a test monkeypatches `socket.socket` to prove it. `regime` records
+where the numbers came from, so a sampling run can never be mistaken for a replay result.
+
+**Artifacts and CLI.** `uv run eval score --split-dir data/splits/dev --predictions runs/b0
+--out reports/b0` writes both files; `--out` defaults to `data/reports/<run-id>` (gitignored).
+Splits written before this decision lack the label logs and must be regenerated with
+`uv run eval splits --force`. Coverage, review volume, the Pareto curve and hierarchy-aware
+coding accuracy are later tasks (§4 metrics that need calibration or coding outputs); FC-10
+establishes the input contract and the field scoring they will extend.
