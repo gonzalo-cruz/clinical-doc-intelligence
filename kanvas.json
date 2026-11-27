@@ -256,12 +256,23 @@
     {
       "id": "FC-08",
       "title": "Degradation engine: layout, capture, encoding and structural loss",
-      "state": "proposed",
+      "state": "doing",
       "group": "FC",
       "deps": ["FC-07"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 4 h. Acceptance: OCR, table and section-drop tests run offline; manifest records the render parameters."
+      "desc": "Budget 4 h. Acceptance: OCR, table and section-drop tests run offline; manifest records the render parameters.",
+      "notes": [
+        {
+          "at": "2026-11-27T18:49:33Z",
+          "by": "DeepSeek Volume",
+          "text": "Plan: read docs + existing FC-07 degradation code, then add layout/capture/encoding/structural-loss transforms with manifest render-parameter recording and offline tests."
+        }
+      ],
+      "started": {
+        "at": "2026-11-27T18:49:33Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "FC-09",

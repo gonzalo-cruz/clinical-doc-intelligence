@@ -22,6 +22,7 @@ record's canonical value; closing that gap is the extractor's job.
 from __future__ import annotations
 
 from enum import StrEnum
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -35,11 +36,15 @@ class DegradationError(RuntimeError):
 
 
 class TextClass(StrEnum):
-    """The text degradation classes FC-07 implements."""
+    """The seven degradation classes of the evaluation design."""
 
     LEXICAL = "lexical"
     NEGATION = "negation"
     REDUNDANCY_CONFLICT = "redundancy_conflict"
+    LAYOUT = "layout"
+    CAPTURE = "capture"
+    ENCODING = "encoding"
+    STRUCTURAL_LOSS = "structural_loss"
 
 
 class TransformKind(StrEnum):
@@ -52,6 +57,15 @@ class TransformKind(StrEnum):
     UNCERTAINTY_CUE = "uncertainty_cue"
     SECTION_DUPLICATION = "section_duplication"
     CONFLICT = "conflict"
+    TABLE_FLOW = "table_flow"
+    COLUMN_BLEED = "column_bleed"
+    FOOTNOTE_REORDER = "footnote_reorder"
+    OCR_CONFUSION = "ocr_confusion"
+    MOJIBAKE = "mojibake"
+    ACCENT_LOSS = "accent_loss"
+    SECTION_DROP = "section_drop"
+    TRUNCATION = "truncation"
+    SECTION_REORDER = "section_reorder"
 
 
 class FieldTarget(BaseModel):
@@ -119,14 +133,21 @@ class Transform(BaseModel):
 
 
 class DegradedField(BaseModel):
-    """One rendered field as it stands after degradation."""
+    """One rendered field as it stands after degradation.
+
+    A field keeps its span while the note still states it. Structural loss
+    removes the statement, so the field becomes ``absent`` with no span; a
+    present value touched by the simulated OCR keeps its span and sets
+    ``unreadable``, which the evaluation design counts in the integrity report
+    instead of scoring as accuracy.
+    """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     resource_type: ResourceType
     field_path: str = Field(min_length=1)
     occurrence_index: int = Field(default=0, ge=0)
-    span: EvidenceSpan
+    span: EvidenceSpan | None = None
     presence: Presence
     uncertain: bool = Field(
         default=False,
@@ -136,6 +157,22 @@ class DegradedField(BaseModel):
         default=False,
         description="A contradictory copy of this field's value is in the note.",
     )
+    unreadable: bool = Field(
+        default=False,
+        description="Simulated OCR damage touched this field's value.",
+    )
+
+    @model_validator(mode="after")
+    def _check_span(self) -> DegradedField:
+        """Keep the span contract aligned with presence."""
+        if self.presence is Presence.ABSENT:
+            if self.span is not None:
+                raise ValueError("an absent degraded field must not carry a span")
+            if self.unreadable:
+                raise ValueError("an absent degraded field cannot be unreadable")
+        elif self.span is None:
+            raise ValueError(f"a {self.presence} degraded field requires a span")
+        return self
 
     @property
     def key(self) -> FieldInstance:
@@ -143,16 +180,84 @@ class DegradedField(BaseModel):
         return (self.resource_type, self.field_path, self.occurrence_index)
 
 
+class CaptureParameters(BaseModel):
+    """The render parameters the capture class actually used.
+
+    Attributes:
+        engine: Identifier of the OCR model, so a manifest names its renderer.
+        skew_degrees: Page rotation applied before the scan, in degrees.
+        contrast: Scan contrast multiplier in the configured range.
+        resolution_dpi: Scan resolution in dots per inch.
+        damaged_characters: Characters the OCR model misread.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    engine: str = "seeded-ocr-v1"
+    skew_degrees: float
+    contrast: float
+    resolution_dpi: int = Field(gt=0)
+    damaged_characters: int = Field(ge=0)
+
+
+class LayoutParameters(BaseModel):
+    """Which layout operations ran on the note."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    table_flow: bool = False
+    column_bleed: bool = False
+    footnote_reorder: bool = False
+
+
+class EncodingParameters(BaseModel):
+    """How much encoding damage ran on the note."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    mojibake_characters: int = Field(ge=0)
+    lost_accents: int = Field(ge=0)
+
+
+class StructuralLossParameters(BaseModel):
+    """The structural operation chosen for the note, when one ran."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    action: Literal["drop", "truncate", "reorder"] | None = None
+    truncation_fraction: float | None = Field(default=None, gt=0.0, lt=1.0)
+
+
+class DegradationParameters(BaseModel):
+    """Everything the physical classes sampled for one document."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    layout: LayoutParameters | None = None
+    capture: CaptureParameters | None = None
+    encoding: EncodingParameters | None = None
+    structural_loss: StructuralLossParameters | None = None
+
+
 class DegradationManifest(BaseModel):
-    """The seed, config and every transform of one degraded note."""
+    """The seeds, parameters, config and every transform of one degraded note.
+
+    Attributes:
+        render_seed: Seed the clean note was rendered with, so the manifest
+            names both halves of the pipeline. ``None`` is the canonical
+            template.
+        parameters: Render and degradation parameters sampled per document.
+    """
 
     model_config = ConfigDict(extra="forbid")
 
     document_id: str = Field(min_length=1)
     language: Language
     seed: int
+    render_seed: int | None = None
     version: str = DEGRADATION_VERSION
     config: DegradationConfig
+    parameters: DegradationParameters = Field(default_factory=DegradationParameters)
     transforms: list[Transform] = Field(default_factory=list)
 
     def transforms_for(self, text_class: TextClass) -> list[Transform]:
@@ -191,6 +296,8 @@ class DegradedNote(BaseModel):
             if field.key in seen:
                 raise ValueError(f"duplicate degraded field: {field.key}")
             seen.add(field.key)
+            if field.span is None:
+                continue
             if self.text[field.span.start : field.span.end] != field.span.text:
                 raise ValueError(f"span for {field.key} does not match the note")
 

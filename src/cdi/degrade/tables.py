@@ -270,6 +270,32 @@ _ALIASES_LONGEST_FIRST: Final[tuple[str, ...]] = tuple(
     sorted(_CONCEPT_ALIASES, key=len, reverse=True)
 )
 
+# One-to-one character confusions a low-contrast, slightly skewed scan
+# produces. They target the fields the evaluation design says capture bites:
+# codes, doses and dates. Every confusion keeps the string length, so a field
+# span never has to be recomputed for a different character count.
+OCR_CONFUSIONS: Final[MappingProxyType[str, tuple[str, ...]]] = MappingProxyType(
+    {
+        "0": ("O", "Q", "6"),
+        "1": ("l", "I", "7"),
+        "2": ("Z",),
+        "3": ("B", "8"),
+        "4": ("A",),
+        "5": ("S", "6"),
+        "6": ("G", "5"),
+        "7": ("T", "1"),
+        "8": ("B", "3"),
+        "9": ("g", "4"),
+        "O": ("0",),
+        "S": ("5",),
+        "B": ("8",),
+        "Z": ("2",),
+        "l": ("1",),
+        "I": ("1",),
+        "g": ("9",),
+    }
+)
+
 
 def _concepts(surface: str) -> frozenset[str]:
     """Return every clinical concept the surface names.

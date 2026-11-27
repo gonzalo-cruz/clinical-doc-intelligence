@@ -781,3 +781,37 @@ leaving a false manifest entry.
 `GroundTruthDocument` would make the source record and the scored label disagree by design, and
 would break D24's reference-free flattening. Labels that describe the text belong beside the
 text, which is also where FC-10 reads them.
+
+## D33 — Physical degradation: seeded OCR simulation, block moves, render parameters in the manifest
+
+**Decided 2026-11-27.** FC-08 adds the four remaining classes of `08-evaluation-design.md` §2 to
+the FC-07 engine: **layout** (table→flow, two-column bleed, footnote reorder), **capture** (OCR
+damage), **encoding** (mojibake, accent loss) and **structural loss** (section drop, truncation at
+70/85/95%, reorder). The engine order is lexical → negation → redundancy/conflict → layout →
+capture → encoding → structural loss; the physical classes describe the note the content classes
+produced, and structural loss runs last because it removes text.
+
+**Capture is a seeded simulator, not a Tesseract round-trip.** A Tesseract build is not
+bit-for-bit reproducible across versions and machines, which the replay rule in §6 requires. The
+capture class therefore draws the render parameters from the class seed (skew in ±2°, contrast
+0.7–1.0, resolution 200/300 dpi) and misreads characters with a small one-to-one confusion table
+(`0↔O`, `1↔l`, `5↔S`, …). Skew and low contrast raise the per-field damage probability. The
+sampled values and the engine id go in the manifest, so a document's scan is named, not just
+implied. A field whose value the scan touched keeps its span and sets `unreadable`, the
+`present_unreadable` label of §3.
+
+**Layout and reorders move whole blocks.** Tables collapse bulleted lines into a flow line;
+column bleed splices a fragment of a neighbouring line; footnote reorder and structural reorder
+move a line or a section. A move remaps every span and transform inside the moved block, and is
+refused when a field or transform straddles the block boundary — a half-moved span cannot be
+scored honestly.
+
+**Structural loss is the only class allowed to remove stated text.** A field wholly inside the
+removed range becomes `absent` with no span; a partial overlap raises `DegradationError`.
+Transforms wholly or partly inside the removed range disappear from the manifest with the text
+they described, because they no longer describe the degraded document.
+
+**Version.** `DEGRADATION_VERSION` moves to `2.0`; new class defaults are layout 0.5/0.3/0.3,
+capture 0.4, encoding 0.25/0.25 and structural loss 0.15/0.15/0.15. The manifest also carries
+`render_seed`, the seed the clean note was rendered with, so a split manifest names both halves
+of the pipeline.

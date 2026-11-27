@@ -15,12 +15,16 @@ import pytest
 
 import cdi.degrade.tables as tables
 from cdi.degrade import (
+    CaptureConfig,
     DegradationConfig,
     DegradationError,
     DegradedField,
+    EncodingConfig,
+    LayoutConfig,
     LexicalConfig,
     NegationConfig,
     RedundancyConfig,
+    StructuralLossConfig,
     TextClass,
     TransformKind,
     degrade,
@@ -64,13 +68,17 @@ def config_for(
     negation: NegationConfig | None = None,
     redundancy: RedundancyConfig | None = None,
 ) -> DegradationConfig:
-    """Build a config that runs exactly the requested class."""
+    """Build a config that runs exactly the requested text class."""
     return DegradationConfig(
         seed=SEED,
         lexical=lexical or LexicalConfig(enabled=False),
         negation=negation or NegationConfig(enabled=False),
         redundancy=redundancy
         or RedundancyConfig(duplication_rate=0.0, conflict_rate=0.0),
+        layout=LayoutConfig(enabled=False),
+        capture=CaptureConfig(enabled=False),
+        encoding=EncodingConfig(enabled=False),
+        structural_loss=StructuralLossConfig(enabled=False),
     )
 
 
@@ -214,7 +222,7 @@ def test_redundancy_conflict_class_copies_a_section_and_contradicts_a_value() ->
 
 
 def test_all_classes_together_keep_labels_and_spans() -> None:
-    """The three classes compose on one note without corrupting each other."""
+    """The seven classes compose on one note without corrupting each other."""
     note = render_fixture()
     degraded = degrade(
         note,
@@ -223,10 +231,23 @@ def test_all_classes_together_keep_labels_and_spans() -> None:
             lexical=LexicalConfig(rate=1.0),
             negation=NegationConfig(rate=1.0, uncertainty_share=0.5),
             redundancy=RedundancyConfig(duplication_rate=1.0, conflict_rate=1.0),
+            layout=LayoutConfig(
+                table_flow_rate=1.0,
+                column_bleed_rate=1.0,
+                footnote_reorder_rate=1.0,
+            ),
+            capture=CaptureConfig(rate=1.0),
+            encoding=EncodingConfig(mojibake_rate=1.0, accent_loss_rate=1.0),
+            # Reorder rather than drop: a drop would remove the transforms the
+            # earlier classes recorded inside the dropped section.
+            structural_loss=StructuralLossConfig(
+                drop_rate=0.0, truncate_rate=0.0, reorder_rate=1.0
+            ),
         ),
     )
 
     counts = degraded.manifest.count_by_class()
+    assert len(counts) == 7
     assert all(count > 0 for count in counts.values())
 
     fields = degraded.field_index()
@@ -329,6 +350,10 @@ def test_conflict_skips_uncertain_fields() -> None:
             lexical=LexicalConfig(enabled=False),
             negation=NegationConfig(rate=1.0, uncertainty_share=1.0),
             redundancy=RedundancyConfig(duplication_rate=0.0, conflict_rate=1.0),
+            layout=LayoutConfig(enabled=False),
+            capture=CaptureConfig(enabled=False),
+            encoding=EncodingConfig(enabled=False),
+            structural_loss=StructuralLossConfig(enabled=False),
         ),
     )
 
