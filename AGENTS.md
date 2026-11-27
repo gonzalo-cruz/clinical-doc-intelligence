@@ -11,13 +11,16 @@ human-in-the-loop review queue, and an evaluation harness in CI.
 
 Read `docs/01-project-spec.md` for the architecture and `docs/00-master-plan.md`
 for the schedule. Current status: **F1 corpus pipeline through episode filtering
-and diagnosis display terms (`FC-01`–`FC-06` done, `FC-13` done, `FC-12` and
-`FC-14` in review)** — schema, seeded generator (`tietai-synthea==1.5.0`, Spain
-locale), reference-free flattening, deterministic ES/EN renderer with seeded
-variation, discharge-episode filtering, Spanish diagnosis labels, and the CodiEsp
-realism-gap measurement before and after the two fixes
-(`docs/10-realism-gap.md`, D27/D28). Next before degradation (`FC-07`): clear
-FC-14 review.
+and diagnosis display terms (`FC-01`–`FC-06`, `FC-12`–`FC-14` done; `FC-07`
+ready)** — schema, seeded generator (`tietai-synthea==1.5.0`, Spain locale),
+reference-free flattening, deterministic ES/EN renderer with seeded variation,
+discharge-episode filtering, Spanish diagnosis labels, and the CodiEsp
+realism-gap measurement before and after the two fixes (`docs/10-realism-gap.md`,
+D27/D28). A dedicated **`FO · Production & MLOps`** phase (`FO-01`–`FO-12`,
+`GT-05`, D31) covers MLflow tracking/registry, Langfuse tracing,
+Prometheus/Grafana + proven-red drift/coverage alerts, CI/CD, live cloud deploy,
+Helm (`kind`), and Terraform (Azure Container Apps). Next: `FC-07` (text
+degradation classes).
 
 Plan and track work on the Kanvas board; follow `.agents/skills/kanvas/SKILL.md`.
 
@@ -34,8 +37,10 @@ Plan and track work on the Kanvas board; follow `.agents/skills/kanvas/SKILL.md`
 ## Stack
 
 Python 3.11 · uv · FastAPI · Pydantic + `fhir.resources` · HAPI validator ·
-LiteLLM (Gemini primary, Groq secondary, Ollama fallback) · promptfoo ·
-MLflow · Langfuse · Docker + GitHub Actions.
+LiteLLM (Gemini primary, Groq secondary, Ollama fallback) · MAPIE · MLflow
+(tracking + bundle registry) · Langfuse (LLM tracing) · Prometheus + Grafana ·
+Docker + Compose + GitHub Actions (GHCR) · Render/Fly · Helm/Kubernetes (`kind`)
++ Terraform (Azure Container Apps).
 
 ## Commands (once scaffolded)
 
@@ -51,12 +56,15 @@ uv run uvicorn cdi.serve.app:app --reload
 
 ## Layout
 
-`src/cdi/{ingest,extract,validate,code,review,serve,eval}` · `evals/golden/`
+`src/cdi/{ingest,render,degrade,extract,validate,conformal,code,review,observe,serve,eval}` ·
+`ops/` (Prometheus/Grafana) · `infra/{helm,terraform}` · `evals/golden/`
 (committed) · `data/synthetic/` (gitignored) · `scripts/` · `.github/workflows/`.
 
 ## Env vars (names only — never values)
 
-`GEMINI_API_KEY` · `GROQ_API_KEY` · `OLLAMA_HOST` · `CDI_MODEL` · `CDI_CACHE_DIR`
+`GEMINI_API_KEY` · `GROQ_API_KEY` · `OLLAMA_HOST` · `CDI_MODEL` · `CDI_CACHE_DIR` ·
+`MLFLOW_TRACKING_URI` · `LANGFUSE_HOST` · `LANGFUSE_PUBLIC_KEY` ·
+`LANGFUSE_SECRET_KEY` · `CDI_BUNDLE_ALIAS` · `CDI_DEMO_MODE`
 
 ## Conventions
 

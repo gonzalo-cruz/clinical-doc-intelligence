@@ -43,27 +43,29 @@ Non-negotiables: calibration ≠ dev · no patient in two splits · degradation 
 - **A gate that can never fail.** A gate that has never gone red is theatre.
 - **Printing bare codes or lifetime histories** — rendering bare SNOMED codes measures copying instead of coding, and dumping 100+ lifetime conditions inflates recall (FC-12 / D27). Filter to the discharge episode and render display terms before degradation.
 - **Claiming "on-premise" from a Colab run.** Say "self-hostable open model on commodity hardware".
+- **Retroactive tracking or silent alerts.** Wiring MLflow/Langfuse after experiments already ran, or defining alert rules never proven to fire under injected shift, is MLOps theatre (D31).
 
 ## Calendar
 
 | Window | Hours | Work |
 |---|---|---|
-| **Dec 2026** | 15 | F1 start: scaffold, schema, generator |
+| **Nov 2026** | 49 | F1 complete (scaffold, schema, generator, FC-12/13/14 fixes, degradation, splits, harness, B0); Gate 1 |
+| **Dec 2026** | 15 | `FO-01` (MLflow in eval) + F2 start |
 | **Jan 2027 (exams)** | **0** | Nothing external |
-| **Feb 2027** | 34 | F1 finish (incl. FC-13/FC-14 fixes); Gate 1 |
-| **Mar 2027** | 20 | F2 start |
-| **Apr 2027** | 25 | F2 finish; Gate 2 |
-| **May 2027** | 25 | F3 start |
-| **Jun 2027** | 30 | F3 finish; Gate 3 |
+| **Feb 2027** | 20 | F2 core (extraction, spans, validation, self-correction, coding) |
+| **Mar 2027** | 18 | F2 finish + `FO-02` (Langfuse tracing); Gate 2 |
+| **Apr 2027** | 24 | F3 start (Mondrian, diagnostic, review queue, policy, ACI) |
+| **May 2027** | 34 | F3 finish + Gate 3 + Benchmark v0.1 (20 h) · `FO-03`–`FO-05` start (14 h) |
+| **Jun 2027** | 33 | `FO-06`–`FO-12` (CI/CD gate, Prometheus/Grafana, drift alerts, live deploy, Helm/K8s, Terraform, runbook); Gate O |
 | **Jul 2027** | 28 | F4 start (Phase 2) |
 | **Aug 2027** | 30 | F4 finish; Gate 4 |
 | **Sep 2027** | 35 | F5 paper |
 
-**Phase 1 (Sep 2026–Jun 2027) carries F1–F3: 149 h.** Phase 2 (Jul–Sep 2027) carries F4 and F5: 93 h. Total **242 h** — see §Budget (revised in D28 after FC-12). Monthly loads: 3–4 h/week in Dec, **5–7 h/week Feb–Jun**, 8–10 h/week Jul–Sep. If that is not realistic, move **3.12 and 3.13 into July**: Gate 3 slips one month and nothing else moves.
+**Phase 1 (Nov 2026–Jun 2027) carries F1–F3 + FO: 193 h** (49 h F1 finished in Nov 2026 + **144 h** remaining across Dec 2026 and Feb–Jun 2027, absorbing the 25 h K8s/Terraform module — see D31). Phase 2 (Jul–Sep 2027) carries F4 and F5: 93 h. Total **286 h** — see §Budget. **Safety valve:** if June thesis defense squeezes bandwidth, slide `FO-10` (Helm/K8s, 6 h) and `FO-11` (Terraform, 6 h) into early July without blocking the live PaaS demo (`FO-09`), CI eval gate (`FO-06`), drift/coverage alerts (`FO-08`), or Benchmark v0.1 (`3.13`).
 
 ---
 
-## F1 · Corpus y benchmark — Dec 2026 + Feb 2027 (49 h)
+## F1 · Corpus y benchmark — Nov 2026 (49 h)
 
 | # | Task | h | Acceptance criterion |
 |---|---|---|---|
@@ -86,7 +88,7 @@ Non-negotiables: calibration ≠ dev · no patient in two splits · degradation 
 
 ---
 
-## F2 · Extracción y validación — Mar–Apr 2027 (45 h)
+## F2 · Extracción y validación — Dec 2026 + Feb–Mar 2027 (45 h)
 
 | # | Task | h | Acceptance criterion |
 |---|---|---|---|
@@ -102,11 +104,11 @@ Non-negotiables: calibration ≠ dev · no patient in two splits · degradation 
 | 2.10 | **Sampling study N=3** (uncached, one-off) | 4 | provider-noise estimate reported next to the replayed numbers |
 | 2.11 | `clinical-degradations` extracted as a package | 4 | importable from outside the repo; tests pass standalone |
 
-**Gate 2 — first real numbers.** Full run on dev from replay; metric table populated with CIs; schema-valid ≥90%. Golden stays sealed.
+**Gate 2 — first real numbers.** Full run on dev from replay; metric table populated with CIs; schema-valid ≥90%; MLflow (`FO-01`) and Langfuse (`FO-02`) tracking verified. Golden stays sealed.
 
 ---
 
-## F3 · El contrato — May–Jun 2027 (55 h)
+## F3 · El contrato — Apr–May 2027 (44 h)
 
 | # | Task | h | Acceptance criterion |
 |---|---|---|---|
@@ -119,12 +121,32 @@ Non-negotiables: calibration ≠ dev · no patient in two splits · degradation 
 | 3.7 | **Pareto curve**: review volume vs critical-field miss | 5 | the README figure, reproducible from the harness |
 | 3.8 | Ablation: heuristic vs calibrated vs Mondrian | 4 | three-row table with coverage checks |
 | 3.9 | Grounding: span contains expected surface form (display term for conditions) + unsupported-claim rate | 4 | reported beside accuracy, not instead of it |
-| 3.10 | **FastAPI service** | 3 | one endpoint, validated request/response, tested |
-| 3.11 | **Docker deploy** | 4 | `docker compose up` serves the review queue |
-| 3.12 | **Eval gate in CI** | 4 | **prove it fails**: a deliberately regressed model turns it red |
-| 3.13 | **Benchmark v0.1** package + evaluator | 4 | someone else can run the baseline table |
+| 3.13 | **Benchmark v0.1** package + evaluator | 4 | someone else can run the baseline table (after Gate 3) |
 
-**Gate 3 — coverage holds per stratum, and the gate goes red.** Pass iff, on dev, per-stratum coverage is **≥ 1−α − 0.05 in all four strata** and the CI gate is red on a deliberate regression. If any stratum is below, the gate fails; report the negative result. Benchmark v0.1 ships **after** this gate.
+**Gate 3 — coverage holds per stratum.** Pass iff, on dev, per-stratum coverage is **≥ 1−α − 0.05 in all four strata**. If any stratum is below, the gate fails; report the negative result. Unlocks Benchmark v0.1 (`3.13`) and the `FO` serving/registry/monitoring build (`3.10`–`3.12` moved and upgraded into `FO` — see D31).
+
+---
+
+## FO · Producción, despliegue y observabilidad — hooks at F1/F2, core May–Jun 2027 (55 h)
+
+> Kanvas group `FO · Production & MLOps`. `O.1` (`FO-01`) hooks immediately after `1.10` (blocking `2.2`) and `O.2` (`FO-02`) hooks after `2.8` (blocking Gate 2) so F2–F4 runs are genuinely tracked as they happen. `O.3`–`O.12` run after Gate 3 and absorb the withdrawn `3.10`–`3.12` stubs plus the 25 h Kubernetes + Terraform module (D31).
+
+| # | Kanvas | Task | h | Acceptance criterion |
+|---|---|---|---|---|
+| O.1 | `FO-01` | **MLflow experiment tracking** wired into `uv run eval` *(after 1.10, before 2.2)* | 4 | every eval run logs git SHA, corpus SHA-256, `regime` (`replay`/`sampling`), model/prompt params, all harness metrics, and report artifacts; `--no-track` and offline unit test pass without a running server |
+| O.2 | `FO-02` | **Langfuse LLM tracing** & per-document execution ledger *(after 2.8, before Gate 2)* | 4 | one document emits hierarchical spans (`segment → extract → validate → retry → code`) reconciled to `FE-08` tokens/€; local JSON ledger always works offline; cached replays tagged `cache_hit=true` |
+| O.3 | `FO-03` | **Versioned pipeline bundle & MLflow Registry** (prompts, schema, terminology SHA, Mondrian quantiles) | 4 | bundles registered under `@candidate` / `@production` aliases; service loads by alias, stamps `bundle_version` on responses, and rolls back `v2 → v1` with zero code edits |
+| O.4 | `FO-04` | **Production FastAPI service** + review queue API + `CDI_DEMO_MODE=replay` fallback *(replaces 3.10)* | 5 | `POST /v1/extract`, review accept/edit/reject persisting and updating ACI `α_t`, `/health/live`, `/health/ready`, timeouts/lifespan, and offline demo fallback covered by `httpx` tests |
+| O.5 | `FO-05` | **Hardened Docker image & full local Compose MLOps stack** *(replaces 3.11)* | 5 | multi-stage non-root image + `docker compose up -d` starts `api`, `mlflow`, `prometheus`, `grafana` (+ optional `--profile tracing` Langfuse) healthy in <60 s; named volumes survive restart |
+| O.6 | `FO-06` | **CI eval gate (proven red)** + MLflow baseline diff + GHCR container publish (CD) *(replaces 3.12)* | 5 | PR/main workflow runs dev replay gate against `@production` thresholds, **proven red** on a deliberate regression, and on green publishes an immutable SHA-tagged image to GHCR |
+| O.7 | `FO-07` | **Prometheus telemetry & Grafana dashboards as code** (SRE + LLM cost + Conformal/ACI) | 5 | `/metrics` exposes latency/errors/retries/€/doc plus rolling per-stratum coverage, ACI `α_t`, and review volume; Grafana boots pre-provisioned with both dashboards populated by a 50-doc replay |
+| O.8 | `FO-08` | **Quality-proxy drift monitor & proven Prometheus alerts** | 4 | KS/PSI gauges on observable quality proxy, doc length, section-drop, and ES/EN ratio; automated shift-injection test proves `QualityProxyDrift` and `CoverageBreach` stay silent nominally and reach `FIRING` under injected shift |
+| O.9 | `FO-09` | **Live public cloud deploy** (Render/Fly) + smoke test + demo fallback | 4 | public HTTPS URL passes `scripts/smoke_deploy.py` on a visibly degraded Spanish discharge summary (FHIR + evidence spans + review queue → ACI update), supports `CDI_DEMO_MODE=replay`, and is linked in `README.md` |
+| O.10 | `FO-10` | **Kubernetes + Helm chart** + local cluster verification (`kind`) | 6 | `infra/helm/cdi/` passes `helm lint` + `kubeconform` in CI; deploys on local `kind` with probes, limits, HPA, `ServiceMonitor`, and verified `helm upgrade` + `helm rollback` |
+| O.11 | `FO-11` | **Terraform IaC (Azure Container Apps)** + CI `validate`/`plan` | 6 | `infra/terraform/` provisions Azure Container Apps + secrets + Log Analytics (scale-to-zero, <€5/mo idle); `terraform fmt -check` and `validate` pass in CI; clean plan (plus one apply→smoke→destroy if Azure Student credit active) recorded |
+| O.12 | `FO-12` | **Ops runbook, load/latency baseline & 60-second cold walkthrough** | 3 | `docs/11-ops-runbook.md` covers all 4 alerts and rollback; load script logs p50/p95/throughput to MLflow; 60-second cold walkthrough verified end to end |
+
+**Gate O (`GT-05`) — deployed, tracked, monitored, and alerts proven red.** Pass iff: (1) F2/F3 runs are logged in MLflow and live traces in Langfuse; (2) CI eval gate is proven red on regression and green publishes GHCR; (3) public live URL passes smoke + demo fallback; (4) `QualityProxyDrift` and `CoverageBreach` alerts are proven `FIRING` under injected shift; (5) Helm (`kind`), Terraform `validate`/`plan`, and bundle rollback all pass. Unlocks `F4 · Realidad y soberanía`.
 
 ---
 
@@ -175,26 +197,28 @@ Two publishable findings, pick one as the spine:
 
 | Phase | Hours | Window |
 |---|---|---|
-| F1 | 49 | Dec 2026 + Feb 2027 |
-| F2 | 45 | Mar–Apr 2027 |
-| F3 | 55 | May–Jun 2027 |
+| F1 | 49 | Nov 2026 |
+| F2 | 45 | Dec 2026 + Feb–Mar 2027 |
+| F3 | 44 | Apr–May 2027 |
+| FO | 55 | Hooks Dec/Mar · core May–Jun 2027 |
 | F4 | 58 | Jul–Aug 2027 (Phase 2) |
 | F5 (paper) | 35 | Sep 2027 (Phase 2) |
-| **Total** | **242** | |
+| **Total** | **286** | |
 
-**Why 242 and not 235.** D22 set v3 at 235 h. After FC-12 exposed lifetime-condition dumps and bare SNOMED codes (D27), D28 added episode filtering (+4), Spanish display terms + gap rerun (+4) and the B0 copy-code check (+1) to F1, while crediting the already-completed CodiEsp download/checksum in F4 (−2), for +7 h net (**242 h**).
+**Why 286 and not 242.** D28 set v3 at 242 h. D31 added the dedicated production, deployment, monitoring, and experiment tracking phase `FO` (+55 h) while moving `3.10`–`3.12` (−11 h) out of F3, for +44 h inside the flagship (**286 h**). Because `FO-10` and `FO-11` absorb the standalone 25 h Kubernetes + Terraform module from `00-master-plan.md`, the net career-plan addition is **+19 h**.
 
-**Phase split.** Phase 1 (Sep 2026–Jun 2027) has a 150–180 h budget; F1–F3 take **149 h**, leaving room for interview prep and the deploy-depth Kubernetes block. F4–F5 (93 h) land in Phase 2, where capacity rises to 8–10 h/week.
+**Phase split.** Phase 1 (Nov 2026–Jun 2027) carries `F1–F3 + FO` (**193 h** total, of which 49 h F1 finishes in Nov 2026, leaving **144 h** across Dec 2026 and Feb–Jun 2027 inside the original 150–180 h Phase-1 cap). `F4–F5` (**93 h**) land in Phase 2, where capacity rises to 8–10 h/week.
 
-**If 242 h does not fit:** cut **benchmark publication** (−12) or **CodiEsp** (−15) before the pillars. Do not cut the corpus, the conformal contract, or the local-vs-frontier comparison.
+**If 286 h does not fit:** first slide `FO-10`/`FO-11` (Helm/Terraform, 12 h) into early July; if Phase 2 still overflows, cut **benchmark publication** (−12) or **CodiEsp** (−15) before the pillars. Do not cut the corpus, the conformal contract, the live monitored deploy + proven alerts, or the local-vs-frontier comparison.
 
 ## Gates summary
 
 | Gate | When | Pass condition | If it fails |
 |---|---|---|---|
 | 1 · Benchmark bites | end F1 | B0 ΔF1 ≥ 10 pp, paired bootstrap CI > 0; post-fix realism-gap table (1.14) and copy-code check (1.11) recorded | fix the renderer or degradation engine; do not build extraction |
-| 2 · Numbers on dev | end F2 | full dev table with CIs; schema-valid ≥90% | fix extraction or schema, not the metric |
-| 3 · Coverage + red gate | end F3 | per-stratum coverage ≥ 1−α − 0.05 in all four strata; CI gate proven red | report the negative result; a gate that never fails is theatre |
+| 2 · Numbers on dev | end F2 | full dev table with CIs; schema-valid ≥90%; MLflow (`FO-01`) + Langfuse (`FO-02`) lineage verified | fix extraction, schema, or tracing — not the metric |
+| 3 · Coverage holds | end F3 | per-stratum coverage ≥ 1−α − 0.05 in all four strata on dev | report the negative result; calibrate or narrow the claim |
+| O · Production & alerts | end FO | MLflow + Langfuse lineage; CI eval gate proven red; live URL passes smoke + demo fallback; `QualityProxyDrift` & `CoverageBreach` alerts proven `FIRING`; Helm (`kind`), Terraform `validate`/`plan`, and bundle rollback pass | fix the serving, tracking, or alerting gap before starting F4 |
 | 4 · Comparison + stranger | end F4 | clean-room Docker reproduces the baseline table | report the gap; it is the finding |
 
 ## Weekly shape

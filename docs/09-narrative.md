@@ -64,6 +64,7 @@ Plus: the **Pareto curve** (three lines: heuristic, calibrated, conformal), the 
 2. The extracted resources with the **evidence span highlighted** for one field.
 3. One field **deliberately flagged for review**, so the policy is visible, not theoretical.
 4. The **Pareto curve**, and the coverage line sitting on target.
+5. One **Langfuse trace + Grafana coverage/drift panel** showing exact €/doc, rolling per-stratum coverage after a review action updates ACI `α_t`, and the MLflow bundle version serving the request.
 
 ## Judging / criteria mapping
 
@@ -97,6 +98,9 @@ A: Python-native (no JVM in the repro path), seeded and therefore reproducible, 
 
 **Q: Why compare a local model to a frontier one?**
 A: Because in European healthcare, "can it run inside our infrastructure" is a procurement question, not a preference. So I report both on the same error-budget curve: how much more review the self-hosted model costs, and at what €/document. The gap is the answer — not a competition.
+
+**Q: How do you know coverage hasn't drifted after you deploy?**
+A: Two signals at different speeds. Before human labels arrive, Prometheus tracks KS/PSI covariate drift on the observable quality proxy (OCR/parse confidence, section-drop rate, ES/EN mix) against the calibration split. Once reviewers accept, edit, or reject items in the queue, those verdicts feed ACI `α_t` online and update rolling empirical coverage per Mondrian stratum. Both `QualityProxyDrift` and `CoverageBreach` alert rules are tested by injecting synthetic degraded traffic and proving they reach `FIRING` — and the whole serving bundle (prompts, schema, Mondrian quantiles) is versioned in MLflow Registry for zero-code rollback.
 
 **Q: What's the weakest part?**
 A: Synthetic data, and the absence of a downstream-task evaluation. Both are documented in the design, and both are the first things I'd fix with more time.

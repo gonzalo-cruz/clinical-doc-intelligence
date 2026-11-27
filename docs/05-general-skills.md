@@ -104,14 +104,13 @@ words and **reuse** material you already have.
   It's a hobby with no cadence; the plan lives in the personal vault
   (`01-Projects/Long Futures — Publication/Writing Plan.md`).
 
-## Kubernetes + Terraform — now Phase 1
+## Kubernetes + Terraform — folded into flagship (`FO-10`, `FO-11`)
 
-~25 h, **Mar–Jun 2027**, deploy/serve depth (not CKA):
+Absorbed into `FO · Producción, despliegue y observabilidad` (D31 — May–Jun 2027, deploy/serve depth, not CKA):
 
-- Docker (already known) → Kubernetes: pods, deployments, services, ingress.
-- Helm basics.
-- Terraform for cloud provisioning.
-- Pairs with the project's deploy step, and both show up at Repsol and TietAI.
+- Docker multi-stage + Compose (`FO-05`) → Kubernetes + Helm chart verified on local `kind` (`FO-10`): pods, deployments, probes, limits, HPA, `ServiceMonitor`, ingress, upgrade/rollback.
+- Terraform IaC for Azure Container Apps (`FO-11`): cloud provisioning, secrets, Log Analytics, CI `fmt`/`validate`/`plan`.
+- Ships as real repo code under `infra/` rather than standalone exercises, and both show up at Repsol and TietAI.
 
 ## P2 — Deferred to the job
 
@@ -141,6 +140,5 @@ CKA-deep · Mirth · FHIR certification · research publishing · framework-hopp
 | Oct 2026 | HSK4 vocab deck running; finance setup weekend done |
 | Dec 2026 | Emergency fund building; first design doc written |
 | Feb 2027 | 2–3 design docs; ~5 posts published |
-| Apr 2027 | Project deployed on K8s + Terraform; ~10 posts |
-| Jun 2027 | Solid HSK4; ~20 posts; one OSS contribution; portfolio updated |
+| May–Jun 2027 | Project live + Helm (`kind`) & Terraform (`FO-10`/`FO-11`); solid HSK4; ~20 posts; one OSS contribution; portfolio updated |
 | Jul 2027+ | Phase 2: deferred skills, speaking, deeper system design |

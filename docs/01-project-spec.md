@@ -30,7 +30,7 @@ enterprise document-AI job (banking, insurance, energy, healthcare).
 - CIE-10-ES via retrieval + reranking, hierarchy-aware metrics.
 - CodiEsp as **out-of-distribution** coding validation.
 - Local open model vs frontier API on the **same** review-volume/error curve.
-- One FastAPI service, one deploy, one CLI entry point (`uv run eval`).
+- One FastAPI service, one CLI entry point (`uv run eval`), and an **end-to-end MLOps plane (`FO`)**: MLflow experiment tracking + versioned bundle registry, Langfuse LLM tracing, Prometheus/Grafana monitoring (SRE + rolling per-stratum coverage + ACI `α_t` + quality-proxy KS/PSI drift with proven-red alerts), CI eval gate + GHCR CD, live public cloud deploy, and Helm (`kind`) + Terraform (Azure Container Apps) IaC.
 
 **Out**
 
@@ -54,13 +54,17 @@ document (ES / EN)
   ├─ coding                    CIE-10-ES retrieval + reranking
   ├─ conformal                 Mondrian over 4 observable strata (+ ACI)
   │     └─ review policy: error budget at minimum review volume
-  ├─ review queue              accept / edit / reject
-  └─ evaluation               field F1 · critical miss · coverage · Pareto ·
-                                grounding · €/doc · OOD · local vs frontier
+  ├─ review queue              accept / edit / reject (feeds online ACI α_t)
+  │
+  ├─ [observation & ops plane] MLflow (experiments + @production bundle registry) ·
+  │                            Langfuse (per-doc spans/cost) · Prometheus + Grafana
+  │                            (SRE + rolling coverage + quality-proxy drift alerts) ·
+  │                            Docker/Compose · GHCR CD · Render/Fly · Helm + Terraform
+  └─ [measurement plane]       field F1 · critical miss · coverage · Pareto ·
+                               grounding · €/doc · OOD · local vs frontier
 ```
 
-**The measurement plane never sits inside the loop.** Whatever path the pipeline takes, the evaluation sees
-`(document, artifacts, cost, latency)` and computes the guarantee deterministically.
+**Neither the measurement plane nor the observation plane sits inside the inference loop.** Whatever path the pipeline takes, evaluation sees `(document, artifacts, cost, latency)` deterministically, and telemetry/tracing degrade gracefully when offline.
 
 ## The four pillars
 
@@ -143,8 +147,7 @@ See `08-evaluation-design.md` for the protocol, the power calculation and the tr
 
 ## Stack
 
-Python 3.11 · uv · FastAPI · Pydantic + `fhir.resources` · HAPI validator · LiteLLM · MAPIE (conformal) · MLflow ·
-Tesseract (degradation) · Docker + GitHub Actions · HF Space or Render/Fly · **`uv run eval` as the only entry point**
+Python 3.11 · uv · FastAPI · Pydantic + `fhir.resources` · HAPI validator · LiteLLM · MAPIE (conformal) · MLflow (tracking + registry) · Langfuse (LLM tracing) · Prometheus + Grafana (monitoring & alerting) · Tesseract (degradation) · Docker + Compose + GitHub Actions (CI/CD + GHCR) · Render/Fly (live demo) · Helm/Kubernetes (`kind`) + Terraform (Azure Container Apps) · **`uv run eval` as the only entry point**
 (no notebooks in the core).
 
 ## Repo layout
@@ -152,19 +155,23 @@ Tesseract (degradation) · Docker + GitHub Actions · HF Space or Render/Fly · 
 ```
 clinical-doc-intelligence/
 ├── src/cdi/
-│   ├── ingest/         # PDF/text → sections
+│   ├── ingest/         # PDF/text → sections + episode filter + flatten
+│   ├── render/         # deterministic ES/EN templates + display terms
 │   ├── degrade/        # degradation engine (published as clinical-degradations)
 │   ├── extract/        # extraction + schemas + evidence spans
 │   ├── validate/       # Pydantic + FHIR + self-correction
 │   ├── conformal/      # Mondrian strata, quantiles, ACI, review policy
 │   ├── code/           # CIE-10-ES retrieval + reranking
 │   ├── review/         # human-in-the-loop queue
-│   ├── serve/          # FastAPI
+│   ├── observe/        # MLflow tracking/registry, Langfuse tracing, Prometheus metrics, drift
+│   ├── serve/          # FastAPI + review queue endpoints + demo fallback
 │   └── eval/           # metrics, harness, report
+├── ops/                    # Prometheus, Alertmanager, and provisioned Grafana dashboards
+├── infra/                  # Helm chart (helm/cdi/) and Terraform IaC (terraform/)
 ├── evals/golden/           # 60 docs, committed, sealed
 ├── evals/benchmark/        # public release: dataset card, splits, submissions
 ├── data/synthetic/         # generated (gitignored)
-├── docs/                   # this spec, decisions, build plan, model card
+├── docs/                   # this spec, decisions, build plan, model card, ops runbook
 ├── scripts/
 ├── tests/
 └── pyproject.toml
@@ -174,14 +181,15 @@ clinical-doc-intelligence/
 
 | Phase | Window | Hours | Ships | Gate |
 |---|---|---|---|---|
-| **F1 · Corpus y benchmark** | Dec 2026 + Feb 2027 | 49 | Schema · generator · episode filter · display-term templates · degradation engine · splits · harness · **B0 + copy-code check** · realism-gap study | **The benchmark bites** |
-| **F2 · Extracción y validación** | Mar – Apr 2027 | 45 | Segmentation · extraction · spans · validation · self-correction · coding + reranker · replay cache · sampling study · `clinical-degradations` | First numbers on dev |
-| **F3 · El contrato** | May – Jun 2027 | 55 | Mondrian · diagnostic · review queue · ACI · baselines B1–B3 · Pareto · ablation · grounding · FastAPI + Docker · CI gate · **benchmark v0.1** | Coverage per stratum **and** the gate goes red |
-| **F4 · Realidad y soberanía** | Jul – Aug 2027 (Phase 2) | 58 | CodiEsp OOD · local vs frontier · model card · expert review · **final golden run** · **benchmark v1.0 package** · leaderboard · PyPI package | Comparison holds; a stranger can run it |
+| **F1 · Corpus y benchmark** | Nov 2026 | 49 | Schema · generator · episode filter · display-term templates · degradation engine · splits · harness · **B0 + copy-code check** · realism-gap study | **The benchmark bites** |
+| **F2 · Extracción y validación** | Dec 2026 + Feb–Mar 2027 | 45 | Segmentation · extraction · spans · validation · self-correction · coding + reranker · replay cache · sampling study · `clinical-degradations` | First numbers on dev (+ tracking live) |
+| **F3 · El contrato** | Apr–May 2027 | 44 | Mondrian · diagnostic · review queue · ACI · baselines B1–B3 · Pareto · ablation · grounding · **benchmark v0.1** | Coverage holds per stratum |
+| **FO · Producción y MLOps** | Hooks Dec/Mar · core May–Jun 2027 | 55 | MLflow tracking + bundle registry · Langfuse tracing · FastAPI + demo fallback · Compose MLOps stack · CI eval gate + GHCR CD · Prometheus/Grafana + proven drift/coverage alerts · live cloud deploy · Helm (`kind`) + Terraform (Azure ACA) · ops runbook | **Deployed, tracked, and alerts proven red** |
+| **F4 · Realidad y soberanía** | Jul–Aug 2027 (Phase 2) | 58 | CodiEsp OOD · local vs frontier · model card · expert review · **final golden run** · **benchmark v1.0 package** · leaderboard · PyPI package | Comparison holds; a stranger can run it |
 | **F5 · Paper** | Sep 2027 (Phase 2) | 35 | Draft · figures · submission · revisions · artifact appendix — **flagship, separate from the TFG** | Submitted |
-| | **Total** | **242** | | |
+| | **Total** | **286** | | |
 
-v1 deploys at the end of **F3 (June 2027)**. Benchmark v0.1 ships with it, so the artifact exists during the job hunt. **Phase 1 carries F1–F3 (149 h); F4–F5 (93 h) are Phase 2.**
+v1 deploys live at the end of **FO (June 2027)** with Benchmark v0.1 already shipped at the end of F3, so both the benchmark and the live monitored deployment exist during the job hunt. **Phase 1 carries F1–F3 + FO (193 h; 49 h F1 finished Nov 2026 + 144 h remaining, absorbing the 25 h K8s/Terraform module); F4–F5 (93 h) are Phase 2.**
 
 ## Definition of done
 
@@ -190,12 +198,13 @@ v1 deploys at the end of **F3 (June 2027)**. Benchmark v0.1 ships with it, so th
 3. **Coverage diagnostic by degradation class** — the table showing where marginal coverage breaks.
 4. **CodiEsp OOD** results with hierarchy-aware metrics.
 5. **Local vs frontier** on the same curve, with hardware and cost stated honestly.
-6. Eval gate in CI — **proven to fail** on a deliberate regression.
-7. `clinical-degradations` on PyPI.
-8. **Blind expert review** with a clinical coder validating the harm weights.
-9. Model card + risk register.
-10. Paper submitted (flagship, not TFG).
-11. The 60-second cold walkthrough.
+6. **End-to-end MLOps & observability** — F2–F4 runs tracked in MLflow, traces in Langfuse, versioned bundle promotion/rollback in MLflow Registry, live public deploy with demo fallback, and validated Helm (`kind`) + Terraform (Azure) configs.
+7. **Eval gate in CI + production alerts — both proven red** on a deliberate regression and an injected degradation/coverage shift.
+8. `clinical-degradations` on PyPI.
+9. **Blind expert review** with a clinical coder validating the harm weights.
+10. Model card + risk register + ops runbook.
+11. Paper submitted (flagship, not TFG).
+12. The 60-second cold walkthrough.
 
 ## Risks
 

@@ -29,11 +29,13 @@ finance, personal brand) lives in [05-general-skills.md](05-general-skills.md).
 | Training | 4-day + 2 runs |
 | Exams | Midterms late Oct / early Nov; full period in January |
 
-**Phase-1 career-prep budget:** 3–4 h/week on normal weeks (~5–6 h/week Mar–Jun
+**Phase-1 career-prep budget:** 3–4 h/week on normal weeks (~5–6 h/week Feb–Jun
 2027), **0 during exam weeks**. Across ten months that's roughly **150–180
-effective hours**. Enough for one craft plus a thin specialisation — not for
-everything on a wish list. **The flagship takes ~140 of those hours**; the other
-modules are learned through it, not added on top.
+effective hours** (plus F1 completed early in Nov 2026). Enough for one craft
+plus a thin specialisation — not for everything on a wish list. **The flagship
+takes 193 h in Phase 1 (49 h F1 done Nov 2026 + 144 h remaining, absorbing the
+K8s/Terraform module)**; the other modules are learned through it, not added on
+top.
 
 ## Overlap strategy (do this before adding anything)
 
@@ -61,13 +63,13 @@ not additive. The flagship is the craft.
 
 | Module | Hours | When |
 |--------|-------|------|
-| LLM apps + RAG (chunking, embeddings, hybrid search, reranking) | inside the flagship | now–Dec 2026 |
-| Evaluation (retrieval metrics, generation faithfulness, LLM-as-judge) | inside the flagship | Dec 2026–Feb 2027 |
+| LLM apps + RAG (chunking, embeddings, hybrid search, reranking) | inside the flagship | now–Mar 2027 |
+| Evaluation (retrieval metrics, generation faithfulness, LLM-as-judge) | inside the flagship | Dec 2026–May 2027 |
 | Agents + tool use (ReAct, MCP, multi-agent, guardrails) | 0 — cut in v3 (D18) | revisit after the benchmark ships |
-| Production (serving, caching, observability, evals in CI) | inside the flagship | Mar–May 2027 |
-| Flagship project (build + write-up) | 140 Phase 1 + 95 Phase 2 | Dec 2026–Sep 2027 |
+| Production (serving, caching, MLflow/Langfuse, monitoring, alerts, CI/CD) | inside the flagship (`FO`) | hooks Dec/Mar · core May–Jun 2027 |
+| Flagship project (build + ops + write-up) | 193 Phase 1 (49 done) + 93 Phase 2 | Nov 2026–Sep 2027 |
 | Interview prep (ML system design, LLM, Python/SQL) | 15 | May–Jul 2027 |
-| Kubernetes + Terraform (deploy/serve depth, not CKA) | 25 | Mar–Jun 2027 |
+| Kubernetes + Terraform (deploy/serve depth, not CKA) | inside the flagship (`FO-10`, `FO-11`) | May–Jun 2027 |
 | General skills (system design, SQL/dbt, LLM security, governance, brand) | ~90 | Phase 1 → 2 |
 | FHIR/HL7 | 10 | inside the flagship (four resources) |
 
@@ -81,22 +83,24 @@ Phase-1 budget; that is the extended horizon, not a rounding error. See
 | Window | Capacity | Focus |
 |--------|----------|-------|
 | **Now – Oct 2026** | ~3 h/wk | Internship ramp (Power BI/KNIME → push for Databricks). Read RAG fundamentals. |
-| **Late Oct – Nov (midterms)** | ~0 | Pause external. Internship + uni only. |
-| **Dec 2026** | ~3–4 h/wk | F1 starts: scaffold, schema, generator, first design doc (15 h). Lock thesis scope. |
+| **Nov 2026** | sprint | F1 complete: scaffold, schema, generator, realism fixes, degradation, harness, B0 (**Gate 1**, 49 h). |
+| **Dec 2026** | ~3–4 h/wk | `FO-01` (MLflow in eval) + F2 start (15 h). Lock thesis scope. |
 | **Jan 2027 (exams)** | ~0 | Pause everything external. |
-| **Feb 2027** | ~5 h/wk | F1 finishes (**Gate 1**, 25 h). |
-| **Mar – Apr 2027** | ~5 h/wk | F2 extraction and validation (45 h). Databricks cert. |
-| **May – Jun 2027** | ~5 h/wk | F3 contract: Mondrian, review queue, deploy, CI gate (**Gate 3**, 55 h). Kubernetes/Terraform. |
-| **Jul – Aug 2027 (Phase 2)** | ~8–10 h/wk | F4 reality: CodiEsp, local vs frontier, benchmark v1.0 (**Gate 4**, 60 h). Apply and interview. |
+| **Feb – Mar 2027** | ~5 h/wk | F2 extraction/validation + `FO-02` Langfuse tracing (**Gate 2**, 38 h). Databricks cert. |
+| **Apr – May 2027** | ~6 h/wk | F3 contract: Mondrian, review queue, ACI, Pareto (**Gate 3** + Benchmark v0.1, 44 h); `FO-03`–`FO-05` start (14 h). |
+| **Jun 2027** | ~6 h/wk | `FO-06`–`FO-12`: CI/CD eval gate, Prometheus/Grafana, drift/coverage alerts, live cloud deploy, Helm/K8s, Terraform (**Gate O**, 33 h). |
+| **Jul – Aug 2027 (Phase 2)** | ~8–10 h/wk | F4 reality: CodiEsp, local vs frontier, benchmark v1.0 (**Gate 4**, 58 h). Apply and interview. |
 | **Sep 2027 (Phase 2)** | ~8–10 h/wk | F5 paper (35 h). |
 | **Jul 2027 → (on the job)** | grows | Phase 2: deferred skills, speaking, deeper system design. |
 
 ## Milestones
 
 - **Oct 2026** — HSK4 vocab deck running; finance setup weekend done.
-- **Dec 2026** — RAG fundamentals done; thesis scope locked; project scaffolded; first design doc.
-- **Feb 2027** — F1 done: the benchmark bites (Gate 1); extraction v0 working; ~5 posts published.
-- **Jun 2027** — F3 deployed; **eval gate green in CI** (Gate 3); benchmark v0.1; ~10 posts.
+- **Nov 2026** — F1 done: the benchmark bites (Gate 1); realism-gap fixes landed.
+- **Dec 2026** — `FO-01` MLflow tracking live in `uv run eval`; F2 extraction started; thesis scope locked; first design doc.
+- **Mar 2027** — F2 + `FO-02` Langfuse tracing done (Gate 2); ~5 posts published.
+- **May 2027** — F3 done: per-stratum coverage holds (Gate 3); Benchmark v0.1 shipped.
+- **Jun 2027** — `FO` done: live public deploy, **CI eval gate + drift/coverage alerts proven red** (Gate O), Helm (`kind`) + Terraform validated; ~10 posts.
 - **Aug 2027** — F4 done: benchmark v1.0 released, local-vs-frontier, demo; ~20 posts; one OSS
   contribution; solid HSK4; 3–5 applications out.
 - **Sep 2027 (Phase 2)** — paper submitted.

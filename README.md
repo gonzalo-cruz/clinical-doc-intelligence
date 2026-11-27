@@ -21,10 +21,13 @@ This folder is the plan. Code comes later, in this same directory.
 
 ## The project in one line
 
-Unstructured clinical docs (discharge summary, referral note) → section
-segmentation → LLM extraction agent (structured output) → validation
-(Pydantic + FHIR) with a self-correction loop → confidence scoring → human
-review of low-confidence fields → FHIR JSON + ICD-10 → evaluation report.
+Unstructured clinical docs (discharge summary, ES/EN) → section segmentation →
+LLM extraction (structured output + evidence spans) → validation (Pydantic +
+FHIR) with a capped self-correction loop → CIE-10-ES coding → Mondrian conformal
+review policy + ACI → human review queue → FHIR JSON + evaluation harness, backed
+by an end-to-end MLOps plane (MLflow tracking & bundle registry, Langfuse
+tracing, Prometheus/Grafana drift & coverage alerting, CI/CD, live cloud deploy,
+Helm + Terraform).
 
 ## Documents
 
@@ -44,7 +47,7 @@ Writing docs live with the writing identity, in the personal vault:
 
 ## Status
 
-**F1 corpus pipeline through episode filtering + diagnosis display terms (`FC-01`–`FC-06` done, `FC-13` done, `FC-12`/`FC-14` in review).** The synthetic corpus is a **controlled schema and degradation benchmark** (not realistic Spanish clinical prose — see [docs/10-realism-gap.md](docs/10-realism-gap.md) and D27/D28). Next before degradation (`FC-07`): clear FC-14 review.
+**F1 corpus pipeline through episode filtering + diagnosis display terms (`FC-01`–`FC-06`, `FC-12`–`FC-14` done; `FC-07` ready).** The synthetic corpus is a **controlled schema and degradation benchmark** (not realistic Spanish clinical prose — see [docs/10-realism-gap.md](docs/10-realism-gap.md) and D27/D28). A dedicated **Production & MLOps phase (`FO`, D31)** is planned on the Kanvas board alongside `F1`–`F5`. Next: `FC-07` (text degradation classes).
 
 ## Generating the corpus
 

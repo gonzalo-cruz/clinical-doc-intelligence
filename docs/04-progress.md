@@ -22,7 +22,7 @@ human-readable copy; if the two disagree about state, Kanvas wins.
 
 *Pause: late Oct–Nov midterms, then January exams.*
 
-## F1 · Corpus y benchmark — Dec 2026 + Feb 2027 (49 h)
+## F1 · Corpus y benchmark — Nov 2026 (49 h)
 
 - [x] 1.1 Repo scaffold: uv, ruff, pytest, pre-commit, CI, `uv run eval`
 - [x] 1.2 Schema: 4 FHIR resources + field schema + criticality weights
@@ -30,9 +30,9 @@ human-readable copy; if the two disagree about state, Kanvas wins.
 - [x] 1.4 Flattening: FHIR → one row per field
 - [x] 1.5 Renderer: deterministic templates (ES/EN)
 - [x] 1.6 Renderer: seeded variation + abbreviation sampling
-- [ ] 1.12 Realism-gap study vs CodiEsp text (in review — D27)
-- [ ] 1.13 Discharge-episode filtering at record construction (before flattening)
-- [ ] 1.14 Condition display terms (top 30–50 Spanish table) + post-fix realism-gap rerun
+- [x] 1.12 Realism-gap study vs CodiEsp text (D27)
+- [x] 1.13 Discharge-episode filtering at record construction (before flattening — D29)
+- [x] 1.14 Condition display terms (top-50 Spanish table) + post-fix realism-gap rerun (D30)
 - [ ] 1.7 Degradation engine: text classes
 - [ ] 1.8 Degradation engine: layout, capture, encoding, structural loss
 - [ ] 1.9 Splits + manifests (dev 200 / calibration 300 / golden 60)
@@ -40,10 +40,10 @@ human-readable copy; if the two disagree about state, Kanvas wins.
 - [ ] 1.11 Baseline B0: deterministic regex/template extractor + copy-code check
 - [ ] **Gate 1 — the benchmark bites** (B0 ΔF1 ≥ 10 pp, paired bootstrap CI > 0; post-fix gap + copy-code check recorded)
 
-## F2 · Extracción y validación — Mar–Apr 2027 (45 h)
+## F2 · Extracción y validación — Dec 2026 + Feb–Mar 2027 (45 h)
 
 - [ ] 2.1 Document segmentation (sections, ES/EN)
-- [ ] 2.2 Extraction v0: LiteLLM + Gemini, JSON-schema output
+- [ ] 2.2 Extraction v0: LiteLLM + Gemini, JSON-schema output *(requires `FO-01`)*
 - [ ] 2.3 Evidence spans mandatory on every field
 - [ ] 2.4 Validation: Pydantic + `fhir.resources`
 - [ ] 2.5 Self-correction loop, capped
@@ -53,9 +53,9 @@ human-readable copy; if the two disagree about state, Kanvas wins.
 - [ ] 2.9 Replay cache keyed by model, prompt hash and inputs
 - [ ] 2.10 Sampling study N=3 (uncached, one-off)
 - [ ] 2.11 `clinical-degradations` package
-- [ ] **Gate 2 — first real numbers** (dev table with CIs; schema-valid ≥ 90%)
+- [ ] **Gate 2 — first real numbers** (dev table with CIs; schema-valid ≥ 90%; `FO-01`/`FO-02` tracking verified)
 
-## F3 · El contrato — May–Jun 2027 (55 h)
+## F3 · El contrato — Apr–May 2027 (44 h)
 
 - [ ] 3.1 Mondrian CP over 4 observable strata
 - [ ] 3.2 Diagnostic: coverage by degradation class
@@ -66,11 +66,24 @@ human-readable copy; if the two disagree about state, Kanvas wins.
 - [ ] 3.7 Pareto curve: review volume vs critical-field miss
 - [ ] 3.8 Ablation: heuristic vs calibrated vs Mondrian
 - [ ] 3.9 Grounding: span-contains-display-term + unsupported-claim rate
-- [ ] 3.10 FastAPI service
-- [ ] 3.11 Docker deploy
-- [ ] 3.12 Eval gate in CI, proven red
-- [ ] **Gate 3 — coverage per stratum + the gate goes red**
-- [ ] 3.13 Benchmark v0.1 package + evaluator (after the gate)
+- [ ] **Gate 3 — coverage holds per stratum**
+- [ ] 3.13 Benchmark v0.1 package + evaluator (after Gate 3)
+
+## FO · Producción, despliegue y observabilidad — hooks Dec/Mar, core May–Jun 2027 (55 h)
+
+- [ ] O.1 (`FO-01`) MLflow experiment tracking wired into `uv run eval` *(hooks after 1.10, before 2.2)*
+- [ ] O.2 (`FO-02`) Langfuse LLM tracing & per-document execution ledger *(hooks after 2.8, before Gate 2)*
+- [ ] O.3 (`FO-03`) Versioned pipeline bundle & MLflow Registry (`@candidate`/`@production` + rollback)
+- [ ] O.4 (`FO-04`) Production FastAPI service + review queue API + `CDI_DEMO_MODE=replay` fallback *(replaces 3.10)*
+- [ ] O.5 (`FO-05`) Hardened Docker image & full local Compose MLOps stack *(replaces 3.11)*
+- [ ] O.6 (`FO-06`) CI eval gate (proven red) + MLflow baseline diff + GHCR CD *(replaces 3.12)*
+- [ ] O.7 (`FO-07`) Prometheus telemetry & Grafana dashboards as code (SRE + LLM + Conformal/ACI)
+- [ ] O.8 (`FO-08`) Quality-proxy drift monitor (KS/PSI) & proven Prometheus alerts
+- [ ] O.9 (`FO-09`) Live public cloud deploy (Render/Fly) + smoke test + demo fallback
+- [ ] O.10 (`FO-10`) Kubernetes + Helm chart + local `kind` cluster verification
+- [ ] O.11 (`FO-11`) Terraform IaC (Azure Container Apps) + CI `validate`/`plan`
+- [ ] O.12 (`FO-12`) Ops runbook (`docs/11-ops-runbook.md`), load/latency baseline & 60-second walkthrough
+- [ ] **Gate O (`GT-05`) — deployed, tracked, monitored, and alerts proven red**
 
 ## F4 · Realidad y soberanía — Jul–Aug 2027, Phase 2 (58 h)
 
@@ -123,7 +136,7 @@ human-readable copy; if the two disagree about state, Kanvas wins.
 - [ ] Open-source contribution (HAPI FHIR / Medplum / eval tool)
 - [ ] Negotiation prep (before offers)
 - [ ] One Repsol mentor
-- [ ] Kubernetes + Terraform (Mar–Jun 2027)
+- [ ] Kubernetes + Terraform (inside flagship `FO-10`/`FO-11`, May–Jun 2027)
 
 ## Phase 2 — on the job (from Jul 2027)
 

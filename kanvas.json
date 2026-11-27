@@ -25,6 +25,10 @@
     {
       "id": "GT",
       "name": "Gates"
+    },
+    {
+      "id": "FO",
+      "name": "FO · Production & MLOps"
     }
   ],
   "tasks": [
@@ -201,12 +205,23 @@
     {
       "id": "FC-07",
       "title": "Degradation engine: text classes (lexical, negation, redundancy/conflict)",
-      "state": "proposed",
+      "state": "doing",
       "group": "FC",
       "deps": ["FC-14"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 4 h. Acceptance: one unit test per class; manifest records every transform."
+      "desc": "Budget 4 h. Acceptance: one unit test per class; manifest records every transform.",
+      "notes": [
+        {
+          "at": "2026-11-27T16:53:37Z",
+          "by": "DeepSeek Volume",
+          "text": "Plan: read the corpus pipeline and docs on degradation, implement the text-degradation classes (lexical, negation, redundancy/conflict) with per-class unit tests and manifest recording, then run tests and lint."
+        }
+      ],
+      "started": {
+        "at": "2026-11-27T16:53:37Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "FC-08",
@@ -299,7 +314,7 @@
       "title": "Extraction v0: LiteLLM + Gemini, JSON-schema output",
       "state": "proposed",
       "group": "FE",
-      "deps": ["FE-01"],
+      "deps": ["FE-01", "FO-01"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
       "desc": "Budget 5 h. Acceptance: at least 90% of dev docs schema-valid."
@@ -406,7 +421,7 @@
       "title": "Gate 2 - first real numbers",
       "state": "proposed",
       "group": "GT",
-      "deps": ["FE-11"],
+      "deps": ["FE-11", "FO-02"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
       "desc": "HUMAN GATE, not an agent task. Full dev run from replay; metric table with CIs; schema-valid >= 90%. Golden stays sealed."
@@ -509,44 +524,14 @@
       ]
     },
     {
-      "id": "F3-10",
-      "title": "FastAPI service",
+      "id": "GT-03",
+      "title": "Gate 3 - coverage holds per stratum",
       "state": "proposed",
-      "group": "F3",
+      "group": "GT",
       "deps": ["F3-09"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 3 h. Acceptance: one endpoint, validated request/response, tested."
-    },
-    {
-      "id": "F3-11",
-      "title": "Docker deploy",
-      "state": "proposed",
-      "group": "F3",
-      "deps": ["F3-10"],
-      "at": "2026-11-25T12:18:18Z",
-      "by": "Planner",
-      "desc": "Budget 4 h. Acceptance: `docker compose up` serves the review queue."
-    },
-    {
-      "id": "F3-12",
-      "title": "Eval gate in CI, proven red",
-      "state": "proposed",
-      "group": "F3",
-      "deps": ["F3-11"],
-      "at": "2026-11-25T12:18:18Z",
-      "by": "Planner",
-      "desc": "Budget 4 h. Acceptance: a deliberately regressed model turns the gate red."
-    },
-    {
-      "id": "GT-03",
-      "title": "Gate 3 - coverage holds per stratum and the gate goes red",
-      "state": "proposed",
-      "group": "GT",
-      "deps": ["F3-12"],
-      "at": "2026-11-25T12:18:18Z",
-      "by": "Planner",
-      "desc": "HUMAN GATE, not an agent task. Pass iff, on dev, per-stratum coverage is >= 1-alpha - 0.05 in all four strata AND the CI gate is red on a deliberate regression. If any stratum is below, the gate fails; report the negative result. Benchmark v0.1 ships after this gate."
+      "desc": "HUMAN GATE, not an agent task. Pass iff, on dev, per-stratum coverage is >= 1-alpha - 0.05 in all four strata. If any stratum is below, the gate fails; report the negative result. Unlocks Benchmark v0.1 (F3-13) and the FO production/MLOps phase (CI red-gate verification moves to FO-06 / Gate O)."
     },
     {
       "id": "F3-13",
@@ -563,7 +548,7 @@
       "title": "CodiEsp: annotated diagnosis split loader",
       "state": "proposed",
       "group": "FR",
-      "deps": ["F3-13"],
+      "deps": ["F3-13", "GT-05"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
       "desc": "Budget 2 h. Archive download, checksum (data/codiesp-checksum.json) and CC-BY-4.0 licence note already landed in FC-12. Wire the loader for the annotated diagnosis splits (train/dev/test) with zero redistribution. Acceptance: reproducible load of annotated diagnosis cases from the checksummed archive; nothing redistributed."
@@ -819,6 +804,136 @@
         "at": "2026-11-26T20:04:58Z",
         "by": "DeepSeek Volume"
       }
+    },
+    {
+      "id": "FO-01",
+      "title": "MLflow experiment tracking wired into uv run eval",
+      "state": "proposed",
+      "group": "FO",
+      "deps": ["FC-10"],
+      "at": "2026-11-27T16:58:27Z",
+      "by": "antigravity",
+      "desc": "Budget 4 h (hooks early at F1/F2 so real runs are tracked as they happen). Wire MLflow tracking into uv run eval logging git SHA, corpus SHA-256, regime (replay/sampling), model/prompt params, all harness metrics, and report artifacts; support --no-track and offline local store. Acceptance: two baseline runs appear comparably in MLflow with complete metadata; offline unit test passes without a running server."
+    },
+    {
+      "id": "FO-02",
+      "title": "Langfuse LLM tracing and per-document execution ledger",
+      "state": "proposed",
+      "group": "FO",
+      "deps": ["FE-08"],
+      "at": "2026-11-27T16:58:27Z",
+      "by": "antigravity",
+      "desc": "Budget 4 h (hooks at F2 before Gate 2). Emit hierarchical per-document traces (segment -> extract -> validate -> retry -> code) via LiteLLM/Langfuse callback plus a local JSON ledger that always works offline. Tag cached replays with cache_hit=true so eval replays never inflate live cost metrics. Acceptance: single-doc trace reconciles tokens and EUR against FE-08 and renders in Langfuse or local trace sink."
+    },
+    {
+      "id": "FO-03",
+      "title": "Versioned pipeline bundle and MLflow Registry",
+      "state": "proposed",
+      "group": "FO",
+      "deps": ["GT-03"],
+      "at": "2026-11-27T16:58:27Z",
+      "by": "antigravity",
+      "desc": "Budget 4 h. Package and register immutable pipeline bundles (model ID, prompt hashes, schema version, terminology SHA, Mondrian quantiles, quality-proxy config) in MLflow Registry with @candidate/@production aliases. Acceptance: service loads active bundle by alias, stamps bundle_version on responses, and rolls back v2 -> v1 with zero code edits."
+    },
+    {
+      "id": "FO-04",
+      "title": "Production FastAPI service, review queue API and demo fallback",
+      "state": "proposed",
+      "group": "FO",
+      "deps": ["FO-03"],
+      "at": "2026-11-27T16:58:27Z",
+      "by": "antigravity",
+      "desc": "Budget 5 h (replaces F3-10). Serve POST /v1/extract, GET/POST /v1/review queue endpoints feeding online ACI alpha_t updates, /health/live, /health/ready, timeouts, structured JSON logging, and CDI_DEMO_MODE=replay fallback for quota-safe demos. Acceptance: httpx integration tests pass across extract, review -> ACI update, health probes, 422 errors, and offline demo mode."
+    },
+    {
+      "id": "FO-05",
+      "title": "Hardened Docker image and full local Compose MLOps stack",
+      "state": "proposed",
+      "group": "FO",
+      "deps": ["FO-04"],
+      "at": "2026-11-27T16:58:27Z",
+      "by": "antigravity",
+      "desc": "Budget 5 h (replaces F3-11). Multi-stage non-root Dockerfile + docker-compose.yml bringing up api, mlflow, prometheus, grafana (and optional --profile tracing langfuse) with pinned image tags, healthchecks, and named volumes. Acceptance: docker compose up -d reaches healthy in <60 s; smoke script runs a degraded note, logs a review verdict, and verifies state persists across restart."
+    },
+    {
+      "id": "FO-06",
+      "title": "CI eval gate (proven red), MLflow baseline diff and GHCR CD",
+      "state": "proposed",
+      "group": "FO",
+      "deps": ["FO-05"],
+      "at": "2026-11-27T16:58:27Z",
+      "by": "antigravity",
+      "desc": "Budget 5 h (replaces F3-12). GitHub Actions workflow runs dev replay eval gate against @production thresholds (schema-valid >= 90%, per-stratum coverage >= 1-alpha-0.05, harm-weighted miss within budget), posts metric diff summary, and on green publishes an immutable SHA-tagged image to GHCR. Acceptance: deliberate regression commit turns the gate red and blocks image publish; green main publishes image."
+    },
+    {
+      "id": "FO-07",
+      "title": "Prometheus telemetry and Grafana dashboards as code",
+      "state": "proposed",
+      "group": "FO",
+      "deps": ["FO-05"],
+      "at": "2026-11-27T16:58:27Z",
+      "by": "antigravity",
+      "desc": "Budget 5 h. Expose /metrics covering SRE (latency p50/p95/p99, 5xx, cache hit), LLM (tokens, EUR/doc, retries, schema-valid), and CDI contract metrics (rolling per-stratum coverage, ACI alpha_t, review escalation rate). Provision Grafana dashboards as code in ops/grafana/. Acceptance: zero-click provisioned dashboards populate accurately from a 50-doc replay with simulated review verdicts."
+    },
+    {
+      "id": "FO-08",
+      "title": "Quality-proxy drift monitor and proven Prometheus alerts",
+      "state": "proposed",
+      "group": "FO",
+      "deps": ["FO-07"],
+      "at": "2026-11-27T16:58:27Z",
+      "by": "antigravity",
+      "desc": "Budget 4 h. Compute rolling KS/PSI drift gauges on observable inference features (quality proxy score, bucket share, token length, section drop, ES/EN ratio) against calibration reference, plus Alertmanager rules for CoverageBreach, ReviewVolumeSpike, QualityProxyDrift, and HighErrorOrLatency. Acceptance: automated shift-injection test proves alerts stay quiet on nominal traffic and reach FIRING under injected shift."
+    },
+    {
+      "id": "FO-09",
+      "title": "Live public cloud deploy, smoke test and demo fallback",
+      "state": "proposed",
+      "group": "FO",
+      "deps": ["FO-06"],
+      "at": "2026-11-27T16:58:27Z",
+      "by": "antigravity",
+      "desc": "Budget 4 h. Deploy GHCR image to free/low-cost PaaS (Render or Fly.io) with platform-managed secrets, /health/ready probe, preloaded visibly degraded ES/EN demo notes, and CDI_DEMO_MODE=replay switch. Acceptance: public HTTPS URL passes scripts/smoke_deploy.py end to end (extract -> spans -> flagged review -> ACI update) and URL is documented in README.md."
+    },
+    {
+      "id": "FO-10",
+      "title": "Kubernetes Helm chart and local kind cluster verification",
+      "state": "proposed",
+      "group": "FO",
+      "deps": ["FO-07"],
+      "at": "2026-11-27T16:58:27Z",
+      "by": "antigravity",
+      "desc": "Budget 6 h (absorbs K8s module from 00-master-plan.md). Author infra/helm/cdi/ with Deployment, probes, resource limits, ConfigMap/Secret templates, HPA, ServiceMonitor, and Ingress. Acceptance: helm lint and kubeconform pass in CI; local kind deployment serves /health/ready and /metrics and passes helm upgrade + helm rollback."
+    },
+    {
+      "id": "FO-11",
+      "title": "Terraform IaC for Azure Container Apps and CI validate/plan",
+      "state": "proposed",
+      "group": "FO",
+      "deps": ["FO-09", "FO-10"],
+      "at": "2026-11-27T16:58:27Z",
+      "by": "antigravity",
+      "desc": "Budget 6 h (absorbs Terraform module from 00-master-plan.md). Modular infra/terraform/ provisioning Azure Container Apps (scale-to-zero, <5 EUR/mo idle), secrets wiring, and Log Analytics workspace. Acceptance: terraform fmt -check and terraform validate pass in CI; clean terraform plan recorded (plus one apply -> smoke -> destroy cycle if Azure Student credit is active)."
+    },
+    {
+      "id": "FO-12",
+      "title": "Ops runbook, load/latency baseline and 60-second walkthrough",
+      "state": "proposed",
+      "group": "FO",
+      "deps": ["FO-08", "FO-11"],
+      "at": "2026-11-27T16:58:27Z",
+      "by": "antigravity",
+      "desc": "Budget 3 h. Write docs/11-ops-runbook.md covering all four alerts, bundle promotion/rollback, and cost caps; run scripts/load_test.py logging p50/p95/throughput to MLflow; verify the 60-second cold walkthrough (DoD #11). Acceptance: runbook matches live endpoints/alerts, load table is logged, and walkthrough runs clean start to finish."
+    },
+    {
+      "id": "GT-05",
+      "title": "Gate O - deployed, tracked, monitored and alerts proven red",
+      "state": "proposed",
+      "group": "GT",
+      "deps": ["FO-12"],
+      "at": "2026-11-27T16:58:27Z",
+      "by": "antigravity",
+      "desc": "HUMAN GATE, not an agent task. Pass iff: (1) F2/F3 runs are logged in MLflow and live traces in Langfuse; (2) CI eval gate is proven red on regression and publishes GHCR on green; (3) public live URL passes smoke + demo fallback; (4) QualityProxyDrift and CoverageBreach alerts are proven FIRING under injected shift; (5) Helm (kind), Terraform validate/plan, and bundle rollback all pass."
     }
   ]
 }

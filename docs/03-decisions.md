@@ -651,3 +651,72 @@ contribution, and labels are generally longer than the codes they replace.
 **Revisit.** When the corpus seed, locale or episode rule changes, recompute the
 top-50 coverage and refresh the table; when a licensed Spanish terminology
 edition is available, replace the hand translations and declare the source.
+
+## D31 — Production, deployment, monitoring & experiment tracking phase (`FO`, 55 h)
+
+**Decided 2026-11-27.** Add a dedicated production and MLOps phase — **`FO · Producción, despliegue y
+observabilidad`** (Kanvas group `FO · Production & MLOps`, tasks `FO-01`–`FO-12`, human gate
+**Gate O · `GT-05`**) — positioned after `F3 · El contrato` and before `F4 · Realidad y soberanía`,
+with early tracking hooks wired into `F1`/`F2`.
+
+**Why.** `AGENTS.md`, `00-master-plan.md`, `01-project-spec.md`, `02-resources.md`, and
+`05-general-skills.md` already committed to **MLflow**, **Langfuse**, **observability**, a **live
+public deploy**, and **Kubernetes + Terraform** (25 h separately budgeted), yet `07-build-plan.md`
+and `kanvas.json` had zero tasks for them — leaving only 11 h of local stubs (`F3-10` FastAPI,
+`F3-11` local Docker Compose, `F3-12` CI eval gate) tacked onto `F3`. Without real tracking,
+versioned bundle promotion/rollback, drift/coverage monitoring, and cloud/IaC deployment, the
+flagship reads as an evaluation prototype rather than an end-to-end production AI system.
+
+**Design (four rules).**
+1. **No retroactive experiment-tracking theatre.** `FO-01` (MLflow wired into `uv run eval`) hooks
+   immediately after `FC-10` and gates `FE-02`; `FO-02` (Langfuse multi-span LLM tracing + offline
+   JSON ledger) hooks after `FE-08` and gates `GT-02`. Every F2, F3, and F4 run is tracked as it
+   actually happens, with `regime` (`replay`/`sampling`) and `cache_hit` explicitly tagged so
+   cached evals never inflate live cost metrics (see `[[MLOps — Experiment Tracking]]`).
+2. **Versioned pipeline bundles in MLflow Registry.** Because an LLM + conformal system is not a
+   single pickle file, `FO-03` registers immutable bundles `(model_id, prompt_hashes, schema_version,
+   terminology_sha, mondrian_quantiles, conformal_alpha, quality_proxy_config)` under `@candidate` /
+   `@production` aliases. FastAPI loads by alias and rolls back with zero code changes.
+3. **Domain-native monitoring with proven-red alerts.** `FO-07` and `FO-08` pair Prometheus +
+   provisioned Grafana dashboards with CDI's own contract signals: rolling per-stratum empirical
+   coverage (fed by review-queue verdicts), ACI `α_t`, review escalation volume vs budget, and
+   observable quality-proxy covariate drift (KS/PSI against calibration reference) so shift is
+   flagged *before* human labels arrive (see `[[MLOps — Model Monitoring]]`). Mirroring Gate 3's
+   anti-theatre rule, `FO-08` / `GT-05` require an automated shift-injection test proving
+   `QualityProxyDrift` and `CoverageBreach` transition to `FIRING` under degraded traffic.
+4. **Multi-target deployment + IaC.** `FO-04`–`FO-06` replace and upgrade the withdrawn `F3-10`–`F3-12`
+   proposals into production FastAPI (with `CDI_DEMO_MODE=replay` quota-safe fallback), hardened
+   multi-stage Docker + full local Compose MLOps stack, and GitHub Actions CI eval gate (proven red)
+   + GHCR image publish (see `[[MLOps — Model Deployment]]`, `[[MLOps — CI-CD for ML]]`). `FO-09`
+   ships a live public HTTPS URL (Render or Fly.io); `FO-10` (Helm + local `kind` cluster) and
+   `FO-11` (Terraform for Azure Container Apps, scale-to-zero, <€5/mo idle) absorb the standalone
+   25 h Kubernetes + Terraform module from `00-master-plan.md`.
+
+**Why `FO` instead of renumbering `F4`/`F5`.** `kanvas.py` does not expose a group-rename CLI
+command and repo rules forbid hand-editing `kanvas.json`. Keeping `F1`–`F5` numbers untouched and
+adding `FO` preserves 100% Kanvas CLI validity and keeps every historical decision (`D18`–`D30`)
+consistent with current IDs.
+
+**Alternatives considered.**
+- Putting all experiment tracking in a post-F4 phase (rejected — turns MLflow/Langfuse into
+  retroactive screenshot theatre after F2–F4 runs already finished).
+- Dropping Langfuse for MLflow-only tracing (rejected — Langfuse is already in `AGENTS.md`,
+  `00-master-plan.md`, and `02-resources.md`, and the Compose `--profile tracing` flag keeps 16 GB
+  laptop overhead optional).
+- Keeping Kubernetes + Terraform outside the flagship as standalone exercises (rejected — folding
+  them into `FO-10`/`FO-11` turns study hours into verifiable portfolio code with CI lint/validate).
+
+**Budget and schedule impact.**
+- `F3` trims from 55 h to **44 h** (`−11 h`: `F3-10` 3 h, `F3-11` 4 h, `F3-12` 4 h withdrawn).
+- `FO` adds **55 h** (`FO-01`–`FO-12`).
+- Flagship total moves from 242 h (D28) to **286 h** (`+44 h` inside the flagship): Phase 1
+  (`F1–F3 + FO`) is **193 h**, Phase 2 (`F4–F5`) stays **93 h**.
+- Across the overall career plan (`00-master-plan.md`), absorbing the standalone 25 h K8s/Terraform
+  block makes the net addition **+19 h**. Because `F1` (49 h) finishes in Nov 2026 rather than
+  Feb 2027, ~49 h of Dec–Feb Phase-1 headroom opens up — leaving **144 h** (`F2 45 + F3 44 + FO 55`)
+  across six active months (Dec 2026 + Feb–Jun 2027, Jan 2027 exams still 0 h).
+
+**Revisit / safety valve.** If June thesis defense compresses bandwidth, slide `FO-10` (Helm/K8s,
+6 h) and `FO-11` (Terraform, 6 h) into early July (Phase 2) without blocking `FO-06` (CI eval gate),
+`FO-08` (drift/coverage alerts), `FO-09` (live public URL), or `F3-13` (Benchmark v0.1).
+
