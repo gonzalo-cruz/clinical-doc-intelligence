@@ -26,9 +26,15 @@ from cdi.degrade import (
     StructuralLossConfig,
 )
 from cdi.eval.cli import main
-from cdi.eval.harness import HarnessError, evaluate
+from cdi.eval.harness import HarnessError, evaluate, load_split_ground_truth
 from cdi.eval.predictions import PredictionError, Variant
-from cdi.eval.report import write_report
+from cdi.eval.report import (
+    MetricDelta,
+    _format_delta,
+    _table,
+    render_markdown,
+    write_report,
+)
 from cdi.eval.splits import (
     BuiltDocument,
     SplitCorpus,
@@ -370,7 +376,13 @@ def test_wrong_value_with_unrelated_evidence_is_ungrounded(tmp_path: Path) -> No
 
 def test_degraded_run_is_scored_on_degraded_text(tmp_path: Path) -> None:
     """A degraded prediction cites spans in the degraded note, not the clean one."""
-    corpus, split_dir = make_split(tmp_path, DegradationConfig(seed=SEED))
+    corpus, split_dir = make_split(
+        tmp_path,
+        DegradationConfig(
+            seed=SEED,
+            capture=CaptureConfig(rate=0.5, unreadable_share=0.5),
+        ),
+    )
     run_dir = tmp_path / "run"
     write_run(run_dir, corpus)
 
@@ -626,6 +638,47 @@ def test_missing_document_artifact_fails_loudly(tmp_path: Path) -> None:
         evaluate(split_dir, run_dir)
 
 
+def test_binary_document_artifact_fails_loudly(tmp_path: Path) -> None:
+    """A non-UTF-8 artifact is a named error, not a raw decode traceback."""
+    _, split_dir, run_dir = perfect_run(tmp_path)
+    artifact = next((split_dir / "documents").glob("*.json"))
+    artifact.write_bytes(b"\xff\xfe\x00\x01")
+
+    with pytest.raises(HarnessError, match="not UTF-8"):
+        evaluate(split_dir, run_dir)
+
+
+def test_binary_prediction_fails_loudly(tmp_path: Path) -> None:
+    """A non-UTF-8 prediction file is a named error, not a raw traceback."""
+    _, split_dir, run_dir = perfect_run(tmp_path)
+    path = next((run_dir / Variant.CLEAN.value).glob("*.json"))
+    path.write_bytes(b"\xff\xfe\x00\x01")
+
+    with pytest.raises(PredictionError, match="not UTF-8"):
+        evaluate(split_dir, run_dir)
+
+
+def test_binary_prediction_manifest_fails_loudly(tmp_path: Path) -> None:
+    """A non-UTF-8 run manifest is a named error, not a raw traceback."""
+    _, split_dir, run_dir = perfect_run(tmp_path)
+    (run_dir / "manifest.json").write_bytes(b"\xff\xfe\x00\x01")
+
+    with pytest.raises(PredictionError, match="not UTF-8"):
+        evaluate(split_dir, run_dir)
+
+
+def test_split_ground_truth_indexes_document_languages(tmp_path: Path) -> None:
+    """``language_of`` answers from a one-time index, not a manifest scan."""
+    _, split_dir = make_split(tmp_path)
+
+    ground_truth = load_split_ground_truth(split_dir)
+
+    for entry in ground_truth.manifest.documents:
+        assert ground_truth.language_of(entry.document_id) is entry.language
+    with pytest.raises(KeyError):
+        ground_truth.language_of("syn-xx-missing")
+
+
 def test_declared_variant_without_predictions_fails_loudly(tmp_path: Path) -> None:
     """Declaring a variant and producing nothing is a contradiction."""
     _, split_dir, run_dir = perfect_run(tmp_path)
@@ -768,6 +821,7 @@ def test_cli_writes_reports_and_fails_on_bad_input(
             str(run_dir),
             "--out",
             str(out),
+            "--no-track",
             "--log-level",
             "ERROR",
         ]
@@ -787,9 +841,47 @@ def test_cli_writes_reports_and_fails_on_bad_input(
             str(run_dir),
             "--out",
             str(out),
+            "--no-track",
             "--log-level",
             "ERROR",
         ]
     )
     assert code == 1
     assert "manifest not found" in caplog.text
+
+
+def test_markdown_table_escapes_pipes_and_line_breaks() -> None:
+    """A free-form value cannot split a table row or add a column."""
+    lines = _table(("Item", "Value"), [("a|b", "c\nd")])
+
+    assert lines[2] == "| a\\|b | c d |"
+
+
+def test_markdown_keeps_free_form_manifest_text_on_one_line(
+    tmp_path: Path,
+) -> None:
+    """Predictor and metadata may be free text; the report still parses."""
+    _, split_dir, run_dir = perfect_run(tmp_path)
+    manifest = load_json(run_dir / "manifest.json")
+    manifest["predictor"] = "b0 | archive\nspill"
+    manifest["metadata"] = {"prompt": "v1 | retry\ntwice", "model": "m\n2"}
+    write_json(run_dir / "manifest.json", manifest)
+
+    markdown = render_markdown(evaluate(split_dir, run_dir))
+
+    assert "- Predictor: `b0 | archive spill`\n" in markdown
+    assert "- Metadata: `model=m 2`, `prompt=v1 | retry twice`\n" in markdown
+
+
+@pytest.mark.parametrize("delta", [0.0, 0.0004, -0.0004])
+def test_near_zero_delta_reads_as_unchanged_without_a_sign(delta: float) -> None:
+    """A rounded-to-zero change must not render as '+0.0'."""
+    row = MetricDelta(
+        metric="macro_f1",
+        higher_is_better=True,
+        clean=0.5,
+        degraded=0.5 + delta,
+        delta=delta,
+    )
+
+    assert _format_delta(row) == "0.0 pp unchanged"

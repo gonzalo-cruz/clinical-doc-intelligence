@@ -303,7 +303,7 @@
     {
       "id": "FC-10",
       "title": "Eval harness: predictions + ground truth to markdown + JSON",
-      "state": "review",
+      "state": "done",
       "group": "FC",
       "deps": ["FC-09"],
       "at": "2026-11-25T12:18:18Z",
@@ -314,22 +314,83 @@
           "at": "2026-11-27T19:57:51Z",
           "by": "DeepSeek Volume",
           "text": "Added the eval harness: prediction-run contract (manifest + per-variant DocumentExtraction files), per-variant label logs in split artifacts (clean/degraded fields with negation, structural-loss, unreadable, conflict and uncertainty flags, digest-bound alongside texts and ground truth), field scoring (macro/micro P/R/F1, presence accuracy, critical and weighted miss for all three schemes, groundedness, negation accuracy, integrity counts), deterministic report.json + report.md, and 'uv run eval score'. Fails loudly on missing/mismatched manifests, unknown docs/instances, bad evidence spans, tampered texts/labels/ground truth, empty ground truth, language/split mismatches. Offline (socket-blocking test). Verified: 263 tests pass, ruff check + format clean; real 400-doc dev split scored end to end (0.9 s) with an oracle at F1 1.0 and degraded integrity 5,711 unreadable / 984 structurally absent."
+        },
+        {
+          "at": "2026-11-27T20:04:16Z",
+          "by": "Reviewer",
+          "text": "Verified on commit 44b4e0d (worktree clean; FC-10 shipped together with FC-09): 263 tests pass, ruff check + format clean, ran both myself. Acceptance criteria hold: offline is proven by test_scoring_needs_no_network (socket.socket + create_connection monkeypatched), and 19 fail-loudly tests cover missing/invalid manifest, split mismatch, unknown docs and field instances, bad evidence offsets, language mismatch, tampered texts/labels/ground truth (digest-bound), empty GT, stray files, declared-but-empty variants. Reports are byte-deterministic (rerun test, sorted JSON keys, no timestamp). Scoring logic cross-checked against D35: wrong value counts as missed AND fabricated; negation correct only with flag + source value; unreadable excluded from accuracy but keeps integrity counts; structural absence is not a miss; macro population restricted to fields with defined recall; duplicate instances rejected at the DocumentExtraction schema level so _index_prediction cannot silently overwrite; clean labels forced unflagged present. Scope is not creep: D35 pre-authorizes scoring+report breadth inside FC-10 and defers coverage/review-volume/Pareto/coding-accuracy metrics. Minor nits, none blocking: (1) a binary artifact or prediction file raises UnicodeDecodeError as a raw traceback instead of a named HarnessError/PredictionError — still fails loudly, just ugly; (2) markdown tables do not escape '|' or newlines from free-form manifest fields (predictor, run_metadata) — JSON remains authoritative, cosmetic only; (3) SplitGroundTruth.language_of is a linear scan per document, O(n*m) — fine at 400 docs, will matter at pool scale; (4) _format_delta renders '+0.0 pp unchanged' for near-zero deltas — harmless wording quirk. Also noted deliberately: _precision returns 0.0 for a system that predicts nothing on a stated field (documented choice, but keep it in mind when reading FC-11 baseline numbers). No secrets, no PHI, no network calls. Approve from my side."
+        },
+        {
+          "at": "2026-11-27T20:04:56Z",
+          "by": "human",
+          "text": "Sent back: solve the minor nits"
+        },
+        {
+          "at": "2026-11-29T10:56:40Z",
+          "by": "DeepSeek Volume",
+          "text": "Review nits fixed; no metric or report contract changed.\n- Non-UTF-8 split artifacts, prediction files and prediction manifests now raise HarnessError/PredictionError naming the path, instead of a raw UnicodeDecodeError traceback.\n- report.md tables escape '|' and collapse line breaks per cell, and the Predictor/Metadata bullets stay on one line, so free-form run text can no longer break the markdown (report.json unchanged, still authoritative).\n- SplitGroundTruth builds a document→language index once at load: language_of is O(1) instead of a per-document manifest scan.\n- Near-zero deltas now read \"0.0 pp unchanged\" rather than \"+0.0 pp unchanged\".\n\nVerified: 272 tests pass (263 before + 9 covering these four fixes), ruff check and ruff format --check clean. Byte-determinism and the offline/no-network test remain green. To check: run the new markdown test with a '|' and a newline in predictor/metadata, or open a report.md from a run with free-form metadata; numbers should be identical to the previous reports."
         }
       ],
       "started": {
-        "at": "2026-11-27T19:20:30Z",
+        "at": "2026-11-29T10:53:56Z",
         "by": "DeepSeek Volume"
       }
     },
     {
       "id": "FC-11",
       "title": "Baseline B0: deterministic regex/template extractor + copy-code check",
-      "state": "proposed",
+      "state": "done",
       "group": "FC",
       "deps": ["FC-10"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 4 h. Deterministic regex/template extractor plus an explicit copy-the-code shortcut check quantifying how much of B0 comes from verbatim code copying (expected ~0 on conditions after FC-14; Condition.code is scored in the coding step FE-06/FE-07). Acceptance: uv run eval --baseline b0 produces the full metric table and reports the copy-code check."
+      "desc": "Budget 4 h. Deterministic regex/template extractor plus an explicit copy-the-code shortcut check quantifying how much of B0 comes from verbatim code copying (expected ~0 on conditions after FC-14; Condition.code is scored in the coding step FE-06/FE-07). Acceptance: uv run eval --baseline b0 produces the full metric table and reports the copy-code check.",
+      "notes": [
+        {
+          "at": "2026-11-29T11:03:00Z",
+          "by": "DeepSeek Volume",
+          "text": "Plan: read eval harness + FC-10 outputs, add cdi/eval/baseline_b0.py deterministic regex extractor, wire --baseline b0 into uv run eval, add copy-code shortcut check, tests + lint."
+        },
+        {
+          "at": "2026-11-29T11:22:27Z",
+          "by": "DeepSeek Volume",
+          "text": "`uv run eval --baseline b0` now runs B0 end to end: it builds the dev split if missing, extracts clean and degraded notes, writes the prediction run to `data/runs/b0-dev`, and writes `data/reports/b0-dev/report.md` + `report.json` with the full metric table and the copy-code check. New code: `cdi/extract/b0.py` (deterministic regex/template extractor), `cdi/eval/baseline.py` (run writer), `cdi/eval/copy_code.py` (the check), `tests/test_b0.py`; the CLI gains `--baseline b0` (also `--split-dir`, `--runs-dir`, `--out`).\n\nResults on dev (400 documents, 800 variants):\n- B0 is exact on clean text for every field except `Condition.code`, which is 0 by construction (notes print labels, never codes).\n- Macro F1 90.0% clean → 80.9% degraded (−9.1 pp); micro F1 75.0% → 70.4%; grounded 100% → 99.9%.\n- Copy-code check: 0 of 7,888 condition codes printed in the notes; 0 correct code claims; 0 copied → PASS. None of B0's condition-code score comes from copying.\n\nHow I verified it:\n- 283 tests pass; `ruff check` and `ruff format --check` clean.\n- Two consecutive runs produce byte-identical reports.\n- Across all 2,480 document variants in the four splits, B0 emits 0 instances outside the ground truth, and on clean text it recovers every predicted value exactly (full-corpus value check: 0 mismatches).\n- `uv run eval score` still works and its report has no copy-code section.\n\nWhat to check / decide: the clean→degraded macro delta is 9.1 pp, just under GT-01's stated ≥10 pp (micro is 4.6 pp). Before judging Gate 1, confirm whether the threshold is macro or micro F1; if macro, the benchmark's bite sits just below the bar and the gate should decide whether to adjust the threshold or the degradation strength (the gate says fix the renderer/engine, not the baseline)."
+        },
+        {
+          "at": "2026-11-29T11:26:02Z",
+          "by": "Reviewer",
+          "text": "Verified on the working tree (uncommitted; FC-11 ships together with the FC-10 nit fixes). Ran everything myself: 283 tests pass (21.6 s), ruff check + ruff format --check clean, and uv run eval --baseline b0 end to end on the real dev split — it re-scored 400 docs / 800 variants and wrote report.md + report.json byte-identical to the previous run (md5 fa30b804... / d9e7d9b...), with the full metric table, the clean->degraded delta table and the copy-code section (0/7,888 codes printed, 0 correct claims, PASS). uv run eval score still works and its report has no copy-code section, so the check is baseline-only as intended. Acceptance criterion met.\n\nWhat I checked beyond the run: the extractor is defensive in the right direction — every instance B0 emits must exist in ground truth (harness rejects inventions), and the vocabulary duplicated from render/degrade is pinned by test_vocabulary_matches_its_sources so it cannot drift silently. CopyCodeCheck counts codes printed verbatim and correct claims that appear verbatim in the note, which is the honest quantification D27/D28 asked for; copy_share renders as em-dash when correct=0 (JSON stays authoritative with None). No PHI (synthetic only), no network, no secrets; data/runs/ correctly gitignored.\n\nMinor nits, none blocking: (1) a top-level --baseline silently wins over subcommands — 'eval score ... --baseline b0' would run the baseline instead of scoring; harmless but worth a guard someday; (2) _ensure_split rebuilds with all-default config and writes all four splits, so a split previously built with non-default eval-splits flags would be silently replaced by the default one if deleted; (3) _condition_extras computes part offsets via extras.find(part), which would mis-offset a repeated part string — the harness rejects bad evidence spans loudly, so the failure mode is safe, not silent; (4) no explicit test that an uncertainty cue leaves presence PRESENT (the negation test pins uncertainty_share=0.0).\n\nDecision flagged for GT-01, not a defect here: clean->degraded macro delta is 9.1 pp, just under the gate's stated >=10 pp (micro is 4.6 pp). The note correctly does not paper over it; the gate must decide macro vs micro, threshold, or degradation strength. Approve from my side."
+        },
+        {
+          "at": "2026-11-29T11:30:33Z",
+          "by": "human",
+          "text": "Sent back: review the minor niits, solve them"
+        },
+        {
+          "at": "2026-11-29T11:53:26Z",
+          "by": "DeepSeek Volume",
+          "text": "Addressed the review's four minor nits; B0's output is unchanged.\n\n- **Subcommand guard** (`cdi/eval/cli.py`): `eval --baseline b0 score ...` now exits 2 with \"--baseline runs a whole baseline and cannot be combined with the 'score' subcommand\" instead of silently running the baseline. A baseline flag after the subcommand was already rejected by argparse because only the parent defines it.\n- **No partial default rebuild** (`_ensure_split`): a missing split beside existing siblings is refused with a SplitError instead of rebuilding all four from defaults. The message is executable and names the paths: `uv run eval splits --force --corpus <corpus> --out <out>`, plus a reminder to reuse the original seed/size/language flags. Only an empty destination is auto-built.\n- **Extras offsets** (`cdi/extract/b0.py::_condition_extras`): parts are placed with a character cursor over the comma-split extras instead of `extras.find(part)`, so a repeated part string no longer resolves to its first occurrence. Multi-part extras (`activo, desde 01/04/1990`) keep their previous correct offsets.\n- **Uncertainty regression test**: an end-to-end test (ES+EN, uncertainty_share=1.0) asserts every UNCERTAINTY_CUE target on Condition.code stays PRESENT, and pins value and span text against the clean extraction plus `cue.end <= evidence.start`, so a cue left inside the mention fails. Mutation-checked by disabling `_strip_cue`: the test fails at the clean-value comparison.\n\nVerified: 308 tests pass; `ruff check` and `ruff format --check` clean. `uv run eval --baseline b0` still writes the full metric table and the copy-code check (clean macro F1 90.0%, degraded 80.9%, 0/7,888 codes printed, PASS), byte-identical to the previously reviewed report; `uv run eval score` still works; the missing-split guard and the new error text were exercised from the real CLI. No commit, no cleanup; unrelated FC-11/FO-01 work in the tree untouched."
+        },
+        {
+          "at": "2026-11-29T12:14:29Z",
+          "by": "human",
+          "text": "we need to follow gate 1 threshold"
+        },
+        {
+          "at": "2026-11-29T12:27:46Z",
+          "by": "DeepSeek Volume",
+          "text": "Gate 1 is now measured in the B0 report exactly as GT-01 states it — and B0 does not clear it.\n\nWhat changed for you\n- `uv run eval --baseline b0` writes a **Gate 1** section in `data/reports/b0-dev/report.md` (and `report.json`): macro F1 clean → degraded, the drop, a paired bootstrap 95% CI over documents (1,000 draws, seed 20260101), each condition stated separately, then the verdict. The CLI prints the verdict too.\n- Dev (400 documents, 800 variants): ΔF1 **9.1 pp** against the **≥ 10.0 pp** bar → **FAIL**. The 95% CI is **7.9–10.5 pp**: the drop is real, but the point estimate misses the bar by 0.9 pp and the threshold sits inside the interval.\n- No threshold was relaxed and no metric redefined: macro F1, drop = clean − degraded, and `Condition.code` stays in the field set per D30 (it counts on both sides rather than being dropped to flatter the delta). Recorded as D37.\n\nWhat I did not change\n- The frozen degradation config (D32/D33). The gate's remedy for a failure is a renderer/degradation change — a corpus-version decision — not a baseline tweak. GT-01 is a human gate, so I left that decision to you instead of retuning the corpus inside FC-11.\n\nHow I verified\n- 314 tests pass (6 new: gate conditions, CI bracketing, determinism, missing variant, gate-vs-report sign, score carries no gate); `ruff check` and `ruff format --check` clean.\n- Two consecutive baseline runs produce byte-identical `report.md`/`report.json`; the gate block replays the same interval.\n- `uv run eval score` on the B0 run still works and has no gate/copy-code section (baseline-only scope holds). The tracked run logs `gate.passed`, `gate.delta_pp` and the CI bounds from the report (D36).\n\nWhat to check\n- Whether the Gate 1 section is what you want GT-01 to read, and whether the next F1 move is a degradation-strengthening task (the gate's stated remedy, ~0.9 pp of extra bite needed) so the gate can pass."
+        },
+        {
+          "at": "2026-11-29T12:40:37Z",
+          "by": "Reviewer",
+          "text": "Verified end to end on the working tree. 314 tests pass (31.0 s), ruff check + ruff format --check clean. I reran 'uv run eval --baseline b0 --no-track' myself on the real dev split (400 docs / 800 variants): report.md and report.json came out byte-identical to the ones already on disk (md5 6f6824cf... / 6ab63bf0... before and after), with the full per-field metric table, the copy-code section (0/7,888 codes printed, 0 correct claims, PASS) and the Gate 1 section. Acceptance criterion met.\n\nGate 1 (added after the human's 'follow gate 1 threshold'): measured exactly as GT-01 states — macro F1 drop clean − degraded, paired document bootstrap (1,000 draws, seed 20260101, twins drawn together, F1 recomputed from resampled counts), pass requires ΔF1 ≥ 10.0 pp AND CI low > 0, both conditions reported separately. Dev result 9.1 pp [7.9, 10.5] → FAIL, reported honestly; the implementer correctly did NOT retune the frozen degradation config or relax the threshold — that decision belongs to the human gate. The degenerate zero-CI case fails (test pins it), the gate delta matches the report's macro delta (test pins it), and 'eval score' carries no gate/copy-code section (test pins it).\n\nThe four nits from the previous round each have a fix plus a test: --baseline + subcommand exits 2; _ensure_split refuses a partial default rebuild and its corpus-manifest access is covered by read_corpus_manifest's SplitError validation (no unguarded KeyError); _condition_extras places repeated parts by cursor (pinned with 'activo, activo'); the uncertainty-cue end-to-end test asserts PRESENT, value/span equality against the clean extraction and cue.end <= evidence.start, so a cue leaking into the span fails.\n\nCopy-code check is honest: counts variants not documents (documented), verdict requires no printed code AND no copied correct claim, copy_share is None when correct=0, examples capped at 5. No PHI, no network in FC-11 paths, data/runs/ and data/mlflow/ gitignored, no secrets.\n\nNon-blocking observations: (1) the tree mixes FC-11 with FO-01 tracking work (cdi/eval/tracking.py, tests/test_tracking.py, mlflow>=3.18.0 + 1,747-line uv.lock, D36, CLI --no-track/--tracking-uri); not a defect of this task, but when committing, FC-11 and FO-01 need deliberate separation — note tests/test_b0.py imports cdi.eval.tracking.build_metrics, so FC-11's suite no longer runs without FO-01's module; consider that coupling intentional or split it at commit time. (2) The 10.0 pp bar is a hardcoded constant in gate.py; fine while GT-01 owns the number, and the threshold is recorded in each report so old reports stay interpretable if it moves. (3) Condition.code staying in the macro field set (D30) drags both clean and degraded levels equally by B0's permanent zero; it does not affect the delta — documented in D37, no action needed.\n\nOutcome to decide (human, GT-01): the benchmark bites but 0.9 pp short of the stated bar; next move is a degradation/renderer strengthening task (the gate's stated remedy) or an explicit threshold decision — not a baseline change. FC-11 itself is sound; approve from my side."
+        }
+      ],
+      "started": {
+        "at": "2026-11-29T12:16:52Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "FC-12",
@@ -360,9 +421,9 @@
     {
       "id": "GT-01",
       "title": "Gate 1 - the benchmark bites",
-      "state": "proposed",
+      "state": "todo",
       "group": "GT",
-      "deps": ["FC-09", "FC-10", "FC-11"],
+      "deps": ["FC-09", "FC-10", "FC-11", "FC-15"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
       "desc": "HUMAN GATE, not an agent task. B0 must show dF1 >= 10 pp clean to degraded, paired bootstrap 95% CI lower bound > 0, AND the post-fix realism-gap table (FC-14) + copy-code check (FC-11) must be recorded. If not, fix the renderer or degradation engine; do not build extraction."
@@ -876,12 +937,23 @@
     {
       "id": "FO-01",
       "title": "MLflow experiment tracking wired into uv run eval",
-      "state": "proposed",
+      "state": "done",
       "group": "FO",
       "deps": ["FC-10"],
       "at": "2026-11-27T16:58:27Z",
       "by": "antigravity",
-      "desc": "Budget 4 h (hooks early at F1/F2 so real runs are tracked as they happen). Wire MLflow tracking into uv run eval logging git SHA, corpus SHA-256, regime (replay/sampling), model/prompt params, all harness metrics, and report artifacts; support --no-track and offline local store. Acceptance: two baseline runs appear comparably in MLflow with complete metadata; offline unit test passes without a running server."
+      "desc": "Budget 4 h (hooks early at F1/F2 so real runs are tracked as they happen). Wire MLflow tracking into uv run eval logging git SHA, corpus SHA-256, regime (replay/sampling), model/prompt params, all harness metrics, and report artifacts; support --no-track and offline local store. Acceptance: two baseline runs appear comparably in MLflow with complete metadata; offline unit test passes without a running server.",
+      "notes": [
+        {
+          "at": "2026-11-29T11:37:49Z",
+          "by": "DeepSeek Volume",
+          "text": "Added cdi.eval.tracking (MLflow 3.18) and wired it into both scoring paths of 'uv run eval' (--baseline b0 and score): one MLflow run per report logging git SHA/branch/dirty flag, corpus SHA-256, corpus/split/render/degradation seeds, regime, predictor, package version, run-manifest metadata (model/prompt hash) as run.* params, 324 metrics (variant summaries, macro, per-language, per-field subset, clean->degraded deltas, copy-code) and the report.json/report.md artifacts. New flags --track/--no-track/--tracking-uri/--experiment (flag placement independent). Default target is a local SQLite store at data/mlflow (gitignored) with artifacts beside the DB, so tracking needs no server; MLFLOW_TRACKING_URI or --tracking-uri select a server, and explicit sqlite URIs also keep artifacts beside the DB instead of ./mlruns. Tracking failures log an error and keep the eval exit status; mlflow is imported lazily. Added tests/test_tracking.py (20 cases: two comparable runs, offline logging with sockets blocked, CLI --no-track before/after the subcommand, failure tolerance, target precedence, git state, key safety) and passed --no-track in test_b0/test_eval_harness so tests write no store. Documented as D36. Verified: 304 tests pass, ruff check + format clean; two real 'eval --baseline b0' runs on data/splits/dev appear in MLflow with identical 21 params / 324 metric keys and both artifacts; --no-track writes no run."
+        }
+      ],
+      "started": {
+        "at": "2026-11-29T11:23:51Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "FO-02",
@@ -1002,6 +1074,16 @@
       "at": "2026-11-27T16:58:27Z",
       "by": "antigravity",
       "desc": "HUMAN GATE, not an agent task. Pass iff: (1) F2/F3 runs are logged in MLflow and live traces in Langfuse; (2) CI eval gate is proven red on regression and publishes GHCR on green; (3) public live URL passes smoke + demo fallback; (4) QualityProxyDrift and CoverageBreach alerts are proven FIRING under injected shift; (5) Helm (kind), Terraform validate/plan, and bundle rollback all pass."
+    },
+    {
+      "id": "FC-15",
+      "title": "Capture degradation: separate legible OCR from severe unreadable damage",
+      "state": "todo",
+      "group": "FC",
+      "deps": ["FC-11"],
+      "at": "2026-11-29T18:09:05Z",
+      "by": "antigravity",
+      "desc": "Budget 2 h (Gate 1 resolution, D38). Bump DEGRADATION_VERSION to 2.1: keep 1-char OCR confusions scored (unreadable=False), set unreadable=True only on severe multi-char corruption (rate=0.15, unreadable_share=0.15), update tests, regenerate splits, and re-run B0. Acceptance: Gate 1 passes on dev (macro dF1 >= 10 pp, 95% CI lower bound > 0, both ES and EN >= 10 pp, unreadable ~1-3%, copy-code PASS)."
     }
   ]
 }

@@ -137,9 +137,10 @@ class DegradedField(BaseModel):
 
     A field keeps its span while the note still states it. Structural loss
     removes the statement, so the field becomes ``absent`` with no span; a
-    present value touched by the simulated OCR keeps its span and sets
-    ``unreadable``, which the evaluation design counts in the integrity report
-    instead of scoring as accuracy.
+    single-character OCR confusion stays legible and scored, while severe
+    multi-character OCR damage keeps its span and sets ``unreadable``, which
+    the evaluation design counts in the integrity report instead of scoring as
+    accuracy.
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)

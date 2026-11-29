@@ -519,24 +519,30 @@ def _apply_capture(
         if rng.random() >= probability:
             continue
 
-        position = rng.choice(positions)
-        character = field.span.text[position]
-        replacement = rng.choice(tables.OCR_CONFUSIONS[character])
-        _apply_edit(
-            state,
-            text_class=TextClass.CAPTURE,
-            kind=TransformKind.OCR_CONFUSION,
-            target=key,
-            start=field.span.start + position,
-            end=field.span.start + position + 1,
-            replacement=replacement,
-        )
-        index = _field_position(state, key)
-        if index is not None:
-            state.fields[index] = state.fields[index].model_copy(
-                update={"unreadable": True}
+        severe = len(positions) >= 2 and rng.random() < config.capture.unreadable_share
+        chosen = sorted(rng.sample(positions, 2)) if severe else [rng.choice(positions)]
+        for position in chosen:
+            field = _field_by_key(state, key)
+            if field is None or field.span is None:
+                break
+            character = field.span.text[position]
+            replacement = rng.choice(tables.OCR_CONFUSIONS[character])
+            _apply_edit(
+                state,
+                text_class=TextClass.CAPTURE,
+                kind=TransformKind.OCR_CONFUSION,
+                target=key,
+                start=field.span.start + position,
+                end=field.span.start + position + 1,
+                replacement=replacement,
             )
-        damaged += 1
+            damaged += 1
+        if severe:
+            index = _field_position(state, key)
+            if index is not None:
+                state.fields[index] = state.fields[index].model_copy(
+                    update={"unreadable": True}
+                )
 
     return CaptureParameters(
         skew_degrees=skew,

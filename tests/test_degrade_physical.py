@@ -76,11 +76,14 @@ def assert_spans_match(note) -> None:
 
 
 def test_capture_misreads_fields_and_records_render_parameters() -> None:
-    """The OCR model damages a value and the manifest keeps skew and contrast."""
+    """Legible 1-char OCR stays scored; severe multi-char OCR sets unreadable."""
     note = render_fixture()
-    degraded = degrade(note, physical_config(capture=CaptureConfig(rate=1.0)))
 
-    parameters = degraded.manifest.parameters.capture
+    legible = degrade(
+        note,
+        physical_config(capture=CaptureConfig(rate=1.0, unreadable_share=0.0)),
+    )
+    parameters = legible.manifest.parameters.capture
     assert parameters is not None
     assert parameters.engine == "seeded-ocr-v1"
     assert -2.0 <= parameters.skew_degrees <= 2.0
@@ -88,16 +91,32 @@ def test_capture_misreads_fields_and_records_render_parameters() -> None:
     assert parameters.resolution_dpi in (200, 300)
     assert parameters.damaged_characters > 0
 
-    transforms = degraded.manifest.transforms_for(TextClass.CAPTURE)
+    transforms = legible.manifest.transforms_for(TextClass.CAPTURE)
     assert len(transforms) == parameters.damaged_characters
     assert all(item.kind is TransformKind.OCR_CONFUSION for item in transforms)
     assert all(item.target is not None for item in transforms)
     assert all(item.original != item.replacement for item in transforms)
+    assert [field for field in legible.fields if field.unreadable] == []
+    assert_spans_match(legible)
 
-    damaged_fields = [field for field in degraded.fields if field.unreadable]
-    assert len(damaged_fields) == parameters.damaged_characters
-    assert all(field.presence is Presence.PRESENT for field in damaged_fields)
-    assert_spans_match(degraded)
+    severe = degrade(
+        note,
+        physical_config(capture=CaptureConfig(rate=1.0, unreadable_share=1.0)),
+    )
+    severe_params = severe.manifest.parameters.capture
+    assert severe_params is not None
+    severe_transforms = severe.manifest.transforms_for(TextClass.CAPTURE)
+    assert len(severe_transforms) == severe_params.damaged_characters
+    unreadable_fields = [field for field in severe.fields if field.unreadable]
+    assert unreadable_fields
+    assert all(field.presence is Presence.PRESENT for field in unreadable_fields)
+    # Every severe unreadable field received two distinct OCR character edits.
+    by_target: dict[tuple[object, str, int], int] = {}
+    for item in severe_transforms:
+        assert item.target is not None
+        by_target[item.target.key] = by_target.get(item.target.key, 0) + 1
+    assert all(by_target[field.key] == 2 for field in unreadable_fields)
+    assert_spans_match(severe)
 
 
 def test_capture_is_offline_and_replays_byte_for_byte() -> None:
@@ -326,7 +345,7 @@ def test_manifest_records_the_render_seed_and_every_parameter_block() -> None:
     assert manifest.parameters.capture is not None
     assert manifest.parameters.encoding is not None
     assert manifest.parameters.structural_loss is not None
-    assert manifest.version == "2.0"
+    assert manifest.version == "2.1"
 
 
 def test_full_physical_chain_replays_byte_for_byte() -> None:

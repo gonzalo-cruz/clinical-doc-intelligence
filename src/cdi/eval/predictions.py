@@ -126,6 +126,8 @@ def load_prediction_run(run_dir: Path) -> PredictionRun:
         payload = json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError as exc:
         raise PredictionError(f"prediction manifest not found: {path}") from exc
+    except UnicodeDecodeError as exc:
+        raise PredictionError(f"{path} is not UTF-8 text: {exc}") from exc
     except json.JSONDecodeError as exc:
         raise PredictionError(f"{path} is not valid JSON: {exc}") from exc
 
@@ -164,6 +166,8 @@ def load_extraction(
         payload = json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError as exc:
         raise PredictionError(f"missing {variant} prediction: {path}") from exc
+    except UnicodeDecodeError as exc:
+        raise PredictionError(f"{path} is not UTF-8 text: {exc}") from exc
     except json.JSONDecodeError as exc:
         raise PredictionError(f"{path} is not valid JSON: {exc}") from exc
 

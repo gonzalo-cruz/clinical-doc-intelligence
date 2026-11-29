@@ -918,3 +918,102 @@ Splits written before this decision lack the label logs and must be regenerated 
 `uv run eval splits --force`. Coverage, review volume, the Pareto curve and hierarchy-aware
 coding accuracy are later tasks (§4 metrics that need calibration or coding outputs); FC-10
 establishes the input contract and the field scoring they will extend.
+
+## D36 — Experiment tracking: one MLflow run per report, local SQLite by default
+
+**Decided 2026-11-29.** FO-01 adds `cdi.eval.tracking` and wires it into both scoring paths of
+`uv run eval` (`--baseline b0` and `score`). Every scored report becomes one MLflow run;
+`--no-track` skips the store.
+
+**The report is the only source.** Parameters and metrics are derived from the typed
+`EvalReport`, never recomputed: git SHA, branch and dirty flag; corpus SHA-256; split, render
+and degradation seeds; `regime`, predictor and package version; the prediction manifest's
+`metadata` (model id, prompt hash) under `run.*`; every variant, language and field metric; the
+clean → degraded deltas; and the copy-code counters. Both report artifacts are stored on the
+run, so the markdown travels with the numbers. A tracked run and its JSON cannot disagree, and
+an undefined metric is omitted instead of logged as zero. Metric names are hierarchical
+(`degraded.language.es.macro.f1`, `delta.critical_miss`) and sanitised, so a run of any model
+compares column-for-column with B0.
+
+**Local first.** The default target is a SQLite store at `data/mlflow/mlflow.db` (gitignored)
+with artifacts beside it; `--tracking-uri` and `MLFLOW_TRACKING_URI` point at a shared server.
+The fallback needs no server, so a unit test — and CI — can track offline, and F2 runs are
+tracked as they happen rather than retrofitted (D31).
+
+**Tracking failure is not an eval failure.** The report is written before tracking starts, so a
+dead store logs an error and leaves the exit status alone; a test asserts it. Nothing about a
+score changes because a store is unreachable, and `--no-track` is the explicit opt-out.
+
+## D37 — Gate 1 is a macro-F1 drop with a paired document bootstrap
+
+**Decided 2026-11-29.** FC-11 adds `cdi.eval.gate`; `uv run eval --baseline b0`
+now writes a Gate 1 section with the numbers GT-01 gates on.
+
+**The metric.** The gate's "ΔF1" is the report's **macro F1** over field
+instances, clean minus degraded, so a positive drop means degradation hurts.
+Macro, not micro: `08-evaluation-design.md` §4 makes the per-field table
+primary and warns that micro alone hides the field that matters. `Condition.code`
+stays in the field set as D30 requires (one instance per coded condition), so
+B0's zero on it counts on both sides instead of being dropped to flatter the
+delta.
+
+**The interval.** A paired percentile bootstrap resamples **documents** with
+replacement — 1,000 draws, seed `20260101` — and both twins of a document
+enter every draw together, because fields inside one document are correlated
+(§6). F1 is non-linear in counts, so each draw recomputes per-field precision
+and recall from the resampled counts instead of averaging stored F1 values.
+The seed is recorded in the report, so the interval replays byte for byte.
+
+**The verdict.** B0 passes only when the drop is ≥ 10.0 pp **and** the 95%
+CI's lower bound is above zero. The report states both conditions separately
+before the verdict, and the CLI prints it. A failing gate does not fail the
+command: GT-01 is a human gate, and its remedy is a renderer or degradation
+change, never a weaker baseline or a relaxed threshold.
+
+**First measurement (dev: 400 documents, 800 variants).** Clean 90.0% → 80.9%
+macro F1 is a 9.1 pp drop with a 95% CI of 7.9–10.5 pp. The drop is real (the
+CI excludes zero) but its point estimate misses the 10 pp bar, so Gate 1 fails
+as written. Per the gate, the next move is to strengthen the renderer or the
+degradation engine — a corpus-version decision under D32/D33 — not to build
+extraction.
+
+## D38 — Two-tier capture OCR (`DEGRADATION_VERSION = "2.1"`): resolve Gate 1
+
+**Decided 2026-11-29.** Following D37's Gate 1 failure (`9.14 pp` macro-F1 drop
+on dev vs `≥ 10.0 pp`), a single-class ablation on dev exposed a structural bug
+in `cdi.degrade.engine._apply_capture`: marking **every** single-character OCR
+confusion (`0→O`, `1→l`, `5→S`) as `unreadable=True` excluded **5,711 of 15,762
+fields (36.2% of dev)** from F1 scoring — including 59% of `Patient.birthDate`,
+57% of `Condition.onsetDateTime`, 61% of `MedicationRequest.dosageInstruction.timing`,
+and 43% of `AllergyIntolerance.code`. That both muted capture's F1 bite and
+discarded over a third of the evaluation sample size (threatening golden-split
+statistical power under `08-evaluation-design.md` §1a).
+
+**Decision (`FC-15`).** Split simulated OCR capture into two tiers and bump
+`DEGRADATION_VERSION` from `"2.0"` to `"2.1"`:
+1. **Legible OCR confusion (`unreadable=False`, scored in F1):** a single
+   character substitution (`198O-04-12`, `50O mg`) remains readable in context
+   — it breaks regex B0 while testing whether F2 LLMs can recover the value.
+2. **Severe illegible OCR (`unreadable=True`, excluded from F1, counted in
+   Integrity):** triggered on `unreadable_share=0.15` of OCR-damaged fields that
+   contain at least two confusable characters, corrupting two distinct character
+   positions.
+3. **Calibrated defaults:** `CaptureConfig(rate=0.15, unreadable_share=0.15)`
+   (down from `rate=0.40` with implicit `1.0` unreadable share). Neither B0 nor
+   the 10.0 pp Gate 1 threshold is weakened.
+
+**Measured post-fix result (dev: 400 documents, 800 variants, seed 20260101).**
+- **Macro F1:** 90.0% clean → 72.6% degraded (**ΔF1 = 17.4 pp**, paired
+  bootstrap 95% CI **16.2–18.5 pp** → **Gate 1 PASS**).
+- **Micro F1:** 75.0% → 61.5% (−13.4 pp); **Weighted miss (clinical):** 35.2% →
+  50.1% (+14.9 pp).
+- **Per language:** `en` −16.8 pp, `es` −18.2 pp (balanced across both
+  languages; previously `en` was −7.8 pp).
+- **Unreadable (excluded):** 249 / 15,762 (**1.6%**, down from 5,711 / 36.2%),
+  restoring 14,529 scored fields on degraded dev.
+- **Copy-code check:** 0 / 7,888 condition codes printed, 0 copied → **PASS**.
+
+**Revisit.** Re-evaluate only if F2 frontier models show near-zero degradation
+on legible 1-char OCR or if severe OCR needs to model multi-token spans; any
+change requires a new `DEGRADATION_VERSION` bump and split regeneration.
+

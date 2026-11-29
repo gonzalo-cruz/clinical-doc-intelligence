@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-DEGRADATION_VERSION = "2.0"
+DEGRADATION_VERSION = "2.1"
 
 
 class ClassConfig(BaseModel):
@@ -116,6 +116,11 @@ class CaptureConfig(ClassConfig):
     Attributes:
         rate: Probability that one eligible field is misread before the skew
             and contrast severity scaling.
+        unreadable_share: Share of OCR-damaged fields with at least two
+            confusable characters that suffer severe multi-character corruption
+            and are marked ``unreadable`` (excluded from accuracy, counted in
+            the integrity report). Single-character OCR confusions stay legible
+            and scored.
         max_skew_degrees: Page skew is drawn uniformly in
             ``[-max_skew_degrees, +max_skew_degrees]``.
         min_contrast: Lower bound of the drawn scan contrast.
@@ -123,7 +128,8 @@ class CaptureConfig(ClassConfig):
         resolutions_dpi: Candidate scan resolutions; one is drawn per note.
     """
 
-    rate: float = Field(default=0.4, ge=0.0, le=1.0)
+    rate: float = Field(default=0.15, ge=0.0, le=1.0)
+    unreadable_share: float = Field(default=0.15, ge=0.0, le=1.0)
     max_skew_degrees: float = Field(default=2.0, ge=0.0, le=2.0)
     min_contrast: float = Field(default=0.7, ge=0.0, le=1.0)
     max_contrast: float = Field(default=1.0, ge=0.0, le=1.0)

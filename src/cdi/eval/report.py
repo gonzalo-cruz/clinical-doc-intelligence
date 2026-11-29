@@ -21,6 +21,8 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from cdi.eval.copy_code import CopyCodeCheck
+from cdi.eval.gate import GateCheck
 from cdi.eval.predictions import Regime, Variant
 from cdi.eval.scoring import MacroMetrics, Summary, macro_metrics
 from cdi.eval.splits import SplitName
@@ -195,6 +197,21 @@ class EvalReport(BaseModel):
     provenance: SplitProvenance
     variants: list[VariantReport] = Field(min_length=1)
     deltas: list[MetricDelta] = Field(default_factory=list)
+    copy_code: CopyCodeCheck | None = Field(
+        default=None,
+        description=(
+            "Copy-the-code shortcut check. Present for the B0 baseline, absent "
+            "for predictors whose code claims are not a surface copy."
+        ),
+    )
+    gate: GateCheck | None = Field(
+        default=None,
+        description=(
+            "Gate 1 verdict: the clean → degraded macro-F1 drop with its "
+            "paired bootstrap CI. Present for the B0 baseline, absent from a "
+            "'score' run that does not recompute it."
+        ),
+    )
 
 
 def build_variant_report(
@@ -340,19 +357,29 @@ def _format_delta(row: MetricDelta) -> str:
     """Render a signed delta as percentage points, marking the good direction."""
     points = row.delta * 100
     if abs(points) < 0.05:
-        return f"{points:+.1f} pp unchanged"
+        return f"{abs(points):.1f} pp unchanged"
     good = (points > 0) if row.higher_is_better else (points < 0)
     return f"{points:+.1f} pp {'better' if good else 'worse'}"
 
 
+def _one_line(value: str) -> str:
+    """Collapse any line break so a free-form value stays on one line."""
+    return " ".join(value.splitlines())
+
+
+def _cell(value: str) -> str:
+    """Make one table cell safe: no pipes, no stray backslashes, no newlines."""
+    return _one_line(value).replace("\\", "\\\\").replace("|", "\\|")
+
+
 def _table(headers: Sequence[str], rows: Iterable[Sequence[str]]) -> list[str]:
-    """Render a markdown table."""
+    """Render a markdown table, escaping pipes and line breaks per cell."""
     lines = [
-        "| " + " | ".join(headers) + " |",
+        "| " + " | ".join(_cell(header) for header in headers) + " |",
         "|" + "|".join("---" for _ in headers) + "|",
     ]
     for row in rows:
-        lines.append("| " + " | ".join(row) + " |")
+        lines.append("| " + " | ".join(_cell(value) for value in row) + " |")
     return lines
 
 
@@ -370,7 +397,7 @@ def render_markdown(report: EvalReport) -> str:
         f"# Eval report — {report.split.value}",
         "",
         f"- Run: `{report.run_id}`",
-        f"- Predictor: `{report.predictor}`",
+        f"- Predictor: `{_one_line(report.predictor)}`",
         f"- Regime: {report.regime.value}",
         f"- Package: `{report.package_version}`",
     ]
@@ -378,7 +405,8 @@ def render_markdown(report: EvalReport) -> str:
         lines.append(
             "- Metadata: "
             + ", ".join(
-                f"`{key}={value}`" for key, value in sorted(report.run_metadata.items())
+                f"`{_one_line(key)}={_one_line(value)}`"
+                for key, value in sorted(report.run_metadata.items())
             )
         )
     lines += [
@@ -440,6 +468,98 @@ def render_markdown(report: EvalReport) -> str:
             ],
         ),
     ]
+
+    if report.copy_code is not None:
+        check = report.copy_code
+        verdict = (
+            "PASS — no condition code is printed in the notes, so a correct "
+            "code claim cannot come from copying"
+            if check.passed
+            else "FAIL — codes or copied code claims were found; the code "
+            "score is inflated by copying"
+        )
+        lines += [
+            "",
+            "## Copy-code check",
+            "",
+            *_table(
+                ("Item", "Value"),
+                [
+                    ("Field", check.field),
+                    ("Document variants", str(check.documents)),
+                    ("Condition codes", str(check.instances)),
+                    ("Codes printed verbatim", str(check.codes_in_text)),
+                    ("Correct code claims", str(check.correct)),
+                    ("Correct claims copied from text", str(check.copied_correct)),
+                    (
+                        "Copied share of correct",
+                        _format_ratio(check.copy_share),
+                    ),
+                    ("Verdict", verdict),
+                ],
+            ),
+        ]
+        if check.examples:
+            lines += [
+                "",
+                "Examples: " + ", ".join(f"`{item}`" for item in check.examples),
+            ]
+
+    if report.gate is not None:
+        gate = report.gate
+        reasons = []
+        if not gate.delta_passed:
+            reasons.append(
+                f"ΔF1 is {gate.delta_pp:.1f} pp, below the "
+                f"{gate.threshold_pp:.1f} pp threshold"
+            )
+        if not gate.ci_passed:
+            reasons.append("the paired bootstrap CI includes zero")
+        verdict = (
+            f"PASS — ΔF1 clears {gate.threshold_pp:.1f} pp and the paired "
+            "bootstrap CI excludes zero"
+            if gate.passed
+            else "FAIL — " + " and ".join(reasons)
+        )
+        lines += [
+            "",
+            "## Gate 1",
+            "",
+            *_table(
+                ("Item", "Value"),
+                [
+                    ("Gate", f"{gate.gate} — the benchmark bites (GT-01)"),
+                    ("Metric", f"{gate.metric}, clean − degraded"),
+                    ("Threshold", f"≥ {gate.threshold_pp:.1f} pp"),
+                    ("ΔF1", f"{gate.delta_pp:.1f} pp"),
+                    (
+                        f"Paired bootstrap {gate.confidence * 100:.0f}% CI",
+                        f"{gate.ci_low_pp:.1f} to {gate.ci_high_pp:.1f} pp",
+                    ),
+                    (
+                        "Resamples",
+                        f"{gate.resamples} over {gate.documents} documents, "
+                        f"seed {gate.seed}",
+                    ),
+                    (
+                        f"ΔF1 ≥ {gate.threshold_pp:.1f} pp",
+                        "PASS" if gate.delta_passed else "FAIL",
+                    ),
+                    (
+                        "CI lower bound > 0",
+                        "PASS" if gate.ci_passed else "FAIL",
+                    ),
+                    ("Verdict", verdict),
+                ],
+            ),
+        ]
+        if not gate.passed:
+            lines += [
+                "",
+                "If the gate fails, fix the renderer or the degradation engine "
+                "(GT-01); do not build extraction on a benchmark that does not "
+                "hurt.",
+            ]
 
     if report.deltas:
         lines += [
@@ -599,6 +719,10 @@ def render_markdown(report: EvalReport) -> str:
         "- The harness reads only local files. It makes no network call: the "
         "regime above says whether the predictions came from the replay cache "
         "or from an uncached sampling run.",
+        "- Gate 1 reads macro F1: the drop is `clean − degraded`, so a positive "
+        "number means degradation hurts. Its paired bootstrap resamples "
+        "documents with replacement, drawing a document's clean and degraded "
+        "twins together, with a fixed seed, so the interval replays.",
         "",
         "## Missing documents",
     ]

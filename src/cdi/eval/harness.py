@@ -107,13 +107,11 @@ class SplitGroundTruth:
     documents: Mapping[str, GroundTruthDocument]
     texts: Mapping[str, Mapping[Variant, str]]
     labels: Mapping[str, Mapping[Variant, tuple[VariantField, ...]]]
+    languages: Mapping[str, Language]
 
     def language_of(self, document_id: str) -> Language:
         """Return the language of a document in this split."""
-        for entry in self.manifest.documents:
-            if entry.document_id == document_id:
-                return entry.language
-        raise KeyError(document_id)
+        return self.languages[document_id]
 
 
 def load_split_ground_truth(split_dir: Path) -> SplitGroundTruth:
@@ -137,6 +135,8 @@ def load_split_ground_truth(split_dir: Path) -> SplitGroundTruth:
         payload = json.loads(manifest_path.read_text(encoding="utf-8"))
     except FileNotFoundError as exc:
         raise HarnessError(f"split manifest not found: {manifest_path}") from exc
+    except UnicodeDecodeError as exc:
+        raise HarnessError(f"{manifest_path} is not UTF-8 text: {exc}") from exc
     except json.JSONDecodeError as exc:
         raise HarnessError(f"{manifest_path} is not valid JSON: {exc}") from exc
 
@@ -150,6 +150,7 @@ def load_split_ground_truth(split_dir: Path) -> SplitGroundTruth:
     documents: dict[str, GroundTruthDocument] = {}
     texts: dict[str, dict[Variant, str]] = {}
     labels: dict[str, dict[Variant, tuple[VariantField, ...]]] = {}
+    languages: dict[str, Language] = {}
     for entry in manifest.documents:
         artifact_path = split_dir / entry.artifact
         (
@@ -157,11 +158,13 @@ def load_split_ground_truth(split_dir: Path) -> SplitGroundTruth:
             texts[entry.document_id],
             labels[entry.document_id],
         ) = _load_artifact(artifact_path, entry)
+        languages[entry.document_id] = entry.language
     return SplitGroundTruth(
         manifest=manifest,
         documents=documents,
         texts=texts,
         labels=labels,
+        languages=languages,
     )
 
 
@@ -177,6 +180,8 @@ def _load_artifact(
         payload = json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError as exc:
         raise HarnessError(f"document artifact not found: {path}") from exc
+    except UnicodeDecodeError as exc:
+        raise HarnessError(f"{path} is not UTF-8 text: {exc}") from exc
     except json.JSONDecodeError as exc:
         raise HarnessError(f"{path} is not valid JSON: {exc}") from exc
 
@@ -326,7 +331,7 @@ def _check_labels(
         raise HarnessError(f"{path} {variant.value} field log: " + "; ".join(parts))
 
 
-def _expected_fields(
+def expected_fields(
     document: GroundTruthDocument, labels: Sequence[VariantField]
 ) -> list[ExpectedField]:
     """Merge the source record with one variant's label log."""
@@ -413,7 +418,7 @@ def _variant_report(
     tallies: dict[tuple[Language, FieldKey], Tally] = {}
     for entry in ground_truth.manifest.documents:
         score_document(
-            _expected_fields(
+            expected_fields(
                 ground_truth.documents[entry.document_id],
                 ground_truth.labels[entry.document_id][variant],
             ),

@@ -23,6 +23,7 @@ htmlcov/
 data/synthetic/
 data/processed/
 data/splits/
+data/runs/
 
 # External corpora — downloaded and checksummed, never redistributed
 data/external/
@@ -49,3 +50,6 @@ Thumbs.db
 
 # Generated eval reports
 data/reports/
+
+# Local MLflow tracking store (SQLite + artifacts); regenerate by rerunning eval
+data/mlflow/

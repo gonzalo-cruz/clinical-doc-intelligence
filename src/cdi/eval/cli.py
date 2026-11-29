@@ -11,9 +11,12 @@ from pathlib import Path
 from typing import Any
 
 from cdi import __version__
-from cdi.eval.harness import HarnessError, evaluate
+from cdi.eval.baseline import run_id_for, write_b0_run
+from cdi.eval.copy_code import check_copy_code
+from cdi.eval.gate import check_gate1
+from cdi.eval.harness import HarnessError, evaluate, load_split_ground_truth
 from cdi.eval.predictions import PredictionError
-from cdi.eval.report import write_report
+from cdi.eval.report import EvalReport, write_report
 from cdi.eval.splits import (
     DEFAULT_LANGUAGES,
     DEFAULT_SPLIT_SIZES,
@@ -23,12 +26,52 @@ from cdi.eval.splits import (
     build_split_corpus,
     read_corpus_manifest,
 )
+from cdi.eval.tracking import TrackingError, resolve_target, track_report
 from cdi.extract import ClinicalRecord, Language
 from cdi.ingest import record_from_bundle
 
 PROG = "eval"
 
 logger = logging.getLogger("cdi.eval")
+
+
+def _add_tracking_arguments(parser: argparse.ArgumentParser) -> None:
+    """Add the MLflow tracking options to a parser or subparser.
+
+    Every option suppresses its default so an option set on the top-level
+    parser survives the subparser: ``argparse`` copies the subparser's namespace
+    over the parent's, and a real default there would silently undo
+    ``eval --no-track score``. The fallback lives in ``_track`` and
+    ``resolve_target`` instead.
+    """
+    group = parser.add_argument_group("tracking")
+    group.add_argument(
+        "--track",
+        dest="track",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="Log the run to MLflow (default).",
+    )
+    group.add_argument(
+        "--no-track",
+        dest="track",
+        action="store_false",
+        default=argparse.SUPPRESS,
+        help="Score without logging the run to MLflow.",
+    )
+    group.add_argument(
+        "--tracking-uri",
+        default=argparse.SUPPRESS,
+        help=(
+            "MLflow tracking URI. Defaults to $MLFLOW_TRACKING_URI, then a "
+            "local SQLite store at data/mlflow/mlflow.db (no server needed)."
+        ),
+    )
+    group.add_argument(
+        "--experiment",
+        default=argparse.SUPPRESS,
+        help="MLflow experiment name (default cdi-eval).",
+    )
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -49,6 +92,49 @@ def build_parser() -> argparse.ArgumentParser:
         action="version",
         version=f"%(prog)s {__version__}",
     )
+    parser.add_argument(
+        "--baseline",
+        choices=("b0",),
+        default=None,
+        help=(
+            "Run a baseline end to end on a split: predict, score and write "
+            "the report. b0 is the deterministic regex/template extractor."
+        ),
+    )
+    parser.add_argument(
+        "--split-dir",
+        type=Path,
+        default=Path("data/splits/dev"),
+        help="Split the baseline runs on (default data/splits/dev).",
+    )
+    parser.add_argument(
+        "--corpus",
+        type=Path,
+        default=Path("data/synthetic"),
+        help=(
+            "Corpus used to build the split when it is missing "
+            "(default data/synthetic)."
+        ),
+    )
+    parser.add_argument(
+        "--runs-dir",
+        type=Path,
+        default=Path("data/runs"),
+        help="Root of the prediction runs (default data/runs).",
+    )
+    parser.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="Report directory (default data/reports/<run-id>).",
+    )
+    parser.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=("DEBUG", "INFO", "WARNING", "ERROR"),
+        help="Logging verbosity (default INFO).",
+    )
+    _add_tracking_arguments(parser)
     subparsers = parser.add_subparsers(dest="command")
 
     splits = subparsers.add_parser(
@@ -150,6 +236,7 @@ def build_parser() -> argparse.ArgumentParser:
         choices=("DEBUG", "INFO", "WARNING", "ERROR"),
         help="Logging verbosity (default INFO).",
     )
+    _add_tracking_arguments(score)
     return parser
 
 
@@ -251,6 +338,119 @@ def _run_splits(args: argparse.Namespace) -> int:
     return 0
 
 
+def _ensure_split(split_dir: Path, corpus_dir: Path) -> None:
+    """Build the split trees when the requested split is missing.
+
+    Only an empty destination is built. A missing split beside existing
+    siblings is refused: those trees may come from ``eval splits`` with
+    non-default flags, and rebuilding the missing one from defaults would
+    silently mix two configurations in one dataset.
+
+    Raises:
+        SplitError: If the destination already holds a split, or the corpus
+            cannot be read or partitioned.
+    """
+    out_dir = split_dir.parent
+    existing = sorted(
+        split.value
+        for split in SPLIT_ORDER
+        if (out_dir / split.value / "manifest.json").exists()
+    )
+    if existing:
+        raise SplitError(
+            f"{split_dir} is missing but {', '.join(existing)} already exist "
+            f"under {out_dir}; rebuild every split with 'uv run eval splits "
+            f"--force --corpus {corpus_dir} --out {out_dir}', using the seed, "
+            "size and language flags it was originally built with, instead of "
+            "mixing one default split with the rest"
+        )
+    logger.info(
+        "split %s is missing; building the split trees from %s", split_dir, corpus_dir
+    )
+    manifest, records = _load_records(corpus_dir)
+    seed = int(manifest["parameters"]["seed"])
+    corpus = build_split_corpus(
+        records,
+        seed=seed,
+        generator=manifest["generator"],
+        generator_version=manifest["version"],
+        corpus_sha256=manifest["corpus_sha256"],
+    )
+    corpus.write(out_dir)
+
+
+def _run_baseline(args: argparse.Namespace) -> int:
+    """Run one baseline end to end: predict, score and write the report."""
+    logging.basicConfig(level=args.log_level, format="%(message)s")
+    split_dir = args.split_dir
+    try:
+        if not (split_dir / "manifest.json").exists():
+            _ensure_split(split_dir, args.corpus)
+        ground_truth = load_split_ground_truth(split_dir)
+    except (SplitError, HarnessError) as exc:
+        logger.error("%s", exc)
+        return 1
+
+    run_id = run_id_for(ground_truth.manifest.split.value)
+    run_dir = args.runs_dir / run_id
+    try:
+        predictions = write_b0_run(ground_truth, run_dir)
+        report = evaluate(split_dir, run_dir)
+        report = report.model_copy(
+            update={
+                "copy_code": check_copy_code(
+                    ground_truth.documents, ground_truth.texts, predictions
+                ),
+                "gate": check_gate1(ground_truth, predictions),
+            }
+        )
+    except (HarnessError, PredictionError, OSError, ValueError) as exc:
+        logger.error("baseline %s failed: %s", args.baseline, exc)
+        return 1
+
+    out_dir = args.out if args.out is not None else Path("data/reports") / run_id
+    try:
+        json_path, markdown_path = write_report(report, out_dir)
+    except OSError as exc:
+        logger.error("could not write the report: %s", exc)
+        return 1
+
+    for variant in report.variants:
+        logger.info(
+            "%-8s %3d/%3d documents  macro F1 %6s  critical miss %6s  missing %d",
+            variant.variant.value,
+            variant.documents_scored,
+            variant.documents_expected,
+            _format_rate(variant.macro.f1),
+            _format_rate(variant.summary.critical_miss),
+            len(variant.documents_missing),
+        )
+    check = report.copy_code
+    if check is not None:
+        logger.info(
+            "copy-code: %d/%d codes printed, %d/%d correct claims copied → %s",
+            check.codes_in_text,
+            check.instances,
+            check.copied_correct,
+            check.correct,
+            "PASS" if check.passed else "FAIL",
+        )
+    gate = report.gate
+    if gate is not None:
+        logger.info(
+            "gate %s: ΔF1 %.1f pp (95%% CI %.1f to %.1f) vs ≥ %.1f pp → %s",
+            gate.gate,
+            gate.delta_pp,
+            gate.ci_low_pp,
+            gate.ci_high_pp,
+            gate.threshold_pp,
+            "PASS" if gate.passed else "FAIL",
+        )
+    logger.info("wrote %s and %s", json_path, markdown_path)
+    _track(report, (json_path, markdown_path), args)
+    return 0
+
+
 def _run_score(args: argparse.Namespace) -> int:
     """Score one prediction run and write its two report artifacts."""
     logging.basicConfig(level=args.log_level, format="%(message)s")
@@ -278,7 +478,45 @@ def _run_score(args: argparse.Namespace) -> int:
             len(variant.documents_missing),
         )
     logger.info("wrote %s and %s", json_path, markdown_path)
+    _track(report, (json_path, markdown_path), args)
     return 0
+
+
+def _track(
+    report: EvalReport,
+    artifacts: Sequence[Path],
+    args: argparse.Namespace,
+) -> None:
+    """Log a scored report to MLflow unless tracking is disabled.
+
+    Tracking is lineage, not the product: a failure is logged and the eval
+    keeps its exit status, because the report is already on disk. Pass
+    ``--no-track`` to skip the store entirely.
+
+    Args:
+        report: The scored report.
+        artifacts: The report files to store with the run.
+        args: Parsed CLI arguments carrying the tracking options.
+    """
+    if getattr(args, "track", None) is False:
+        logger.info("MLflow tracking disabled (--no-track)")
+        return
+    try:
+        target = resolve_target(
+            tracking_uri=getattr(args, "tracking_uri", None),
+            experiment=getattr(args, "experiment", None),
+        )
+        mlflow_run_id = track_report(report, artifacts, target=target)
+    except (TrackingError, OSError) as exc:
+        logger.error("MLflow tracking failed: %s", exc)
+        return
+    logger.info(
+        "tracked %s in %s (experiment %s) -> run %s",
+        report.run_id,
+        target.tracking_uri,
+        target.experiment,
+        mlflow_run_id,
+    )
 
 
 def _format_rate(value: float | None) -> str:
@@ -303,6 +541,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.print_help()
         return 0
     parsed = parser.parse_args(args)
+    if parsed.baseline is not None:
+        if parsed.command is not None:
+            parser.error(
+                "--baseline runs a whole baseline and cannot be combined with "
+                f"the {parsed.command!r} subcommand; drop one of the two"
+            )
+        return _run_baseline(parsed)
     if parsed.command == "splits":
         return _run_splits(parsed)
     if parsed.command == "score":
