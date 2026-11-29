@@ -48,7 +48,7 @@ it as a guarantee.
 
 | Class | Parameters | Where it bites |
 |---|---|---|
-| Capture | render→Tesseract round-trip, skew ±2°, contrast 0.7–1.0 | codes, doses, dates |
+| Capture | seeded character-confusion OCR: 1-char confusions stay legible and scored, 15% of multi-char damage is unreadable; skew ±2°, contrast 0.7–1.0 (D38) | codes, doses, dates |
 | Layout | table→flow flattening, two-column bleed, footnotes reordered | labs, medication tables |
 | Lexical | abbreviation map, clinical shorthand, ES/EN code-switch swaps | conditions, allergies |
 | Negation / uncertainty | "niega", "posible", "descartar", "no constatar" insertions | conditions, family history |

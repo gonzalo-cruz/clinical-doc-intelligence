@@ -421,12 +421,23 @@
     {
       "id": "GT-01",
       "title": "Gate 1 - the benchmark bites",
-      "state": "todo",
+      "state": "done",
       "group": "GT",
       "deps": ["FC-09", "FC-10", "FC-11", "FC-15"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "HUMAN GATE, not an agent task. B0 must show dF1 >= 10 pp clean to degraded, paired bootstrap 95% CI lower bound > 0, AND the post-fix realism-gap table (FC-14) + copy-code check (FC-11) must be recorded. If not, fix the renderer or degradation engine; do not build extraction."
+      "desc": "HUMAN GATE, not an agent task. B0 must show dF1 >= 10 pp clean to degraded, paired bootstrap 95% CI lower bound > 0, AND the post-fix realism-gap table (FC-14) + copy-code check (FC-11) must be recorded. If not, fix the renderer or degradation engine; do not build extraction.",
+      "notes": [
+        {
+          "at": "2026-11-29T18:32:31Z",
+          "by": "human",
+          "text": "Started in the board."
+        }
+      ],
+      "started": {
+        "at": "2026-11-29T18:32:31Z",
+        "by": "human"
+      }
     },
     {
       "id": "FE-01",
@@ -1078,12 +1089,28 @@
     {
       "id": "FC-15",
       "title": "Capture degradation: separate legible OCR from severe unreadable damage",
-      "state": "todo",
+      "state": "done",
       "group": "FC",
       "deps": ["FC-11"],
       "at": "2026-11-29T18:09:05Z",
       "by": "antigravity",
-      "desc": "Budget 2 h (Gate 1 resolution, D38). Bump DEGRADATION_VERSION to 2.1: keep 1-char OCR confusions scored (unreadable=False), set unreadable=True only on severe multi-char corruption (rate=0.15, unreadable_share=0.15), update tests, regenerate splits, and re-run B0. Acceptance: Gate 1 passes on dev (macro dF1 >= 10 pp, 95% CI lower bound > 0, both ES and EN >= 10 pp, unreadable ~1-3%, copy-code PASS)."
+      "desc": "Budget 2 h (Gate 1 resolution, D38). Bump DEGRADATION_VERSION to 2.1: keep 1-char OCR confusions scored (unreadable=False), set unreadable=True only on severe multi-char corruption (rate=0.15, unreadable_share=0.15), update tests, regenerate splits, and re-run B0. Acceptance: Gate 1 passes on dev (macro dF1 >= 10 pp, 95% CI lower bound > 0, both ES and EN >= 10 pp, unreadable ~1-3%, copy-code PASS).",
+      "notes": [
+        {
+          "at": "2026-11-29T18:23:54Z",
+          "by": "DeepSeek Volume",
+          "text": "Plan: read degrade module + D38 + eval harness, bump DEGRADATION_VERSION to 2.1 with legible-OCR vs severe-unreadable split, update tests, regenerate splits, re-run B0, check Gate 1."
+        },
+        {
+          "at": "2026-11-29T18:27:45Z",
+          "by": "DeepSeek Volume",
+          "text": "Gate 1 now passes on dev with the two-tier capture design.\n\n- Macro F1 90.0% clean → 72.6% degraded: Δ = 17.4 pp, paired-bootstrap 95% CI 16.2–18.5 pp (needs ≥ 10 pp with CI low > 0).\n- Per language: EN −16.8 pp, ES −18.2 pp. Copy-code check PASS (0/7,888 codes printed).\n- Unreadable is 249 of 18,557 field instances (1.3%, target 1–3%): only fields with severe multi-character damage are excluded from scoring; single-character OCR slips such as `198O-04-12` stay legible and are scored, so they can still break B0.\n- `DEGRADATION_VERSION` is 2.1 and the splits carry the 2.1 manifests.\n\nVerified: rebuilt every split (`uv run eval splits --force`) — 400/600/120/120 documents, byte-identical checksums to the previous build, so the corpus is deterministic; re-ran B0 on dev (`uv run eval --baseline b0`) with the numbers above; 314 tests pass, ruff check and format clean.\n\nWhat to check: `data/reports/b0-dev/report.md` for the Gate 1 block, and one degraded dev document to see a single OCR digit changed but the field still scored.\n\nOne doc fix included: the capture row in `docs/08-evaluation-design.md` still said “Tesseract round-trip”; it now describes the seeded confusion model and the two tiers, matching D38."
+        }
+      ],
+      "started": {
+        "at": "2026-11-29T18:23:54Z",
+        "by": "DeepSeek Volume"
+      }
     }
   ]
 }
