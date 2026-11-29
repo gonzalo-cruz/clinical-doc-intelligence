@@ -1,68 +1,152 @@
 # Clinical Document Intelligence
 
-A plan to move into an **AI engineering** role — **Phase 1 (Sep 2026 → Jul
-2027)** finishes the degree, the internship, and the job search; **Phase 2**
-continues on the job. It's built around one flagship project: an agent that
-turns unstructured clinical documents into **validated FHIR resources with
-ICD-10 / CIE-10-ES coding**, with a self-correction loop, a human-in-the-loop
-review queue, and an evaluation harness wired into CI.
+Clinical discharge summaries (ES/EN) to validated FHIR R4 resources with CIE-10-ES coding, a per-stratum conformal coverage guarantee, and a human-in-the-loop review policy.
 
-This folder is the plan. Code comes later, in this same directory.
+> **Status: Phase F1 complete (`Gate 1` passed) + `FO-01` MLflow tracking live.**
+> The deterministic synthetic corpus, 7-class degradation engine, patient-level splits, evaluation harness, `B0` baseline, and offline MLflow tracking are implemented and tested. LLM extraction (`F2`), conformal review policy (`F3`), CodiEsp OOD evaluation (`F4`), and serving/ops (`FO-02`–`FO-12`) are in progress or planned.
 
-## Why this shape
+## Architecture
 
-- **Goal:** land a junior/mid AI engineering role by ~Jul 2027, in enterprise
-  (energy, banking, healthcare) or at a startup like TietAI.
-- **Reality:** the final year, the Repsol internship, Chinese, and training
-  already fill the week. Career prep gets **3–4 h/week** (~5 h/week Mar–Jun
-  2027), not 20.
-- **Strategy:** overlap. The internship is paid data/AI training; the thesis is
-  AI portfolio material; the flagship project turns both into a story.
+```
+document (Discharge Summary, ES / EN)
+  │
+  ├─ [F1 · done]  ingest → flatten → deterministic ES/EN render → 7-class degradation
+  ├─ [F2 · next]  segmentation → LLM extraction (evidence spans) → FHIR validation + self-correction → CIE-10-ES coding
+  ├─ [F3 · plan]  Mondrian CP (4 observable strata) + ACI → human review queue
+  │
+  ├─ [measurement plane]  uv run eval (splits, field P/R/F1, critical-miss, copy-code, Gate 1)
+  └─ [observation plane]  MLflow tracking (FO-01 done) · Langfuse / Prometheus / Grafana / CI-CD (planned)
+```
 
-## The project in one line
+Scope (v3): **one document type** (Discharge Summary, Spanish and English) and **four FHIR R4 resources** (`Patient`, `Condition`, `MedicationRequest`, `AllergyIntolerance`).
 
-Unstructured clinical docs (discharge summary, ES/EN) → section segmentation →
-LLM extraction (structured output + evidence spans) → validation (Pydantic +
-FHIR) with a capped self-correction loop → CIE-10-ES coding → Mondrian conformal
-review policy + ACI → human review queue → FHIR JSON + evaluation harness, backed
-by an end-to-end MLOps plane (MLflow tracking & bundle registry, Langfuse
-tracing, Prometheus/Grafana drift & coverage alerting, CI/CD, live cloud deploy,
-Helm + Terraform).
+## Current Progress & Benchmark Results
 
-## Documents
+### Implemented
 
-| Doc | What it covers |
-|-----|----------------|
-| [docs/00-master-plan.md](docs/00-master-plan.md) | Roadmap, modules, hours, phases, job search |
-| [docs/01-project-spec.md](docs/01-project-spec.md) | The flagship project: architecture, data, evaluation, milestones |
-| [docs/02-resources.md](docs/02-resources.md) | Curated learning resources per module |
-| [docs/03-decisions.md](docs/03-decisions.md) | Why each choice was made (decision log) |
-| [docs/04-progress.md](docs/04-progress.md) | Trackable checklist by month |
-| [docs/05-general-skills.md](docs/05-general-skills.md) | Prioritised general skills & life: system design, Chinese, health, finance, personal brand |
-| [docs/06-networking.md](docs/06-networking.md) | Networking cadence + personal CRM (lives in `~/AI-vault/05-People/`) |
-| [docs/10-realism-gap.md](docs/10-realism-gap.md) | Synthetic vs CodiEsp text: the measured gap and what it means |
+- **Corpus & schema (`FC-01`–`FC-06`, `FC-13`–`FC-14`):** Pinned `tietai-synthea==1.5.0` (Spain locale, plain R4), discharge-episode filtering, reference-free field flattening, criticality weights, Spanish condition display terms, and deterministic ES/EN templates with seeded variation.
+- **Degradation engine (`FC-07`, `FC-08`, `FC-15`):** Seven seeded corruption classes (`capture` split into legible OCR and severe unreadable damage, `layout`, `lexical`, `negation`, `redundancy`, `structural`, `encoding`).
+- **Evaluation harness & Gate 1 (`FC-09`–`FC-11`, `GT-01`):** Disjoint patient-level splits (`dev` 200 / `calibration` 300 / `golden` 60 / `pool`), field-level P/R/F1, critical-field weighted miss, grounding and copy-code checks, and deterministic `B0` regex/template baseline.
+- **Realism-gap audit (`FC-12`):** Measured surface gap against 200 unannotated CodiEsp cases ([docs/10-realism-gap.md](docs/10-realism-gap.md)).
+- **Experiment tracking (`FO-01`):** Offline-by-default SQLite MLflow logging wired into `uv run eval`.
 
-Writing docs live with the writing identity, in the personal vault:
-`~/Gonzalo/Personal/Gonzalo's vault/01-Projects/Long Futures — Publication/`.
+### Gate 1 Baseline (`B0`, `dev` split — 200 patients, 400 ES/EN docs per variant)
 
-## Status
+| Variant | Macro F1 | Micro F1 | Presence | Critical miss | Weighted miss (clinical) | Grounded |
+|---|---:|---:|---:|---:|---:|---:|
+| `clean` | 90.0% | 75.0% | 100.0% | 76.0% | 35.2% | 100.0% |
+| `degraded` | 72.6% | 61.5% | 90.9% | 82.9% | 50.1% | 99.8% |
 
-**F1 corpus pipeline through episode filtering + diagnosis display terms (`FC-01`–`FC-06`, `FC-12`–`FC-14` done; `FC-07` ready).** The synthetic corpus is a **controlled schema and degradation benchmark** (not realistic Spanish clinical prose — see [docs/10-realism-gap.md](docs/10-realism-gap.md) and D27/D28). A dedicated **Production & MLOps phase (`FO`, D31)** is planned on the Kanvas board alongside `F1`–`F5`. Next: `FC-07` (text degradation classes).
+- **Gate 1 (`ΔF1` clean → degraded):** **17.4 pp** (95% paired document bootstrap CI: `16.2` to `18.5` pp; threshold `≥ 10.0 pp`) — **PASS**.
+- **Copy-code check (`Condition.code`):** `0` / `7888` codes printed verbatim in notes — **PASS**.
 
-## Generating the corpus
+### Declared Corpus Limitation
+
+The synthetic corpus is a **controlled schema and degradation benchmark**, not realistic Spanish clinical prose. Even after episode filtering and Spanish condition display labels, notes remain short list-shaped summaries (`125` median tokens vs `334` in CodiEsp; `70.5%` bullet lines vs `8.5%`; `0.00` sentence-ending punctuation per 100 tokens vs `4.19`), and Synthea medication names remain US English product strings (`34.0` per 1,000 tokens). See [docs/10-realism-gap.md](docs/10-realism-gap.md) for the full pre- and post-fix comparison.
+
+## Requirements
+
+- Python 3.11+
+- [uv](https://docs.astral.sh/uv/)
+
+## Installation
+
+```bash
+git clone <repo-url>
+cd clinical-doc-intelligence
+uv sync
+```
+
+## Usage
+
+### 1. Generate the synthetic corpus
 
 ```bash
 uv run python scripts/generate_data.py --seed 20260101 --population 620 --verify-determinism
 ```
 
-Pinned to `tietai-synthea==1.5.0`, Spain locale, plain R4. Same seed and reference date
-produce byte-identical bundles; the corpus SHA-256 lands in `data/corpus-checksum.json`
-and the per-file hashes in `data/synthetic/manifest.json`.
+Writes FHIR bundles to `data/synthetic/`, per-file hashes to `data/synthetic/manifest.json`, and the corpus digest to `data/corpus-checksum.json`.
 
-## Ground rules
+### 2. Build splits (`dev`, `calibration`, `golden`, `pool`)
 
-1. **No real patient data, ever.** Synthetic (Synthea) only.
-2. **Evaluation is the product.** If it isn't measured, it isn't done.
-3. **Scope discipline.** Two document types, one pipeline, one deploy.
-4. **One stack, deep.** No tool-hopping.
-5. **Ship the write-up.** A project that isn't documented doesn't exist.
+```bash
+uv run eval splits
+```
+
+Partitions patients disjointly and renders clean and degraded ES/EN variants under `data/splits/`.
+
+### 3. Run the `B0` baseline or score a prediction run
+
+```bash
+# Run B0 end-to-end on dev (logs to local MLflow by default; pass --no-track to skip)
+uv run eval --baseline b0 --split-dir data/splits/dev
+
+# Score an existing prediction directory
+uv run eval score --split-dir data/splits/dev --predictions data/runs/b0-dev
+```
+
+Reports are written as `report.json` and `report.md` under `data/reports/<run-id>/`.
+
+### 4. Reproduce the realism-gap measurement (optional)
+
+```bash
+uv run python scripts/realism_gap.py --download
+```
+
+Downloads CodiEsp to `data/external/codiesp/` (gitignored; never committed or redistributed) and compares surface statistics against 200 synthetic Spanish notes.
+
+## Configuration
+
+Copy `.env.example` to `.env` when running against external tracking or upcoming LLM/serving stages:
+
+| Variable | Purpose | Status |
+|---|---|---|
+| `MLFLOW_TRACKING_URI` | MLflow tracking URI (defaults to local `data/mlflow/mlflow.db`) | Active (`FO-01`) |
+| `GEMINI_API_KEY` | Primary LLM provider key | Planned (`F2`) |
+| `GROQ_API_KEY` | Secondary LLM provider key | Planned (`F2`) |
+| `OLLAMA_HOST` | Local Ollama fallback endpoint | Planned (`F2`) |
+| `CDI_MODEL` | Model identifier override | Planned (`F2`) |
+| `CDI_CACHE_DIR` | Replay cache directory | Planned (`F2`) |
+| `LANGFUSE_HOST` / `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` | LLM trace & cost telemetry | Planned (`FO-02`) |
+| `CDI_BUNDLE_ALIAS` | MLflow registry alias (`production`) | Planned (`FO-03`) |
+| `CDI_DEMO_MODE` | Serving mode (`live` / `replay`) | Planned (`FO-04`) |
+
+## Development
+
+```bash
+uv run pytest                  # run test suite
+uv run ruff check .            # lint
+uv run ruff format --check .   # format check
+```
+
+## Project Layout
+
+```text
+src/cdi/
+  ingest/     # Synthea discharge-episode filtering & reference-free flattening
+  render/     # Deterministic ES/EN templates, seeded variation, Spanish diagnosis labels
+  degrade/    # 7-class seeded degradation engine (text + physical/capture)
+  extract/    # Extraction schema, criticality weights, B0 regex/template baseline
+  eval/       # Splits, ground-truth scoring, copy-code & Gate 1 checks, MLflow tracking, CLI
+scripts/      # generate_data.py, realism_gap.py
+tests/        # Unit & integration tests (pytest)
+docs/         # Architecture spec, decisions, evaluation contract, realism-gap study
+```
+
+## Documentation
+
+| Doc | Contents |
+|---|---|
+| [docs/01-project-spec.md](docs/01-project-spec.md) | Architecture, scope (v3), and the four pillars |
+| [docs/08-evaluation-design.md](docs/08-evaluation-design.md) | Splits, statistical power, matching rules, and metrics contract |
+| [docs/10-realism-gap.md](docs/10-realism-gap.md) | Pre- and post-fix synthetic vs CodiEsp surface comparison |
+| [docs/03-decisions.md](docs/03-decisions.md) | Architecture and methodology decision log |
+| [docs/00-master-plan.md](docs/00-master-plan.md) | Roadmap, phases, and milestones |
+| [docs/04-progress.md](docs/04-progress.md) | Phase-by-phase checklist |
+
+## Ground Rules
+
+1. **No real patient data.** Synthetic (Synthea) only; never commit `.env` or PHI.
+2. **Evaluation is the product.** Gates run on `dev`; `golden` is reported once at the end and never gated.
+3. **Scope discipline.** One document type, four FHIR resources, one pipeline.
+4. **Ground truth comes from the source record.** Never hand-edit labels or use another LLM as ground truth.
