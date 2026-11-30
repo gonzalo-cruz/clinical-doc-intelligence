@@ -1017,3 +1017,35 @@ statistical power under `08-evaluation-design.md` §1a).
 on legible 1-char OCR or if severe OCR needs to model multi-token spans; any
 change requires a new `DEGRADATION_VERSION` bump and split regeneration.
 
+
+## D39 — Segmentation is a tiling cut with loud failure (`cdi.ingest.segment`)
+
+**Decided 2026-11-30.** FE-01 adds the segmenter the extractor reads from. Its
+contract is deliberately narrow: a rendered discharge summary is cut into
+`title`, `patient`, `conditions`, `allergies` and `medications` sections whose
+spans **tile the document** (`"".join(span.text) == text`) and re-slice exactly.
+A section span runs from its heading (or header line) to the start of the next
+section, so the round-trip is the partition, not a lookup by heading. The
+fixture test asserts both directions in ES and EN, across every sampled wording
+variant.
+
+**What it tolerates.** The renderer's wording variants and abbreviations
+(`Dx:`, `Tto. al alta`, `DOB`) are recognized after casefolding and accent
+stripping. A heading may share its line with the first bullet, which is what
+table-flow degradation produces. Duplicate clinical sections are preserved:
+redundancy appends a verbatim copy, and the extractor, not the segmenter,
+decides which occurrence is authoritative.
+
+**What fails.** Empty text, an unrecognized title, an unknown header line,
+an unknown heading-like line, a patient header after a clinical section, or no
+clinical section at all raises `SegmentationError` with the character offset.
+Silence would be worse than a failure: every evidence span downstream inherits
+a bad cut. Structural reorder can move the title out of first position or split
+a bullet from its heading; that document raises rather than guessing a
+different document shape. A fallback for physically reordered input is F2
+scope, not a reason to weaken the schema check here.
+
+**Why the vocabulary is duplicated.** `cdi.render.templates` imports `ingest`,
+so `ingest.segment` cannot import the renderer. The headings, titles and
+patient labels are copied the same way B0 copies them, and
+`tests/test_segment.py` pins every copy to its renderer source (D26's pattern).

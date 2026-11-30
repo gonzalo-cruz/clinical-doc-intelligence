@@ -442,12 +442,23 @@
     {
       "id": "FE-01",
       "title": "Document segmentation (sections, ES/EN)",
-      "state": "proposed",
+      "state": "review",
       "group": "FE",
       "deps": ["GT-01"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 4 h. Acceptance: section spans round-trip on a fixture; malformed input fails loudly."
+      "desc": "Budget 4 h. Acceptance: section spans round-trip on a fixture; malformed input fails loudly.",
+      "notes": [
+        {
+          "at": "2026-11-30T18:14:42Z",
+          "by": "DeepSeek Volume",
+          "text": "Added cdi.ingest.segment: ES/EN section segmenter with title/patient/conditions/allergies/medications kinds, tiling EvidenceSpan sections (round-trip join == text), inline-heading and duplicate-section tolerance, and SegmentationError for empty/unknown-title/unknown-heading/header-order/no-section input. Exported via cdi.ingest. Added tests/test_segment.py: 35 tests covering both languages, all sampled wording variants, fixture round-trip, table-flow inline headings, duplicate sections, missing patient header, malformed cases, and vocabulary pinned to cdi.render.templates. Documented the contract in docs/03-decisions.md D39. Verified: uv run pytest (349 passed) and uv run ruff check . / ruff format --check . (clean)."
+        }
+      ],
+      "started": {
+        "at": "2026-11-30T18:07:58Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "FE-02",
