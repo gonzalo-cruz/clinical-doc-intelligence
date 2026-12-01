@@ -11,10 +11,12 @@ from cdi.extract import (
     FieldKey,
     HarmTier,
     ResourceType,
+    ValueForm,
     WeightScheme,
     is_critical,
     stratum_for,
     tier_for,
+    value_form_for,
     weight_for,
 )
 
@@ -61,6 +63,30 @@ def test_tier_lookup_accepts_plain_strings() -> None:
     """Callers from JSON-land need not construct enums."""
     assert tier_for("Condition", "code") is HarmTier.CRITICAL
     assert tier_for(ResourceType.CONDITION, "code") is HarmTier.CRITICAL
+
+
+def test_value_form_separates_printed_surfaces_from_canonical_values() -> None:
+    """Grounding may require a printed value; a canonical rendering cannot be."""
+    printed = {
+        (ResourceType.PATIENT, "name"),
+        (ResourceType.CONDITION, "code"),
+        (ResourceType.MEDICATION_REQUEST, "medicationCodeableConcept"),
+        (ResourceType.ALLERGY_INTOLERANCE, "code"),
+        (ResourceType.ALLERGY_INTOLERANCE, "reaction.manifestation"),
+    }
+    catalogued = {spec.key: spec.value_form for spec in FIELD_SPECS}
+
+    assert {key for key, form in catalogued.items() if form is ValueForm.PRINTED} == (
+        printed
+    )
+    assert value_form_for("Condition", "code") is ValueForm.PRINTED
+    assert value_form_for("Patient", "birthDate") is ValueForm.CANONICAL
+
+
+def test_unknown_field_raises_key_error_for_the_value_form() -> None:
+    """The value form is catalogue-only, like the tier."""
+    with pytest.raises(KeyError, match="Condition.note"):
+        value_form_for(ResourceType.CONDITION, "note")
 
 
 def test_unknown_field_raises_key_error() -> None:

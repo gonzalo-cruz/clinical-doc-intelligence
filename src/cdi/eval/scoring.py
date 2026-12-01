@@ -48,6 +48,7 @@ from cdi.extract import (
     tier_for,
     weight_for,
 )
+from cdi.extract.surface import contains_surface_form
 
 
 class FieldInstance(NamedTuple):
@@ -98,10 +99,10 @@ class ExpectedField:
 def normalise_value(value: str) -> str:
     """Return the comparison form of a field value.
 
-    Matching happens after NFKC normalisation, case folding and whitespace
-    collapse. Units and dates are already canonical in the flattened rows, so
-    the harness does not re-canonicalise them; both sides of a comparison go
-    through this function, which keeps the comparison symmetric.
+    Value equality stays accent-sensitive: ``López`` and ``Lopez`` are different
+    names, and a field value comparison must not forgive that. Grounding uses
+    :func:`cdi.extract.surface.contains_surface_form` instead, which tolerates
+    accent loss precisely because the note's text and OCR are what lose them.
 
     Args:
         value: Raw value from the ground truth or a prediction.
@@ -440,7 +441,5 @@ def score_document(
             and label.expected_form is not None
         ):
             tally.grounded_claims += 1
-            if normalise_value(label.expected_form) in normalise_value(
-                claim.evidence.text
-            ):
+            if contains_surface_form(claim.evidence.text, label.expected_form):
                 tally.grounded += 1

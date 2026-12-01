@@ -101,9 +101,18 @@ def score(
     expected: list[ExpectedField],
     prediction: DocumentExtraction | None,
 ) -> dict[tuple[Language, FieldKey], Tally]:
-    """Score one document and return its running tallies."""
+    """Score one document against the shared test note."""
+    return score_text(expected, prediction, TEXT)
+
+
+def score_text(
+    expected: list[ExpectedField],
+    prediction: DocumentExtraction | None,
+    text: str,
+) -> dict[tuple[Language, FieldKey], Tally]:
+    """Score one document against an explicit note text."""
     tallies: dict[tuple[Language, FieldKey], Tally] = {}
-    score_document(expected, prediction, Language.ES, TEXT, tallies)
+    score_document(expected, prediction, Language.ES, text, tallies)
     return tallies
 
 
@@ -111,6 +120,52 @@ def test_normalise_value_folds_case_unicode_and_whitespace() -> None:
     """Matching is exact after a symmetric normalisation."""
     assert normalise_value("  Hipertensión\tARTERIAL ") == "hipertensión arterial"
     assert normalise_value("５ mg") == normalise_value("5 mg")
+
+
+def test_condition_is_grounded_by_its_display_term_not_its_code() -> None:
+    """The cited span must contain the display term; the code proves copying (D30)."""
+    text = "Juicio clínico: hipertensión arterial esencial. CIE-10: I10."
+    instance = FieldInstance(ResourceType.CONDITION, "code", 0)
+
+    def expected(form: str) -> list[ExpectedField]:
+        return [
+            ExpectedField(
+                instance=instance,
+                presence=Presence.PRESENT,
+                value="I10",
+                expected_form=form,
+            )
+        ]
+
+    def claim(surface: str) -> DocumentExtraction:
+        start = text.index(surface)
+        return extraction(
+            ExtractedField(
+                resource_type=ResourceType.CONDITION,
+                field_path="code",
+                presence=Presence.PRESENT,
+                value="hipertensión arterial esencial",
+                evidence=EvidenceSpan(
+                    text=surface, start=start, end=start + len(surface)
+                ),
+            )
+        )
+
+    display = "hipertensión arterial esencial"
+    grounded = summary_of(score_text(expected(display), claim(display), text))
+    assert grounded.grounded == 1
+    assert grounded.grounded_fraction == 1.0
+
+    normalised = summary_of(
+        score_text(
+            expected("  HIPERTENSIÓN   arterial esencial "), claim(display), text
+        )
+    )
+    assert normalised.grounded_fraction == 1.0
+
+    code_only = summary_of(score_text(expected(display), claim("I10"), text))
+    assert code_only.grounded == 0
+    assert code_only.grounded_fraction == 0.0
 
 
 def test_correct_and_absent_predictions_score_perfectly() -> None:

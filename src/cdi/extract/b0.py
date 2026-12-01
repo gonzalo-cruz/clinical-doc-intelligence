@@ -35,6 +35,7 @@ import unicodedata
 from collections.abc import Iterable, Mapping, Sequence
 
 from cdi.extract.criticality import ResourceType
+from cdi.extract.cues import NEGATION_CUES, UNCERTAINTY_CUES
 from cdi.extract.fields import (
     DocumentExtraction,
     EvidenceSpan,
@@ -90,28 +91,11 @@ _PATIENT_LABELS: Mapping[str, Mapping[Language, tuple[str, ...]]] = {
 }
 
 # Negation and uncertainty cues the degradation engine inserts before a value.
-# Kept in sync with cdi.degrade.tables by a test, not by an import: extract
-# must not depend on degrade.
-_NEGATION_CUES: tuple[tuple[str, Language], ...] = (
-    ("no evidence of", Language.EN),
-    ("cannot confirm", Language.EN),
-    ("no constatar", Language.ES),
-    ("no presenta", Language.ES),
-    ("denies", Language.EN),
-    ("without", Language.EN),
-    ("niega", Language.ES),
-    ("sin", Language.ES),
-)
-_UNCERTAINTY_CUES: tuple[tuple[str, Language], ...] = (
-    ("no descartado", Language.ES),
-    ("not excluded", Language.EN),
-    ("descartar", Language.ES),
-    ("possible", Language.EN),
-    ("probable", Language.EN),
-    ("posible", Language.ES),
-    ("probable", Language.ES),
-    ("rule out", Language.EN),
-)
+# Shared with the LLM adapter through ``cdi.extract.cues`` and kept in sync with
+# cdi.degrade.tables by a test, not by an import: extract must not depend on
+# degrade.
+_NEGATION_CUES: tuple[tuple[str, Language], ...] = NEGATION_CUES
+_UNCERTAINTY_CUES: tuple[tuple[str, Language], ...] = UNCERTAINTY_CUES
 
 _CLINICAL_STATUS: Mapping[Language, Mapping[str, str]] = {
     Language.ES: {

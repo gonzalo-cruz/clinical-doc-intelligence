@@ -13,10 +13,12 @@ from cdi.extract.criticality import (
     FieldSpec,
     HarmTier,
     ResourceType,
+    ValueForm,
     WeightScheme,
     is_critical,
     stratum_for,
     tier_for,
+    value_form_for,
     weight_for,
 )
 from cdi.extract.fields import (
@@ -42,9 +44,11 @@ __all__ = [
     "Language",
     "Presence",
     "ResourceType",
+    "ValueForm",
     "WeightScheme",
     "is_critical",
     "stratum_for",
     "tier_for",
+    "value_form_for",
     "weight_for",
 ]

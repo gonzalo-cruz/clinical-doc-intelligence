@@ -52,6 +52,20 @@ class WeightScheme(StrEnum):
     CLINICAL_TEN = "clinical_ten"
 
 
+class ValueForm(StrEnum):
+    """How a field's canonical value relates to the text the note prints.
+
+    Grounding needs the distinction. A ``PRINTED`` value *is* the surface the
+    note states (a condition's display term), so evidence must contain it. A
+    ``CANONICAL`` value may be a rendering of another surface (ISO ``1962-03-14``
+    for ``14/03/1962``, ``female`` for ``mujer``), so requiring it in the span
+    would reject correct quotes.
+    """
+
+    PRINTED = "printed"
+    CANONICAL = "canonical"
+
+
 WEIGHTS: Final[Mapping[WeightScheme, Mapping[HarmTier, int]]] = MappingProxyType(
     {
         WeightScheme.CLINICAL: MappingProxyType(
@@ -94,6 +108,7 @@ class FieldSpec:
     field_path: str
     tier: HarmTier
     description: str
+    value_form: ValueForm
 
     @property
     def key(self) -> FieldKey:
@@ -107,71 +122,85 @@ FIELD_SPECS: Final[tuple[FieldSpec, ...]] = (
         "name",
         HarmTier.CONTEXTUAL,
         "Patient full name.",
+        ValueForm.PRINTED,
     ),
     FieldSpec(
         ResourceType.PATIENT,
         "birthDate",
         HarmTier.IMPORTANT,
         "Date of birth; dosing and risk rules depend on it.",
+        ValueForm.CANONICAL,
     ),
     FieldSpec(
         ResourceType.PATIENT,
         "gender",
         HarmTier.CONTEXTUAL,
         "Administrative sex.",
+        ValueForm.CANONICAL,
     ),
     FieldSpec(
         ResourceType.CONDITION,
         "code",
         HarmTier.CRITICAL,
         "Active condition code (CIE-10-ES / ICD-10).",
+        ValueForm.PRINTED,
     ),
     FieldSpec(
         ResourceType.CONDITION,
         "clinicalStatus",
         HarmTier.IMPORTANT,
         "Active / resolved status: whether the code is a current problem.",
+        ValueForm.CANONICAL,
     ),
     FieldSpec(
         ResourceType.CONDITION,
         "onsetDateTime",
         HarmTier.IMPORTANT,
         "Condition onset date.",
+        ValueForm.CANONICAL,
     ),
     FieldSpec(
         ResourceType.MEDICATION_REQUEST,
         "medicationCodeableConcept",
         HarmTier.IMPORTANT,
         "Medication name as ordered.",
+        ValueForm.PRINTED,
     ),
     FieldSpec(
         ResourceType.MEDICATION_REQUEST,
         "dosageInstruction.doseAndRate.doseQuantity",
         HarmTier.CRITICAL,
         "Dose per administration.",
+        ValueForm.CANONICAL,
     ),
     FieldSpec(
         ResourceType.MEDICATION_REQUEST,
         "dosageInstruction.timing",
         HarmTier.CRITICAL,
         "Dosing frequency.",
+        ValueForm.CANONICAL,
     ),
     FieldSpec(
         ResourceType.ALLERGY_INTOLERANCE,
         "code",
         HarmTier.CRITICAL,
         "Allergy substance.",
+        ValueForm.PRINTED,
     ),
     FieldSpec(
         ResourceType.ALLERGY_INTOLERANCE,
         "reaction.manifestation",
         HarmTier.CRITICAL,
         "Allergic reaction manifestation.",
+        ValueForm.PRINTED,
     ),
 )
 
 _FIELD_TIERS: Final[Mapping[FieldKey, HarmTier]] = MappingProxyType(
     {spec.key: spec.tier for spec in FIELD_SPECS}
+)
+_FIELD_VALUE_FORMS: Final[Mapping[FieldKey, ValueForm]] = MappingProxyType(
+    {spec.key: spec.value_form for spec in FIELD_SPECS}
 )
 
 
@@ -179,6 +208,28 @@ def _lookup(resource_type: ResourceType | str, field_path: str) -> HarmTier:
     try:
         key = FieldKey(ResourceType(resource_type), field_path)
         return _FIELD_TIERS[key]
+    except (ValueError, KeyError):
+        raise KeyError(
+            f"{resource_type}.{field_path} is not in the field catalogue"
+        ) from None
+
+
+def value_form_for(resource_type: ResourceType | str, field_path: str) -> ValueForm:
+    """Return whether a field's value is the printed surface or a rendering.
+
+    Args:
+        resource_type: One of the four in-scope resources.
+        field_path: FHIR element name, as listed in ``FIELD_SPECS``.
+
+    Returns:
+        The field's value form.
+
+    Raises:
+        KeyError: If the field is not in the catalogue.
+    """
+    try:
+        key = FieldKey(ResourceType(resource_type), field_path)
+        return _FIELD_VALUE_FORMS[key]
     except (ValueError, KeyError):
         raise KeyError(
             f"{resource_type}.{field_path} is not in the field catalogue"

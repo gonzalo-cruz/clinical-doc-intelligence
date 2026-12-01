@@ -1049,3 +1049,187 @@ scope, not a reason to weaken the schema check here.
 so `ingest.segment` cannot import the renderer. The headings, titles and
 patient labels are copied the same way B0 copies them, and
 `tests/test_segment.py` pins every copy to its renderer source (D26's pattern).
+
+## D40 — Extraction v0 sends a flat schema and never trusts model offsets (FE-02)
+
+**Decided 2026-11-30.** FE-02 adds `cdi.extract.llm` and `uv run eval extract`.
+The production adapter is LiteLLM with `response_format={"type": "json_schema"}`;
+Gemini is the primary model (`gemini/gemini-2.5-flash`, overridable with
+`CDI_MODEL`), and the client is injected so tests and future replay runs never
+need a provider.
+
+**Why not send the Pydantic schema directly.** `DocumentExtraction.model_json_schema()`
+uses `$ref`, `anyOf` and defaults. Providers accept different subsets, and a
+provider-side schema error would not name the clinical field. The model sees a
+flat payload (`fields` with `resource_type`, `field_path`, `occurrence_index`,
+`presence`, `value`, `evidence_text`); this module translates it into the
+project schema and raises a field-level `ExtractionError`.
+
+**Evidence is quoted, not counted.** A model cannot count character offsets, so
+it returns the shortest exact quote. `resolve_evidence` finds that quote in the
+note — exactly first, then casefolded and accent-stripped — and returns offsets
+that slice back to the source. The canonical value is a fallback only when the
+quote is missing and the value is verbatim. An ungrounded quote fails the
+document rather than shifting a span. FE-03 tightens this into the mandatory
+surface-form check.
+
+**A schema-valid document is the acceptance unit.** It parses as the provider
+payload, names a catalogue path, carries a value and resolvable evidence for
+every present or negated field, and validates as `DocumentExtraction`.
+`uv run eval extract` writes valid documents as a standard prediction run plus
+`schema_validity.json` (counts, rate, failures) so the 90% threshold is
+reproducible from the run directory. Invalid documents are omitted, never
+scored as if they were valid.
+
+**Not in this task.** No retry loop (FE-05), no token/cost ledger (FE-08), no
+replay cache (FE-09), and no model-routing fallback. Those are separate tasks;
+v0 is one call and a strict parse.
+
+**Provider choice.** Gemini is the default, but the client is provider-neutral:
+`CDI_MODEL` accepts any LiteLLM model id, and the same schema/validation path
+serves `mistral/`, `groq/` and `openrouter/`. A first Mistral Medium run through
+`uv run eval extract` is the current live check; the offline adapter round-trip
+over all 800 dev document variants remains the CI-safe contract test, not a
+model-quality claim.
+
+**Live check (2026-11-30, Mistral Medium).** The first 50 dev documents / 100
+variants produced **97 schema-valid documents (97.0%)**, above the 90% threshold.
+All three failures were degraded notes whose evidence quote did not survive the
+damage. This is a sample, not the final Gate 2 number: the full 400-document dev
+run still needs to be recorded. Mistral Large 4.0 timed out at both 90 s and
+240 s per call and is not a practical batch model here; Medium answered in
+roughly 10–16 s.
+
+## D41 — A citation must contain the surface form, not just resolve (FE-03)
+
+**Decided 2026-12-01.** FE-02 resolved a model quote to a span that slices back
+to the note, but a span can slice back to the source and still not support the
+field: the model may cite a nearby sentence, and a condition's span may hold
+only the code. FE-03 closes that hole. `resolve_evidence` now accepts a span
+only when it contains the field's surface form after normalisation.
+
+**Which text must the span contain.** The text the note prints, for the fields
+whose value *is* a surface. The catalogue now tags each field `PRINTED` or
+`CANONICAL` (`ValueForm`): a condition's `code` value is its display term, a
+medication's `medicationCodeableConcept` is its name, and so the span must
+contain it — or a close damaged copy, because OCR turns `1` into `7`. A code
+cited instead of the term is relocated to the term's span or rejected. That is
+the D30 rule made mechanical.
+
+A `CANONICAL` value may be a rendering of another surface — an ISO `birthDate`
+for `14/03/1962`, `5 mg` for `5mg`, `female` for `mujer` — so it cannot
+constrain the span without rejecting correct quotes. Those fields are grounded
+by the quote alone. Checking that an ISO value matches the printed date is
+parsing (FE-04), not a span rule; this task declares the limit instead of
+pretending the span proves a rendering.
+
+**Candidates, in order.** The quote, the value (at the field's
+`occurrence_index`, so a repeated term is not read from another resource), then
+a fuzzy match for a quote damaged by OCR or mojibake. A candidate that resolves
+but fails support is skipped rather than returned. A value occurrence the note
+does not have is not replaced by the first: that would cite another resource's
+identical text. A quote that repeats is matched at its first occurrence — the
+mentions are textually identical, so the field's `occurrence_index` already
+identifies the instance.
+
+**Damage is not a different term.** A near match grounds a printed value only
+when the similarity is high (0.85) and the surface's digits survive. OCR turns
+`1` into `7` or drops an accent; `diabetes mellitus tipo 1` is not a damaged
+`tipo 2`, and the digit rule rejects it where similarity alone would not.
+
+**Negation must be cited by the mention's clause.** A negated field whose span
+says only `penicilina` does not show that the note denies it. The span is
+widened to its clause (sentences split at `.?!;\n` and at contrast markers
+`pero`, `aunque`, `sin embargo`, `no obstante`, `but`, `however`, `although`,
+`yet`), and a cue must sit in that clause. `Niega asma, pero confirma alergia
+a penicilina` therefore cannot ground a negated allergy. The cue vocabulary is
+shared through `cdi.extract.cues` and pinned to the degradation vocabulary by
+`test_b0`; uncertainty cues stay out of it, and the prompt now says so, because
+the evaluation labels an uncertain field as present, not negated.
+
+**Normalisation.** Grounding and extraction share
+`cdi.extract.surface.normalise_surface`: NFKD, combining marks removed, case
+folded, whitespace collapsed. Accent loss is OCR and model behaviour, not a
+different surface. `cdi.eval.scoring.contains_surface_form` is the same
+predicate the resolver uses, so a span cannot pass extraction and score
+ungrounded. Value equality (`normalise_value`) stays accent-sensitive: `López`
+and `Lopez` are different names, which is a correctness question, not a
+grounding one.
+
+**Whitespace is formatting.** The folded search collapses whitespace runs, so a
+model quote that joins two lines still grounds. FE-02 left this open; a
+correct quote rejected over a line break was a schema-validity failure, not a
+grounding finding.
+
+**What this does not do.** No span repair beyond relocation and clause widening
+(a paraphrase is still ungrounded), no coding (FE-06), and no relaxation of the
+mandatory span: a present or negated field without evidence still fails the
+document.
+
+## D42 — Validation parses canonical values and names every failing field (FE-04)
+
+**Decided 2026-12-01.** `cdi.validate` turns a schema-valid `DocumentExtraction`
+into the four-resource `ClinicalRecord`. It is the step between extraction
+(FE-02/FE-03) and self-correction (FE-05): FE-05 calls `validate_extraction`,
+feeds the issues back, and stops after its cap.
+
+**Parse, do not trust.** The extraction schema only proves a value is a
+non-empty string. `values.py` parses the canonical form per path and rejects
+what the contract does not allow: ISO dates with a real calendar check (partial
+dates keep their precision), the FHIR administrative sex, the
+`condition-clinical` codes, a positive dose with an optional unit, and
+`<frequency>[/<period>] <periodUnit>` timing. Timing also accepts the named
+abbreviations flattening keeps as stated (`QD`, `Q8H`, D25), but not an
+arbitrary string: rendering `cada 24 h` is an example of the second case, and
+**is** a validation error, not a value to accept quietly. The evaluator
+compares canonical strings, so the field would be scored wrong anyway; the
+retry is what turns it into a correct field. A dose unit is a free-text token
+because flattening falls back to the UCUM code, which can be `[IU]` or
+`mg/kg`; known units also get a UCUM code, unknown ones stay as stated.
+
+**Record plumbing.** The `Patient.id` is the document id and every condition,
+medication and allergy references that patient. `MedicationRequest.status` is
+`unknown` and `intent` is `order`: a discharge summary lists current treatment
+but does not state the order's lifecycle. With those two filled, the FHIR
+required fields are satisfied without inventing clinical facts.
+
+**Errors name the field and the reason.** `FieldIssue.field` uses
+`Resource[occurrence].path` (`MedicationRequest[0].dosageInstruction.timing`),
+the same instance vocabulary as the extraction row, and `reason` is a sentence
+naming the expected form. Every value-contract issue of a document is collected
+before `ClinicalValidationError` is raised, so one retry sees all of them. The
+`fhir.resources` R4B gate runs once the values parse; its Pydantic errors are
+rewritten into the same vocabulary, with the record-list position translated
+back to the extraction's occurrence index, so a caller never sees a raw
+location such as `('patient', 'id')` or a compacted `MedicationRequest[0]` for
+the document's third order.
+
+**Only stated findings become resources.** Absent and negated rows are not
+materialised. A negated allergy is a documented denial; writing it as an
+`AllergyIntolerance` would assert what the note denies, and v1 has no
+refuted-status review path to carry the denial. The rows remain in the
+extraction for scoring and review. When the identifying field is negated
+(`Condition.code`, `MedicationRequest.medicationCodeableConcept`,
+`AllergyIntolerance.code`), the whole instance is suppressed instead of being
+written without its identifying value. That is not an error: the benchmark's
+own degraded labels negate a condition's code while its status and onset stay
+present, so rejecting the shape would fail valid output. Every non-absent value
+is still parsed against the canonical contract — negated values and the present
+siblings of a suppressed instance included — because scoring reads them even
+though FHIR does not. A patient with no name is rejected because the record
+would be unidentifiable (the D23 project rule), not because FHIR requires a
+name.
+
+**Fixture.** The hand-written extraction fixture now carries `1/1 d` as the
+timing value while quoting `cada 24 h`, which is exactly the canonical-versus-
+printed distinction D41 describes; it is the reference input for the validation
+tests.
+
+**What this does not do.** It does not prove a canonical value matches the
+printed surface it cites: the D41 limit stands, because matching
+`cada 24 h` to `1/1 d` would duplicate the renderer's per-language forms and
+reject correct quotes for canonical fields. It does not call HAPI, code the
+condition (FE-06) or retry (FE-05). The named-timing list is a closed set of
+abbreviations, not a general "timing text" field: an arbitrary phrase would
+make the timing check toothless. `uv run eval extract` still reports FE-02's
+schema validity only; a FHIR-valid rate belongs to the FE-05 loop.

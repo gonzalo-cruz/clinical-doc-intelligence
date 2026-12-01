@@ -74,7 +74,10 @@ def test_occurrence_index_separates_repeated_fields() -> None:
         if field.field_path == "code" and field.resource_type == "Condition"
     ]
 
-    assert [field.value for field in codes] == ["I10", "E11"]
+    assert [field.value for field in codes] == [
+        "hipertensión arterial esencial",
+        "diabetes mellitus tipo 2",
+    ]
     assert [field.occurrence_index for field in codes] == [0, 1]
 
 

@@ -13,9 +13,10 @@ from typing import Any
 from cdi import __version__
 from cdi.eval.baseline import run_id_for, write_b0_run
 from cdi.eval.copy_code import check_copy_code
+from cdi.eval.extraction import default_run_id, write_llm_run
 from cdi.eval.gate import check_gate1
 from cdi.eval.harness import HarnessError, evaluate, load_split_ground_truth
-from cdi.eval.predictions import PredictionError
+from cdi.eval.predictions import PredictionError, Variant
 from cdi.eval.report import EvalReport, write_report
 from cdi.eval.splits import (
     DEFAULT_LANGUAGES,
@@ -28,6 +29,7 @@ from cdi.eval.splits import (
 )
 from cdi.eval.tracking import TrackingError, resolve_target, track_report
 from cdi.extract import ClinicalRecord, Language
+from cdi.extract.llm import ExtractionError, LiteLlmClient
 from cdi.ingest import record_from_bundle
 
 PROG = "eval"
@@ -202,6 +204,73 @@ def build_parser() -> argparse.ArgumentParser:
         default="INFO",
         choices=("DEBUG", "INFO", "WARNING", "ERROR"),
         help="Logging verbosity (default INFO).",
+    )
+
+    extract = subparsers.add_parser(
+        "extract",
+        help="Run Extraction v0 (LiteLLM + JSON schema) over a split.",
+        description=(
+            "Call a structured-output model once per document variant, validate "
+            "the result against the extraction schema, write the valid "
+            "predictions as a run and report the schema-valid rate. Calls the "
+            "provider, so it needs that provider's key and is not run in CI."
+        ),
+    )
+    extract.add_argument(
+        "--split-dir",
+        type=Path,
+        default=Path("data/splits/dev"),
+        help="Split to extract (default data/splits/dev).",
+    )
+    extract.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="Prediction-run directory (default data/runs/<run-id>).",
+    )
+    extract.add_argument(
+        "--run-id",
+        default=None,
+        help="Run id written to manifest.json; defaults to llm-<split>-<model>.",
+    )
+    extract.add_argument(
+        "--model",
+        default=None,
+        help=(
+            "LiteLLM model id; defaults to $CDI_MODEL, then gemini/gemini-2.5-flash."
+        ),
+    )
+    extract.add_argument(
+        "--variant",
+        dest="variants",
+        action="append",
+        choices=tuple(variant.value for variant in Variant),
+        default=[],
+        help="Variant to extract; repeatable (default clean and degraded).",
+    )
+    extract.add_argument(
+        "--limit",
+        type=int,
+        default=None,
+        help="Maximum documents per variant, for a smoke run.",
+    )
+    extract.add_argument(
+        "--min-valid-rate",
+        type=float,
+        default=0.9,
+        help="Acceptance threshold for schema-valid documents (default 0.9).",
+    )
+    extract.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=("DEBUG", "INFO", "WARNING", "ERROR"),
+        help="Logging verbosity (default INFO).",
+    )
+    extract.add_argument(
+        "--corpus",
+        type=Path,
+        default=Path("data/synthetic"),
+        help="Corpus used if the split is missing (default data/synthetic).",
     )
 
     score = subparsers.add_parser(
@@ -451,6 +520,66 @@ def _run_baseline(args: argparse.Namespace) -> int:
     return 0
 
 
+def _run_extract(args: argparse.Namespace) -> int:
+    """Run Extraction v0 on a split and report the schema-valid rate."""
+    logging.basicConfig(level=args.log_level, format="%(message)s")
+    variants = tuple(Variant(value) for value in args.variants) or (
+        Variant.CLEAN,
+        Variant.DEGRADED,
+    )
+    try:
+        if not (args.split_dir / "manifest.json").exists():
+            _ensure_split(args.split_dir, args.corpus)
+        ground_truth = load_split_ground_truth(args.split_dir)
+        client = LiteLlmClient(model=args.model or "")
+    except (SplitError, HarnessError, ExtractionError) as exc:
+        logger.error("%s", exc)
+        return 1
+
+    run_id = args.run_id or default_run_id(
+        ground_truth.manifest.split.value, client.model
+    )
+    run_dir = args.out if args.out is not None else Path("data/runs") / run_id
+    try:
+        report = write_llm_run(
+            ground_truth,
+            run_dir,
+            client,
+            variants=variants,
+            limit=args.limit,
+            run_id=run_id,
+            minimum_rate=args.min_valid_rate,
+        )
+    except (ExtractionError, ValueError, OSError) as exc:
+        logger.error("extraction failed: %s", exc)
+        return 1
+
+    logger.info(
+        "schema-valid %d/%d (%s) vs >= %s",
+        report.valid,
+        report.documents,
+        _format_rate(report.rate),
+        _format_rate(args.min_valid_rate),
+    )
+    for failure in report.failures[:5]:
+        logger.info(
+            "  %s [%s]: %s",
+            failure.document_id,
+            failure.variant.value,
+            failure.reason,
+        )
+    if len(report.failures) > 5:
+        logger.info("  ... %d more in %s", len(report.failures) - 5, run_dir)
+    logger.info("wrote %s", run_dir)
+    if not report.meets(args.min_valid_rate):
+        logger.error(
+            "schema-valid rate is below the %.0f%% acceptance threshold",
+            args.min_valid_rate * 100,
+        )
+        return 1
+    return 0
+
+
 def _run_score(args: argparse.Namespace) -> int:
     """Score one prediction run and write its two report artifacts."""
     logging.basicConfig(level=args.log_level, format="%(message)s")
@@ -550,6 +679,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _run_baseline(parsed)
     if parsed.command == "splits":
         return _run_splits(parsed)
+    if parsed.command == "extract":
+        return _run_extract(parsed)
     if parsed.command == "score":
         return _run_score(parsed)
     parser.print_help()

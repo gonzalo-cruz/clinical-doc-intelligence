@@ -3,7 +3,7 @@
 Clinical discharge summaries (ES/EN) to validated FHIR R4 resources with CIE-10-ES coding, a per-stratum conformal coverage guarantee, and a human-in-the-loop review policy.
 
 > **Status: Phase F1 complete (`Gate 1` passed) + `FO-01` MLflow tracking live.**
-> The deterministic synthetic corpus, 7-class degradation engine, patient-level splits, evaluation harness, `B0` baseline, and offline MLflow tracking are implemented and tested. LLM extraction (`F2`), conformal review policy (`F3`), CodiEsp OOD evaluation (`F4`), and serving/ops (`FO-02`–`FO-12`) are in progress or planned.
+> The deterministic synthetic corpus, 7-class degradation engine, patient-level splits, evaluation harness, `B0` baseline, and offline MLflow tracking are implemented and tested. F2 has started: segmentation (`FE-01`), Extraction v0 (`FE-02`: LiteLLM + Gemini, JSON-schema output), mandatory evidence spans (`FE-03`), and FHIR validation (`FE-04`) are in place. Self-correction, conformal review policy (`F3`), CodiEsp OOD evaluation (`F4`), and serving/ops (`FO-02`–`FO-12`) are in progress or planned.
 
 ## Architecture
 
@@ -11,7 +11,7 @@ Clinical discharge summaries (ES/EN) to validated FHIR R4 resources with CIE-10-
 document (Discharge Summary, ES / EN)
   │
   ├─ [F1 · done]  ingest → flatten → deterministic ES/EN render → 7-class degradation
-  ├─ [F2 · next]  segmentation → LLM extraction (evidence spans) → FHIR validation + self-correction → CIE-10-ES coding
+  ├─ [F2 · in progress]  segmentation → LLM extraction (evidence spans) → FHIR validation + self-correction → CIE-10-ES coding
   ├─ [F3 · plan]  Mondrian CP (4 observable strata) + ACI → human review queue
   │
   ├─ [measurement plane]  uv run eval (splits, field P/R/F1, critical-miss, copy-code, Gate 1)
@@ -27,6 +27,7 @@ Scope (v3): **one document type** (Discharge Summary, Spanish and English) and *
 - **Corpus & schema (`FC-01`–`FC-06`, `FC-13`–`FC-14`):** Pinned `tietai-synthea==1.5.0` (Spain locale, plain R4), discharge-episode filtering, reference-free field flattening, criticality weights, Spanish condition display terms, and deterministic ES/EN templates with seeded variation.
 - **Degradation engine (`FC-07`, `FC-08`, `FC-15`):** Seven seeded corruption classes (`capture` split into legible OCR and severe unreadable damage, `layout`, `lexical`, `negation`, `redundancy`, `structural`, `encoding`).
 - **Evaluation harness & Gate 1 (`FC-09`–`FC-11`, `GT-01`):** Disjoint patient-level splits (`dev` 200 / `calibration` 300 / `golden` 60 / `pool`), field-level P/R/F1, critical-field weighted miss, grounding and copy-code checks, and deterministic `B0` regex/template baseline.
+- **Extraction v0 (`FE-01`–`FE-04`):** ES/EN section segmentation, one LiteLLM structured-output call per document with a flat JSON schema, evidence spans that must contain the field's surface form, strict Pydantic validation, and a validator that assembles the four-resource FHIR record and rejects invalid output with a named field and reason.
 - **Realism-gap audit (`FC-12`):** Measured surface gap against 200 unannotated CodiEsp cases ([docs/10-realism-gap.md](docs/10-realism-gap.md)).
 - **Experiment tracking (`FO-01`):** Offline-by-default SQLite MLflow logging wired into `uv run eval`.
 
@@ -87,7 +88,27 @@ uv run eval score --split-dir data/splits/dev --predictions data/runs/b0-dev
 
 Reports are written as `report.json` and `report.md` under `data/reports/<run-id>/`.
 
-### 4. Reproduce the realism-gap measurement (optional)
+### 4. Run Extraction v0 (requires a provider key)
+
+```bash
+# Smoke run on one clean document and one degraded twin
+GEMINI_API_KEY=... uv run eval extract --split-dir data/splits/dev --limit 1
+
+# The default model is gemini/gemini-2.5-flash; override it with CDI_MODEL or --model
+CDI_MODEL=gemini/gemini-2.0-flash uv run eval extract --out data/runs/llm-dev
+```
+
+Valid predictions are written as a standard run; `schema_validity.json` records
+the counts, rate and per-document failures, and the command exits non-zero when
+the rate is below `--min-valid-rate` (default 0.90).
+
+Mistral is a drop-in alternative:
+
+```bash
+MISTRAL_API_KEY=... CDI_MODEL=mistral/mistral-medium-latest uv run eval extract --limit 10
+```
+
+### 5. Reproduce the realism-gap measurement (optional)
 
 ```bash
 uv run python scripts/realism_gap.py --download
@@ -102,11 +123,13 @@ Copy `.env.example` to `.env` when running against external tracking or upcoming
 | Variable | Purpose | Status |
 |---|---|---|
 | `MLFLOW_TRACKING_URI` | MLflow tracking URI (defaults to local `data/mlflow/mlflow.db`) | Active (`FO-01`) |
-| `GEMINI_API_KEY` | Primary LLM provider key | Planned (`F2`) |
+| `GEMINI_API_KEY` | Primary LLM provider key | Active (`FE-02`) |
 | `GROQ_API_KEY` | Secondary LLM provider key | Planned (`F2`) |
+| `MISTRAL_API_KEY` | Mistral API provider key | Active (`FE-02`) |
+| `OPENROUTER_API_KEY` | OpenRouter provider key | Optional (`FE-02`) |
 | `OLLAMA_HOST` | Local Ollama fallback endpoint | Planned (`F2`) |
-| `CDI_MODEL` | Model identifier override | Planned (`F2`) |
-| `CDI_CACHE_DIR` | Replay cache directory | Planned (`F2`) |
+| `CDI_MODEL` | Model identifier override | Active (`FE-02`) |
+| `CDI_CACHE_DIR` | Replay cache directory | Planned (`FE-09`) |
 | `LANGFUSE_HOST` / `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` | LLM trace & cost telemetry | Planned (`FO-02`) |
 | `CDI_BUNDLE_ALIAS` | MLflow registry alias (`production`) | Planned (`FO-03`) |
 | `CDI_DEMO_MODE` | Serving mode (`live` / `replay`) | Planned (`FO-04`) |
@@ -126,7 +149,8 @@ src/cdi/
   ingest/     # Synthea discharge-episode filtering & reference-free flattening
   render/     # Deterministic ES/EN templates, seeded variation, Spanish diagnosis labels
   degrade/    # 7-class seeded degradation engine (text + physical/capture)
-  extract/    # Extraction schema, criticality weights, B0 regex/template baseline
+  extract/    # Extraction schema, criticality weights, B0 baseline, LiteLLM v0 extractor
+  validate/   # Canonical-value parsing, FHIR R4B assembly & named validation errors
   eval/       # Splits, ground-truth scoring, copy-code & Gate 1 checks, MLflow tracking, CLI
 scripts/      # generate_data.py, realism_gap.py
 tests/        # Unit & integration tests (pytest)
