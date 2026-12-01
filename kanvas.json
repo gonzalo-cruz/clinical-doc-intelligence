@@ -541,12 +541,16 @@
     {
       "id": "FE-05",
       "title": "Self-correction loop, capped",
-      "state": "todo",
+      "state": "doing",
       "group": "FE",
       "deps": ["FE-04"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 4 h. Acceptance: gain and cost measured; a doc failing after N retries is marked failed, not dropped."
+      "desc": "Budget 4 h. Acceptance: gain and cost measured; a doc failing after N retries is marked failed, not dropped.",
+      "started": {
+        "at": "2026-12-01T19:38:15Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "FE-06",
