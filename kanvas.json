@@ -730,12 +730,19 @@
     {
       "id": "FE-09",
       "title": "Replay cache keyed by model, prompt hash and inputs",
-      "state": "doing",
+      "state": "review",
       "group": "FE",
       "deps": ["FE-08"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
       "desc": "Budget 4 h. Acceptance: a second run reads the cache and is bit-for-bit identical.",
+      "notes": [
+        {
+          "at": "2026-12-02T13:44:46Z",
+          "by": "DeepSeek Volume",
+          "text": "Added cdi/extract/cache.py: ReplayCache + CachedClient keyed on model, prompt hash, response schema, temperature and cache-format version; exact response text is stored atomically and replayed. Wired into 'eval extract' (on by default; --no-cache for FE-10, --cache-dir / CDI_CACHE_DIR, default data/cache/llm). Cache hits append a CallUsage row marked cache_hit with no tokens/cost/latency, so costs.json reports live_calls=0 and traces reconcile; a fully replayed document/run is tagged cache_hit. Verified with uv run pytest (648 passed, 10 new) and ruff check + format --check; the acceptance test runs write_llm_run twice, the second over a provider client that fails if called, and asserts every prediction file is byte-equal with live_calls 0 and reconciliation ok. No live provider call was made; nothing committed."
+        }
+      ],
       "started": {
         "at": "2026-12-02T13:34:33Z",
         "by": "DeepSeek Volume"

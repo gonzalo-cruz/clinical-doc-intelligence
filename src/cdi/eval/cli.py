@@ -34,7 +34,13 @@ from cdi.eval.splits import (
 )
 from cdi.eval.tracking import TrackingError, resolve_target, track_report
 from cdi.extract import ClinicalRecord, Language
-from cdi.extract.llm import ExtractionError, LiteLlmClient
+from cdi.extract.cache import (
+    CachedClient,
+    CacheError,
+    ReplayCache,
+    cache_dir_from_env,
+)
+from cdi.extract.llm import CompletionClient, ExtractionError, LiteLlmClient
 from cdi.ingest import record_from_bundle
 from cdi.observe.trace import LangfuseSink
 from cdi.validate.repair import DEFAULT_MAX_RETRIES, MAX_RETRIES
@@ -278,6 +284,22 @@ def build_parser() -> argparse.ArgumentParser:
         help=(
             "Correction attempts after the first call; 0 disables the loop "
             f"(default {DEFAULT_MAX_RETRIES}, max {MAX_RETRIES})."
+        ),
+    )
+    extract.add_argument(
+        "--cache-dir",
+        type=Path,
+        default=None,
+        help=(
+            "Replay cache directory; defaults to $CDI_CACHE_DIR, then data/cache/llm."
+        ),
+    )
+    extract.add_argument(
+        "--no-cache",
+        action="store_true",
+        help=(
+            "Call the provider every time instead of reading and writing the "
+            "replay cache (use for the uncached sampling study)."
         ),
     )
     extract.add_argument(
@@ -588,7 +610,15 @@ def _run_extract(args: argparse.Namespace) -> int:
         if not (args.split_dir / "manifest.json").exists():
             _ensure_split(args.split_dir, args.corpus)
         ground_truth = load_split_ground_truth(args.split_dir)
-        client = LiteLlmClient(model=args.model or "")
+        provider = LiteLlmClient(model=args.model or "")
+        cache: CachedClient | None = None
+        client: CompletionClient = provider
+        if not args.no_cache:
+            cache = CachedClient(
+                provider,
+                ReplayCache(args.cache_dir or cache_dir_from_env()),
+            )
+            client = cache
     except (SplitError, HarnessError, ExtractionError, ValueError) as exc:
         logger.error("%s", exc)
         return 1
@@ -611,7 +641,7 @@ def _run_extract(args: argparse.Namespace) -> int:
             max_retries=args.max_retries,
             sink=sink,
         )
-    except (ExtractionError, ValueError, OSError) as exc:
+    except (CacheError, ExtractionError, ValueError, OSError) as exc:
         logger.error("extraction failed: %s", exc)
         return 1
 
@@ -662,6 +692,15 @@ def _run_extract(args: argparse.Namespace) -> int:
         cost,
         usage["milliseconds"] / 1000.0,
     )
+    if cache is not None:
+        logger.info(
+            "replay cache: %d hit(s), %d live call(s) at %s",
+            cache.hits,
+            cache.misses,
+            cache.cache.directory,
+        )
+    else:
+        logger.info("replay cache disabled (--no-cache)")
     for failure in report.failures[:5]:
         logger.info(
             "  %s [%s]: %s",

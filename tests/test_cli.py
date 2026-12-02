@@ -45,6 +45,24 @@ def test_extract_accepts_a_disabled_loop() -> None:
     assert args.max_retries == 0
 
 
+def test_extract_uses_the_replay_cache_by_default() -> None:
+    """A repeat run should replay unless the operator opts out."""
+    args = build_parser().parse_args(["extract"])
+
+    assert args.no_cache is False
+    assert args.cache_dir is None
+
+
+def test_extract_can_disable_the_cache_for_a_sampling_run() -> None:
+    """FE-10's uncached study needs one flag, and a custom cache dir."""
+    args = build_parser().parse_args(
+        ["extract", "--no-cache", "--cache-dir", "/tmp/cdi-cache"]
+    )
+
+    assert args.no_cache is True
+    assert args.cache_dir == Path("/tmp/cdi-cache")
+
+
 def test_help_exits_zero(capsys: pytest.CaptureFixture[str]) -> None:
     """``eval --help`` prints usage and exits cleanly."""
     with pytest.raises(SystemExit) as excinfo:

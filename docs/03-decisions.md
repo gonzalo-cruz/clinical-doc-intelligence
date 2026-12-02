@@ -1694,3 +1694,49 @@ provider call should keep `costs.json` at zero calls and mark the trace
 cache_hit; the reconciliation then proves both artifacts agree. SDK v5 does not
 expose trace-level tags, so if Langfuse becomes the primary viewer, set them
 through the ingestion API instead.
+
+## D50 — A replay cache keyed by the request, wrapped around the client (FE-09)
+
+**Decided 2026-12-02.** `cdi.extract.cache` adds a `CachedClient` that wraps any
+`CompletionClient` and a `ReplayCache` directory (default `data/cache/llm`,
+override with `CDI_CACHE_DIR`). The key is SHA-256 over a canonical JSON object
+holding the model, the SHA-256 of the messages, the schema name and body, the
+sampling temperature and a cache-format version. The response text is stored
+verbatim; parsing, grounding and validation rerun on replay, so a hit is not a
+stored prediction — it is the same provider answer, and the prediction is
+bit-for-bit identical. `eval extract` writes and reads the cache by default;
+`--no-cache` forces live calls and `--cache-dir` picks another store.
+
+**Why wrap the client.** The cache only needs the request and the response; the
+run layer, the correction loop and the validator stay unchanged and never know
+whether a response was live. Putting the cache in `LiteLlmClient` would have
+coupled a provider adapter to a local store and made the scripted test client
+unreplayable. There is no TTL: an evaluation cache that expires silently is
+worse than one that needs an explicit deletion, and the key already misses on
+every input that can change the answer.
+
+**Accounting.** A hit is not a provider call, but the run layer counts attempts
+and refuses a ledger that lost one. So a hit appends a `CallUsage` row with
+`cache_hit=True` and no tokens, cost or latency. `costs.json` reports
+`live_calls` / `cache_hit_calls`; replay rows are excluded from the
+unpriced/complete checks so a replay is not mistaken for a broken price. This
+deliberately refines D49's "zero calls" to "zero live calls": the artifact keeps
+one row per attempt and the trace reconciles call for call. `_mark_replay` tags
+a document trace when all of its rows were replays, so a second run needs no
+extra flag; the manifest records `cache_hit: true`.
+
+**Verified.** `tests/test_extract_cache.py` pins key stability and sensitivity
+(model, prompt, schema, schema name, temperature), the miss-then-hit path with a
+provider client that fails if called, a model change as a miss, the loud
+`CacheError` on a corrupt entry, the env-driven directory, and the acceptance
+run: run 1 populates the cache, run 2 replays it via `write_llm_run`, every
+prediction file under `clean/` is byte-equal, `costs.json` has one row with
+`cache_hit: true`, `live_calls: 0`, `cost_usd: null`, and `traces.json`
+reconciles with every trace tagged. `tests/test_observe_cost.py` pins the
+replay-row totals; `tests/test_cli.py` pins the flags. Full suite and ruff pass.
+No live provider call was made for this change.
+
+**Revisit.** FE-10 must use `--no-cache`: a sampling study over a warm cache
+would report provider noise of zero. If the dev set grows large enough that a
+single cache directory is awkward, shard the entry path further; the key does
+not change.

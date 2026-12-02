@@ -3,8 +3,11 @@
 Every provider call produces exactly one :class:`CallUsage` row, recorded by the
 adapter that made the call. That placement is deliberate: the ledger cannot be
 skipped by a caller, retries are rows like any other call, and a call that fails
-after the provider was reached is still a row with its latency and error. The
-run layer writes the ledger beside ``schema_validity.json`` and
+after the provider was reached is still a row with its latency and error. A
+replay cache hit (FE-09) also appends a row, marked ``cache_hit=True`` and with
+no tokens, cost or latency: the attempt happened, but the provider was not
+called, so it must count toward the run's attempts and never toward its spend.
+The run layer writes the ledger beside ``schema_validity.json`` and
 ``corrections.json`` as ``costs.json``.
 
 Three rules keep the numbers honest:
@@ -75,6 +78,10 @@ class CallUsage:
         cost_usd: Cost from LiteLLM's map, or ``None`` when it cannot price the
             call (unknown model, no usage, transport failure).
         error: One-line failure text when the call raised; ``None`` on success.
+        cache_hit: Whether a replay cache answered the call (FE-09). A hit is
+            appended as a row so the attempt count stays complete, but it has no
+            provider tokens, cost or latency and is excluded from the live
+            completeness checks.
     """
 
     model: str
@@ -84,6 +91,7 @@ class CallUsage:
     total_tokens: int | None = None
     cost_usd: float | None = None
     error: str | None = None
+    cache_hit: bool = False
 
     @property
     def failed(self) -> bool:
@@ -101,6 +109,7 @@ class CallUsage:
             "cost_eur": _rounded(_times(self.cost_usd, eur_per_usd), 6),
             "milliseconds": _rounded(self.milliseconds, 3),
             "error": self.error,
+            "cache_hit": self.cache_hit,
         }
 
 
@@ -153,15 +162,20 @@ class CallLedger:
         Token and cost fields sum only the known values and are ``None`` when
         no call reports a value. ``tokens_complete`` and ``cost_complete`` say
         whether every call contributed, so a partial sum is never mistaken for
-        a run total.
+        a run total. Replay rows (cache hits) carry no provider usage: they are
+        counted in ``calls`` and ``cache_hit_calls`` but excluded from the
+        unpriced/complete checks, because a replay has nothing to price.
         """
         calls = self.calls
+        live = [call for call in calls if not call.cache_hit]
         with_tokens = sum(1 for call in calls if call.total_tokens is not None)
-        unpriced = sum(1 for call in calls if call.cost_usd is None)
-        priced = len(calls) - unpriced
+        unpriced = sum(1 for call in live if call.cost_usd is None)
+        priced_live = len(live) - unpriced
         known_usd = _sum_known_float(call.cost_usd for call in calls)
         return {
             "calls": len(calls),
+            "live_calls": len(live),
+            "cache_hit_calls": len(calls) - len(live),
             "failed_calls": sum(1 for call in calls if call.failed),
             "calls_with_tokens": with_tokens,
             "tokens_complete": with_tokens == len(calls),
@@ -172,9 +186,11 @@ class CallLedger:
             "total_tokens": _sum_known_or_none(call.total_tokens for call in calls),
             "unpriced_calls": unpriced,
             "cost_complete": unpriced == 0,
-            "cost_usd": _rounded(known_usd, 6) if priced else None,
+            "cost_usd": _rounded(known_usd, 6) if priced_live else None,
             "cost_eur": (
-                _rounded(_times(known_usd, self.eur_per_usd), 6) if priced else None
+                _rounded(_times(known_usd, self.eur_per_usd), 6)
+                if priced_live
+                else None
             ),
             "milliseconds": _rounded(sum(call.milliseconds for call in calls), 3),
         }

@@ -44,6 +44,8 @@ def test_totals_sum_tokens_euros_and_milliseconds() -> None:
 
     assert ledger.totals() == {
         "calls": 2,
+        "live_calls": 2,
+        "cache_hit_calls": 0,
         "failed_calls": 0,
         "calls_with_tokens": 2,
         "tokens_complete": True,
@@ -68,6 +70,48 @@ def test_an_empty_ledger_writes_unknown_totals() -> None:
     assert payload["totals"]["total_tokens"] is None
     assert payload["totals"]["cost_eur"] is None
     assert payload["totals"]["milliseconds"] == 0.0
+
+
+def test_a_replay_row_is_counted_but_never_priced_as_a_failure() -> None:
+    """A cache hit keeps the attempt count and stays out of the live spend."""
+    ledger = CallLedger(eur_per_usd=0.5)
+    ledger.record(
+        CallUsage(
+            model="m",
+            milliseconds=100.0,
+            prompt_tokens=10,
+            completion_tokens=5,
+            total_tokens=15,
+            cost_usd=0.002,
+        )
+    )
+    ledger.record(CallUsage(model="m", milliseconds=0.0, cache_hit=True))
+
+    totals = ledger.totals()
+
+    assert totals["calls"] == 2
+    assert totals["live_calls"] == 1
+    assert totals["cache_hit_calls"] == 1
+    assert totals["unpriced_calls"] == 0
+    assert totals["cost_complete"] is True
+    assert totals["cost_usd"] == 0.002
+    assert totals["cost_eur"] == 0.001
+    assert totals["tokens_complete"] is False
+
+
+def test_a_wholly_replayed_ledger_has_no_live_cost() -> None:
+    """A replay run reports zero live calls and an unknown, not zero, cost."""
+    ledger = CallLedger()
+    ledger.record(CallUsage(model="m", milliseconds=0.0, cache_hit=True))
+
+    totals = ledger.totals()
+
+    assert totals["calls"] == 1
+    assert totals["live_calls"] == 0
+    assert totals["cache_hit_calls"] == 1
+    assert totals["cost_usd"] is None
+    assert totals["cost_eur"] is None
+    assert totals["cost_complete"] is True
 
 
 def test_a_wholly_unknown_call_does_not_become_zero() -> None:
@@ -156,6 +200,7 @@ def test_payload_stamps_the_rate_and_converts_every_row() -> None:
         "cost_eur": 0.005,
         "milliseconds": 12.346,
         "error": None,
+        "cache_hit": False,
     }
     assert payload["calls"][1]["cost_eur"] is None
     assert payload["totals"]["cost_eur"] == 0.005

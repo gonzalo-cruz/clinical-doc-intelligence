@@ -18,7 +18,11 @@ silently dropped.
 
 Every provider call is also written to ``costs.json`` from the client's ledger:
 one row per call (retries and transport failures included) with tokens, USD,
-EUR and milliseconds, plus the rate used to convert USD→EUR (FE-08).
+EUR and milliseconds, plus the rate used to convert USD→EUR (FE-08). A replay
+cache hit (FE-09) is a row too, marked ``cache_hit`` and carrying no usage, so
+the attempt count stays complete while the live spend is zero. A document whose
+rows were all replays is tagged in ``traces.json``, and its manifest says the
+run was a replay.
 """
 
 from __future__ import annotations
@@ -26,7 +30,7 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -40,10 +44,13 @@ from cdi.extract.llm import (
     ExtractionError,
 )
 from cdi.ingest import SegmentationError, segment_document
+from cdi.observe.cost import CallLedger
 from cdi.observe.trace import (
+    Span,
     SpanKind,
     TraceRecorder,
     TraceSink,
+    current_recorder,
     document_trace,
     stage_span,
 )
@@ -68,8 +75,9 @@ class ExtractionInput:
         language: Language the note is written in.
         variant: Clean or degraded variant.
         text: Note text the extractor receives.
-        cache_hit: Whether the response came from the replay cache. A replay
-            trace is tagged so its cost never counts as a live charge (FO-02).
+        cache_hit: Declare the input a replay when the caller already knows
+            every response is cached. Per-document hits are otherwise detected
+            from the ledger rows, so a replay is tagged either way (FE-09/FO-02).
     """
 
     document_id: str
@@ -323,6 +331,7 @@ def run_extraction(
     total = 0
     for item in documents:
         total += 1
+        calls_before = len(client.ledger.calls)
         with document_trace(
             item.document_id,
             item.variant.value,
@@ -338,6 +347,7 @@ def run_extraction(
                 client=client,
                 max_retries=max_retries,
             )
+            _mark_replay(document_span, client.ledger, calls_before)
             if outcome.extraction is None and document_span is not None:
                 document_span.set_error(outcome.failure or "extraction failed")
         corrections.append(_correction(outcome, item.variant))
@@ -362,6 +372,22 @@ def run_extraction(
         ),
         CorrectionReport(max_retries=max_retries, corrections=tuple(corrections)),
     )
+
+
+def _mark_replay(span: Span | None, ledger: CallLedger, start: int) -> bool:
+    """Tag a document trace when every call it made was a cache hit.
+
+    The trace opens before the cache has answered, so the decision comes after
+    the loop. A mixed document — some rows live, some replayed — is left live:
+    it did spend money, and the per-call spans still carry the exact split.
+    """
+    added = ledger.calls[start:]
+    replay = bool(added) and all(call.cache_hit for call in added)
+    if replay and span is not None:
+        recorder = current_recorder()
+        if recorder is not None:
+            recorder.mark_cache_hit(span.trace_id)
+    return replay
 
 
 def _record_segmentation(text: str, language: Language) -> None:
@@ -423,8 +449,9 @@ def write_llm_run(
         minimum_rate: Acceptance threshold recorded in the validity report.
         max_retries: Correction attempts after the first call; 0 disables the
             loop.
-        cache_hit: Tag the run's traces as replays of cached responses, so
-            their cost is reported separately from live spend.
+        cache_hit: Tag every trace as a replay when the caller already knows
+            the responses are cached. A run whose ledger rows are all cache hits
+            is also tagged automatically, so a second run needs no extra flag.
         sink: Optional live trace sink. ``None`` writes only the local ledger,
             which is the offline default.
 
@@ -465,11 +492,22 @@ def write_llm_run(
             max_retries=max_retries,
         )
     run_ledger = client.ledger.snapshot(calls_before)
+    if cache_hit:
+        # The caller declared the run a replay, so every measured row is a
+        # replay row. Keep its tokens (the trace still shows what the recorded
+        # response looked like) but keep it out of the live column.
+        run_ledger = CallLedger(
+            eur_per_usd=run_ledger.eur_per_usd,
+            calls=[replace(call, cache_hit=True) for call in run_ledger.calls],
+        )
     if len(run_ledger) != corrections.calls:
         raise ExtractionError(
             f"ledger recorded {len(run_ledger)} calls but the loop made "
             f"{corrections.calls}; the client must record every call"
         )
+    full_replay = bool(run_ledger.calls) and all(
+        call.cache_hit for call in run_ledger.calls
+    )
     costs_payload = run_ledger.as_payload()
     reconciliation = recorder.reconcile(costs_payload)
     if not reconciliation.ok:
@@ -489,7 +527,7 @@ def write_llm_run(
             "model": client.model,
             "max_retries": str(max_retries),
             "self_correction": "on" if max_retries else "off",
-            "cache_hit": "true" if cache_hit else "false",
+            "cache_hit": "true" if cache_hit or full_replay else "false",
             "package_version": __version__,
         },
     )

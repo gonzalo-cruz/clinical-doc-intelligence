@@ -27,8 +27,12 @@ reconcile, the same way it already refuses a ledger that lost a call.
 Cache hits are a first-class flag, not a comment. A replay trace is opened with
 ``cache_hit=True``; the flag is inherited by every child span, and the totals
 split live cost from replay cost so an eval replay cannot inflate the live
-number. :data:`SpanKind.CODE` and the flag exist for the stages that follow;
-nothing in this module guesses a value that was not measured.
+number. A replay row recorded by the cache also carries the flag on its
+``llm_call`` span, and :meth:`TraceRecorder.mark_cache_hit` tags a whole trace
+once its calls turn out to be replays, so a replay run is visible even when the
+caller did not know it would hit. :data:`SpanKind.CODE` and the flag exist for
+the stages that follow; nothing in this module guesses a value that was not
+measured.
 """
 
 from __future__ import annotations
@@ -238,8 +242,8 @@ def _usage_totals(spans: Sequence[Span], eur_per_usd: float) -> dict[str, Any]:
     live = [span for span in calls if not span.cache_hit]
     replay = [span for span in calls if span.cache_hit]
     with_tokens = sum(1 for span in calls if span.total_tokens is not None)
-    unpriced = sum(1 for span in calls if span.cost_usd is None)
-    priced = len(calls) - unpriced
+    unpriced = sum(1 for span in live if span.cost_usd is None)
+    priced_live = len(live) - unpriced
     known_usd = _sum_known_float(span.cost_usd for span in calls)
     return {
         "llm_calls": len(calls),
@@ -251,9 +255,9 @@ def _usage_totals(spans: Sequence[Span], eur_per_usd: float) -> dict[str, Any]:
         "total_tokens": _sum_known_int(span.total_tokens for span in calls),
         "unpriced_calls": unpriced,
         "cost_complete": unpriced == 0,
-        "cost_usd": _rounded(known_usd, _COST_PLACES) if priced else None,
+        "cost_usd": _rounded(known_usd, _COST_PLACES) if priced_live else None,
         "cost_eur": (
-            _rounded(known_usd * eur_per_usd, _COST_PLACES) if priced else None
+            _rounded(known_usd * eur_per_usd, _COST_PLACES) if priced_live else None
         ),
         "live_calls": len(live),
         "cache_hit_calls": len(replay),
@@ -440,7 +444,7 @@ class TraceRecorder:
             kind=SpanKind.LLM_CALL,
             document_id=parent.document_id,
             variant=parent.variant,
-            cache_hit=parent.cache_hit,
+            cache_hit=usage.cache_hit or parent.cache_hit,
             started_at=_iso(_now() - timedelta(milliseconds=usage.milliseconds)),
             duration_ms=usage.milliseconds,
             status="error" if usage.error else "ok",
@@ -455,6 +459,20 @@ class TraceRecorder:
         if self.sink is not None and self.sink.enabled:
             with self.sink.open(span):
                 pass
+
+    def mark_cache_hit(self, trace_id: str) -> None:
+        """Tag every span of one document trace as a replay.
+
+        A run does not know whether a document will be answered from the cache
+        until it has asked, so the root span opens before the answer is known.
+        The run layer calls this once all of a document's calls turned out to be
+        replay rows; the local ledger then agrees with the per-call flags. A
+        remote sink has already mirrored the spans by then, so the JSON ledger
+        remains the source of truth (D49).
+        """
+        for span in self._spans:
+            if span.trace_id == trace_id:
+                span.cache_hit = True
 
     def totals(self) -> dict[str, Any]:
         """Return the run-level totals over every document trace."""
@@ -534,6 +552,12 @@ class TraceRecorder:
 
         check("uses_eur_per_usd", costs_payload.get("eur_per_usd"), self.eur_per_usd)
         check("calls", cost_totals.get("calls"), totals["llm_calls"])
+        check("live_calls", cost_totals.get("live_calls"), totals["live_calls"])
+        check(
+            "cache_hit_calls",
+            cost_totals.get("cache_hit_calls"),
+            totals["cache_hit_calls"],
+        )
         check(
             "prompt_tokens", cost_totals.get("prompt_tokens"), totals["prompt_tokens"]
         )

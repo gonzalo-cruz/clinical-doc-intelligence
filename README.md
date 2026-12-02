@@ -113,12 +113,13 @@ the counts, rate and per-document failures for documents that survive extraction
 *and* FHIR validation; `corrections.json` records the self-correction gain and
 cost — valid on the first call, recovered by each retry round, documents still
 failed at the cap, provider calls and wall-clock seconds. `costs.json` is the
-per-call ledger: one row per provider call of that run (retries and failures
+per-attempt ledger: one row per provider call of that run (retries and failures
 included) with prompt/completion tokens, USD, EUR and milliseconds, plus the
-USD→EUR rate used. Token and cost totals sum only known values and carry
-`tokens_complete` / `cost_complete` flags; an unpriced or unmeasured call stays
-`null` and is counted, never treated as free. The command exits non-zero when
-the rate is below `--min-valid-rate` (default 0.90).
+USD→EUR rate used. A cache hit is a row too, marked `cache_hit` and carrying no
+usage, so `live_calls` counts only real spend. Token and cost totals sum only
+known values and carry `tokens_complete` / `cost_complete` flags; an unpriced or
+unmeasured live call stays `null` and is counted, never treated as free. The
+command exits non-zero when the rate is below `--min-valid-rate` (default 0.90).
 
 `traces.json` is the per-document execution ledger: one trace per document
 variant with `segment -> extract/retry -> validate` spans and one `llm_call`
@@ -152,6 +153,15 @@ Mistral is a drop-in alternative:
 MISTRAL_API_KEY=... CDI_MODEL=mistral/mistral-medium-latest uv run eval extract --limit 10
 ```
 
+Replay cache. `eval extract` caches every provider response under
+`$CDI_CACHE_DIR` (default `data/cache/llm`), keyed by model, prompt, response
+schema and temperature. A second run with the same split and model serves the
+recorded text without a provider call; its predictions are byte-identical, its
+`costs.json` has `live_calls: 0`, and its traces are tagged `cache_hit`. The
+cache does not expire: change the model or prompt to miss, or delete the entry.
+`--no-cache` forces live calls (needed for the uncached sampling study), and
+`--cache-dir` picks another store.
+
 ### 6. Reproduce the realism-gap measurement (optional)
 
 ```bash
@@ -174,7 +184,7 @@ Copy `.env.example` to `.env` — the `eval` CLI loads it automatically, and an 
 | `OLLAMA_HOST` | Local Ollama fallback endpoint | Planned (`F2`) |
 | `CDI_MODEL` | Model identifier override | Active (`FE-02`) |
 | `CDI_EUR_PER_USD` | Pinned USD→EUR rate in `costs.json` (default `0.92`) | Active (`FE-08`) |
-| `CDI_CACHE_DIR` | Replay cache directory | Planned (`FE-09`) |
+| `CDI_CACHE_DIR` | Replay cache directory (default `data/cache/llm`) | Active (`FE-09`) |
 | `LANGFUSE_HOST` / `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` | Optional Langfuse trace mirror; `traces.json` is the offline fallback | Active (`FO-02`, `uv sync --extra tracing`) |
 | `CDI_BUNDLE_ALIAS` | MLflow registry alias (`production`) | Planned (`FO-03`) |
 | `CDI_DEMO_MODE` | Serving mode (`live` / `replay`) | Planned (`FO-04`) |
