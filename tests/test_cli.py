@@ -2,13 +2,46 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
 from cdi import __version__
-from cdi.eval.cli import main
+from cdi.eval.cli import build_parser, main
+from cdi.validate import DEFAULT_MAX_RETRIES
+
+
+def test_main_loads_a_local_env_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A gitignored ``.env`` is loaded before any client checks for a key."""
+    monkeypatch.delenv("MISTRAL_API_KEY", raising=False)
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".env").write_text(
+        "MISTRAL_API_KEY=local-test-value\n", encoding="utf-8"
+    )
+
+    assert main([]) == 0
+
+    assert os.environ["MISTRAL_API_KEY"] == "local-test-value"
+
+
+def test_extract_defaults_to_two_retries() -> None:
+    """The self-correction loop is on, with the documented default cap."""
+    args = build_parser().parse_args(["extract"])
+
+    assert DEFAULT_MAX_RETRIES == 2
+    assert args.max_retries == DEFAULT_MAX_RETRIES
+
+
+def test_extract_accepts_a_disabled_loop() -> None:
+    """``--max-retries 0`` reproduces the single-call extraction."""
+    args = build_parser().parse_args(["extract", "--max-retries", "0"])
+
+    assert args.max_retries == 0
 
 
 def test_help_exits_zero(capsys: pytest.CaptureFixture[str]) -> None:

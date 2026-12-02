@@ -22,7 +22,7 @@ shrinking the denominator.
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -409,14 +409,32 @@ def _load_variant_predictions(
     return predictions
 
 
-def _variant_report(
+def variant_tallies(
     ground_truth: SplitGroundTruth,
     predictions: Mapping[str, DocumentExtraction],
     variant: Variant,
-) -> VariantReport:
-    """Score one variant and shape its per-field and per-language rows."""
+    *,
+    documents: Iterable[SplitDocument] | None = None,
+) -> dict[tuple[Language, FieldKey], Tally]:
+    """Score one variant's documents into per-language, per-field tallies.
+
+    Args:
+        ground_truth: The split's documents, texts and labels.
+        predictions: Extractions keyed by document id. A document with no
+            entry is scored as an empty extraction, so a failed document is a
+            miss rather than a silent absence.
+        variant: Clean or degraded labels and text.
+        documents: Manifest entries to score; the whole split by default. A
+            partial run narrows the population to what it attempted, which is
+            what ``scripts/score_subset.py`` reports.
+
+    Returns:
+        Tallies keyed by language and field identity, ready for
+        :func:`~cdi.eval.scoring.summarise`.
+    """
+    entries = ground_truth.manifest.documents if documents is None else documents
     tallies: dict[tuple[Language, FieldKey], Tally] = {}
-    for entry in ground_truth.manifest.documents:
+    for entry in entries:
         score_document(
             expected_fields(
                 ground_truth.documents[entry.document_id],
@@ -427,6 +445,16 @@ def _variant_report(
             ground_truth.texts[entry.document_id][variant],
             tallies,
         )
+    return tallies
+
+
+def _variant_report(
+    ground_truth: SplitGroundTruth,
+    predictions: Mapping[str, DocumentExtraction],
+    variant: Variant,
+) -> VariantReport:
+    """Score one variant and shape its per-field and per-language rows."""
+    tallies = variant_tallies(ground_truth, predictions, variant)
 
     by_field: dict[FieldKey, Tally] = {}
     by_language: dict[Language, dict[FieldKey, Tally]] = {}

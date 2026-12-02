@@ -10,6 +10,9 @@ labels; §4 fixes the metrics. This module implements both:
   label log is the authority, not the source record alone;
 - a field the variant does not state is not a miss: a structurally removed
   field is ``absent``, so reporting absence is correct;
+- a claim at an instance the label log does not state is a fabricated field: it
+  costs precision and earns no recall, because the labels, not the prediction,
+  define the field population;
 - a negated field is correct only when returned with the negation flag and the
   source value, as §3's hard-case table requires;
 - an OCR-unreadable field is excluded from accuracy and counted separately, as
@@ -326,25 +329,19 @@ def macro_metrics(summaries: Iterable[Summary]) -> MacroMetrics:
 
 def _index_prediction(
     prediction: DocumentExtraction,
-    known: set[FieldInstance],
     text: str,
 ) -> dict[FieldInstance, ExtractedField]:
-    """Index a prediction and reject anything the document cannot support.
+    """Index a prediction, proving every evidence span sits where it claims.
 
     Raises:
-        ValueError: If a predicted instance is not in the variant's labels, or
-            its evidence span does not sit at its offsets in the variant text.
+        ValueError: If a predicted evidence span does not sit at its offsets in
+            the variant text.
     """
     index: dict[FieldInstance, ExtractedField] = {}
     for field in prediction.fields:
         instance = FieldInstance(
             field.resource_type, field.field_path, field.occurrence_index
         )
-        if instance not in known:
-            raise ValueError(
-                f"field {instance} is not in the variant's ground truth of "
-                f"{prediction.document_id}"
-            )
         if field.evidence is not None:
             span = field.evidence
             if span.end > len(text) or text[span.start : span.end] != span.text:
@@ -353,6 +350,28 @@ def _index_prediction(
                 )
         index[instance] = field
     return index
+
+
+def _tally_unlabelled(
+    prediction: DocumentExtraction,
+    known: set[FieldInstance],
+    language: Language,
+    tallies: dict[tuple[Language, FieldKey], Tally],
+) -> None:
+    """Count claims about instances the variant's label log does not state.
+
+    The label log lists only the fields the variant states, so a claimed value
+    at an instance it omits is a fabricated field: it costs precision and earns
+    no recall. Claiming absence for an unlabelled instance is not an error.
+    """
+    for field in prediction.fields:
+        instance = FieldInstance(
+            field.resource_type, field.field_path, field.occurrence_index
+        )
+        if instance in known or field.presence is Presence.ABSENT:
+            continue
+        key = FieldKey(field.resource_type, field.field_path)
+        tallies.setdefault((language, key), Tally()).predicted_present += 1
 
 
 def score_document(
@@ -377,12 +396,12 @@ def score_document(
         tallies: Mutable counters keyed by language and field.
 
     Raises:
-        ValueError: If the prediction names an unknown instance or carries an
-            evidence span that does not match the text.
+        ValueError: If a predicted evidence span does not sit at its offsets in
+            the variant text.
     """
     labels = list(expected)
     known = {label.instance for label in labels}
-    index = {} if prediction is None else _index_prediction(prediction, known, text)
+    index = {} if prediction is None else _index_prediction(prediction, text)
     has_output = prediction is not None
 
     for label in labels:
@@ -443,3 +462,6 @@ def score_document(
             tally.grounded_claims += 1
             if contains_surface_form(claim.evidence.text, label.expected_form):
                 tally.grounded += 1
+
+    if prediction is not None:
+        _tally_unlabelled(prediction, known, language, tallies)

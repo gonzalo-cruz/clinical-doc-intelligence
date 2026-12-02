@@ -360,6 +360,54 @@ def build_messages(text: str, language: Language) -> list[dict[str, str]]:
     ]
 
 
+# A retry prompt lists every failing field, but a pathological document must not
+# turn the feedback into a second document. The count still tells the model that
+# the list is truncated.
+MAX_FEEDBACK_ISSUES = 20
+
+
+def build_repair_messages(
+    text: str,
+    language: Language,
+    previous_response: str,
+    issues: Sequence[str],
+) -> list[dict[str, str]]:
+    """Build the messages for one self-correction retry (FE-05).
+
+    The model sees its own rejected response followed by every issued failure,
+    then is asked to re-emit the complete object. Naming all issues of a
+    document is why validation collects them before raising: one retry can fix
+    all of them instead of spending one round per field.
+
+    Args:
+        text: The note the retry targets.
+        language: Language the note is written in.
+        previous_response: The rejected response text, replayed verbatim.
+        issues: Validation or extraction failures, one sentence each.
+
+    Returns:
+        The original two messages, the rejected response, and the repair
+        instruction.
+    """
+    listed = [f"- {issue}" for issue in issues[:MAX_FEEDBACK_ISSUES]]
+    omitted = len(issues) - len(listed)
+    if omitted > 0:
+        listed.append(f"- ... and {omitted} more issue(s); fix all of them")
+    feedback = (
+        "The previous response failed these checks:\n"
+        + "\n".join(listed)
+        + "\n\nReturn the complete corrected JSON object for the same document "
+        "and schema. Fix every issue above and keep the fields that already "
+        "passed. Evidence must still be quoted character for character from "
+        "the note. Return only the JSON object."
+    )
+    return [
+        *build_messages(text, language),
+        {"role": "assistant", "content": previous_response},
+        {"role": "user", "content": feedback},
+    ]
+
+
 def parse_payload(raw: str) -> ProviderPayload:
     """Parse the provider's JSON text into the flat payload.
 
@@ -756,6 +804,7 @@ def extract_document(
 
 __all__ = [
     "DEFAULT_MODEL",
+    "MAX_FEEDBACK_ISSUES",
     "PROMPT_VERSION",
     "SCHEMA_NAME",
     "CompletionClient",
@@ -765,6 +814,7 @@ __all__ = [
     "ProviderPayload",
     "build_extraction",
     "build_messages",
+    "build_repair_messages",
     "extract_document",
     "extraction_json_schema",
     "parse_payload",

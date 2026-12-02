@@ -298,8 +298,8 @@ def test_missing_prediction_document_is_scored_as_absent() -> None:
     assert summary.presence_accuracy == 0.0
 
 
-def test_unknown_instance_fails_loudly() -> None:
-    """A field the variant's labels do not contain is malformed input."""
+def test_unknown_instance_counts_as_a_fabricated_field() -> None:
+    """A value at an instance the variant never states costs precision."""
     claim = ExtractedField(
         resource_type=ResourceType.PATIENT,
         field_path="gender",
@@ -308,8 +308,78 @@ def test_unknown_instance_fails_loudly() -> None:
         evidence=EvidenceSpan(text="Ana", start=10, end=13),
     )
 
-    with pytest.raises(ValueError, match="not in the variant's ground truth"):
-        score(expected_fields(), extraction(claim))
+    tallies = score(expected_fields(), extraction(claim))
+    summary = summary_of(tallies)
+
+    assert summary.gt_stated == 1
+    assert summary.predicted_present == 1
+    assert summary.correct == 0
+    assert summary.fabricated == 1
+    assert summary.precision == 0.0
+    assert summary.missed == 1
+    gender = tallies[(Language.ES, FieldKey(ResourceType.PATIENT, "gender"))]
+    assert gender.gt_stated == 0
+    assert gender.predicted_present == 1
+
+
+def test_an_extra_occurrence_of_a_stated_field_is_fabricated() -> None:
+    """A second patient name on a one-patient note is a claim, not a duplicate."""
+    extra = ExtractedField(
+        resource_type=ResourceType.PATIENT,
+        field_path="name",
+        occurrence_index=1,
+        presence=Presence.PRESENT,
+        value="Ana",
+        evidence=EvidenceSpan(text="Ana", start=10, end=13),
+    )
+
+    summary = summary_of(score(expected_fields(), extraction(name_claim(), extra)))
+
+    assert summary.predicted_present == 2
+    assert summary.correct == 1
+    assert summary.fabricated == 1
+    assert summary.precision == 0.5
+
+
+def test_claiming_absence_for_an_unlabelled_instance_is_not_fabricated() -> None:
+    """The label log omits the field, so reporting it absent claims nothing."""
+    claim = ExtractedField(
+        resource_type=ResourceType.PATIENT,
+        field_path="gender",
+        presence=Presence.ABSENT,
+        value=None,
+        evidence=None,
+    )
+
+    summary = summary_of(score(expected_fields(), extraction(claim)))
+
+    assert summary.predicted_present == 0
+    assert summary.fabricated == 0
+
+
+def test_an_extra_occurrence_lowers_macro_f1_only() -> None:
+    """A fabricated claim costs macro precision; it is not a presence error."""
+    extra = ExtractedField(
+        resource_type=ResourceType.PATIENT,
+        field_path="name",
+        occurrence_index=1,
+        presence=Presence.PRESENT,
+        value="Ana",
+        evidence=EvidenceSpan(text="Ana", start=10, end=13),
+    )
+    key = FieldKey(ResourceType.PATIENT, "name")
+
+    baseline = score(expected_fields(), extraction(name_claim()))
+    widened = score(expected_fields(), extraction(name_claim(), extra))
+    macro = macro_metrics([summarise({key: widened[(Language.ES, key)]})])
+
+    assert macro.f1 == pytest.approx(2 / 3)
+    assert (
+        summary_of(widened).presence_accuracy == summary_of(baseline).presence_accuracy
+    )
+    assert summary_of(widened).weighted_miss == summary_of(baseline).weighted_miss
+    assert summary_of(widened).correct == 1
+    assert summary_of(widened).fabricated == 1
 
 
 def test_evidence_span_must_sit_at_its_offsets() -> None:

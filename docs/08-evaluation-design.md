@@ -101,6 +101,8 @@ Without these four rules the conflict class has no label — which would have ma
 ### Field-level P/R/F1
 Per resource type, per field path, macro-averaged across fields. Report the per-field table — **never only micro-F1**. A 0.94 micro-F1 can hide 0.4 on allergies, which is the field that matters.
 
+**The labels define the instance population.** A claimed instance the variant's label log does not contain is fabricated: it costs precision and earns no recall. Claiming absence for an unlabelled instance is not an error. (D44 — the first live LLM run made this measurable.)
+
 **A coded condition enters every aggregate once.** `Condition.code` is one field
 instance — critical, weight 5 — not a mention field plus a code field.
 

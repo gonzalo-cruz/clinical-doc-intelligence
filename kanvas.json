@@ -541,21 +541,73 @@
     {
       "id": "FE-05",
       "title": "Self-correction loop, capped",
-      "state": "doing",
+      "state": "done",
       "group": "FE",
       "deps": ["FE-04"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
       "desc": "Budget 4 h. Acceptance: gain and cost measured; a doc failing after N retries is marked failed, not dropped.",
+      "notes": [
+        {
+          "at": "2026-12-01T19:51:18Z",
+          "by": "DeepSeek Volume",
+          "text": "Implemented the bounded self-correction loop. cdi.validate.extract_with_correction retries a rejected response with every named FieldIssue (cap 0-3, default 2), stops on transport errors and manifest-owned id failures, and returns a failed outcome instead of dropping the document. eval extract / write_llm_run run the loop by default, write corrections.json (first-attempt valid, recovered by round, failed ids+reasons, calls/retry calls/seconds), record max_retries in the run manifest, and expose --max-retries. Verified: uv run pytest 450 passed (12 new in tests/test_repair.py), ruff check and format clean; offline CLI smoke with a fast-failing provider wrote corrections.json and exited 1 with both documents marked failed. No live gain/€ numbers: no provider key in this environment; token/€ ledger stays FE-08. Docs: D43 + README. No commit."
+        },
+        {
+          "at": "2026-12-01T20:01:21Z",
+          "by": "Reviewer",
+          "text": "Verified: uv run pytest 451 passed (worker note said 450; 451 with parametrize), ruff check + format clean. Design is sound: cap 0-3 enforced, transport errors end the doc after one attempt, manifest-owned Patient[0].id failures are non-retryable, failed docs stay in schema_validity.json + corrections.json instead of being dropped, and the repair prompt replays the rejected response with all named issues capped at 20 bullets. Callers of run_extraction/write_llm_run all updated to the 3-tuple. Minor defect: repair.py _retryable uses any(), so a doc mixing a non-retryable id failure with retryable issues burns up to max_retries calls that can never validate (the id always re-fails); all() would be strictly cheaper. Theoretical in practice since manifest ids are generator-valid, and cost is capped at 3 - not a blocker. Minor: cdi.extract.llm.extract_document is now unused by prod code (exported + tested only) - fine to keep as the documented single-call path. Accepted scope creep: python-dotenv + load_dotenv(find_dotenv(usecwd=True)) in main() is tangential to FE-05 but needed to run the loop with a provider key; exported vars still win and the env test is monkeypatch-safe. CLI --max-retries bounds are enforced at runtime (ValueError -> exit 1), not argparse - acceptable. Acceptance gap to track: 'gain and cost measured' is satisfied structurally (corrections.json + --max-retries 0/2 run pair for delta-F1) but no live numbers exist yet - no provider key in this env. The live dev-set run (and the eval gate it feeds) is still pending; do it before FE-06 builds on the extractor. No PHI, no secrets, docs (D43 + README) match the code."
+        },
+        {
+          "at": "2026-12-01T20:02:06Z",
+          "by": "human",
+          "text": "Sent back: solve the minor tweaks proposed by the reviewer"
+        },
+        {
+          "at": "2026-12-01T20:11:46Z",
+          "by": "DeepSeek Volume",
+          "text": "Addressed reviewer tweak: repair gate is now all-or-nothing. _retryable() uses all() over the named issues (plus bool(issues)), so a document mixing a manifest-owned Patient[0].id failure with retryable issues stops after the first attempt instead of burning the cap on calls that can never validate. Added test_an_unfixable_id_with_a_fixable_field_does_not_retry and clarified the retry rule in D43. Kept extract_document as the documented single-call path and the dotenv loading, per the review (not defects). Verified: uv run pytest 452 passed (451 + 1 new), uv run ruff check . clean, ruff format --check clean. No live gain/euro numbers (no provider key), unchanged from review; token/euro ledger stays FE-08. No commit."
+        },
+        {
+          "at": "2026-12-01T20:21:58Z",
+          "by": "Reviewer",
+          "text": "Re-review after send-back. The tweak is done and correct: _retryable() in src/cdi/validate/repair.py:61 is now all-or-nothing (bool(issues) and all(issue.field not in _NON_RETRYABLE_FIELDS)), so a doc mixing a manifest-owned Patient[0].id failure with retryable issues stops after one call instead of burning the cap; covered by the new test_an_unfixable_id_with_a_fixable_field_does_not_retry, and D43 states the all-issues-must-be-fixable rule. Verified full suite this round: uv run pytest 452 passed, ruff check clean, ruff format --check clean (75 files). Re-checked the rest of the diff: all run_extraction/write_llm_run callers unpack the 3-tuple; corrections.json payload matches the dataclasses (recovered_by_round, failed ids+attempts+reason, calls/retry_calls/seconds); CLI --max-retries bounds enforced via ValueError -> exit 1; manifest records max_retries and self_correction on/off; the repair prompt replays the rejected response verbatim and caps feedback at 20 bullets with the omitted count stated. Observation, not a defect: corrections.json is not logged to MLflow - consistent with existing design, which only tracks scored report runs, not extract runs; if the D43 gain/cost table should live in the tracker, route it through FE-08/FO-02 rather than widening FE-05. Outstanding acceptance gap, unchanged: 'gain and cost measured' has no live numbers yet (no provider key in the worker env); the artifact and the --max-retries 0/2 run pair for delta-F1 are ready, but the live dev-set run must happen before FE-06 builds on this extractor. No PHI, no secrets, README/D43 match the code. No new defects found."
+        },
+        {
+          "at": "2026-12-01T21:47:15Z",
+          "by": "DeepSeek Volume",
+          "text": "Live dev measurement (mistral-medium-latest, temperature 0, first 50 docs per variant = 100 variants/run, runs b1-dev50/b2-dev50 since full dev is ~3.5 h/run sequential). Validity: 78/100 at --max-retries 0 (clean 47/50, degraded 31/50) vs 88/100 at 2 retries (clean 50/50, degraded 38/50). B2: 81 valid on attempt 0, +7 recovered in round 1, +0 in round 2; survivors each spent 2 futile retries, so 24 of the 31 retry calls bought nothing. Cost: 100 -> 131 calls, 1276 -> 1832 s (within-run gain 81 -> 88 is the trustworthy one; first-attempt validity was 78 vs 81 across separate runs on identical inputs, so ~3-doc sampling noise at temperature 0). Dominant surviving failures are grounding ('field N (Condition.code) has no evidence in the note') on degraded notes, which feedback cannot repair - round 2 recovered zero.\n\nDelta F1 is blocked by a scoring gap the live run exposed: eval score aborts because LLM predictions name instances the present-only label log does not contain (38/47 clean docs; e.g. a dose returned for 'Penicillin V Potassium', printed with no dose). scoring.py:343 raises ValueError, while docs/08 section 4 says a wrong value counts as a fabricated field. B0 never hit it because B0 is label-driven. Decision pending with the human: fix scoring here (unlabelled instance = predicted-but-not-correct, ~1 h + tests + D-entry) and report Delta F1, or close FE-05 on the validity/call/latency gain and file scoring as its own task. No files changed in this round; nothing committed."
+        },
+        {
+          "at": "2026-12-02T09:12:22Z",
+          "by": "DeepSeek Volume",
+          "text": "Round 3 (option A, human-approved in conversation; finish refused because the task is in review, not doing). Scoring fix: score_document no longer raises on a predicted instance the present-only label log omits; a present claim there counts as predicted-but-not-correct (fabricated), an absent claim is ignored, evidence offsets are still validated. New D44, design 08 section 4 bullet, three scoring tests plus the harness test rewritten from raises to scores. Result on the live run (mistral-medium-latest, temperature 0, first 50 docs per variant = 100 variants/run): macro F1 clean 72.6 -> 78.9 % (+6.3 pp), degraded 46.4 -> 53.8 % (+7.4 pp) on the same attempted set; the 7 documents B1 could not score now score 0.78 clean / 0.60 degraded. Loop gain and cost: 78 -> 88 valid, +7 in round 1, +0 in round 2, 100 -> 131 calls, 1276 -> 1832 s; 24 of 31 retry calls bought nothing and cap 1 would tie the result at 119 calls. Caveat in D43: separate temperature-0 runs disagree (78 vs 81 first-attempt valid; +2.3/-0.5 pp on shared docs), so this is a run pair. Full dev still pending (~3.5 h/run, 400 docs/variant). Verified: uv run pytest 454 passed, ruff check and format clean, both runs scored end-to-end into data/reports/{b1,b2}-dev50. Moving FE-05 back to doing is needed to record a formal finish. No commit."
+        },
+        {
+          "at": "2026-12-02T09:30:17Z",
+          "by": "DeepSeek Volume",
+          "text": "Round 4: addressed the advisor subagent's review. (1) Added scripts/score_subset.py so the partial-run F1 is reproducible; it shares the harness scoring through a new public variant_tallies(..., documents=...) extracted from _variant_report, so evaluate() behaviour is unchanged and the script cannot drift from the report. D43 now cites the script and states that data/reports/{b1,b2}-dev50 score the whole 400-variant split (16.8->19.1 / 9.1->11.4) and are not the source of the quoted F1. (2) D44 now states the macro boundary by field path (a claim in a stated path lowers that field's precision and macro F1; an unstated path stays in per-field/micro; presence, weighted miss and critical miss unchanged) and tests/test_scoring.py adds test_an_extra_occurrence_lowers_macro_f1_only plus test_variant_tallies_narrows_the_population. (3) D43 wording softened to observed run-pair difference, no valid extraction, recorded-trajectory cap-1 counterfactual, did not repair here; the old 'Failure is loud' paragraph marks the unknown-instance case as superseded by D44. Verified: uv run pytest 456 passed, ruff check and format clean; both subset commands reproduce 72.6->78.9 and 46.4->53.8. Advisor subagent re-review verdict: ship, no material issues. Board still in review so kanvas finish refuses; move to doing if a formal finish is wanted. No commit."
+        },
+        {
+          "at": "2026-12-02T09:30:58Z",
+          "by": "human",
+          "text": "Started in the board."
+        },
+        {
+          "at": "2026-12-02T09:34:03Z",
+          "by": "DeepSeek Volume",
+          "text": "Live measurement and the scoring fix it exposed, both reviewed and shipped by the advisor subagent.\n\nMeasured (mistral-medium-latest, temp 0, first 50 docs per variant of dev = 100 variants/run, runs b1-dev50/b2-dev50):\n- validity 78/100 (--max-retries 0) -> 88/100 (2); 81 valid on attempt 0, round 1 recovered 7, round 2 recovered 0.\n- 24 of 31 retry calls spent on documents that never validated; along the recorded trajectories cap 1 ties the result at 119 calls.\n- cost 100 -> 131 provider calls, 1276 -> 1832 s.\n- macro F1 on the attempted 100: clean 72.6 -> 78.9 % (+6.3 pp), degraded 46.4 -> 53.8 % (+7.4 pp), reported as an observed run-pair difference with the noise quantified (shared-doc F1 +2.3 pp clean / -0.5 pp degraded).\n- the loop's real purchase: 7 documents with no valid B1 extraction now score F1 0.78 clean / 0.60 degraded instead of 0.\n\nScoring fix (approved option A): an unlabelled predicted instance is a fabricated field, not a crash (D44); evidence offsets still validated; harness behaviour unchanged, with the scoring loop shared through variant_tallies(..., documents=...) so scripts/score_subset.py reproduces the subset numbers (D43 cites it; the full-400 reports show 16.8->19.1 / 9.1->11.4 and are not the source of the quoted F1).\n\nFull dev run deliberately deferred to Gate 2, which requires a replay-cache run (FE-09) after FE-06..FE-08; the current headline would also change once coding lands in Condition.code.\n\nVerified: uv run pytest 456 passed, ruff check and ruff format --check clean; advisor re-review verdict ship, no material issues. Docs: D43 rewritten, new D44, design 08 section 4. No commit, no push."
+        }
+      ],
       "started": {
-        "at": "2026-12-01T19:38:15Z",
-        "by": "DeepSeek Volume"
+        "at": "2026-12-02T09:30:58Z",
+        "by": "human"
       }
     },
     {
       "id": "FE-06",
       "title": "Coding v0: CIE-10-ES retrieval",
-      "state": "proposed",
+      "state": "todo",
       "group": "FE",
       "deps": ["FE-05"],
       "at": "2026-11-25T12:18:18Z",

@@ -1,16 +1,20 @@
-"""Run Extraction v0 over a split and count schema-valid documents (FE-02).
+"""Run Extraction v0 over a split and count schema-valid documents (FE-02/05).
 
-A document is *schema-valid* when the provider response survives
-:func:`cdi.extract.llm.extract_document`: the flat payload parses, every field
-names a catalogue path, every present or negated field carries a value and an
-evidence span that slices out of the note, and the whole document validates as
-a :class:`~cdi.extract.fields.DocumentExtraction`. That is stricter than
-checking the provider's JSON schema, and it is the number Gate 2 will report.
+A document is *schema-valid* when the provider response survives extraction,
+validation and — when enabled — the bounded self-correction loop: the flat
+payload parses, every field names a catalogue path, every present or negated
+field carries a value and an evidence span that slices out of the note, the
+document validates as a :class:`~cdi.extract.fields.DocumentExtraction`, and
+the assembled record passes :func:`cdi.validate.validate_extraction`. The loop
+retries a rejected response with its named issues up to a cap; the cap is
+recorded in ``corrections.json`` beside the run.
 
 Invalid documents are not written into the prediction run. Their ids go into
-``schema_validity.json`` beside the manifest, so the harness reports them as
-missing instead of scoring a half-valid file, and the acceptance rate is
-reproducible from the run directory.
+``schema_validity.json`` (and the loop's history into ``corrections.json``), so
+the harness reports them as missing instead of scoring a half-valid file, and
+both the acceptance rate and the retry gain/cost are reproducible from the run
+directory. A document that is still invalid at the cap is marked failed, never
+silently dropped.
 """
 
 from __future__ import annotations
@@ -30,10 +34,15 @@ from cdi.extract.llm import (
     PROMPT_VERSION,
     CompletionClient,
     ExtractionError,
-    extract_document,
+)
+from cdi.validate.repair import (
+    DEFAULT_MAX_RETRIES,
+    CorrectionOutcome,
+    extract_with_correction,
 )
 
 VALIDITY_FILE = "schema_validity.json"
+CORRECTIONS_FILE = "corrections.json"
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,6 +103,129 @@ class SchemaValidityReport:
         }
 
 
+@dataclass(frozen=True, slots=True)
+class DocumentCorrection:
+    """One document variant's retry history for the corrections report.
+
+    Attributes:
+        document_id: Document the attempts targeted.
+        variant: Clean or degraded variant that was extracted.
+        attempts: Number of provider calls made.
+        recovered_at: 0-based attempt that validated, or ``None`` on failure.
+        reason: Last named issues when the document failed.
+        elapsed_seconds: Wall-clock time spent on its attempts.
+    """
+
+    document_id: str
+    variant: Variant
+    attempts: int
+    recovered_at: int | None
+    reason: str | None = None
+    elapsed_seconds: float = 0.0
+
+
+@dataclass(frozen=True, slots=True)
+class CorrectionReport:
+    """Retry gain and cost of one extraction run (FE-05).
+
+    ``valid_first_attempt`` is the no-retry baseline; ``recovered_by_round``
+    counts the documents each retry round recovered, which is the loop's gain.
+    ``calls`` and ``retry_calls`` are the cost it added. A failed document stays
+    in ``failed`` with its last issues: it is reported, not dropped.
+    """
+
+    max_retries: int
+    corrections: tuple[DocumentCorrection, ...]
+
+    @property
+    def documents(self) -> int:
+        """Return how many document variants were attempted."""
+        return len(self.corrections)
+
+    @property
+    def valid(self) -> int:
+        """Return how many variants produced a valid document."""
+        return sum(1 for item in self.corrections if item.recovered_at is not None)
+
+    @property
+    def valid_first_attempt(self) -> int:
+        """Return how many variants needed no retry."""
+        return sum(1 for item in self.corrections if item.recovered_at == 0)
+
+    def recovered_by_round(self) -> tuple[int, ...]:
+        """Return documents recovered by each retry round, round 1 first."""
+        return tuple(
+            sum(1 for item in self.corrections if item.recovered_at == round_index)
+            for round_index in range(1, self.max_retries + 1)
+        )
+
+    @property
+    def failed(self) -> tuple[DocumentCorrection, ...]:
+        """Return the documents still invalid at the cap."""
+        return tuple(item for item in self.corrections if item.recovered_at is None)
+
+    @property
+    def calls(self) -> int:
+        """Return the total provider calls, retries included."""
+        return sum(item.attempts for item in self.corrections)
+
+    @property
+    def retry_calls(self) -> int:
+        """Return the calls the loop added beyond one per document."""
+        return sum(item.attempts - 1 for item in self.corrections)
+
+    @property
+    def elapsed_seconds(self) -> float:
+        """Return the summed wall-clock time of every call."""
+        return sum(item.elapsed_seconds for item in self.corrections)
+
+    def as_payload(self) -> dict[str, Any]:
+        """Return the JSON payload written beside the run."""
+        recovered = [
+            {
+                "document_id": item.document_id,
+                "variant": item.variant.value,
+                "attempt": item.recovered_at,
+            }
+            for item in self.corrections
+            if item.recovered_at is not None and item.recovered_at > 0
+        ]
+        return {
+            "max_retries": self.max_retries,
+            "documents": self.documents,
+            "valid": self.valid,
+            "valid_first_attempt": self.valid_first_attempt,
+            "recovered_by_round": list(self.recovered_by_round()),
+            "recovered": recovered,
+            "failed": [
+                {
+                    "document_id": item.document_id,
+                    "variant": item.variant.value,
+                    "attempts": item.attempts,
+                    "reason": item.reason,
+                }
+                for item in self.failed
+            ],
+            "cost": {
+                "calls": self.calls,
+                "retry_calls": self.retry_calls,
+                "elapsed_seconds": round(self.elapsed_seconds, 3),
+            },
+        }
+
+
+def _correction(outcome: CorrectionOutcome, variant: Variant) -> DocumentCorrection:
+    """Turn one loop outcome into its report row."""
+    return DocumentCorrection(
+        document_id=outcome.document_id,
+        variant=variant,
+        attempts=len(outcome.attempts),
+        recovered_at=outcome.recovered_at,
+        reason=outcome.failure,
+        elapsed_seconds=outcome.elapsed_seconds,
+    )
+
+
 def extraction_inputs(
     ground_truth: SplitGroundTruth,
     *,
@@ -133,50 +265,65 @@ def extraction_inputs(
 def run_extraction(
     documents: Iterable[ExtractionInput],
     client: CompletionClient,
+    *,
+    max_retries: int = DEFAULT_MAX_RETRIES,
 ) -> tuple[
     dict[Variant, dict[str, DocumentExtraction]],
     SchemaValidityReport,
+    CorrectionReport,
 ]:
-    """Extract every input and collect valid documents and failures.
+    """Extract every input, retrying rejected responses up to the cap.
 
     Args:
         documents: Document variants to extract.
         client: Provider adapter, or a test double.
+        max_retries: Correction attempts after the first call; 0 disables the
+            loop.
 
     Returns:
-        Valid extractions keyed by variant then document id, and the validity
-        report covering every requested input.
+        Valid extractions keyed by variant then document id, the validity
+        report covering every requested input, and the retry gain/cost report.
+        A document still invalid at the cap appears in both reports' failures.
+
+    Raises:
+        ValueError: If ``max_retries`` is outside the supported range.
     """
     predictions: dict[Variant, dict[str, DocumentExtraction]] = {
         variant: {} for variant in Variant
     }
     failures: list[ExtractionFailure] = []
+    corrections: list[DocumentCorrection] = []
     total = 0
     for item in documents:
         total += 1
-        try:
-            extraction = extract_document(
-                item.document_id,
-                item.language,
-                item.text,
-                client=client,
-            )
-        except ExtractionError as exc:
+        outcome = extract_with_correction(
+            item.document_id,
+            item.language,
+            item.text,
+            client=client,
+            max_retries=max_retries,
+        )
+        corrections.append(_correction(outcome, item.variant))
+        if outcome.extraction is None:
             failures.append(
                 ExtractionFailure(
                     document_id=item.document_id,
                     variant=item.variant,
-                    reason=str(exc),
+                    reason=outcome.failure or "extraction failed",
                 )
             )
             continue
-        predictions[item.variant][item.document_id] = extraction
+        predictions[item.variant][item.document_id] = outcome.extraction
 
     valid = sum(len(items) for items in predictions.values())
-    return predictions, SchemaValidityReport(
-        documents=total,
-        valid=valid,
-        failures=tuple(failures),
+    return (
+        predictions,
+        SchemaValidityReport(
+            documents=total,
+            valid=valid,
+            failures=tuple(failures),
+        ),
+        CorrectionReport(max_retries=max_retries, corrections=tuple(corrections)),
     )
 
 
@@ -195,8 +342,9 @@ def write_llm_run(
     limit: int | None = None,
     run_id: str | None = None,
     minimum_rate: float = 0.9,
-) -> SchemaValidityReport:
-    """Extract a split, write valid predictions and the validity report.
+    max_retries: int = DEFAULT_MAX_RETRIES,
+) -> tuple[SchemaValidityReport, CorrectionReport]:
+    """Extract a split, write valid predictions and both run reports.
 
     Args:
         ground_truth: The split's manifests, texts and labels.
@@ -207,13 +355,16 @@ def write_llm_run(
         limit: Maximum documents per variant, for a smoke run.
         run_id: Prediction-run id; defaults to ``llm-<split>-<model>``.
         minimum_rate: Acceptance threshold recorded in the validity report.
+        max_retries: Correction attempts after the first call; 0 disables the
+            loop.
 
     Returns:
-        The schema-validity report.
+        The schema-validity report and the retry gain/cost report.
 
     Raises:
         ExtractionError: If the destination is not empty.
-        ValueError: If ``variants`` is empty or repeats.
+        ValueError: If ``variants`` is empty or repeats, or ``max_retries`` is
+            outside the supported range.
         OSError: If a prediction file cannot be written.
     """
     if not variants or len(set(variants)) != len(variants):
@@ -224,9 +375,10 @@ def write_llm_run(
         )
 
     split = ground_truth.manifest.split.value
-    predictions, report = run_extraction(
+    predictions, report, corrections = run_extraction(
         extraction_inputs(ground_truth, variants=variants, limit=limit),
         client,
+        max_retries=max_retries,
     )
     run = PredictionRun(
         run_id=run_id or default_run_id(split, client.model),
@@ -238,6 +390,8 @@ def write_llm_run(
             "extractor": "llm-v0",
             "prompt_version": PROMPT_VERSION,
             "model": client.model,
+            "max_retries": str(max_retries),
+            "self_correction": "on" if max_retries else "off",
             "package_version": __version__,
         },
     )
@@ -252,7 +406,8 @@ def write_llm_run(
             )
     _write_json(run_dir / "manifest.json", run.model_dump(mode="json"))
     _write_json(run_dir / VALIDITY_FILE, report.as_payload(minimum_rate))
-    return report
+    _write_json(run_dir / CORRECTIONS_FILE, corrections.as_payload())
+    return report, corrections
 
 
 def _write_json(path: Path, payload: Any) -> None:
@@ -263,7 +418,10 @@ def _write_json(path: Path, payload: Any) -> None:
 
 
 __all__ = [
+    "CORRECTIONS_FILE",
     "VALIDITY_FILE",
+    "CorrectionReport",
+    "DocumentCorrection",
     "ExtractionFailure",
     "ExtractionInput",
     "SchemaValidityReport",

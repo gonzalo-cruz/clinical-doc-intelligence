@@ -898,14 +898,16 @@ excluded from the denominator; they already count as fabricated. A wrong value c
 unrelated text is ungrounded, while a wrong value whose span still states the right mention
 remains grounded: the mention is supported, the value is not.
 
-**Failure is loud.** A prediction for a document outside the split, an unknown field instance,
-a duplicate variant declaration, a stray file in a variant directory, a language mismatch, an
-evidence span that does not sit at its offsets, a truncated manifest, a malformed or empty
-ground truth, a missing or non-covering label log, a label log whose digest or spans do not
-match, or a document text that no longer hashes to the split manifest all raise before
-scoring starts. A document the run simply did not produce stays in the denominator and is
-listed as missing: a failed document is never silently dropped, and it earns no presence
-credit — an empty output is a failure, not a claim that every field is absent.
+**Failure is loud.** A prediction for a document outside the split, a duplicate variant
+declaration, a stray file in a variant directory, a language mismatch, an evidence span that
+does not sit at its offsets, a truncated manifest, a malformed or empty ground truth, a missing
+or non-covering label log, a label log whose digest or spans do not match, or a document text
+that no longer hashes to the split manifest all raise before scoring starts. A claim at an
+instance the label log does not contain is no longer an error: D44 scores it as fabricated
+before this paragraph could apply. A document the run simply did not produce stays in the
+denominator and is listed as missing: a failed document is never silently dropped, and it
+earns no presence credit — an empty output is a failure, not a claim that every field is
+absent.
 
 **Deterministic and offline.** Reports carry no timestamp, JSON is written with sorted keys and
 markdown is generated from the same typed model, so identical inputs produce identical bytes.
@@ -1233,3 +1235,128 @@ condition (FE-06) or retry (FE-05). The named-timing list is a closed set of
 abbreviations, not a general "timing text" field: an arbitrary phrase would
 make the timing check toothless. `uv run eval extract` still reports FE-02's
 schema validity only; a FHIR-valid rate belongs to the FE-05 loop.
+
+## D43 — Self-correction retries named issues, capped and accounted (FE-05)
+
+**Decided 2026-12-01.** `cdi.validate.extract_with_correction` now runs one
+document through extraction, `build_extraction` and `validate_extraction`, and
+on a rejected response sends the model its own answer plus every named issue,
+up to a cap. `uv run eval extract` uses it by default, so the run's validity
+number means "became a valid four-resource record", not "parsed as the
+extraction schema": D42 moved the FHIR gate here. The FE-02 sample of 97%
+schema-valid documents measured the earlier, narrower contract and is not
+directly comparable with this rate.
+
+**Why feed the issues back.** FE-04 already collects every value failure of a
+document before raising, so one retry can fix all of them instead of spending a
+round per field. The repair prompt replays the rejected response verbatim and
+lists the issues as `Resource[occurrence].path: reason`, then asks for the
+complete object again. The list is capped at 20 bullets with the omitted count
+stated, so a pathological document cannot turn feedback into a second document.
+The base extraction prompt and `PROMPT_VERSION` do not change; only a retry
+carries the extra turn.
+
+**The cap is a parameter, 0–3, default 2.** The evaluation design reports
+rounds 0–3, and three is enforced as the hard maximum. `--max-retries 0`
+reproduces FE-02's single call and is the B1 baseline for gain. Two rounds is
+the default because it recovers the common one-error document without paying for
+a third call on a document the model cannot fix.
+
+**Gain and cost are run artifacts, not claims.** Each attempt records its named
+issues and wall-clock time. `write_llm_run` writes `corrections.json` beside
+`schema_validity.json`: valid on the first attempt, documents recovered by each
+retry round, the recovered ids, the failed ids with their last issues, and cost
+as provider calls, retry calls and seconds. ΔF1 comes from scoring the two runs
+(`--max-retries 0` versus the loop) on the same split;
+`docs/08-evaluation-design.md` §4 defines the per-round gain/cost table. Token
+and euro cost is deliberately not computed here:
+FE-08 owns the per-call token/€/ms ledger, and inventing a second accounting
+path in this loop would give the two artifacts a chance to disagree.
+
+**A document failing at the cap is marked failed, not dropped.** It stays in
+`schema_validity.json` and in `corrections.json` with its attempt count and last
+issues, and no prediction file is written. The harness then reports it as
+`documents_missing`, so it earns no presence and cannot silently become a
+correct absence (D38). The CLI also logs each failed document by id.
+
+**Some failures do not earn a retry.** A provider/transport error carries no
+model output to correct, so it ends the document after one attempt instead of
+replaying a dead call; a batch run should not multiply a quota error by the cap.
+A document id that fails the FHIR id rule is also final: the id comes from the
+split manifest, not the model, so no feedback can repair it. A retry needs
+every issue to be feedback-fixable, not just one: a document that also carries
+an id failure would re-fail it on every attempt, so it ends after the first.
+
+**Live check (2026-12-02).** First live measurement, `mistral/mistral-medium-latest`
+at temperature 0, on the first **50 documents per variant** of the dev split (100
+document variants per run): `--max-retries 0` versus 2. Validity went 78/100 →
+88/100; 81 were valid on the first call, round 1 recovered 7, round 2 recovered
+0. Cost: 100 → 131 provider calls and 1276 → 1832 s. The 12 survivors each
+spent both retries and still failed, so 24 of the 31 retry calls bought nothing
+(4.4 retry calls per recovered document); their dominant reason is a grounding
+failure on a degraded note, which feedback did not repair here. Along the
+recorded trajectories, a cap of 1 would have produced the same 7 recoveries for
+119 calls. Macro F1 on the **100 attempted** document variants: clean 72.6 →
+78.9 % (+6.3 pp), degraded 46.4 → 53.8 % (+7.4 pp).
+
+Those F1 figures come from `scripts/score_subset.py`, which narrows the
+population to the manifest prefix the run attempted. The stored `eval score`
+reports (`data/reports/{b1,b2}-dev50`) score against the whole split, so the 350
+unattempted variants count as missing and their headline is 16.8 → 19.1 %
+(clean) and 9.1 → 11.4 % (degraded); they are the run-level record, not the
+source of the numbers above. A partial run is never quoted without its limit.
+
+The delta is an **observed run-pair difference, not an isolated loop effect**: at
+temperature 0 two runs on identical inputs still disagree (first-attempt
+validity 78 vs 81; on the 47 clean documents both runs produced, F1 differs by
++2.3 pp, and on the 31 degraded by −0.5 pp). What the loop did buy is the 7
+documents for which B1 produced **no valid extraction** — they now score F1 0.78
+(clean) and 0.60 (degraded) instead of 0. The full dev split (400 documents per
+variant) was not run — ~3.5 h per run sequentially — so these are subset numbers.
+No token/€ figure: FE-08 owns that ledger.
+
+**What this does not do.** No token/€ ledger (FE-08), no replay cache (FE-09),
+no model routing, no prompt change to the base extraction, and no repair of a
+provider-side schema rejection (there is no response to feed back). A retry is
+still one temperature-0 sampling call, so the sampling study (FE-10) remains the
+place to measure provider noise.
+
+## D44 — A claim outside the label log is fabricated, not a scoring error (FE-05)
+
+**Decided 2026-12-02.** `score_document` no longer raises when a prediction names
+a `(resource, field, occurrence)` the variant's label log does not contain. The
+claim is tallied as predicted and not correct — a fabricated field: precision
+pays, recall does not. A predicted `absent` on an unlabelled instance is
+ignored, and every evidence span is still proven against the variant text, so
+malformed offsets remain an error.
+
+**Why.** The label log lists only the fields the variant states (D30, §3), so
+the instances it contains are the field population; a value outside it is
+exactly what §4 calls fabricated. The raise made LLM output unscoreable: the
+first live dev run (D43) aborted on 38 of 47 clean documents, e.g. a dose
+returned for a medication the note prints without one. B0 never hit it because
+B0 is label-driven, so the strict check survived until a predictor that is not
+label-driven existed. Scoring a failed document as an entirely empty extraction
+already existed for the same reason: a run that is scored cannot drop or invent
+documents silently.
+
+**Consequences.** Micro precision and the fabricated count include these claims.
+For macro F1 the boundary is the field path: a claim in a path the variant
+states somewhere is pooled with that field's true positives, so the field's
+precision — and with it macro F1 and any gate computed from it — falls; a claim
+in a path the variant never states stays in the per-field and micro tables,
+because macro averages only fields with a defined recall. Presence accuracy,
+weighted miss and critical miss are unchanged: the instance is outside the label
+population, so it creates neither presence credit nor a miss. No existing
+number moves: the B0 dev report has zero unlabelled instances. Every extraction
+run (B1, B2, FE-06) depends on this rule to be scoreable at all; there is no
+earlier LLM number to rebase.
+
+**Verified.** `tests/test_scoring.py` covers a claim in a field path the variant
+never states (micro precision falls), an extra occurrence of a stated field
+(macro F1 falls while presence accuracy and weighted miss do not), and an
+unlabelled `absent` claim (not fabricated); `tests/test_eval_harness.py` scores a
+prediction with `occurrence_index 99` instead of expecting a `HarnessError`, and
+checks that the population can be narrowed to an attempted prefix. Full suite
+passes, ruff clean.
+

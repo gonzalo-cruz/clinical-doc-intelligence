@@ -26,8 +26,19 @@ from cdi.degrade import (
     StructuralLossConfig,
 )
 from cdi.eval.cli import main
-from cdi.eval.harness import HarnessError, evaluate, load_split_ground_truth
-from cdi.eval.predictions import PredictionError, Variant
+from cdi.eval.harness import (
+    HarnessError,
+    evaluate,
+    expected_fields,
+    load_split_ground_truth,
+    variant_tallies,
+)
+from cdi.eval.predictions import (
+    PredictionError,
+    Variant,
+    document_path,
+    load_extraction,
+)
 from cdi.eval.report import (
     MetricDelta,
     _format_delta,
@@ -562,16 +573,50 @@ def test_prediction_outside_the_split_fails_loudly(tmp_path: Path) -> None:
         evaluate(split_dir, run_dir)
 
 
-def test_unknown_field_instance_fails_loudly(tmp_path: Path) -> None:
-    """A field the ground truth does not contain is a scoring error."""
+def test_unknown_field_instance_is_scored_as_fabricated(tmp_path: Path) -> None:
+    """A claim at an instance the labels omit costs precision, not a crash."""
     _, split_dir, run_dir = perfect_run(tmp_path)
     path = next((run_dir / Variant.CLEAN.value).glob("*.json"))
     payload = load_json(path)
     payload["fields"][0]["occurrence_index"] = 99
     write_json(path, payload)
 
-    with pytest.raises(HarnessError, match="not in the variant's ground truth"):
-        evaluate(split_dir, run_dir)
+    report = evaluate(split_dir, run_dir)
+
+    clean = next(row for row in report.variants if row.variant is Variant.CLEAN)
+    assert clean.summary.fabricated >= 1
+    assert clean.summary.precision is not None
+    assert clean.summary.precision < 1.0
+
+
+def test_variant_tallies_narrows_the_population(tmp_path: Path) -> None:
+    """A partial run can be measured on exactly the documents it attempted."""
+    _, split_dir, run_dir = perfect_run(tmp_path)
+    ground_truth = load_split_ground_truth(split_dir)
+    entries = ground_truth.manifest.documents
+    predictions = {
+        entry.document_id: load_extraction(
+            document_path(run_dir, Variant.CLEAN, entry.document_id),
+            document_id=entry.document_id,
+            variant=Variant.CLEAN,
+        )
+        for entry in entries
+    }
+
+    def gt_instances(tallies) -> int:
+        return sum(tally.gt_instances for tally in tallies.values())
+
+    full = variant_tallies(ground_truth, predictions, Variant.CLEAN)
+    narrowed = variant_tallies(
+        ground_truth, predictions, Variant.CLEAN, documents=entries[:1]
+    )
+
+    assert gt_instances(full) > gt_instances(narrowed)
+    first = expected_fields(
+        ground_truth.documents[entries[0].document_id],
+        ground_truth.labels[entries[0].document_id][Variant.CLEAN],
+    )
+    assert gt_instances(narrowed) == sum(1 for field in first if not field.unreadable)
 
 
 def test_bad_evidence_offsets_fail_loudly(tmp_path: Path) -> None:

@@ -3,7 +3,7 @@
 Clinical discharge summaries (ES/EN) to validated FHIR R4 resources with CIE-10-ES coding, a per-stratum conformal coverage guarantee, and a human-in-the-loop review policy.
 
 > **Status: Phase F1 complete (`Gate 1` passed) + `FO-01` MLflow tracking live.**
-> The deterministic synthetic corpus, 7-class degradation engine, patient-level splits, evaluation harness, `B0` baseline, and offline MLflow tracking are implemented and tested. F2 has started: segmentation (`FE-01`), Extraction v0 (`FE-02`: LiteLLM + Gemini, JSON-schema output), mandatory evidence spans (`FE-03`), and FHIR validation (`FE-04`) are in place. Self-correction, conformal review policy (`F3`), CodiEsp OOD evaluation (`F4`), and serving/ops (`FO-02`–`FO-12`) are in progress or planned.
+> The deterministic synthetic corpus, 7-class degradation engine, patient-level splits, evaluation harness, `B0` baseline, and offline MLflow tracking are implemented and tested. F2 has started: segmentation (`FE-01`), Extraction v0 (`FE-02`: LiteLLM + Gemini, JSON-schema output), mandatory evidence spans (`FE-03`), FHIR validation (`FE-04`), and the capped self-correction loop (`FE-05`) are in place. Conformal review policy (`F3`), CodiEsp OOD evaluation (`F4`), and serving/ops (`FO-02`–`FO-12`) are planned.
 
 ## Architecture
 
@@ -27,7 +27,7 @@ Scope (v3): **one document type** (Discharge Summary, Spanish and English) and *
 - **Corpus & schema (`FC-01`–`FC-06`, `FC-13`–`FC-14`):** Pinned `tietai-synthea==1.5.0` (Spain locale, plain R4), discharge-episode filtering, reference-free field flattening, criticality weights, Spanish condition display terms, and deterministic ES/EN templates with seeded variation.
 - **Degradation engine (`FC-07`, `FC-08`, `FC-15`):** Seven seeded corruption classes (`capture` split into legible OCR and severe unreadable damage, `layout`, `lexical`, `negation`, `redundancy`, `structural`, `encoding`).
 - **Evaluation harness & Gate 1 (`FC-09`–`FC-11`, `GT-01`):** Disjoint patient-level splits (`dev` 200 / `calibration` 300 / `golden` 60 / `pool`), field-level P/R/F1, critical-field weighted miss, grounding and copy-code checks, and deterministic `B0` regex/template baseline.
-- **Extraction v0 (`FE-01`–`FE-04`):** ES/EN section segmentation, one LiteLLM structured-output call per document with a flat JSON schema, evidence spans that must contain the field's surface form, strict Pydantic validation, and a validator that assembles the four-resource FHIR record and rejects invalid output with a named field and reason.
+- **Extraction v0 (`FE-01`–`FE-05`):** ES/EN section segmentation, one LiteLLM structured-output call per document with a flat JSON schema, evidence spans that must contain the field's surface form, strict Pydantic validation, a validator that assembles the four-resource FHIR record and rejects invalid output with a named field and reason, and a capped self-correction loop that feeds the named issues back to the model.
 - **Realism-gap audit (`FC-12`):** Measured surface gap against 200 unannotated CodiEsp cases ([docs/10-realism-gap.md](docs/10-realism-gap.md)).
 - **Experiment tracking (`FO-01`):** Offline-by-default SQLite MLflow logging wired into `uv run eval`.
 
@@ -98,9 +98,21 @@ GEMINI_API_KEY=... uv run eval extract --split-dir data/splits/dev --limit 1
 CDI_MODEL=gemini/gemini-2.0-flash uv run eval extract --out data/runs/llm-dev
 ```
 
-Valid predictions are written as a standard run; `schema_validity.json` records
-the counts, rate and per-document failures, and the command exits non-zero when
-the rate is below `--min-valid-rate` (default 0.90).
+Valid predictions are written as a standard run. `schema_validity.json` records
+the counts, rate and per-document failures for documents that survive extraction
+*and* FHIR validation; `corrections.json` records the self-correction gain and
+cost — valid on the first call, recovered by each retry round, documents still
+failed at the cap, provider calls and wall-clock seconds. The command exits
+non-zero when the rate is below `--min-valid-rate` (default 0.90).
+
+The loop retries twice by default; `--max-retries 0` reproduces the single-call
+extraction (the B1 baseline), and the cap is three:
+
+```bash
+# Two runs of the same split: score both to get ΔF1 for the loop
+uv run eval extract --max-retries 0 --out data/runs/llm-dev-b1
+uv run eval extract --max-retries 2 --out data/runs/llm-dev-b2
+```
 
 Mistral is a drop-in alternative:
 
@@ -118,7 +130,7 @@ Downloads CodiEsp to `data/external/codiesp/` (gitignored; never committed or re
 
 ## Configuration
 
-Copy `.env.example` to `.env` when running against external tracking or upcoming LLM/serving stages:
+Copy `.env.example` to `.env` — the `eval` CLI loads it automatically, and an exported variable still wins — then fill in the provider key you use:
 
 | Variable | Purpose | Status |
 |---|---|---|

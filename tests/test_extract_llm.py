@@ -12,6 +12,7 @@ import pytest
 
 from cdi.degrade import DegradationConfig
 from cdi.eval.extraction import (
+    CORRECTIONS_FILE,
     VALIDITY_FILE,
     ExtractionInput,
     default_run_id,
@@ -654,33 +655,43 @@ def test_run_extraction_counts_failures() -> None:
     ]
     client = FakeClient([json.dumps(provider_payload()), "not json"])
 
-    predictions, report = run_extraction(documents, client)
+    predictions, report, corrections = run_extraction(documents, client, max_retries=0)
 
     assert set(predictions[Variant.CLEAN]) == {"doc-a"}
     assert report.documents == 2
     assert report.valid == 1
     assert report.rate == 0.5
     assert report.failures[0].document_id == "doc-b"
+    assert [item.document_id for item in corrections.failed] == ["doc-b"]
+    assert corrections.calls == 2
 
 
 def test_write_llm_run_writes_valid_documents_and_validity(
     tmp_path: Path,
 ) -> None:
-    """A run carries the manifest, the valid extraction and the validity file."""
+    """A run carries the manifest, the valid extraction and both reports."""
     client = FakeClient(
         [json.dumps(provider_payload()), json.dumps(provider_payload())]
     )
 
-    report = write_llm_run(_ground_truth(), tmp_path / "run", client, limit=1)
+    report, corrections = write_llm_run(
+        _ground_truth(), tmp_path / "run", client, limit=1
+    )
 
     assert report.documents == 2
     assert report.valid == 2
+    assert corrections.valid_first_attempt == 2
     assert (tmp_path / "run" / "manifest.json").is_file()
     assert (tmp_path / "run" / "clean" / "syn-es-test.json").is_file()
     assert (tmp_path / "run" / VALIDITY_FILE).is_file()
     validity = json.loads((tmp_path / "run" / VALIDITY_FILE).read_text("utf-8"))
     assert validity["valid"] == 2
     assert validity["passed"] is True
+    corrections_payload = json.loads(
+        (tmp_path / "run" / CORRECTIONS_FILE).read_text("utf-8")
+    )
+    assert corrections_payload["recovered_by_round"] == [0, 0]
+    assert corrections_payload["cost"]["retry_calls"] == 0
 
 
 def test_write_llm_run_refuses_a_non_empty_destination(

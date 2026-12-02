@@ -10,6 +10,8 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+from dotenv import find_dotenv, load_dotenv
+
 from cdi import __version__
 from cdi.eval.baseline import run_id_for, write_b0_run
 from cdi.eval.copy_code import check_copy_code
@@ -31,6 +33,7 @@ from cdi.eval.tracking import TrackingError, resolve_target, track_report
 from cdi.extract import ClinicalRecord, Language
 from cdi.extract.llm import ExtractionError, LiteLlmClient
 from cdi.ingest import record_from_bundle
+from cdi.validate.repair import DEFAULT_MAX_RETRIES, MAX_RETRIES
 
 PROG = "eval"
 
@@ -258,7 +261,19 @@ def build_parser() -> argparse.ArgumentParser:
         "--min-valid-rate",
         type=float,
         default=0.9,
-        help="Acceptance threshold for schema-valid documents (default 0.9).",
+        help=(
+            "Acceptance threshold for valid documents (extraction + FHIR "
+            "validation; default 0.9)."
+        ),
+    )
+    extract.add_argument(
+        "--max-retries",
+        type=int,
+        default=DEFAULT_MAX_RETRIES,
+        help=(
+            "Correction attempts after the first call; 0 disables the loop "
+            f"(default {DEFAULT_MAX_RETRIES}, max {MAX_RETRIES})."
+        ),
     )
     extract.add_argument(
         "--log-level",
@@ -541,7 +556,7 @@ def _run_extract(args: argparse.Namespace) -> int:
     )
     run_dir = args.out if args.out is not None else Path("data/runs") / run_id
     try:
-        report = write_llm_run(
+        report, corrections = write_llm_run(
             ground_truth,
             run_dir,
             client,
@@ -549,17 +564,32 @@ def _run_extract(args: argparse.Namespace) -> int:
             limit=args.limit,
             run_id=run_id,
             minimum_rate=args.min_valid_rate,
+            max_retries=args.max_retries,
         )
     except (ExtractionError, ValueError, OSError) as exc:
         logger.error("extraction failed: %s", exc)
         return 1
 
     logger.info(
-        "schema-valid %d/%d (%s) vs >= %s",
+        "valid documents %d/%d (%s) vs >= %s",
         report.valid,
         report.documents,
         _format_rate(report.rate),
         _format_rate(args.min_valid_rate),
+    )
+    rounds = ", ".join(
+        f"round {index}: {count}"
+        for index, count in enumerate(corrections.recovered_by_round(), start=1)
+    )
+    logger.info(
+        "self-correction: %d valid first try, recovered %s; %d failed (cap: %d "
+        "retries); %d extra calls, %.1f s",
+        corrections.valid_first_attempt,
+        rounds or "none (loop disabled)",
+        len(corrections.failed),
+        corrections.max_retries,
+        corrections.retry_calls,
+        corrections.elapsed_seconds,
     )
     for failure in report.failures[:5]:
         logger.info(
@@ -573,7 +603,7 @@ def _run_extract(args: argparse.Namespace) -> int:
     logger.info("wrote %s", run_dir)
     if not report.meets(args.min_valid_rate):
         logger.error(
-            "schema-valid rate is below the %.0f%% acceptance threshold",
+            "valid-document rate is below the %.0f%% acceptance threshold",
             args.min_valid_rate * 100,
         )
         return 1
@@ -664,6 +694,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     Returns:
         Process exit code.
     """
+    # Provider keys live in the gitignored .env; load it before any client
+    # checks for a key. An exported variable still wins, because load_dotenv
+    # does not override, so CI and one-off overrides keep working. The search
+    # starts at the working directory, which is how `uv run eval` finds the
+    # project's file from a subdirectory too.
+    load_dotenv(find_dotenv(usecwd=True))
     args = sys.argv[1:] if argv is None else list(argv)
     parser = build_parser()
     if not args:
