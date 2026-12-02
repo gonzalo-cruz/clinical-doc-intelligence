@@ -15,6 +15,10 @@ the harness reports them as missing instead of scoring a half-valid file, and
 both the acceptance rate and the retry gain/cost are reproducible from the run
 directory. A document that is still invalid at the cap is marked failed, never
 silently dropped.
+
+Every provider call is also written to ``costs.json`` from the client's ledger:
+one row per call (retries and transport failures included) with tokens, USD,
+EUR and milliseconds, plus the rate used to convert USD→EUR (FE-08).
 """
 
 from __future__ import annotations
@@ -35,6 +39,14 @@ from cdi.extract.llm import (
     CompletionClient,
     ExtractionError,
 )
+from cdi.ingest import SegmentationError, segment_document
+from cdi.observe.trace import (
+    SpanKind,
+    TraceRecorder,
+    TraceSink,
+    document_trace,
+    stage_span,
+)
 from cdi.validate.repair import (
     DEFAULT_MAX_RETRIES,
     CorrectionOutcome,
@@ -43,16 +55,28 @@ from cdi.validate.repair import (
 
 VALIDITY_FILE = "schema_validity.json"
 CORRECTIONS_FILE = "corrections.json"
+COSTS_FILE = "costs.json"
+TRACES_FILE = "traces.json"
 
 
 @dataclass(frozen=True, slots=True)
 class ExtractionInput:
-    """One document variant to extract."""
+    """One document variant to extract.
+
+    Attributes:
+        document_id: Document id from the split manifest.
+        language: Language the note is written in.
+        variant: Clean or degraded variant.
+        text: Note text the extractor receives.
+        cache_hit: Whether the response came from the replay cache. A replay
+            trace is tagged so its cost never counts as a live charge (FO-02).
+    """
 
     document_id: str
     language: Language
     variant: Variant
     text: str
+    cache_hit: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -231,6 +255,7 @@ def extraction_inputs(
     *,
     variants: Sequence[Variant] = (Variant.CLEAN, Variant.DEGRADED),
     limit: int | None = None,
+    cache_hit: bool = False,
 ) -> list[ExtractionInput]:
     """Return the document variants to extract, in manifest order.
 
@@ -238,6 +263,7 @@ def extraction_inputs(
         ground_truth: The split's documents and variant texts.
         variants: Variant directories to read; defaults to both.
         limit: Maximum documents per variant, for a smoke run.
+        cache_hit: Tag every input as a replay of cached responses.
 
     Returns:
         One input per document and variant.
@@ -256,6 +282,7 @@ def extraction_inputs(
             language=entry.language,
             variant=variant,
             text=ground_truth.texts[entry.document_id][variant],
+            cache_hit=cache_hit,
         )
         for variant in variants
         for entry in entries
@@ -296,13 +323,23 @@ def run_extraction(
     total = 0
     for item in documents:
         total += 1
-        outcome = extract_with_correction(
+        with document_trace(
             item.document_id,
-            item.language,
-            item.text,
-            client=client,
-            max_retries=max_retries,
-        )
+            item.variant.value,
+            language=item.language.value,
+            text_chars=len(item.text),
+            cache_hit=item.cache_hit,
+        ) as document_span:
+            _record_segmentation(item.text, item.language)
+            outcome = extract_with_correction(
+                item.document_id,
+                item.language,
+                item.text,
+                client=client,
+                max_retries=max_retries,
+            )
+            if outcome.extraction is None and document_span is not None:
+                document_span.set_error(outcome.failure or "extraction failed")
         corrections.append(_correction(outcome, item.variant))
         if outcome.extraction is None:
             failures.append(
@@ -327,6 +364,27 @@ def run_extraction(
     )
 
 
+def _record_segmentation(text: str, language: Language) -> None:
+    """Measure the segment stage without letting it fail the extraction.
+
+    The split artifacts already carry the final note text, so segmentation is
+    not on the extraction path. It is still the first stage of the trace:
+    running it here records the section count, or the reason a degraded note
+    does not segment, and a segmentation failure stays a trace fact instead of
+    becoming a new failure mode for the extractor.
+    """
+    with stage_span("segment", SpanKind.SEGMENT) as span:
+        try:
+            segmented = segment_document(text, language)
+        except SegmentationError as exc:
+            if span is not None:
+                span.set_error(str(exc))
+        else:
+            if span is not None:
+                span.set_attribute("sections", len(segmented.sections))
+                span.set_attribute("language", segmented.language.value)
+
+
 def default_run_id(split: str, model: str) -> str:
     """Return a prediction-run id that is safe as a directory name."""
     slug = re.sub(r"[^A-Za-z0-9._-]+", "-", model).strip("-") or "model"
@@ -343,8 +401,16 @@ def write_llm_run(
     run_id: str | None = None,
     minimum_rate: float = 0.9,
     max_retries: int = DEFAULT_MAX_RETRIES,
+    cache_hit: bool = False,
+    sink: TraceSink | None = None,
 ) -> tuple[SchemaValidityReport, CorrectionReport]:
-    """Extract a split, write valid predictions and both run reports.
+    """Extract a split, write valid predictions and all three run reports.
+
+    ``costs.json`` covers only the calls this invocation made, even when the
+    client is reused, and its row count is checked against the loop's call
+    count before anything is written. ``traces.json`` is the local execution
+    ledger; it is reconciled against ``costs.json`` and the run is refused if
+    they disagree.
 
     Args:
         ground_truth: The split's manifests, texts and labels.
@@ -357,12 +423,17 @@ def write_llm_run(
         minimum_rate: Acceptance threshold recorded in the validity report.
         max_retries: Correction attempts after the first call; 0 disables the
             loop.
+        cache_hit: Tag the run's traces as replays of cached responses, so
+            their cost is reported separately from live spend.
+        sink: Optional live trace sink. ``None`` writes only the local ledger,
+            which is the offline default.
 
     Returns:
         The schema-validity report and the retry gain/cost report.
 
     Raises:
-        ExtractionError: If the destination is not empty.
+        ExtractionError: If the destination is not empty, the ledger loses a
+            call, or the trace does not reconcile with ``costs.json``.
         ValueError: If ``variants`` is empty or repeats, or ``max_retries`` is
             outside the supported range.
         OSError: If a prediction file cannot be written.
@@ -375,13 +446,39 @@ def write_llm_run(
         )
 
     split = ground_truth.manifest.split.value
-    predictions, report, corrections = run_extraction(
-        extraction_inputs(ground_truth, variants=variants, limit=limit),
-        client,
-        max_retries=max_retries,
+    resolved_run_id = run_id or default_run_id(split, client.model)
+    calls_before = len(client.ledger.calls)
+    recorder = TraceRecorder(
+        run_id=resolved_run_id,
+        eur_per_usd=client.ledger.eur_per_usd,
+        sink=sink,
     )
+    with recorder.activate():
+        predictions, report, corrections = run_extraction(
+            extraction_inputs(
+                ground_truth,
+                variants=variants,
+                limit=limit,
+                cache_hit=cache_hit,
+            ),
+            client,
+            max_retries=max_retries,
+        )
+    run_ledger = client.ledger.snapshot(calls_before)
+    if len(run_ledger) != corrections.calls:
+        raise ExtractionError(
+            f"ledger recorded {len(run_ledger)} calls but the loop made "
+            f"{corrections.calls}; the client must record every call"
+        )
+    costs_payload = run_ledger.as_payload()
+    reconciliation = recorder.reconcile(costs_payload)
+    if not reconciliation.ok:
+        raise ExtractionError(
+            "trace ledger does not reconcile with costs.json: "
+            + "; ".join(reconciliation.mismatches)
+        )
     run = PredictionRun(
-        run_id=run_id or default_run_id(split, client.model),
+        run_id=resolved_run_id,
         split=ground_truth.manifest.split,
         regime=Regime.SAMPLING,
         predictor=f"litellm:{client.model}",
@@ -392,6 +489,7 @@ def write_llm_run(
             "model": client.model,
             "max_retries": str(max_retries),
             "self_correction": "on" if max_retries else "off",
+            "cache_hit": "true" if cache_hit else "false",
             "package_version": __version__,
         },
     )
@@ -404,9 +502,13 @@ def write_llm_run(
                 run_dir / variant.value / f"{document_id}.json",
                 extraction.model_dump(mode="json"),
             )
+    traces_payload = recorder.as_payload()
+    traces_payload["reconciliation"] = reconciliation.as_payload()
     _write_json(run_dir / "manifest.json", run.model_dump(mode="json"))
     _write_json(run_dir / VALIDITY_FILE, report.as_payload(minimum_rate))
     _write_json(run_dir / CORRECTIONS_FILE, corrections.as_payload())
+    _write_json(run_dir / COSTS_FILE, costs_payload)
+    _write_json(run_dir / TRACES_FILE, traces_payload)
     return report, corrections
 
 
@@ -419,6 +521,8 @@ def _write_json(path: Path, payload: Any) -> None:
 
 __all__ = [
     "CORRECTIONS_FILE",
+    "COSTS_FILE",
+    "TRACES_FILE",
     "VALIDITY_FILE",
     "CorrectionReport",
     "DocumentCorrection",

@@ -26,18 +26,23 @@ the note renders a different surface for them.
 
 The client is injected (:class:`CompletionClient`). ``LiteLlmClient`` is the
 production adapter; tests use a scripted client and never need a provider key,
-and the CLI can report a missing key before the first network call.
+and the CLI can report a missing key before the first network call. The adapter
+also meters every call — tokens, USD, EUR and milliseconds — on its
+:class:`~cdi.observe.cost.CallLedger`, which the run layer writes as
+``costs.json`` (FE-08).
 """
 
 from __future__ import annotations
 
 import difflib
 import json
+import math
 import os
 import re
 import unicodedata
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from time import perf_counter
 from typing import Any, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -58,6 +63,7 @@ from cdi.extract.fields import (
     Presence,
 )
 from cdi.extract.surface import contains_surface_form
+from cdi.observe.cost import CallLedger, CallUsage
 
 SCHEMA_NAME = "clinical_document_extraction"
 DEFAULT_MODEL = "gemini/gemini-2.5-flash"
@@ -93,9 +99,16 @@ class ExtractionError(RuntimeError):
 
 
 class CompletionClient(Protocol):
-    """The one provider operation extraction needs."""
+    """The one provider operation extraction needs.
+
+    The client owns a ledger because it is the only object that sees the
+    provider response: token counts, cost and latency cannot be reconstructed
+    afterwards. Every ``complete`` call must append exactly one row, including
+    a call that raises (FE-08).
+    """
 
     model: str
+    ledger: CallLedger
 
     def complete(
         self,
@@ -148,6 +161,7 @@ class LiteLlmClient:
     model: str = field(default_factory=lambda: os.environ.get("CDI_MODEL", ""))
     temperature: float = 0.0
     timeout: float = 90.0
+    ledger: CallLedger = field(default_factory=CallLedger, compare=False, repr=False)
 
     def __post_init__(self) -> None:
         """Default the model from ``CDI_MODEL`` and fail before a dead call."""
@@ -174,6 +188,10 @@ class LiteLlmClient:
     ) -> str:
         """Call LiteLLM and return the assistant's JSON text.
 
+        Every call is recorded on the client's ledger, including one that
+        raises: latency is always measured, tokens and cost only when the
+        response exposes them.
+
         Raises:
             ExtractionError: If the provider call fails or returns no content.
         """
@@ -183,6 +201,7 @@ class LiteLlmClient:
         os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
         import litellm
 
+        started = perf_counter()
         try:
             response = litellm.completion(
                 model=self.model,
@@ -198,12 +217,109 @@ class LiteLlmClient:
                 },
             )
         except Exception as exc:  # noqa: BLE001 - provider errors are open-ended
+            self.ledger.record(
+                CallUsage(
+                    model=self.model,
+                    milliseconds=_milliseconds_since(started),
+                    error=_error_text(exc),
+                )
+            )
             raise ExtractionError(f"{self.model} call failed: {exc}") from exc
 
+        milliseconds = _milliseconds_since(started)
+        prompt_tokens, completion_tokens, total_tokens = _usage(response)
         content = _response_text(response)
+        empty_message = f"{self.model} returned no JSON content"
+        empty = content is None or not content.strip()
+        self.ledger.record(
+            CallUsage(
+                model=self.model,
+                milliseconds=milliseconds,
+                prompt_tokens=prompt_tokens,
+                completion_tokens=completion_tokens,
+                total_tokens=total_tokens,
+                cost_usd=_cost_usd(response, litellm),
+                error=empty_message if empty else None,
+            )
+        )
         if content is None or not content.strip():
-            raise ExtractionError(f"{self.model} returned no JSON content")
+            raise ExtractionError(empty_message)
         return content
+
+
+def _milliseconds_since(started: float) -> float:
+    """Return the elapsed wall-clock time in milliseconds."""
+    return (perf_counter() - started) * 1000.0
+
+
+def _error_text(exc: Exception) -> str:
+    """Return a one-line, bounded description of a provider failure."""
+    text = " ".join(f"{type(exc).__name__}: {exc}".split())
+    return text if len(text) <= 200 else text[:197] + "..."
+
+
+def _count(value: object) -> int | None:
+    """Return a non-negative token count, or ``None`` for anything else."""
+    if isinstance(value, bool) or not isinstance(value, int):
+        return None
+    return value if value >= 0 else None
+
+
+def _usage(response: object) -> tuple[int | None, int | None, int | None]:
+    """Read prompt, completion and total tokens from a LiteLLM response.
+
+    Providers differ in which of the three they report, so each is read on its
+    own. A missing total is derived only when both parts are known.
+    """
+    usage = getattr(response, "usage", None)
+    if usage is None:
+        return (None, None, None)
+    if isinstance(usage, Mapping):
+        prompt = _count(usage.get("prompt_tokens"))
+        completion = _count(usage.get("completion_tokens"))
+        total = _count(usage.get("total_tokens"))
+    else:
+        prompt = _count(getattr(usage, "prompt_tokens", None))
+        completion = _count(getattr(usage, "completion_tokens", None))
+        total = _count(getattr(usage, "total_tokens", None))
+    if total is None and prompt is not None and completion is not None:
+        total = prompt + completion
+    return (prompt, completion, total)
+
+
+def _number(value: object) -> float | None:
+    """Return a finite non-negative float, or ``None`` for anything else."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    number = float(value)
+    if not math.isfinite(number) or number < 0:
+        return None
+    return number
+
+
+def _cost_usd(response: object, litellm: Any) -> float | None:
+    """Return LiteLLM's USD cost for a response, or ``None`` when unknown.
+
+    The hidden parameter is what LiteLLM's callbacks use and is authoritative
+    when present; newer responses also carry the bill on ``usage.cost``. The
+    last fallback prices the response from the bundled map; both a model absent
+    from that map and a response without usage raise there, and an unpriced call
+    is recorded as unknown rather than zero.
+    """
+    hidden = getattr(response, "_hidden_params", None)
+    if isinstance(hidden, Mapping):
+        cost = _number(hidden.get("response_cost"))
+        if cost is not None:
+            return cost
+    usage = getattr(response, "usage", None)
+    if usage is not None:
+        cost = _number(getattr(usage, "cost", None))
+        if cost is not None:
+            return cost
+    try:
+        return _number(litellm.completion_cost(completion_response=response))
+    except Exception:  # noqa: BLE001 - an unpriced model must not kill a run
+        return None
 
 
 def _response_text(response: object) -> str | None:

@@ -1,5 +1,17 @@
 """Evaluation harness: metrics, reports, corpus splits and the CLI."""
 
+from cdi.eval.coding import (
+    CodingCase,
+    CodingCoverage,
+    CodingEval,
+    CodingFixture,
+    CodingMiss,
+    CodingSubset,
+    build_coding_cases,
+    evaluate_coding,
+    hierarchy_credit,
+    render_coding_report,
+)
 from cdi.eval.harness import HarnessError, SplitGroundTruth, evaluate
 from cdi.eval.predictions import (
     PredictionError,
@@ -30,6 +42,12 @@ __all__ = [
     "DEFAULT_LANGUAGES",
     "DEFAULT_SPLIT_SIZES",
     "SPLIT_ORDER",
+    "CodingCase",
+    "CodingCoverage",
+    "CodingEval",
+    "CodingFixture",
+    "CodingMiss",
+    "CodingSubset",
     "EvalReport",
     "HarnessError",
     "PredictionError",
@@ -44,11 +62,15 @@ __all__ = [
     "SplitName",
     "Variant",
     "assign_splits",
+    "build_coding_cases",
     "build_document",
     "build_split_corpus",
     "document_id_for",
     "evaluate",
+    "evaluate_coding",
+    "hierarchy_credit",
     "load_prediction_run",
+    "render_coding_report",
     "render_markdown",
     "verify_splits",
     "write_report",

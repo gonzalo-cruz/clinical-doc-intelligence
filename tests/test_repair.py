@@ -17,6 +17,7 @@ from cdi.extract.llm import (
     ExtractionError,
     build_repair_messages,
 )
+from cdi.observe.cost import CallLedger, CallUsage
 from cdi.validate import (
     DEFAULT_MAX_RETRIES,
     MAX_RETRIES,
@@ -75,9 +76,10 @@ class FakeClient:
     model = "fake/structured"
 
     def __init__(self, responses: Sequence[str | Exception]) -> None:
-        """Store the scripted responses and an empty call log."""
+        """Store the scripted responses, an empty call log and an empty ledger."""
         self.responses = list(responses)
         self.calls: list[dict[str, Any]] = []
+        self.ledger = CallLedger()
 
     def complete(
         self,
@@ -88,6 +90,7 @@ class FakeClient:
     ) -> str:
         """Return the next scripted response, or raise the scripted error."""
         self.calls.append({"messages": list(messages)})
+        self.ledger.record(CallUsage(model=self.model, milliseconds=0.0))
         response = self.responses.pop(0)
         if isinstance(response, Exception):
             raise response
@@ -127,6 +130,7 @@ def test_retry_recovers_a_document_and_names_the_issue() -> None:
     }
     assert "dosageInstruction.timing" in retry[-1]["content"]
     assert "complete corrected JSON object" in retry[-1]["content"]
+    assert len(client.ledger.calls) == 2
 
 
 def test_retry_after_malformed_json() -> None:
@@ -197,6 +201,7 @@ def test_a_provider_failure_does_not_burn_the_retry_budget() -> None:
     assert len(outcome.attempts) == 1
     assert outcome.failure == "quota exhausted"
     assert len(client.calls) == 1
+    assert len(client.ledger.calls) == 1
 
 
 def test_an_unfixable_document_id_ends_the_loop() -> None:

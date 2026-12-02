@@ -13,6 +13,11 @@ dependencies = [
     "tietai-synthea==1.5.0",
 ]
 
+[project.optional-dependencies]
+# FO-02: the local JSON trace ledger needs nothing. Install this extra only to
+# mirror the same traces into Langfuse; keys stay in the environment.
+tracing = ["langfuse>=4,<6"]
+
 [project.scripts]
 eval = "cdi.eval.cli:main"
 

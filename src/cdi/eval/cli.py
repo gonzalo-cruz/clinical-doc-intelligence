@@ -13,9 +13,12 @@ from typing import Any
 from dotenv import find_dotenv, load_dotenv
 
 from cdi import __version__
+from cdi.code import DEFAULT_INDEX_PATH, CodeIndex, TerminologyError, load_artifact
+from cdi.code.rerank import RERANK_POOL
 from cdi.eval.baseline import run_id_for, write_b0_run
+from cdi.eval.coding import build_coding_cases, evaluate_coding, render_coding_report
 from cdi.eval.copy_code import check_copy_code
-from cdi.eval.extraction import default_run_id, write_llm_run
+from cdi.eval.extraction import TRACES_FILE, default_run_id, write_llm_run
 from cdi.eval.gate import check_gate1
 from cdi.eval.harness import HarnessError, evaluate, load_split_ground_truth
 from cdi.eval.predictions import PredictionError, Variant
@@ -33,6 +36,7 @@ from cdi.eval.tracking import TrackingError, resolve_target, track_report
 from cdi.extract import ClinicalRecord, Language
 from cdi.extract.llm import ExtractionError, LiteLlmClient
 from cdi.ingest import record_from_bundle
+from cdi.observe.trace import LangfuseSink
 from cdi.validate.repair import DEFAULT_MAX_RETRIES, MAX_RETRIES
 
 PROG = "eval"
@@ -83,7 +87,8 @@ def build_parser() -> argparse.ArgumentParser:
     """Build the argument parser for ``uv run eval``.
 
     Returns:
-        A parser with the ``splits`` and ``score`` subcommands.
+        A parser with the ``splits``, ``extract``, ``score`` and ``coding``
+        subcommands.
     """
     parser = argparse.ArgumentParser(
         prog=PROG,
@@ -321,6 +326,43 @@ def build_parser() -> argparse.ArgumentParser:
         help="Logging verbosity (default INFO).",
     )
     _add_tracking_arguments(score)
+
+    coding = subparsers.add_parser(
+        "coding",
+        help="Measure CIE-10-ES retrieval and reranking on the coding fixture.",
+        description=(
+            "Build the coding fixture from a split's condition ground truth "
+            "and report retrieval recall, retrieval top-1 and reranked top-1 "
+            "separately. Reads local files only; never calls a model."
+        ),
+    )
+    coding.add_argument(
+        "--split-dir",
+        type=Path,
+        default=Path("data/splits/dev"),
+        help="Split to build the fixture from (default data/splits/dev).",
+    )
+    coding.add_argument(
+        "--index",
+        type=Path,
+        default=DEFAULT_INDEX_PATH,
+        help=f"Coding index artifact (default {DEFAULT_INDEX_PATH}).",
+    )
+    coding.add_argument(
+        "--pool",
+        type=int,
+        default=RERANK_POOL,
+        help=(
+            "Candidate depth retrieval supplies to the reranker "
+            f"(default {RERANK_POOL})."
+        ),
+    )
+    coding.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=("DEBUG", "INFO", "WARNING", "ERROR"),
+        help="Logging verbosity (default INFO).",
+    )
     return parser
 
 
@@ -547,7 +589,7 @@ def _run_extract(args: argparse.Namespace) -> int:
             _ensure_split(args.split_dir, args.corpus)
         ground_truth = load_split_ground_truth(args.split_dir)
         client = LiteLlmClient(model=args.model or "")
-    except (SplitError, HarnessError, ExtractionError) as exc:
+    except (SplitError, HarnessError, ExtractionError, ValueError) as exc:
         logger.error("%s", exc)
         return 1
 
@@ -555,6 +597,8 @@ def _run_extract(args: argparse.Namespace) -> int:
         ground_truth.manifest.split.value, client.model
     )
     run_dir = args.out if args.out is not None else Path("data/runs") / run_id
+    calls_before = len(client.ledger.calls)
+    sink = LangfuseSink.from_env()
     try:
         report, corrections = write_llm_run(
             ground_truth,
@@ -565,6 +609,7 @@ def _run_extract(args: argparse.Namespace) -> int:
             run_id=run_id,
             minimum_rate=args.min_valid_rate,
             max_retries=args.max_retries,
+            sink=sink,
         )
     except (ExtractionError, ValueError, OSError) as exc:
         logger.error("extraction failed: %s", exc)
@@ -591,6 +636,32 @@ def _run_extract(args: argparse.Namespace) -> int:
         corrections.retry_calls,
         corrections.elapsed_seconds,
     )
+    usage = client.ledger.snapshot(calls_before).totals()
+    if usage["total_tokens"] is None:
+        tokens = "tokens unknown"
+    elif usage["prompt_tokens"] is None or usage["completion_tokens"] is None:
+        tokens = f"{usage['total_tokens']} total tokens"
+    else:
+        tokens = (
+            f"{usage['prompt_tokens']} prompt + "
+            f"{usage['completion_tokens']} completion tokens"
+        )
+    if not usage["tokens_complete"]:
+        tokens += " (known-only)"
+    if usage["cost_eur"] is None:
+        cost = "cost unknown"
+    else:
+        cost = f"EUR {usage['cost_eur']:.4f}"
+        if not usage["cost_complete"]:
+            cost += f" known-only ({usage['unpriced_calls']} unpriced calls)"
+    logger.info(
+        "llm usage: %d calls (%d failed), %s, %s, %.1f s in calls",
+        usage["calls"],
+        usage["failed_calls"],
+        tokens,
+        cost,
+        usage["milliseconds"] / 1000.0,
+    )
     for failure in report.failures[:5]:
         logger.info(
             "  %s [%s]: %s",
@@ -600,6 +671,7 @@ def _run_extract(args: argparse.Namespace) -> int:
         )
     if len(report.failures) > 5:
         logger.info("  ... %d more in %s", len(report.failures) - 5, run_dir)
+    _log_trace_ledger(run_dir / TRACES_FILE, sink)
     logger.info("wrote %s", run_dir)
     if not report.meets(args.min_valid_rate):
         logger.error(
@@ -608,6 +680,47 @@ def _run_extract(args: argparse.Namespace) -> int:
         )
         return 1
     return 0
+
+
+def _log_trace_ledger(path: Path, sink: LangfuseSink) -> None:
+    """Log the run's trace totals, reconciliation and sink status."""
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        logger.warning("trace ledger unreadable: %s", exc)
+        return
+    totals = payload.get("totals", {})
+    reconciliation = payload.get("reconciliation", {})
+    total_tokens = totals.get("total_tokens")
+    tokens = "tokens unknown" if total_tokens is None else f"{total_tokens} tokens"
+    cost_eur = totals.get("cost_eur")
+    cost = "cost unknown" if cost_eur is None else f"EUR {cost_eur:.4f}"
+    logger.info(
+        "traces: %d documents, %d spans, %d LLM calls, %s, %s; "
+        "costs.json reconciliation → %s",
+        totals.get("traces", 0),
+        totals.get("spans", 0),
+        totals.get("llm_calls", 0),
+        tokens,
+        cost,
+        "PASS" if reconciliation.get("ok") else "FAIL",
+    )
+    cache_hits = totals.get("cache_hit_calls") or 0
+    if cache_hits:
+        replay = totals.get("replay_cost_eur")
+        live = totals.get("live_cost_eur")
+        logger.info(
+            "  %d cache-hit calls (EUR %s) excluded from live cost of EUR %s",
+            cache_hits,
+            "unknown" if replay is None else f"{replay:.4f}",
+            "unknown" if live is None else f"{live:.4f}",
+        )
+    if sink.enabled:
+        logger.info("  traces also sent to Langfuse; local ledger at %s", path)
+    else:
+        logger.info(
+            "  Langfuse disabled: %s; local ledger at %s", sink.disabled_reason, path
+        )
 
 
 def _run_score(args: argparse.Namespace) -> int:
@@ -639,6 +752,46 @@ def _run_score(args: argparse.Namespace) -> int:
     logger.info("wrote %s and %s", json_path, markdown_path)
     _track(report, (json_path, markdown_path), args)
     return 0
+
+
+def _run_coding(args: argparse.Namespace) -> int:
+    """Measure retrieval and reranking on a split's coding fixture."""
+    logging.basicConfig(level=args.log_level, format="%(message)s")
+    _warn_if_golden_split(args.split_dir)
+    if args.pool <= 0:
+        logger.error("--pool must be positive")
+        return 2
+    try:
+        index = CodeIndex(load_artifact(args.index))
+    except TerminologyError as error:
+        logger.error("%s", error)
+        return 2
+    try:
+        split = load_split_ground_truth(args.split_dir)
+    except HarnessError as error:
+        logger.error("%s", error)
+        return 1
+    fixture = build_coding_cases(split.documents)
+    if not fixture.cases:
+        logger.error("no mapped condition rows in %s", args.split_dir)
+        return 1
+    print(render_coding_report(evaluate_coding(index, fixture, pool_size=args.pool)))
+    return 0
+
+
+def _warn_if_golden_split(split_dir: Path) -> None:
+    """Warn when a read-only measurement runs on the golden split.
+
+    ``eval coding`` never gates and never writes, so golden is technically
+    safe to read. It is still reported once, at the end, by rule (AGENTS.md):
+    a warning here keeps an accidental golden number out of the docs.
+    """
+    if any(part.casefold() == "golden" for part in split_dir.parts):
+        logger.warning(
+            "%s is the golden split; its numbers are reported once, at the end, "
+            "and are never gated. Iterate on dev.",
+            split_dir,
+        )
 
 
 def _track(
@@ -719,5 +872,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _run_extract(parsed)
     if parsed.command == "score":
         return _run_score(parsed)
+    if parsed.command == "coding":
+        return _run_coding(parsed)
     parser.print_help()
     return 0

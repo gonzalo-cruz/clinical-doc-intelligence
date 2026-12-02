@@ -13,6 +13,8 @@ import pytest
 from cdi.degrade import DegradationConfig
 from cdi.eval.extraction import (
     CORRECTIONS_FILE,
+    COSTS_FILE,
+    TRACES_FILE,
     VALIDITY_FILE,
     ExtractionInput,
     default_run_id,
@@ -36,6 +38,7 @@ from cdi.extract.llm import (
     resolve_evidence,
 )
 from cdi.ingest import GroundTruthDocument
+from cdi.observe.cost import CallLedger, CallUsage
 
 FIXTURES = Path(__file__).parent / "fixtures"
 TEXT = (FIXTURES / "discharge_summary_es.txt").read_text(encoding="utf-8")
@@ -74,14 +77,20 @@ def provider_payload() -> dict[str, Any]:
 
 
 class FakeClient:
-    """Scripted completion client that never touches a provider."""
+    """Scripted completion client that never touches a provider.
+
+    It still owns a ledger, like every completion client: a test double makes
+    calls but has no provider usage to report, so each call is recorded with
+    ``None`` tokens and cost.
+    """
 
     model = "fake/structured"
 
     def __init__(self, responses: Sequence[str]) -> None:
-        """Store the scripted responses and an empty call log."""
+        """Store the scripted responses, an empty call log and an empty ledger."""
         self.responses = list(responses)
         self.calls: list[dict[str, Any]] = []
+        self.ledger = CallLedger()
 
     def complete(
         self,
@@ -98,6 +107,7 @@ class FakeClient:
                 "schema_name": schema_name,
             }
         )
+        self.ledger.record(CallUsage(model=self.model, milliseconds=0.0))
         return self.responses.pop(0)
 
 
@@ -560,6 +570,256 @@ def test_litellm_client_passes_a_json_schema_response_format(
     assert captured["temperature"] == 0.0
 
 
+def test_litellm_client_records_tokens_cost_and_latency(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """One call writes one row; the hidden cost wins over the other sources."""
+    import litellm
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    raw = json.dumps(provider_payload())
+
+    def fake_completion(**kwargs: Any) -> Any:
+        return SimpleNamespace(
+            choices=[SimpleNamespace(message=SimpleNamespace(content=raw))],
+            usage=SimpleNamespace(
+                prompt_tokens=100,
+                completion_tokens=20,
+                total_tokens=120,
+                cost=0.003,
+            ),
+            _hidden_params={"response_cost": 0.0015},
+        )
+
+    monkeypatch.setattr(litellm, "completion", fake_completion)
+    monkeypatch.setattr(litellm, "completion_cost", lambda **kwargs: 0.004)
+    client = LiteLlmClient(
+        model="gemini/gemini-2.5-flash",
+        ledger=CallLedger(eur_per_usd=0.5),
+    )
+
+    client.complete(
+        messages=[{"role": "user", "content": "note"}],
+        response_schema=extraction_json_schema(),
+        schema_name="clinical_document_extraction",
+    )
+
+    assert len(client.ledger.calls) == 1
+    call = client.ledger.calls[0]
+    assert (call.prompt_tokens, call.completion_tokens, call.total_tokens) == (
+        100,
+        20,
+        120,
+    )
+    assert call.cost_usd == 0.0015
+    assert call.milliseconds >= 0.0
+    row = client.ledger.as_payload()["calls"][0]
+    assert row["cost_eur"] == 0.00075
+
+
+def test_litellm_client_derives_a_missing_total(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A provider that reports both parts but no total still yields one."""
+    import litellm
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    raw = json.dumps(provider_payload())
+
+    def fake_completion(**kwargs: Any) -> Any:
+        return SimpleNamespace(
+            choices=[SimpleNamespace(message=SimpleNamespace(content=raw))],
+            usage=SimpleNamespace(
+                prompt_tokens=3,
+                completion_tokens=4,
+                total_tokens=None,
+                cost=0.001,
+            ),
+        )
+
+    monkeypatch.setattr(litellm, "completion", fake_completion)
+    client = LiteLlmClient(model="gemini/gemini-2.5-flash")
+
+    client.complete(
+        messages=[{"role": "user", "content": "note"}],
+        response_schema=extraction_json_schema(),
+        schema_name="clinical_document_extraction",
+    )
+
+    assert len(client.ledger.calls) == 1
+    assert client.ledger.calls[0].total_tokens == 7
+    assert client.ledger.calls[0].cost_usd == 0.001
+
+
+def test_litellm_client_falls_back_to_the_cost_map(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Without a hidden cost, LiteLLM's map prices the response."""
+    import litellm
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    raw = json.dumps(provider_payload())
+
+    def fake_completion(**kwargs: Any) -> Any:
+        return SimpleNamespace(
+            choices=[SimpleNamespace(message=SimpleNamespace(content=raw))],
+            usage=SimpleNamespace(
+                prompt_tokens=1,
+                completion_tokens=1,
+                total_tokens=2,
+            ),
+        )
+
+    monkeypatch.setattr(litellm, "completion", fake_completion)
+    monkeypatch.setattr(litellm, "completion_cost", lambda **kwargs: 0.004)
+    client = LiteLlmClient(model="gemini/gemini-2.5-flash")
+
+    client.complete(
+        messages=[{"role": "user", "content": "note"}],
+        response_schema=extraction_json_schema(),
+        schema_name="clinical_document_extraction",
+    )
+
+    assert len(client.ledger.calls) == 1
+    assert client.ledger.calls[0].cost_usd == 0.004
+
+
+def test_litellm_client_prices_a_model_response_with_the_bundled_map(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A real LiteLLM response with usage is priced offline from the map."""
+    import litellm
+    from litellm.types.utils import Usage
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    raw = json.dumps(provider_payload())
+    priced = litellm.ModelResponse(
+        model="gemini/gemini-2.5-flash",
+        choices=[{"index": 0, "message": {"role": "assistant", "content": raw}}],
+        usage=Usage(prompt_tokens=1000, completion_tokens=100, total_tokens=1100),
+    )
+
+    def fake_completion(**kwargs: Any) -> Any:
+        return priced
+
+    monkeypatch.setattr(litellm, "completion", fake_completion)
+    client = LiteLlmClient(model="gemini/gemini-2.5-flash")
+
+    client.complete(
+        messages=[{"role": "user", "content": "note"}],
+        response_schema=extraction_json_schema(),
+        schema_name="clinical_document_extraction",
+    )
+
+    call = client.ledger.calls[0]
+    assert len(client.ledger.calls) == 1
+    assert call.total_tokens == 1100
+    assert call.cost_usd == pytest.approx(0.00055)
+    assert call.cost_usd > 0
+
+
+def test_litellm_client_records_an_unpriced_call(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A model absent from the cost map is unknown, not silently zero."""
+    import litellm
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    raw = json.dumps(provider_payload())
+
+    def fake_completion(**kwargs: Any) -> Any:
+        return SimpleNamespace(
+            choices=[SimpleNamespace(message=SimpleNamespace(content=raw))],
+            usage=SimpleNamespace(prompt_tokens=1, completion_tokens=1),
+        )
+
+    def unpriced(**kwargs: Any) -> float:
+        raise ValueError("model not in the cost map")
+
+    monkeypatch.setattr(litellm, "completion", fake_completion)
+    monkeypatch.setattr(litellm, "completion_cost", unpriced)
+    client = LiteLlmClient(model="gemini/gemini-2.5-flash")
+
+    client.complete(
+        messages=[{"role": "user", "content": "note"}],
+        response_schema=extraction_json_schema(),
+        schema_name="clinical_document_extraction",
+    )
+
+    assert len(client.ledger.calls) == 1
+    call = client.ledger.calls[0]
+    assert call.cost_usd is None
+    assert client.ledger.totals()["unpriced_calls"] == 1
+
+
+def test_litellm_client_records_a_failed_call(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A transport failure costs a row: latency and the error survive."""
+    import litellm
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+
+    def fake_completion(**kwargs: Any) -> Any:
+        raise RuntimeError("quota exhausted")
+
+    monkeypatch.setattr(litellm, "completion", fake_completion)
+    client = LiteLlmClient(model="gemini/gemini-2.5-flash")
+
+    with pytest.raises(ExtractionError, match="quota exhausted"):
+        client.complete(
+            messages=[{"role": "user", "content": "note"}],
+            response_schema=extraction_json_schema(),
+            schema_name="clinical_document_extraction",
+        )
+
+    assert len(client.ledger.calls) == 1
+    call = client.ledger.calls[0]
+    assert call.failed
+    assert "quota exhausted" in (call.error or "")
+    assert call.total_tokens is None
+    assert call.cost_usd is None
+    assert call.milliseconds >= 0.0
+
+
+def test_litellm_client_records_an_empty_response(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """An empty answer is a failed call, not a silent success row."""
+    import litellm
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+
+    def fake_completion(**kwargs: Any) -> Any:
+        return SimpleNamespace(
+            choices=[],
+            usage=SimpleNamespace(
+                prompt_tokens=100,
+                completion_tokens=0,
+                total_tokens=100,
+            ),
+            _hidden_params={"response_cost": 0.001},
+        )
+
+    monkeypatch.setattr(litellm, "completion", fake_completion)
+    client = LiteLlmClient(model="gemini/gemini-2.5-flash")
+
+    with pytest.raises(ExtractionError, match="no JSON content"):
+        client.complete(
+            messages=[{"role": "user", "content": "note"}],
+            response_schema=extraction_json_schema(),
+            schema_name="clinical_document_extraction",
+        )
+
+    assert len(client.ledger.calls) == 1
+    call = client.ledger.calls[0]
+    assert call.failed
+    assert "no JSON content" in (call.error or "")
+    assert call.total_tokens == 100
+    assert call.cost_usd == 0.001
+    assert client.ledger.totals()["failed_calls"] == 1
+
+
 def test_litellm_client_wraps_a_provider_error(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -692,6 +952,33 @@ def test_write_llm_run_writes_valid_documents_and_validity(
     )
     assert corrections_payload["recovered_by_round"] == [0, 0]
     assert corrections_payload["cost"]["retry_calls"] == 0
+    costs = json.loads((tmp_path / "run" / COSTS_FILE).read_text("utf-8"))
+    assert costs["currency"] == "EUR"
+    assert costs["totals"]["calls"] == corrections.calls == 2
+    assert len(costs["calls"]) == 2
+    assert all(row["milliseconds"] >= 0 for row in costs["calls"])
+    assert all(row["prompt_tokens"] is None for row in costs["calls"])
+    assert costs["totals"]["total_tokens"] is None
+    assert costs["totals"]["cost_eur"] is None
+    assert costs["totals"]["tokens_complete"] is False
+    assert costs["totals"]["cost_complete"] is False
+
+
+def test_write_llm_run_snapshots_only_the_current_run(tmp_path: Path) -> None:
+    """A reused client's earlier calls must not inflate this run's cost."""
+    client = FakeClient([json.dumps(provider_payload()) for _ in range(3)])
+    client.complete(
+        messages=[{"role": "user", "content": "earlier run"}],
+        response_schema=extraction_json_schema(),
+        schema_name="clinical_document_extraction",
+    )
+
+    write_llm_run(_ground_truth(), tmp_path / "run", client, limit=1)
+
+    costs = json.loads((tmp_path / "run" / COSTS_FILE).read_text("utf-8"))
+    assert len(client.ledger.calls) == 3
+    assert costs["totals"]["calls"] == 2
+    assert len(costs["calls"]) == 2
 
 
 def test_write_llm_run_refuses_a_non_empty_destination(
@@ -705,3 +992,81 @@ def test_write_llm_run_refuses_a_non_empty_destination(
 
     with pytest.raises(ExtractionError, match="not empty"):
         write_llm_run(_ground_truth(), run_dir, client, limit=1)
+
+
+def test_write_llm_run_writes_a_reconciled_trace_ledger(tmp_path: Path) -> None:
+    """The local trace ledger covers every call and agrees with costs.json."""
+    client = FakeClient(
+        [json.dumps(provider_payload()), json.dumps(provider_payload())]
+    )
+
+    write_llm_run(_ground_truth(), tmp_path / "run", client, limit=1)
+
+    costs = json.loads((tmp_path / "run" / COSTS_FILE).read_text("utf-8"))
+    traces = json.loads((tmp_path / "run" / TRACES_FILE).read_text("utf-8"))
+    assert traces["reconciliation"]["ok"] is True
+    assert traces["reconciliation"]["mismatches"] == []
+    assert traces["totals"]["traces"] == 2
+    assert traces["totals"]["llm_calls"] == costs["totals"]["calls"] == 2
+    for trace in traces["traces"]:
+        assert [span["kind"] for span in trace["spans"]] == [
+            "document",
+            "segment",
+            "extract",
+            "llm_call",
+            "validate",
+        ]
+        assert trace["totals"]["llm_calls"] == 1
+
+
+def test_trace_splits_retry_attempts_under_the_document(tmp_path: Path) -> None:
+    """A recovered document shows the rejected attempt and the retry."""
+    client = FakeClient(["not json", json.dumps(provider_payload())])
+
+    _, corrections = write_llm_run(
+        _ground_truth(),
+        tmp_path / "run",
+        client,
+        variants=(Variant.CLEAN,),
+        limit=1,
+        max_retries=1,
+    )
+
+    assert corrections.valid_first_attempt == 0
+    traces = json.loads((tmp_path / "run" / TRACES_FILE).read_text("utf-8"))
+    trace = traces["traces"][0]
+    assert [span["kind"] for span in trace["spans"]] == [
+        "document",
+        "segment",
+        "extract",
+        "llm_call",
+        "validate",
+        "retry",
+        "llm_call",
+        "validate",
+    ]
+    assert trace["spans"][5]["name"] == "retry[1]"
+    assert trace["spans"][4]["status"] == "error"
+    assert trace["spans"][7]["status"] == "ok"
+
+
+def test_trace_tags_a_cached_replay(tmp_path: Path) -> None:
+    """A replay run reports its calls as cache hits, not live spend."""
+    client = FakeClient(
+        [json.dumps(provider_payload()), json.dumps(provider_payload())]
+    )
+
+    write_llm_run(
+        _ground_truth(),
+        tmp_path / "run",
+        client,
+        limit=1,
+        cache_hit=True,
+    )
+
+    traces = json.loads((tmp_path / "run" / TRACES_FILE).read_text("utf-8"))
+    assert traces["totals"]["cache_hit_calls"] == 2
+    assert traces["totals"]["live_calls"] == 0
+    assert all(trace["cache_hit"] for trace in traces["traces"])
+    manifest = json.loads((tmp_path / "run" / "manifest.json").read_text("utf-8"))
+    assert manifest["metadata"]["cache_hit"] == "true"

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import os
 import subprocess
 import sys
@@ -10,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from cdi import __version__
-from cdi.eval.cli import build_parser, main
+from cdi.eval.cli import _warn_if_golden_split, build_parser, main
 from cdi.validate import DEFAULT_MAX_RETRIES
 
 
@@ -66,6 +67,20 @@ def test_no_arguments_prints_help(capsys: pytest.CaptureFixture[str]) -> None:
     """Running ``eval`` with no arguments prints help instead of failing."""
     assert main([]) == 0
     assert "usage: eval" in capsys.readouterr().out
+
+
+def test_coding_warns_on_the_golden_split(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Golden is read-only but reported once; an accidental read is noisy."""
+    with caplog.at_level(logging.WARNING, logger="cdi.eval"):
+        _warn_if_golden_split(Path("data/splits/golden"))
+    assert "golden split" in caplog.text
+
+    caplog.clear()
+    with caplog.at_level(logging.WARNING, logger="cdi.eval"):
+        _warn_if_golden_split(Path("data/splits/dev"))
+    assert caplog.text == ""
 
 
 def test_module_entry_point_help() -> None:

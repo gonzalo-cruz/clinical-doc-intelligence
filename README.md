@@ -15,7 +15,7 @@ document (Discharge Summary, ES / EN)
   ├─ [F3 · plan]  Mondrian CP (4 observable strata) + ACI → human review queue
   │
   ├─ [measurement plane]  uv run eval (splits, field P/R/F1, critical-miss, copy-code, Gate 1)
-  └─ [observation plane]  MLflow tracking (FO-01 done) · Langfuse / Prometheus / Grafana / CI-CD (planned)
+  └─ [observation plane]  MLflow tracking (FO-01 done) · local trace ledger + Langfuse (FO-02 done) · Prometheus / Grafana / CI-CD (planned)
 ```
 
 Scope (v3): **one document type** (Discharge Summary, Spanish and English) and **four FHIR R4 resources** (`Patient`, `Condition`, `MedicationRequest`, `AllergyIntolerance`).
@@ -88,7 +88,17 @@ uv run eval score --split-dir data/splits/dev --predictions data/runs/b0-dev
 
 Reports are written as `report.json` and `report.md` under `data/reports/<run-id>/`.
 
-### 4. Run Extraction v0 (requires a provider key)
+### 4. Measure coding retrieval vs reranking
+
+```bash
+# Build the official index once (downloads the pinned workbook), then measure
+uv run python scripts/build_coding_index.py --download
+uv run eval coding --split-dir data/splits/dev
+```
+
+Prints the coding-fixture coverage, BM25 recall@20 and the retrieval and reranked top-1 separately. Reranking only reorders the retrieved pool, so recall is the ceiling.
+
+### 5. Run Extraction v0 (requires a provider key)
 
 ```bash
 # Smoke run on one clean document and one degraded twin
@@ -102,8 +112,30 @@ Valid predictions are written as a standard run. `schema_validity.json` records
 the counts, rate and per-document failures for documents that survive extraction
 *and* FHIR validation; `corrections.json` records the self-correction gain and
 cost — valid on the first call, recovered by each retry round, documents still
-failed at the cap, provider calls and wall-clock seconds. The command exits
-non-zero when the rate is below `--min-valid-rate` (default 0.90).
+failed at the cap, provider calls and wall-clock seconds. `costs.json` is the
+per-call ledger: one row per provider call of that run (retries and failures
+included) with prompt/completion tokens, USD, EUR and milliseconds, plus the
+USD→EUR rate used. Token and cost totals sum only known values and carry
+`tokens_complete` / `cost_complete` flags; an unpriced or unmeasured call stays
+`null` and is counted, never treated as free. The command exits non-zero when
+the rate is below `--min-valid-rate` (default 0.90).
+
+`traces.json` is the per-document execution ledger: one trace per document
+variant with `segment -> extract/retry -> validate` spans and one `llm_call`
+span per provider call. Its token and euro totals are reconciled against
+`costs.json` before the run is written, and a mismatch aborts the run. The
+local ledger needs no key or network. To mirror the same traces into Langfuse,
+install the optional extra and set the keys:
+
+```bash
+uv sync --extra tracing
+LANGFUSE_HOST=https://cloud.langfuse.com \
+LANGFUSE_PUBLIC_KEY=pk-... LANGFUSE_SECRET_KEY=sk-... uv run eval extract --limit 1
+```
+
+For a fully local server, `ops/langfuse/README.md` has a one-command Docker
+Compose stack (Langfuse 4.x, Postgres, ClickHouse, Redis, MinIO) bound to
+localhost.
 
 The loop retries twice by default; `--max-retries 0` reproduces the single-call
 extraction (the B1 baseline), and the cap is three:
@@ -120,7 +152,7 @@ Mistral is a drop-in alternative:
 MISTRAL_API_KEY=... CDI_MODEL=mistral/mistral-medium-latest uv run eval extract --limit 10
 ```
 
-### 5. Reproduce the realism-gap measurement (optional)
+### 6. Reproduce the realism-gap measurement (optional)
 
 ```bash
 uv run python scripts/realism_gap.py --download
@@ -141,8 +173,9 @@ Copy `.env.example` to `.env` — the `eval` CLI loads it automatically, and an 
 | `OPENROUTER_API_KEY` | OpenRouter provider key | Optional (`FE-02`) |
 | `OLLAMA_HOST` | Local Ollama fallback endpoint | Planned (`F2`) |
 | `CDI_MODEL` | Model identifier override | Active (`FE-02`) |
+| `CDI_EUR_PER_USD` | Pinned USD→EUR rate in `costs.json` (default `0.92`) | Active (`FE-08`) |
 | `CDI_CACHE_DIR` | Replay cache directory | Planned (`FE-09`) |
-| `LANGFUSE_HOST` / `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` | LLM trace & cost telemetry | Planned (`FO-02`) |
+| `LANGFUSE_HOST` / `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` | Optional Langfuse trace mirror; `traces.json` is the offline fallback | Active (`FO-02`, `uv sync --extra tracing`) |
 | `CDI_BUNDLE_ALIAS` | MLflow registry alias (`production`) | Planned (`FO-03`) |
 | `CDI_DEMO_MODE` | Serving mode (`live` / `replay`) | Planned (`FO-04`) |
 

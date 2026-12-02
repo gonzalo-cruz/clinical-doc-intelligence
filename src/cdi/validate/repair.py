@@ -14,8 +14,8 @@ The two acceptance numbers are produced by the caller, not guessed here:
   attempt 0 is the no-retry baseline; a document valid on attempt k > 0 is what
   the loop bought, and is reported per round.
 - **cost** — attempts, retry attempts and wall-clock seconds. Token and euro
-  accounting is the per-call ledger of FE-08; this loop only adds calls, which
-  is the cost dimension it controls.
+  accounting comes from the client's per-call ledger (FE-08); this loop only
+  adds rows to it, which is the cost dimension it controls.
 
 A document that is still invalid at the cap is returned as a failure with its
 last issues. It is never returned as an empty extraction: the run layer has to
@@ -44,6 +44,7 @@ from cdi.extract.llm import (
     extraction_json_schema,
     parse_payload,
 )
+from cdi.observe.trace import SpanKind, record_calls, stage_span
 from cdi.validate.record import ClinicalValidationError, FieldIssue, validate_extraction
 
 # Two rounds recover most feedback-fixable documents while keeping a batch run
@@ -169,42 +170,62 @@ def extract_with_correction(
     messages = build_messages(text, language)
     attempts: list[Attempt] = []
     for index in range(max_retries + 1):
-        started = perf_counter()
-        try:
-            raw = client.complete(
-                messages=messages,
-                response_schema=extraction_json_schema(),
-                schema_name=SCHEMA_NAME,
-            )
-        except ExtractionError as exc:
-            # No model output exists to correct, so a transport failure ends
-            # the document instead of spending the remaining attempts on it.
-            attempts.append(Attempt(index, (str(exc),), perf_counter() - started))
-            break
+        # Attempt 0 is the extraction; later rounds are retries that name the
+        # rejected response's issues. The trace keeps them apart so the cost of
+        # the correction loop is visible per round (D43/FO-02).
+        kind = SpanKind.EXTRACT if index == 0 else SpanKind.RETRY
+        name = "extract" if index == 0 else f"retry[{index}]"
+        with stage_span(name, kind, attempt=index) as attempt_span:
+            calls_before = len(client.ledger.calls)
+            started = perf_counter()
+            try:
+                raw = client.complete(
+                    messages=messages,
+                    response_schema=extraction_json_schema(),
+                    schema_name=SCHEMA_NAME,
+                )
+            except ExtractionError as exc:
+                # No model output exists to correct, so a transport failure ends
+                # the document instead of spending the remaining attempts on it.
+                record_calls(client.ledger, calls_before)
+                if attempt_span is not None:
+                    attempt_span.set_error(str(exc))
+                attempts.append(Attempt(index, (str(exc),), perf_counter() - started))
+                break
 
-        try:
-            extraction = build_extraction(
-                document_id,
-                language,
-                text,
-                parse_payload(raw),
-            )
-            record = validate_extraction(extraction)
-        except ExtractionError as exc:
-            issues = (str(exc),)
-            retryable = True
-        except ClinicalValidationError as exc:
-            issues = tuple(str(issue) for issue in exc.issues)
-            retryable = _retryable(exc.issues)
-        else:
-            attempts.append(Attempt(index, (), perf_counter() - started))
-            return CorrectionOutcome(document_id, extraction, record, tuple(attempts))
+            # The adapter recorded the call; the exact rows become this
+            # attempt's llm_call spans, so tokens and euros reconcile with
+            # costs.json instead of being measured twice.
+            record_calls(client.ledger, calls_before)
 
-        attempts.append(Attempt(index, issues, perf_counter() - started))
-        if not retryable:
-            break
-        if index < max_retries:
-            messages = build_repair_messages(text, language, raw, issues)
+            try:
+                with stage_span("validate", SpanKind.VALIDATE):
+                    extraction = build_extraction(
+                        document_id,
+                        language,
+                        text,
+                        parse_payload(raw),
+                    )
+                    record = validate_extraction(extraction)
+            except ExtractionError as exc:
+                issues = (str(exc),)
+                retryable = True
+            except ClinicalValidationError as exc:
+                issues = tuple(str(issue) for issue in exc.issues)
+                retryable = _retryable(exc.issues)
+            else:
+                attempts.append(Attempt(index, (), perf_counter() - started))
+                return CorrectionOutcome(
+                    document_id, extraction, record, tuple(attempts)
+                )
+
+            if attempt_span is not None:
+                attempt_span.set_error("; ".join(issues))
+            attempts.append(Attempt(index, issues, perf_counter() - started))
+            if not retryable:
+                break
+            if index < max_retries:
+                messages = build_repair_messages(text, language, raw, issues)
 
     return CorrectionOutcome(document_id, None, None, tuple(attempts))
 

@@ -1360,3 +1360,337 @@ prediction with `occurrence_index 99` instead of expecting a `HarnessError`, and
 checks that the population can be narrowed to an attempted prefix. Full suite
 passes, ruff clean.
 
+## D45 — CIE-10-ES retrieval v0: an official, checksummed table and BM25 (FE-06)
+
+**Decided 2026-12-02.** Coding v0 is lexical retrieval over the **Ministerio de
+Sanidad** reference table for CIE-10-ES Diagnósticos, 6.ª edición (enero 2026),
+sheet `ES2026 Finales`: 74,260 assignable codes. The workbook (11.7 MB) is
+pinned by URL and SHA-256 in `scripts/build_coding_index.py`, downloaded to
+`data/external/cie10es/` and **never redistributed** — the same rule as CodiEsp
+(D27). The compact artifact (`cie10es-2026-index.json`) and a manifest with both
+checksums are rebuilt with `--download`; `--check` re-reads the workbook and
+proves every indexed code exists in it. The workbook SHA is the
+`terminology_sha` that `FO-03` will stamp into a pipeline bundle.
+
+**Why only final nodes.** `Nodo_Final = 0` rows are chapters, blocks and
+categories (`A00-A09`, `A00`); they organise the table but cannot be assigned.
+Keeping them would let retrieval return a code that exists in the file yet is
+invalid as a diagnosis, so the reader drops them and refuses to build from an
+empty or malformed sheet.
+
+**Why BM25, not embeddings yet.** The vocabulary is controlled and the corpus
+is small; BM25 needs no model download, runs offline, and every failure is
+explainable (a term absent from all descriptions scores nothing). An embedding
+index is the obvious next step when recall is the bottleneck, not before there
+is a baseline to compare against. Generation is excluded on purpose: an LLM
+that writes codes can invent one, and the acceptance criterion for this stage
+is that every returned code exists in the official table.
+
+**Two lexical rules that are not cosmetic.** A description's negated tail
+(`… sin insuficiencia cardíaca`) is not indexed, because otherwise that code
+becomes a strong match for the very condition it excludes. `no especificada/o`
+is dropped because it names the generic form rather than new clinical content;
+without that, specific variants are longer documents and the unspecified code
+sinks on BM25 length normalisation. Query-side shorthand expansion
+(`HTA`, `DM2`, `EPOC`, …) is a declared partial table, like the Spanish display
+terms (D30), and an unknown abbreviation contributes nothing rather than
+guessing.
+
+**Scope and the SNOMED gap.** This index returns CIE-10-ES codes. The synthetic
+corpus states SNOMED codes in its ground truth, so scoring synthetic conditions
+against this table would need a SNOMED-to-CIE-10-ES map that v0 does not have;
+the real-text coding evaluation (CodiEsp, F4) is the path this module serves.
+Retrieval and ranking stay separate: v0 must put the right code in the
+candidate list, and the reranker (FE-07) is what improves top-1 — several
+specific variants legitimately outscore the generic code on BM25.
+
+**Verified.** `scripts/build_coding_index.py --download` builds 74,260 codes;
+`--check` prints `OK: 74260 index codes, all present in the official table`.
+`tests/test_code_terminology.py` parses a hand-built workbook fixture (headers,
+non-final rows, malformed rows, duplicates, artifact round-trip) and, locally,
+the real workbook; `tests/test_code_retrieval.py` pins top-1 on a fixture,
+recall@5 for generic mentions on the real index, candidate validity and
+determinism. Full suite and ruff pass.
+
+**Follow-up hardening (FE-06 review).** A checksum mismatch during `--download`
+now removes the `.part` file instead of leaving it behind; `--check` re-verifies
+the workbook SHA and the index's recorded source before parsing, and compares
+descriptions as well as code sets; `Nodo_Final` is a required header, so a
+workbook without it cannot quietly index category rows; a shared-string
+reference outside the table raises `TerminologyError` like every other workbook
+failure. Each has a test, and the real index still prints `--check` OK.
+
+## D46 — A declared-partial SNOMED→CIE-10-ES map for the coding fixture (FE-07 prep)
+
+**Decided 2026-12-02.** The synthetic notes print a Spanish label for a SNOMED
+concept (D30), but the coding target is CIE-10-ES. The coding fixture for
+FE-07 therefore needs a map between the two. `cdi.code.synthetic_targets` holds
+it: **45 of the 50** concepts in the display-term vocabulary are mapped to an
+official CIE-10-ES code, and **5 are declared unmapped with a reason** instead
+of being forced onto a code that means something else.
+
+**Why some concepts have no gold.** "Medication review due", "university
+education", "full-time employment", "part-time employment" and "not in the
+labour force" are care-management or social situations, not diagnoses. CIE-10-ES
+can describe *problems related to* some of them (Z55, Z56), but that is a
+different proposition; mapping them would teach the coder a false equivalence.
+They are skipped by the fixture, and the coverage is reported rather than hidden.
+
+**Ambiguity is declared, not averaged away.** CIE-10-ES asks for detail the
+SNOMED concept does not carry. The map chooses one default and records the
+caveat in `CAVEATS`: diabetic nephropathy assumes type 2 (E11.21), major
+depression uses the single-episode unspecified form (F32.9), low back and neck
+pain codes do not encode chronicity, risky drinking uses F10.10 (harmful use,
+not a screening code), suicidal risk uses the ideation code (R45.851, not a
+risk-assessment code), current intimate-partner violence uses T74.91XA, and the
+social-determinant targets are the closest generic Z codes. The fixture builder
+must exclude records a caveat rules out (e.g. type 1 diabetes) and must not
+treat an approximate target as exact. Multi-gold scoring is out of scope for
+v0; if a concept needs two acceptable codes, that is a fixture change, not a
+silent coin flip.
+
+**Alternatives.** Use CodiEsp directly as the fixture (pulls F4 work forward and
+mixes real text with the synthetic benchmark); score retrieval only, with no
+gold code (weaker claim and no top-1 measurement); machine-translate SNOMED
+labels into CIE-10-ES (unauditable, and D30 already rejected invented labels).
+
+**Verified.** `tests/test_code_synthetic_targets.py` asserts the 50 concepts are
+exactly covered, mapped and unmapped sets are disjoint, every target is a
+canonical code that exists in the downloaded official table, every exclusion has
+a reason, and every caveat belongs to a mapped concept. The full suite and ruff
+pass.
+
+**Revisit.** When the display-term table changes (corpus version bump, D30), map
+or exclude the new codes in the same commit. Replace the hand map with a
+licensed SNOMED→CIE-10-ES release when one is available; keep the caveats until
+the fixture can resolve them from record context.
+
+## D47 — A lexical reranker, and a coding eval that separates recall from ranking (FE-07)
+
+**Decided 2026-12-02.** Coding v0's BM25 retrieval and the new reranker are
+measured separately on the **dev** split, never golden. The fixture is built
+from the split's `Condition.code` rows: the Spanish display label is the
+mention, `cdi.code.synthetic_targets` supplies the gold (D46), and rows whose
+concept has no curated Spanish label stay outside the fixture instead of mixing
+the English fallback label (D30) into the measurement. The mention is the case
+key; occurrence counts and row-level coverage are reported beside it so a
+frequent label cannot dominate the accuracy, and two mapped concepts sharing a
+label are refused instead of silently collapsed.
+
+**Why a lexical reranker, not an LLM.** The candidate list is small, the
+vocabulary is controlled and the whole coding path must stay offline and
+explainable. An LLM reranker would add cost, latency and a second source of
+non-determinism before there is evidence that a lexical signal is insufficient
+— and it could not be tested in CI without a cache. `cdi.code.rerank` re-scores
+the BM25 pool with five transparent rules relative to the mention: a curated
+penalty for specificity qualifiers the mention never stated (chronicity,
+severity, laterality, type, stage, treatability, encounter), an IDF-weighted
+penalty for any other unmatched description token, parenthetical glosses
+ignored, and a negated qualifier (`no intratable`) treated as absent. Negation
+scope runs through the phrase's continuation words (`no especificada`, `sin
+otra especificación`, `no debido a`) and stops at the first content word, so
+`sin desplazamiento de apófisis posterior` still counts the anatomy as
+specificity. A
+one-token mention prefers the table's unspecified head form, because choosing a
+named subtype would add detail the record never documented. Reranking only
+reorders: every returned code is still a candidate from the official table.
+
+Two choices keep the measurement honest. The pool is **20**, and recall@20 is
+reported as the ceiling the reranker cannot exceed — 18 of the 45 mentions never
+put their gold in the pool, mostly genuine SNOMED→CIE-10-ES vocabulary gaps
+("lumbalgia" vs "dolor en la parte inferior de la espalda", "molares incluidos"
+vs "dientes impactados"), which is retrieval work (CodiEsp/F4), not ranking
+work. The weights are fixed at 0.5/0.3/0.5; a coarse sweep over qualifier
+0.3–0.6 × unmatched 0.1–0.4 leaves top-1 at 21 in every cell, so the gain is
+not a knife-edge tuned number. That sweep is in-sample on the same 45 designed
+cases: it shows stability, not that the weights transfer to unseen mentions.
+
+**Result (dev, 45 distinct mentions, 2,524 mapped rows of 3,534 in the curated
+Spanish vocabulary; 1,010 unmapped rows, 0 rows excluded by a caveat).**
+Retrieval recall@20 **27/45 (60.0%)**, retrieval top-1 **17/45 (37.8%)**,
+hierarchy-aware credit **0.378**; rerank top-1 **21/45 (46.7%)**, credit
+**0.467** — **+4 cases (+8.9 points)**, and every reranked answer is still a
+candidate in the pool. No retrieval-correct top-1 is demoted: all 17 correct
+answers are retained and the four gains are a strict superset. The gain is not
+carried by the approximate targets: exact targets go **16/31 → 19/31**,
+approximate targets **1/14 → 2/14**, and both are reported separately. The one
+implemented caveat exclusion is diabetic nephropathy with documented type 1
+diabetes (the map assumes E11.21); the dev corpus has no such record, so it
+reports 0. Recurrence for major depression and the encounter status of
+intimate-partner violence cannot be resolved from the corpus and remain declared
+approximate targets (14 of 45 mentions).
+
+**Alternatives.** Tune the reranker on the fixture and report only the tuned
+number (overfits 45 cases); rerank over the whole table (a second retriever, not
+a reranker, and slow in Python); use hierarchy-aware credit as the top-1
+criterion (it would hide exact misses inside parent credit — it is reported
+beside exact top-1, never instead of it); pull CodiEsp forward (mixes real
+OOD text with the synthetic benchmark and belongs to F4).
+
+**Verified.** `uv run eval coding --split-dir data/splits/dev` prints the
+coverage, recall, both top-1 numbers and the delta;
+`tests/test_code_rerank.py` fixes candidate scores to prove each rerank rule in
+isolation, and, locally, asserts the reranker beats retrieval top-1 on the dev
+fixture; `tests/test_coding_eval.py` covers mapped/unmapped/outside-vocabulary
+rows, deduplication, the type-1 exclusion, hierarchy credit, empty fixtures and
+the rendered report. The fixture is keyed by mention and refuses two mapped
+concepts that share one Spanish label instead of keeping the last one seen, and
+`eval coding` warns when it is pointed at the golden split (read-only, but
+reported once). Full suite (597 tests) and ruff pass. The workbook and index are
+unchanged.
+
+**Revisit.** When CodiEsp (F4) lands, re-run the same split on real Spanish
+text and report the synthetic→real delta. If recall@20 remains the bottleneck,
+the next step is an embedding or synonym-expanded retriever, not a larger
+reranker.
+
+## D48 — A per-call token, euro and millisecond ledger owned by the adapter (FE-08)
+
+**Decided 2026-12-02.** Every provider call now appends one row to the
+`CallLedger` of the client that made it, and `uv run eval extract` writes the
+ledger beside the run as `costs.json`. The artifact carries one row per call —
+model, prompt/completion/total tokens, USD, EUR, milliseconds and the error
+when the call raised — plus a totals row and the USD→EUR rate used. A retry is
+a row like any other, and a transport failure keeps its latency and error
+instead of disappearing from the accounting. An empty answer is a failed call
+row too, not a silent success.
+
+**Why the adapter owns it.** `CompletionClient.complete` is the only place that
+sees the provider response, so token usage and LiteLLM's cost cannot be
+reconstructed by the caller. Putting the ledger on the protocol also means no
+code path can make a call without recording it, which is the acceptance rule;
+a caller-side ledger would have to be passed through `extract_document`,
+`extract_with_correction` and every future entry point, and one forgotten
+argument would silently under-report. `corrections.json` keeps its own
+`calls`/`retry_calls`/`elapsed_seconds`, but it does **not** price anything:
+LiteLLM is the single accounting path, so the two artifacts cannot disagree
+about cost (D43).
+
+**Totals are known-only, and say so.** Token and cost totals sum only the calls
+that reported a value; when no call reports one they are `null`, never `0`.
+`tokens_complete` and `cost_complete` are `false` when some call could not be
+measured, so a partial sum cannot be read as the run's full cost. The run
+artifact is a snapshot of the calls appended during that run — a client reused
+across runs cannot leak earlier calls into a later `costs.json` — and
+`write_llm_run` refuses to write if the snapshot's row count differs from
+`corrections.json`'s call count.
+
+**What is measured.** Tokens come from the response's `usage` block; a missing
+total is derived from prompt + completion, and a missing part stays `null`.
+USD comes from the hidden `response_cost` LiteLLM stamps on the response, then
+`usage.cost`, then LiteLLM's bundled cost map; a model the map cannot price is
+recorded as `null` and counted in `unpriced_calls`, never as free. Latency is
+the provider request only; `corrections.json`'s `elapsed_seconds` also includes
+parsing, grounding and FHIR validation, so it is larger by design — `FO-02`'s
+trace should reconcile tokens and cost against `costs.json`, not assume the two
+latency figures match.
+
+**Euros use one pinned rate.** LiteLLM prices in USD, so the ledger converts
+with `CDI_EUR_PER_USD` (default `0.92`, a planning rate, not a live quote) and
+stamps the rate into the artifact. A live FX lookup would make two runs of the
+same split incomparable and would put a network dependency inside evaluation;
+re-pricing a batch means setting the variable for that run, and the old
+artifacts keep the rate they actually used. A non-finite or non-positive rate is
+refused at ledger construction rather than serialised as `Infinity` or a
+negative cost.
+
+**Alternatives rejected.** Per-document aggregation only (loses retry rows and
+what `FO-02` needs to reconcile); a decorator around the client (cannot see
+`usage`, only the returned text); computing prices from a repo-side table
+(duplicates LiteLLM's map and drifts from it); live FX at write time (not
+reproducible offline).
+
+**Verified.** `tests/test_observe_cost.py` pins the totals arithmetic, the
+known-only/null rule, the pinned/env rate, the refusal of a non-finite or
+non-positive rate, and the run snapshot. `tests/test_extract_llm.py` drives the
+adapter with LiteLLM-shaped responses to prove usage capture, the derived
+total, the three cost sources and their precedence, an unpriced model, a failed
+call and an empty response; the bundled-map path prices a real
+`litellm.ModelResponse` offline at $0.00055 for 1,000 + 100 tokens on
+`gemini/gemini-2.5-flash`. The run-level tests assert `costs.json` has one row
+per `corrections.json` call and that a reused client's earlier calls stay out.
+Full suite (624 tests) and ruff pass. No live provider call was made for this
+change.
+
+**Revisit.** `FE-09` adds the replay cache and must mark a cache hit so its row
+is not counted as a live charge; `FO-02` reconciles these tokens and euros in
+Langfuse and may replace the local ledger's role as the primary sink. If
+free-tier provider reports start including their own prices, prefer that figure
+and keep the LiteLLM fallback only for unpriced calls.
+
+## D49 — A local trace ledger is the source of truth; Langfuse is an opt-in mirror (FO-02)
+
+**Decided 2026-12-02.** Every extraction run now writes `traces.json` beside
+`costs.json`: one trace per document variant, with a
+`document -> segment -> extract/retry -> validate` tree and one `llm_call` child
+per provider call. `write_llm_run` refuses to write the run if the trace does
+not reconcile with `costs.json` — call count, prompt/completion/total tokens,
+USD, EUR, the completeness flags, provider milliseconds and the pinned rate.
+
+**Why the local ledger leads.** A replay must work offline, with no Langfuse
+package, key or network. `traces.json` always exists and is the artifact a
+reviewer can open or diff. Langfuse is enabled only when the optional
+`tracing` extra is installed and `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY`
+are set; every SDK call is guarded because a tracing outage must not fail an
+extraction. The CLI says which mode it used and keeps the local ledger either
+way.
+
+**How the numbers stay honest.** The trace does not measure the provider a
+second way. `extract_with_correction` snapshots the client ledger before each
+attempt and copies the new `CallUsage` rows into `llm_call` spans, so tokens,
+USD and latency are the exact FE-08 values; EUR is priced with the run's
+`CallLedger.eur_per_usd`. Local stages carry their own wall-clock duration, so
+a document's span duration is larger than the summed provider latency by design
+(D48).
+
+**Cache hits.** `ExtractionInput.cache_hit` and `write_llm_run(cache_hit=True)`
+open a replay trace; the flag is inherited by every child span and the totals
+report `live_calls`, `cache_hit_calls`, `live_cost_eur` and
+`replay_cost_eur`. A replay cannot inflate the live number, which is the
+accounting rule FE-09 will rely on.
+
+**Hierarchy and ids.** Trace ids carry a per-invocation suffix, so rerunning
+the same prediction-run id in a new directory does not merge traces in a
+remote viewer. Span ids are ordered (`trace:0000`), the root parents each
+stage, and `llm_call` sits under the extract/retry span that made it. The
+`segment` stage runs the existing segmenter on the final text as a best-effort
+measurement; a segmentation error is a trace fact, not a new extraction
+failure. `code` is in the taxonomy, but coding is still scored by its own
+fixture eval, so it does not attach to this trace yet.
+
+**Alternatives rejected.** LiteLLM's Langfuse callback alone (generations
+without the local stages or an offline path); re-measuring usage in the trace
+(two sources of truth); making Langfuse a hard dependency (offline eval and CI
+would need keys); failing the run when tracing is down (observability must not
+be a single point of failure).
+
+**Verified.** `tests/test_observe_trace.py` pins the span tree, the
+known-only totals, the live/replay split, a token drift, a missing call span,
+the disabled sink and the SDK mirror. `tests/test_extract_llm.py` checks that a
+run writes a reconciled `traces.json`, that a recovered document shows its
+rejected `extract` attempt and its `retry`, and that `cache_hit=True` tags the
+run. Full suite (638 tests) and ruff pass. A live single-document run
+(`mistral-medium-latest`, one clean document, `--max-retries 0`) wrote 1 trace
+and 5 spans with 1,205 prompt + 3,591 completion = 4,796 tokens and USD
+0.028740 → EUR 0.026441 at the pinned 0.92 rate, identical to `costs.json`;
+`reconciliation.ok` was true.
+
+A local Langfuse 4.91.0 server (`ops/langfuse/`) ingested the same trace: the
+Observations API returned five nested observations
+(`document -> segment, extract -> llm_call, validate`) on one connected trace,
+and the generation carried `usage_details` 1,205/3,591/4,796 and
+`cost_details.total` 0.028740 — the same figures as `costs.json`. No cloud
+Langfuse server was used; the stack is local-only and bound to localhost.
+
+Review finding (1) is fixed and proved against the same server: `_open` now
+sets a span's error status before its sink context closes, so the observation
+receives `level=ERROR` and the bounded `status_message`. A synthetic failing
+`extract` span arrived with both the document and extract observations marked
+ERROR, not with a clean status. Finding (2), a producer for `cache_hit`, stays
+with FE-09: the plumbing and tests exist, but no current CLI run is a replay.
+
+**Revisit.** When FE-09 lands, a replay that serves cached responses without a
+provider call should keep `costs.json` at zero calls and mark the trace
+cache_hit; the reconciliation then proves both artifacts agree. SDK v5 does not
+expose trace-level tags, so if Langfuse becomes the primary viewer, set them
+through the ingestion API instead.

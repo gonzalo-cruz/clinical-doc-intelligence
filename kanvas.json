@@ -607,42 +607,139 @@
     {
       "id": "FE-06",
       "title": "Coding v0: CIE-10-ES retrieval",
-      "state": "todo",
+      "state": "done",
       "group": "FE",
       "deps": ["FE-05"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 4 h. Acceptance: top-k returns codes that exist in the official table."
+      "desc": "Budget 4 h. Acceptance: top-k returns codes that exist in the official table.",
+      "notes": [
+        {
+          "at": "2026-12-02T10:01:58Z",
+          "by": "DeepSeek Volume",
+          "text": "Added cdi.code: reader for the official CIE-10-ES 2026 diagnostics workbook (final nodes only), checksummed JSON index builder (scripts/build_coding_index.py --download/--check), and dependency-free BM25 retrieval with accent folding and partial query-side abbreviation expansion. Index: 74,260 assignable codes. Verified: --check confirms all 74,260 indexed codes exist in the official table; 499 tests pass; ruff check and format clean. D45 documents the source/pin, the negation/specificity indexing rules, and the scope gap: synthetic ground truth is SNOMED, so scoring synthetic conditions against this CIE-10-ES index needs a SNOMED-to-CIE-10-ES map; CodiEsp is the real-text path. Top-1 ranking is left to FE-07; recall@5 is covered."
+        },
+        {
+          "at": "2026-12-02T10:09:52Z",
+          "by": "human",
+          "text": "Started in the board."
+        },
+        {
+          "at": "2026-12-02T10:10:33Z",
+          "by": "DeepSeek Volume",
+          "text": "Post-handoff addition, per human choice of option A for the FE-07 fixture: cdi.code.synthetic_targets (SNOMED -> CIE-10-ES map, 45/50 + 5 declared unmapped) and D46. FE-06's retrieval/index code is unchanged; the index still passes --check."
+        },
+        {
+          "at": "2026-12-02T10:12:07Z",
+          "by": "Reviewer",
+          "text": "Verified independently: 499 tests pass; ruff check and format clean; --check prints OK 74260/74260 (0 unindexed); CLI smoke on the real index: 'EPOC' -> J44.9 top-1, 'hipertensión arterial esencial' -> I10 top-1, uninformative query -> non-empty but valid codes (abstention is the caller's job, as documented). Acceptance met: candidates come from Terminology by construction, pinned by both fixture tests and local-only tests against the built index; no scope creep (no reranker, no generation; __main__ is a smoke entry point). D45 is honest about the SNOMED gap and the retrieval-vs-ranking split. No PHI/secrets; data/external/ is gitignored and the workbook is never redistributed.\n\nFindings (all minor, none blocking):\n1. download() leaves the .part temp file behind on a checksum mismatch: the cleanup only runs in 'except OSError', but the mismatch raises TerminologyError inside the with-block (build_coding_index.py:103-119). Harmless on rerun but leaves debris.\n2. --check parses whatever file sits at --xlsx without verifying the pinned SHA-256 first (check(), build_coding_index.py:181-207): a swapped workbook would validate the index against itself. Also, check() compares code sets only, not descriptions, so an index with a stale description for a valid code passes. Low risk since build() pins the digest and the manifest records it.\n3. A missing/renamed Nodo_Final column is not an error: _header_columns requires only Código/Descripción (terminology.py:435-437), so with the final column absent, bare category rows (A00, valid pattern) would be indexed as assignable. The pinned workbook makes this theoretical today, but the reader's own philosophy (dropped official rows = loud failure) argues for requiring all three headers.\n4. _cell_text does shared[int(v)] with no bounds handling (terminology.py:404-405): a malformed workbook surfaces as ValueError/IndexError rather than TerminologyError. Cosmetic robustness, checksum-gated in practice.\n5. Nits: __all__ in src/cdi/code/__init__.py has DEFAULT_SHEET out of alphabetical order; tests import build_coding_index via pythonpath=['scripts'], which works but is easy to break if pyproject is reorganized.\n\nNone of these affect the acceptance criterion or the FE-07 dependency; fine to merge as-is with 1-4 as follow-up hardening."
+        },
+        {
+          "at": "2026-12-02T10:13:51Z",
+          "by": "human",
+          "text": "Sent back: solve the minor things, should be quick fixes"
+        }
+      ],
+      "started": {
+        "at": "2026-12-02T10:15:21Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "FE-07",
       "title": "Coding reranker + retrieval-vs-rerank eval",
-      "state": "proposed",
+      "state": "done",
       "group": "FE",
       "deps": ["FE-06"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 5 h. Acceptance: the reranker improves top-1 on the coding fixture, measured separately."
+      "desc": "Budget 5 h. Acceptance: the reranker improves top-1 on the coding fixture, measured separately.",
+      "notes": [
+        {
+          "at": "2026-12-02T10:10:33Z",
+          "by": "DeepSeek Volume",
+          "text": "Coding-fixture prep (decision A): cdi.code.synthetic_targets maps 45 of the 50 SNOMED display-term concepts to official CIE-10-ES codes; 5 are declared unmapped (medication review, university education, full/part-time employment, out of labour force) because they are situations, not diagnoses. CAVEATS records the conditional defaults: diabetic nephropathy assumes type 2 (E11.21), MDD uses F32.9, low-back/neck pain codes do not encode chronicity, risky alcohol uses F10.10, current IPV uses T74.91XA, social targets are generic Z codes. target_for() raises on an unknown concept. D46 documents the policy; tests assert every target exists in the official table. FE-07 should exclude records a caveat rules out and report mapped coverage. Task is still proposed, not started."
+        },
+        {
+          "at": "2026-12-02T10:17:07Z",
+          "by": "human",
+          "text": "solve the minor nits pending from the last one, reviewer said this: \nReview of **FE-06: Coding v0: CIE-10-ES retrieval** complete. The note is on the task; state left in `review`.\n\n## What I checked\n\n- **Diff**: `docs/03-decisions.md` (D45, +51 lines), `kanvas.json` (state + worker note), plus four new files — `scripts/build_coding_index.py`, `src/cdi/code/{__init__,__main__,retrieval,terminology}.py`, and two test modules (~1,300 lines).\n- **Tests**: `uv run pytest -q` → **499 passed** (matches the worker's claim).\n- **Lint/format**: `ruff check` and `ruff format --check` → clean.\n- **Acceptance**: `--check` → `OK: 74260 index codes, all present in the official table (74260 final codes; 0 not indexed)`. Candidates come from `Terminology` by construction, pinned by both fixture tests and local-only tests on the built index.\n- **CLI smoke**: `python -m cdi.code --query \"EPOC\"` → `J44.9` top-1; `--query \"hipertensión arterial esencial\"` → `I10` top-1; uninformative query returns valid codes only.\n- **Security/provenance**: no PHI, no secrets, `data/external/` is gitignored, URL + SHA-256 pinned, manifest records both digests, workbook never redistributed.\n\n## Findings (all minor, none blocking)\n\n1. **`.part` debris on checksum mismatch** — `download()` cleans up only in `except OSError`, but a mismatch raises `TerminologyError` inside the `with` block, so the temp file stays (`build_coding_index.py:103-119`).\n2. **`--check` doesn't re-verify the workbook SHA** before parsing, and compares code sets only, not descriptions — a swapped workbook would validate the index against itself; a stale description on a valid code passes. Low risk given the build pins the digest.\n3. **Missing `Nodo_Final` column is silent** — header validation requires only Código/Descripción, so with the column absent, bare category rows (`A00`, valid pattern) would index as assignable. Contradicts the reader's own \"dropped official row = loud failure\" philosophy.\n4. **`_cell_text` does `shared[int(v)]` uncaught** — a malformed workbook surfaces as `ValueError`/`IndexError` instead of `TerminologyError`. Checksum-gated in practice.\n5. Nits: `DEFAULT_SHEET` out of alphabetical order in `__init__.py`'s `__all__`; the test import of `build_coding_index` relies on `pythonpath = [\"scripts\"]`.\n\nVerdict: acceptance criterion met, no scope creep, D45 honestly documents the SNOMED gap and defers top-1 ranking to FE-07. Fine to approve; items 1–4 are follow-up hardening, not blockers. The task awaits your approval on the board.\n\nthen procceed with fe07"
+        },
+        {
+          "at": "2026-12-02T10:57:25Z",
+          "by": "DeepSeek Volume",
+          "text": "FE-06 review nits: download() now cleans up the .part on a checksum mismatch; --check re-verifies the pinned workbook SHA, the index's recorded source and descriptions (not just code sets); Nodo_Final is a required header, so category rows cannot enter the index; unresolvable or negative shared-string references raise TerminologyError. Each has a test and the real index still prints --check OK (74260/74260).\n\nFE-07: added cdi.code.rerank (deterministic lexical reranker over the BM25 pool) and cdi.eval.coding plus 'uv run eval coding'. The fixture is built from the dev split's Condition.code rows, maps mentions via synthetic_targets (D46), excludes records a caveat rules out (diabetic nephropathy with documented type 1; 0 such rows in dev), and reports row coverage, exact vs approximate targets, recall@20, retrieval top-1 and reranked top-1 separately. Also declared suicidal risk -> R45.851 as approximate, which the review caught.\n\nMeasured on dev (45 distinct mentions, 2524/3534 mapped vocabulary rows): recall@20 27/45 (60.0%), retrieval top-1 17/45 (37.8%) -> rerank top-1 21/45 (46.7%), +4 cases (+8.9 pts); exact targets 16/31 -> 19/31, approximate 1/14 -> 2/14; hierarchy credit 0.378 -> 0.467. Reranking only reorders pool candidates. Weights are fixed; a 0.3-0.6 x 0.1-0.4 sweep stays at 21 (in-sample, documented).\n\nVerified: 589 tests pass, ruff check and ruff format --check clean, eval coding CLI prints the table above, build_coding_index --check OK. D47 documents the design, result, limitations and revisit; README lists the command. No commit, no state change beyond kanvas finish."
+        },
+        {
+          "at": "2026-12-02T11:07:04Z",
+          "by": "DeepSeek Volume",
+          "text": "GLM 5.3 independent review (profile Reviewer, plan/read-only): verdict approve, no blocking findings. It reproduced 589 tests, ruff clean, the eval numbers, determinism, the 16-cell weight sweep, the 0-row exclusion claim, and confirmed both advisor fixes complete. Follow-ups applied in the same change set: (1 should-fix) the bare negation word 'no' is no longer counted as an added description token, with a test; (nits) hierarchy_credit docstring now states the symmetric ancestor rule, rerank docstring notes the single-candidate raw-score path, generic_form has a multi-token negative test, and the dev-fixture case count is a bounded assertion instead of an exact 45. Added the no-demotion invariant to the acceptance test and D47 ('all 17 retrieval-correct top-1s retained; gains are a strict superset'). Left as convention, not code: 'uv run eval coding' does not refuse --split-dir golden (read-only, never gated, consistent with 'score'). Re-verified after the follow-ups: 591 tests pass, ruff check/format clean, eval numbers unchanged (recall@20 27/45, retrieval 17/45, rerank 21/45, +4; exact 16/31->19/31, approximate 1/14->2/14). Still in review for the human; nothing committed."
+        },
+        {
+          "at": "2026-12-02T11:11:01Z",
+          "by": "Reviewer",
+          "text": "Review of **FE-07: Coding reranker + retrieval-vs-rerank eval** complete. State left in `review`.\n\n## What I checked\n\n- **Diff**: new `src/cdi/code/rerank.py` (253), `src/cdi/eval/coding.py` (434), 4 new test modules (~900 lines), plus CLI/`__init__` wiring, README section 4, D46/D47 in `docs/03-decisions.md`. Also the human-requested FE-06 nit fixes (verified below).\n- **Tests**: `uv run pytest -q` → **591 passed** (matches the worker's claim).\n- **Lint/format**: `ruff check` and `ruff format --check` → clean.\n- **CLI reproduction**: `uv run eval coding --split-dir data/splits/dev` prints exactly the documented numbers: recall@20 27/45 (60.0%), retrieval top-1 17/45 (37.8%) → rerank 21/45 (46.7%), +4 (+8.9 pts); exact 16/31 → 19/31, approximate 1/14 → 2/14; hierarchy credit 0.378 → 0.467; coverage 2524/3534 mapped, 0 excluded by caveat, 410 outside vocabulary, 45 distinct mentions (14 approximate).\n- **Independent invariants** (my own script, not the worker's tests): **0** retrieval-correct top-1s demoted by rerank (the no-demotion claim in D47 holds); **0** cases where rerank dropped hierarchy credit vs retrieval; evaluate_coding deterministic across two runs.\n- **Acceptance criterion**: reranker improves top-1 on the coding fixture, measured separately — met, and pinned by the local-only acceptance test (`test_reranker_improves_top_one_on_the_coding_fixture`), which also asserts rerank_top1 ≤ recall and that no miss had retrieval-correct top-1.\n- **FE-06 nit fixes all landed with tests**: `.part` cleanup moved to `finally` (`test_checksum_mismatch_leaves_no_partial_download`); `--check` re-verifies the workbook SHA and index source, and compares descriptions (`test_check_rejects_an_unverified_workbook`, `test_check_rejects_a_stale_description`); `Nodo_Final` is a required header (`test_missing_final_column_is_loud`); shared-string references raise `TerminologyError` (`test_unresolvable_shared_string_is_loud`, `test_negative_shared_string_index_is_loud`); `__all__` ordering fixed. Real index still prints `--check` OK (74260/74260).\n- **Security/provenance**: synthetic data only, no PHI, no secrets; `data/external/` gitignored; every candidate still comes from the official table by construction (rerank only reorders, pinned by `test_rerank_keeps_every_candidate`).\n\n## Findings (all minor, none blocking)\n\n1. **`build_coding_cases` dedupe key is `(mention, gold)`** — two SNOMED concepts sharing the same Spanish label and gold would silently collapse, with `snomed_for` keeping the last and the `approximate` flag potentially flipping by iteration order. I verified no such duplicate exists today (45 mapped, all (label, gold) pairs unique), but nothing asserts it. Cheap follow-up: a uniqueness assertion on labels in `test_code_synthetic_targets.py`.\n2. **Negation handling is single-token only** — `_added_tokens_from_query` negates only the token immediately after `no`/`sin`. Multi-word negations would count as added tokens. Low impact given the curated qualifier list and parenthetical stripping; fine to leave.\n3. **`eval coding` does not refuse `--split-dir golden`** — documented as deliberate convention (read-only, never gated, consistent with `score`). Acceptable, but a warning when the split dir contains `golden` would prevent an accidental golden quote landing in docs later.\n4. **The 16-cell weight sweep is in-sample** on the same 45 designed cases — honestly documented in D47 as stability, not transfer. No action needed; the CodiEsp revisit is the right check.\n\n**Verdict**: acceptance met (top-1 improves, measured separately from recall), no scope creep beyond the human-requested FE-06 fixes, D47 honest about the recall@20 ceiling being retrieval work (F4/CodiEsp) rather than ranking work. Fine to approve; items 1–3 are optional hardening."
+        },
+        {
+          "at": "2026-12-02T11:13:32Z",
+          "by": "human",
+          "text": "Sent back: fix the three small things"
+        },
+        {
+          "at": "2026-12-02T11:33:30Z",
+          "by": "DeepSeek Volume",
+          "text": "Fixed the three review items. (1) build_coding_cases is now keyed by mention and raises ValueError if two mapped concepts share a Spanish label, so the collapse can no longer depend on insertion order; test_mapped_labels_are_unique pins the current vocabulary. (2) Negation scope in cdi.code.rerank now runs through phrase continuations (sin otra especificacion, no debido a) and stops at the first content word; tests assert the exact raw scope, so the old one-token rule fails them. (3) eval coding warns when --split-dir points at golden (still read-only, never gated). D47 updated for mention-keyed cases and the new checks. Verified: 597 tests pass, ruff check and ruff format --check clean, eval coding on dev unchanged (recall@20 27/45, retrieval top-1 17/45 -> rerank 21/45, +4, no demotions), golden run prints the warning and exits 0. No commit; state left for human review."
+        }
+      ],
+      "started": {
+        "at": "2026-12-02T11:18:21Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "FE-08",
       "title": "Cost and latency logging",
-      "state": "proposed",
+      "state": "done",
       "group": "FE",
       "deps": ["FE-07"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 4 h. Acceptance: every call records tokens, euros and milliseconds."
+      "desc": "Budget 4 h. Acceptance: every call records tokens, euros and milliseconds.",
+      "notes": [
+        {
+          "at": "2026-12-02T12:04:45Z",
+          "by": "DeepSeek Volume",
+          "text": "Added cdi.observe.cost (CallUsage/CallLedger) and made LiteLlmClient record exactly one row per provider call - prompt/completion/total tokens, USD (hidden response_cost, then usage.cost, then LiteLLM's map), EUR via pinned CDI_EUR_PER_USD (0.92, stamped in the artifact), milliseconds and error. CompletionClient now requires a ledger, so retries, transport failures and empty responses cannot skip accounting. write_llm_run snapshots only the run's calls, reconciles the row count with corrections.json, and writes costs.json; the CLI logs a usage line that marks known-only totals. Unknown token/cost values stay null (tokens_complete/cost_complete flags) instead of collapsing to zero, and non-finite FX rates are refused. D48 documents the design and limits. Verified: uv run pytest -q -> 624 passed; ruff check and ruff format --check clean; adapter tests cover all three cost sources and precedence, derived totals, unpriced/failed/empty calls, run-level reconciliation and client reuse. No live provider call was made (no key in env). No commit; state left for review."
+        },
+        {
+          "at": "2026-12-02T12:13:18Z",
+          "by": "Reviewer",
+          "text": "Review of FE-08: Cost and latency logging complete. State left in review.\n\n## What I checked\n- Diff scoped to FE-08: new src/cdi/observe/{__init__,cost}.py, tests/test_observe_cost.py (229 lines), LiteLlmClient metering in src/cdi/extract/llm.py, costs.json in src/cdi/eval/extraction.py, the CLI usage line in src/cdi/eval/cli.py, D48, README section 5 + env table, .env.example (CDI_EUR_PER_USD=0.92), repair.py docstring. The other untracked files in the tree (cdi.code/, eval/coding.py, coding tests) are FE-06/FE-07 work already reviewed separately.\n- Tests: uv run pytest -q -> 624 passed (matches the worker's claim, 51.7 s, all offline - litellm.completion monkeypatched, no live provider call).\n- Lint/format: ruff check and ruff format --check clean.\n- Acceptance 'every call records tokens, euros and milliseconds': held by construction - the ledger is on the CompletionClient protocol, LiteLlmClient records exactly one row per complete() including the raising path (transport failure keeps latency + bounded error) and the empty-response path (counted as a failed call with its tokens/cost, not a silent success). corrections.calls counts raising attempts (pinned in test_repair), so the write_llm_run row-count reconciliation is sound; a mismatch raises before any artifact is written.\n- Honesty of the numbers: unknown tokens/cost stay null with tokens_complete/cost_complete flags and unpriced_calls - no zero-collapse; totals sum known-only; EUR is a pinned, artifact-stamped rate (CDI_EUR_PER_USD, non-finite/non-positive refused at construction and caught by the CLI's ValueError arm). Latency is the provider request only (measured before local usage/cost extraction), documented as smaller than corrections.json elapsed_seconds. snapshot(start) isolates a reused client's run rows and shares no list state with the parent.\n- Test coverage: adapter tests pin all three USD sources and precedence (hidden response_cost > usage.cost > bundled map; one prices a real litellm.ModelResponse offline at /bin/bash.00055), derived total from prompt+completion, unpriced/failed/empty calls, and the run-level snapshot + reconciliation; ledger tests pin totals arithmetic, null rules, rate refusal, snapshot range.\n- Security: no secrets touched; _error_text is bounded to 200 chars so a provider exception cannot dump an unbounded blob into costs.json; .env.example gains a name + public planning constant only.\n\n## Findings\n1. (Minor, workspace) Stray untracked file 't -q' at the repo root (22.6 KB, Dec 2 12:26) - a captured ANSI-colored git diff of docs/03-decisions.md, almost certainly a mistyped shell redirect. Not part of the change, but it must be deleted before anything is committed or it will pollute the tree.\n2. (Nit, no action needed) The CLI usage line in _run_extract reads client.ledger.totals() - the client's full ledger - while costs.json writes the run snapshot. Identical today because the CLI constructs a fresh client, but if _run_extract ever accepts an injected/reused client the log line would over-report relative to the artifact.\n3. (Nit) costs.json has no per-model breakdown in totals when a run mixes models; per-call rows carry model, so nothing is lost, and v1 is one model anyway.\n\nVerdict: acceptance met, no scope creep beyond the documented D48 design, no security smells. Fine to approve once 't -q' is removed."
+        },
+        {
+          "at": "2026-12-02T12:46:08Z",
+          "by": "DeepSeek Volume",
+          "text": "Review follow-ups: (1) deleted the stray untracked 't -q' (an ANSI-coloured captured diff from a mistyped shell redirect; inspected before removal, not part of the change). (2) the CLI usage line now reads client.ledger.snapshot(calls_before) instead of the client's lifetime totals, so a reused/injected client would log exactly the rows written to costs.json. (3) No per-model total added: per-call rows carry the model and v1 uses one model, as the review noted. Re-verified after the changes: 624 tests pass, ruff check and ruff format --check clean. State left in review; nothing committed."
+        }
+      ],
+      "started": {
+        "at": "2026-12-02T11:39:22Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "FE-09",
       "title": "Replay cache keyed by model, prompt hash and inputs",
-      "state": "proposed",
+      "state": "doing",
       "group": "FE",
       "deps": ["FE-08"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 4 h. Acceptance: a second run reads the cache and is bit-for-bit identical."
+      "desc": "Budget 4 h. Acceptance: a second run reads the cache and is bit-for-bit identical.",
+      "started": {
+        "at": "2026-12-02T13:34:33Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "FE-10",
@@ -1077,12 +1174,48 @@
     {
       "id": "FO-02",
       "title": "Langfuse LLM tracing and per-document execution ledger",
-      "state": "proposed",
+      "state": "done",
       "group": "FO",
       "deps": ["FE-08"],
       "at": "2026-11-27T16:58:27Z",
       "by": "antigravity",
-      "desc": "Budget 4 h (hooks at F2 before Gate 2). Emit hierarchical per-document traces (segment -> extract -> validate -> retry -> code) via LiteLLM/Langfuse callback plus a local JSON ledger that always works offline. Tag cached replays with cache_hit=true so eval replays never inflate live cost metrics. Acceptance: single-doc trace reconciles tokens and EUR against FE-08 and renders in Langfuse or local trace sink."
+      "desc": "Budget 4 h (hooks at F2 before Gate 2). Emit hierarchical per-document traces (segment -> extract -> validate -> retry -> code) via LiteLLM/Langfuse callback plus a local JSON ledger that always works offline. Tag cached replays with cache_hit=true so eval replays never inflate live cost metrics. Acceptance: single-doc trace reconciles tokens and EUR against FE-08 and renders in Langfuse or local trace sink.",
+      "notes": [
+        {
+          "at": "2026-12-02T12:52:29Z",
+          "by": "DeepSeek Volume",
+          "text": "Plan: read FE-08 cost logging + extraction pipeline, add Langfuse/LiteLLM callback plus offline JSON ledger with hierarchical per-document spans, cache_hit tagging, reconcile tokens/EUR, verify with tests and lint."
+        },
+        {
+          "at": "2026-12-02T13:10:08Z",
+          "by": "DeepSeek Volume",
+          "text": "Implemented and verified. Each eval extract run now writes traces.json beside costs.json: one trace per document variant (document -> segment -> extract/retry -> validate, with one llm_call child per provider call). llm_call spans copy the exact FE-08 CallUsage rows, and write_llm_run refuses to write a run whose trace does not reconcile with costs.json (call count, prompt/completion/total tokens, USD, EUR, completeness flags, provider ms, pinned rate). cache_hit=True tags a replay trace and every child, with live_cost_eur/replay_cost_eur kept apart. Langfuse is an opt-in mirror: uv sync --extra tracing plus LANGFUSE_PUBLIC_KEY/SECRET, every SDK call guarded; without keys/package the local ledger still writes and the CLI says why. Live single-clean-document run (mistral-medium-latest, --max-retries 0): 1 trace, 5 spans, 1205 prompt + 2913 completion = 4118 tokens, USD 0.023655 -> EUR 0.021763 at 0.92, reconciliation PASS; artifact at data/runs/fo02-single/traces.json. Full suite 637 passed, ruff check/format clean. Langfuse was not exercised against a server (no keys in the worker); SDK v5.3.0 accepted the span/trace-context calls in a no-key smoke run with zero sink errors. The code stage is in the taxonomy but coding still runs as its own fixture eval, so no code span attaches yet."
+        },
+        {
+          "at": "2026-12-02T13:10:16Z",
+          "by": "DeepSeek Volume",
+          "text": "Every `eval extract` run now leaves a readable execution ledger: `traces.json` beside `costs.json`. One trace per document variant shows `segment -> extract/retry -> validate`, with one `llm_call` child per provider call, its tokens and its euro cost.\n\nWhat it buys you:\n- **The numbers cannot drift.** `llm_call` spans copy the exact FE-08 rows, and the run refuses to write if the trace and `costs.json` disagree on call count, tokens, USD, EUR, completeness flags, provider milliseconds or the pinned rate. A one-document live run reconciled exactly.\n- **Replays cannot inflate live spend.** `cache_hit=True` tags the trace and every child; totals report `live_calls`, `cache_hit_calls`, `live_cost_eur` and `replay_cost_eur` separately. FE-09 can use this as-is.\n- **Langfuse is optional, not required.** `uv sync --extra tracing` plus `LANGFUSE_PUBLIC_KEY`/`LANGFUSE_SECRET_KEY` mirrors the same tree into Langfuse. Without keys, package or network the local ledger still writes, and the CLI says why.\n\nVerified: `uv run pytest` 637 passed; `ruff check` and `ruff format --check` clean. Live single clean document (`mistral-medium-latest`, `--max-retries 0`): 1 trace, 5 spans, 1,205 prompt + 2,913 completion = 4,118 tokens, USD 0.023655 -> EUR 0.021763 at 0.92, `reconciliation.ok` true.\n\nWhat to check: open `data/runs/fo02-single/traces.json` and confirm the tree and the totals block. I could not send a trace to a Langfuse server (no keys here); the SDK v5.3.0 accepted the calls in a no-key smoke run with zero sink errors. The `code` stage is in the taxonomy but coding still runs as its own fixture eval, so no `code` span attaches to this trace yet — say if you want that wired now or after FE-09."
+        },
+        {
+          "at": "2026-12-02T13:17:04Z",
+          "by": "Reviewer",
+          "text": "Reviewed the FO-02 surfaces: src/cdi/observe/trace.py, the write_llm_run/run_extraction/extract_with_correction wiring, LangfuseSink, the trace tests, and the live artifact data/runs/fo02-single/traces.json. Verified: full suite 637 passed, ruff check and ruff format --check clean. Coverage is real, not smoke: write_llm_run writes a reconciled traces.json (test_extract_llm.py:997), retry attempts split under the document with rejected attempt marked error (1022), cache_hit=True end-to-end splits live vs replay cost and stamps the manifest (1053), reconcile names token drift and a missing call span (test_observe_trace.py:176,198), a disabled/failing Langfuse sink never fails the run, and the fake-SDK mirror receives the hierarchy plus usage_details/cost_details. Reconciliation compares the same rounded figures the artifacts serialise (6-place costs, 3-place ms), so it is not a float-artefact check. No PHI: spans carry ids, section counts, tokens and euros only, never note text; Langfuse keys are env-only and every SDK call is guarded with bounded error text.\n\nTwo findings, neither blocking: (1) Minor — Langfuse error propagation for stage spans: in TraceRecorder._open, span.set_error runs in the except clause AFTER the sink context's __exit__ has already called sink._update, so a stage/document span that fails by exception mirrors to Langfuse while span.status is still 'ok' and the bounded status_message never reaches the observation; llm_call spans are unaffected (status set at construction from usage.error). The SDK may still mark the observation errored from the propagated exc_info that _ObservationContext passes through, but this was never verified against a live Langfuse server (worker had no keys) — worth one manual check when keys exist. (2) Minor — cache_hit is plumbing without a producer: write_llm_run/extraction_inputs accept it and it is tested, but eval extract has no flag and the replay cache itself is FE-09, so no CLI run today can be tagged as a replay. When FE-09 lands it needs either a CLI flag or auto-detection at the run layer.\n\nScope check: the code stage is in the SpanKind taxonomy but no code span attaches yet (coding is a separate fixture eval) — disclosed by the worker, correct to defer. _record_segmentation re-runs segmentation per document variant purely for the trace (not on the extraction path) — deliberate, documented in the docstring, local CPU only. Context for commit hygiene: this working tree also carries uncommitted FE-08 cost-metering plus unrelated coding/ops work from other tasks, so a future commit should be split by task, not dumped together. Acceptance met on the local-sink branch of the criterion (single-doc trace reconciles against costs.json and renders from traces.json); the Langfuse branch remains unverified against a server."
+        },
+        {
+          "at": "2026-12-02T13:18:47Z",
+          "by": "DeepSeek Volume",
+          "text": "Local Langfuse server is up and the rendering is now proven. Stack: ops/langfuse/docker-compose.yml (upstream Langfuse v4.91.0 compose, AI gateway removed, web bound to 127.0.0.1:3001) with Postgres, ClickHouse, Redis and MinIO; ops/langfuse/README.md, .env.example, and env.sh (exports LANGFUSE_HOST/PUBLIC_KEY/SECRET_KEY from the generated settings.local). The init env creates the cdi-local org/project and a login, so no UI signup is needed. Live run 14:18:34 - LiteLLM:INFO: utils.py:5749 - \nLiteLLM completion() model= mistral-medium-latest; provider = mistral\n14:18:46 - LiteLLM:INFO: utils.py:2447 - Wrapper: Completed Call, calling success_handler wrote data/runs/fo02-langfuse and ingested one trace: 5 nested observations (document root; segment and extract children; llm_call and validate under extract), generation usage_details 1205 input / 3591 output / 4796 total and cost_details.total 0.028740 USD, exactly costs.json; local EUR 0.026441 at 0.92 and reconciliation PASS. UI: http://localhost:3001. The earlier finish note said 'no Langfuse server'; that gap is closed. Tests/code unchanged since the 637-pass run."
+        },
+        {
+          "at": "2026-12-02T13:21:31Z",
+          "by": "DeepSeek Volume",
+          "text": "Corrected summary — the previous note embedded command output because backticks inside a double-quoted shell argument were expanded. Local Langfuse 4.91.0 is running at http://127.0.0.1:3001 from ops/langfuse: docker-compose.yml (web + worker + Postgres + ClickHouse + Redis + MinIO), a generated gitignored settings.local, and env.sh. The init env created the cdi-local org/project and a login, so no UI signup is needed. A live single-document run through ops/langfuse/env.sh ingested trace 0a49e88cdb2faf6d2d66f6bd8042e74d: 5 nested observations (document; segment and extract; llm_call and validate under extract), generation usage 1205 input / 3591 output / 4796 total and cost 0.028740 USD, identical to costs.json; local EUR 0.026441 at 0.92, reconciliation PASS.\n\nReviewer finding (1) is fixed: trace._open now sets a span's error status before the sink context closes, so Langfuse receives level=ERROR and the bounded status_message. Verified against the live server with a synthetic failing extract; both the document and extract observations arrived as ERROR with the RuntimeError message, and a regression test covers it. Findings: trace tests 11 passed, full suite 638 passed, ruff check/format clean. Finding (2), a producer for cache_hit, stays with FE-09 — no current eval run is a replay."
+        }
+      ],
+      "started": {
+        "at": "2026-12-02T12:52:29Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "FO-03",
