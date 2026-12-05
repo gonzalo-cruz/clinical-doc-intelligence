@@ -2,8 +2,8 @@
 
 Clinical discharge summaries (ES/EN) to validated FHIR R4 resources with CIE-10-ES coding, a per-stratum conformal coverage guarantee, and a human-in-the-loop review policy.
 
-> **Status: Phase F1 complete (`Gate 1` passed) + `FO-01` MLflow tracking live.**
-> The deterministic synthetic corpus, 7-class degradation engine, patient-level splits, evaluation harness, `B0` baseline, and offline MLflow tracking are implemented and tested. F2 has started: segmentation (`FE-01`), Extraction v0 (`FE-02`: LiteLLM + Gemini, JSON-schema output), mandatory evidence spans (`FE-03`), FHIR validation (`FE-04`), and the capped self-correction loop (`FE-05`) are in place. Conformal review policy (`F3`), CodiEsp OOD evaluation (`F4`), and serving/ops (`FO-02`–`FO-12`) are planned.
+> **Status: Phase F1 complete (`Gate 1` passed); F2 implementation complete, with `FE-11` in review.**
+> The deterministic synthetic corpus, 7-class degradation engine, patient-level splits, evaluation harness, `B0` baseline, and offline MLflow tracking are implemented and tested. F2 adds segmentation (`FE-01`), Extraction v0 (`FE-02`: LiteLLM + Gemini, JSON-schema output), mandatory evidence spans (`FE-03`), FHIR validation (`FE-04`), the capped self-correction loop (`FE-05`), CIE-10-ES retrieval and reranking (`FE-06`–`FE-07`), the cost/latency ledger (`FE-08`), the replay cache (`FE-09`), the N=3 sampling study (`FE-10`), and the standalone `clinical-degradations` package (`FE-11`, in review). The observation plane is live: MLflow tracking (`FO-01`) and the local trace ledger with an optional Langfuse mirror (`FO-02`). Next: Gate 2 (human) and the F3 conformal/review policy; CodiEsp OOD evaluation (`F4`) and serving/ops (`FO-03`–`FO-12`) are planned.
 
 ## Architecture
 
@@ -28,8 +28,11 @@ Scope (v3): **one document type** (Discharge Summary, Spanish and English) and *
 - **Degradation engine (`FC-07`, `FC-08`, `FC-15`):** Seven seeded corruption classes (`capture` split into legible OCR and severe unreadable damage, `layout`, `lexical`, `negation`, `redundancy`, `structural`, `encoding`).
 - **Evaluation harness & Gate 1 (`FC-09`–`FC-11`, `GT-01`):** Disjoint patient-level splits (`dev` 200 / `calibration` 300 / `golden` 60 / `pool`), field-level P/R/F1, critical-field weighted miss, grounding and copy-code checks, and deterministic `B0` regex/template baseline.
 - **Extraction v0 (`FE-01`–`FE-05`):** ES/EN section segmentation, one LiteLLM structured-output call per document with a flat JSON schema, evidence spans that must contain the field's surface form, strict Pydantic validation, a validator that assembles the four-resource FHIR record and rejects invalid output with a named field and reason, and a capped self-correction loop that feeds the named issues back to the model.
+- **Coding (`FE-06`–`FE-07`):** CIE-10-ES retrieval over an official checksummed table (BM25), plus a lexical reranker and a coding eval that reports recall and reranked top-1 separately.
+- **Replay and cost (`FE-08`–`FE-10`):** A per-call token/euro/millisecond ledger owned by the adapter, a replay cache keyed by model, prompt hash and inputs, and an N=3 sampling study that quantifies provider noise next to the cached numbers.
+- **Standalone degradation package (`FE-11`, in review):** The engine extracted to `packages/clinical-degradations` with its own `pydantic`-only distribution, standalone test suite and `cdi.degrade` compatibility shim.
 - **Realism-gap audit (`FC-12`):** Measured surface gap against 200 unannotated CodiEsp cases ([docs/10-realism-gap.md](docs/10-realism-gap.md)).
-- **Experiment tracking (`FO-01`):** Offline-by-default SQLite MLflow logging wired into `uv run eval`.
+- **Experiment tracking and tracing (`FO-01`, `FO-02`):** Offline-by-default SQLite MLflow logging wired into `uv run eval`; a local per-document trace ledger with an optional Langfuse mirror.
 
 ### Gate 1 Baseline (`B0`, `dev` split — 200 patients, 400 ES/EN docs per variant)
 
