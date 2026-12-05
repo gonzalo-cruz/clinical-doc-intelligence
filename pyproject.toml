@@ -5,6 +5,7 @@ description = "Clinical documents to validated FHIR resources with CIE-10-ES cod
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "clinical-degradations",
     "fhir-resources>=8.3,<9",
     "litellm>=1.55,<2",
     "mlflow>=3.18.0",
@@ -12,6 +13,11 @@ dependencies = [
     "python-dotenv>=1.0",
     "tietai-synthea==1.5.0",
 ]
+
+[tool.uv.sources]
+# FE-11: the degradation engine is a standalone distribution; the repo consumes
+# it editable so one implementation backs both the package and cdi.degrade.
+clinical-degradations = { path = "packages/clinical-degradations", editable = true }
 
 [project.optional-dependencies]
 # FO-02: the local JSON trace ledger needs nothing. Install this extra only to

@@ -165,7 +165,7 @@ def test_uncertainty_cue_keeps_the_field_present() -> None:
             if item.kind is TransformKind.UNCERTAINTY_CUE and item.target is not None
         }
         condition_codes = {
-            key for key in cues if key[0] is ResourceType.CONDITION and key[1] == "code"
+            key for key in cues if key[0] == ResourceType.CONDITION and key[1] == "code"
         }
         assert condition_codes
 

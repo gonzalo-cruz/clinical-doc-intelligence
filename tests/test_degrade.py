@@ -108,6 +108,17 @@ def condition_note(text: str, label: str) -> RenderedNote:
     )
 
 
+def test_cdi_degrade_reexports_the_standalone_package() -> None:
+    """The project surface is the package, not a second implementation."""
+    import clinical_degradations
+
+    import cdi.degrade
+
+    assert cdi.degrade.degrade is clinical_degradations.degrade
+    assert cdi.degrade.DegradationConfig is clinical_degradations.DegradationConfig
+    assert cdi.degrade.DEGRADATION_VERSION == clinical_degradations.DEGRADATION_VERSION
+
+
 def test_lexical_class_rewrites_surfaces_and_records_transforms() -> None:
     """Every eligible field is abbreviated, shortened or code-switched."""
     note = render_fixture()
@@ -147,7 +158,7 @@ def test_negation_class_marks_the_field_negated_and_inserts_a_cue() -> None:
     for transform in transforms:
         assert transform.target is not None
         field = fields[transform.target.key]
-        assert field.presence is Presence.NEGATED
+        assert field.presence == Presence.NEGATED
         assert not field.uncertain
         assert field.span.start == transform.end
         assert transform.replacement.endswith(" ")
@@ -172,7 +183,7 @@ def test_negation_class_can_insert_uncertainty_without_negating() -> None:
         assert transform.target is not None
         field = fields[transform.target.key]
         assert field.uncertain
-        assert field.presence is Presence.PRESENT
+        assert field.presence == Presence.PRESENT
 
     assert_spans_match(degraded)
 
@@ -206,7 +217,7 @@ def test_redundancy_conflict_class_copies_a_section_and_contradicts_a_value() ->
     assert conflict.target is not None
     field = degraded.field_index()[conflict.target.key]
     assert field.conflict_present
-    assert field.presence is Presence.PRESENT
+    assert field.presence == Presence.PRESENT
     # The authoritative value stays on the original occurrence; the copied line
     # carries a different value.
     assert field.span.text not in conflict.replacement
@@ -257,7 +268,7 @@ def test_all_classes_together_keep_labels_and_spans() -> None:
     for field in degraded.fields:
         if field.uncertain:
             assert not field.conflict_present
-        assert not (field.uncertain and field.presence is Presence.NEGATED)
+        assert not (field.uncertain and field.presence == Presence.NEGATED)
 
     assert_spans_match(degraded)
 
@@ -410,7 +421,7 @@ def test_edit_that_partially_crosses_a_field_span_is_rejected() -> None:
             DegradedField(
                 resource_type=ResourceType.CONDITION,
                 field_path="code",
-                span=EvidenceSpan(text="bcd", start=1, end=4),
+                span={"text": "bcd", "start": 1, "end": 4},
                 presence=Presence.PRESENT,
             )
         ],

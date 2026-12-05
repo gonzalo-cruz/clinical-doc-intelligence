@@ -68,7 +68,7 @@ def assert_spans_match(note) -> None:
     """Check every field span and transform range in a degraded note."""
     for field in note.fields:
         if field.span is None:
-            assert field.presence is Presence.ABSENT
+            assert field.presence == Presence.ABSENT
             continue
         assert note.text[field.span.start : field.span.end] == field.span.text
     for transform in note.manifest.transforms:
@@ -109,7 +109,7 @@ def test_capture_misreads_fields_and_records_render_parameters() -> None:
     assert len(severe_transforms) == severe_params.damaged_characters
     unreadable_fields = [field for field in severe.fields if field.unreadable]
     assert unreadable_fields
-    assert all(field.presence is Presence.PRESENT for field in unreadable_fields)
+    assert all(field.presence == Presence.PRESENT for field in unreadable_fields)
     # Every severe unreadable field received two distinct OCR character edits.
     by_target: dict[tuple[object, str, int], int] = {}
     for item in severe_transforms:
@@ -227,7 +227,7 @@ def test_section_drop_marks_the_lost_fields_absent() -> None:
     assert len(transforms) == 1
     assert transforms[0].kind is TransformKind.SECTION_DROP
 
-    absent = [field for field in degraded.fields if field.presence is Presence.ABSENT]
+    absent = [field for field in degraded.fields if field.presence == Presence.ABSENT]
     assert absent
     assert all(field.span is None for field in absent)
     assert some_fields_remain(degraded)
@@ -259,7 +259,7 @@ def test_truncation_cuts_at_a_line_and_records_the_fraction() -> None:
 
     transforms = degraded.manifest.transforms_for(TextClass.STRUCTURAL_LOSS)
     assert transforms[0].kind is TransformKind.TRUNCATION
-    absent = [field for field in degraded.fields if field.presence is Presence.ABSENT]
+    absent = [field for field in degraded.fields if field.presence == Presence.ABSENT]
     assert absent
     assert some_fields_remain(degraded)
     assert_spans_match(degraded)
@@ -283,7 +283,7 @@ def test_section_reorder_moves_a_whole_section() -> None:
     )
     assert reorder.original == reorder.replacement
     assert degraded.text != note.text
-    assert not any(field.presence is Presence.ABSENT for field in degraded.fields)
+    assert not any(field.presence == Presence.ABSENT for field in degraded.fields)
     assert len(degraded.fields) == len(note.fields)
     assert_spans_match(degraded)
 

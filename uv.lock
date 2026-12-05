@@ -580,10 +580,27 @@ wheels = [
 ]
 
 [[package]]
+name = "clinical-degradations"
+version = "0.1.0"
+source = { editable = "packages/clinical-degradations" }
+dependencies = [
+    { name = "pydantic" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "pydantic", specifier = ">=2.7" },
+    { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0" },
+    { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.8.0" },
+]
+provides-extras = ["dev"]
+
+[[package]]
 name = "clinical-doc-intelligence"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "clinical-degradations" },
     { name = "fhir-resources" },
     { name = "litellm" },
     { name = "mlflow" },
@@ -606,6 +623,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "clinical-degradations", editable = "packages/clinical-degradations" },
     { name = "fhir-resources", specifier = ">=8.3,<9" },
     { name = "langfuse", marker = "extra == 'tracing'", specifier = ">=4,<6" },
     { name = "litellm", specifier = ">=1.55,<2" },

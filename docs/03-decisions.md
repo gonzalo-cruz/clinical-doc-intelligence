@@ -1740,3 +1740,109 @@ No live provider call was made for this change.
 would report provider noise of zero. If the dev set grows large enough that a
 single cache directory is awkward, shard the entry path further; the key does
 not change.
+
+## D51 — A sampling study sizes the noise; replay stays the reported regime (FE-10)
+
+**Decided 2026-12-02.** The provider-noise estimate is N = 3 uncached runs on
+the **first 50 documents per variant** of dev, same model, prompt and
+temperature as the recorded `b2-dev50` run (D43). `scripts/sampling_study.py`
+scores each run on the prefix it attempted, then reports the mean, sample SD and
+spread of the headline metrics plus document- and field-level agreement (value,
+presence, and whether the cited evidence span moved). Its numbers measure the
+provider; they are never a headline result. The report is
+`docs/11-provider-noise.md`.
+
+**Why 50 per variant and not the full split.** Three full dev runs are ~9 h and
+~EUR 25 for a number the cache cannot reproduce anyway. The 50-document prefix
+is the one D43's loop comparison used, so the study is apples-to-apples with the
+only recorded dev numbers, and the prefix is fixed, so the spread is not
+confounded with document sampling. Three runs took 1 h 48 m and EUR 8.53
+known-only; nine calls were unpriced.
+
+**What it found.** Macro F1 across runs: clean 74.9 / 79.9 / 79.1 (mean 78.0,
+SD 2.7 pp, spread 5.0 pp), degraded 50.0 / 54.5 / 56.5 (mean 53.6, SD 3.4 pp,
+spread 6.6 pp). Precision is stable (SD 0.5–0.8 pp) and recall carries the noise
+(2.9–4.9 pp). Validity moves too (clean 96–100 %, degraded 70–78 %). Output is
+byte-identical on only 9 of 48 clean and 3 of 34 degraded documents every run
+extracted. About one stable value in five cites a different evidence span
+(402/2051 clean, 209/1107 degraded), so grounding is noisier than field F1. The
+degraded variant has more validity flips, value disagreements and presence flips
+(52 vs 3), but fewer claim-only disagreements (4.7 % vs 8.5 %) — not uniformly
+less stable. The degraded estimate is an upper bound: four of run 3's failures
+were a `402 API budget exhausted` quota event, and excluding those documents
+narrows the degraded spread from 6.6 to 6.2 pp (SD 3.1 pp).
+
+**Consequence for earlier claims, stated carefully.** These are descriptive
+statistics over three draws of the **same arm**; they do not estimate the
+variance of a paired B1–B2 difference, because only B2 was resampled. D43's
+self-correction delta (+6.3 pp clean, +7.4 pp degraded) lies inside the observed
+spread of a single arm, so that comparison cannot separate the loop's effect
+from provider noise. It is not refuted and it is not established; matching the
+two arms with replicate runs on the same documents is the test. Replay makes a
+comparison reproducible but freezes one draw of each arm, so its paired
+bootstrap is conditional on the cached sample — this study says how far a redraw
+of an arm can move.
+
+**Alternatives considered.** (a) N = 3 on the full dev split: ~9 h and ~EUR 25,
+and the per-run drift already dominates at 50. (b) Reuse three cached runs:
+impossible by construction — a warm cache reports noise of zero, which is why
+FE-09 deferred this. (c) Report only the spread of precision/recall and skip the
+agreement counters: rejected because similar F1 through different predictions is
+the fact that makes the spread interpretable. (d) Keep the earlier
+"~5–7 pp is not an effect" rule: retracted after review — a three-draw range of
+one arm cannot license a threshold for a two-arm comparison.
+
+**Verified.** `tests/test_sampling_study.py` (8 tests) pins the sample SD, the
+value normalisation, and the agreement counters, including a value stable across
+runs with a moved evidence span and the invariant that stable + claim + value
+disagreements equals the instance count — the first draft counted distinct field
+keys globally while counting stability per document, and the invariant test
+caught it. Full suite 655 passed; ruff check and format clean. No provider call
+in the tests. Independent review found the failure accounting and the
+same-arm inference wrong; both were corrected here.
+
+**Revisit.** Acceptance is partially met: no replay reference exists because the
+cache is empty and the provider budget cap was exhausted before a fresh run
+could populate it. Populate the cache with one live run (after a top-up) and
+quote that replay next to this estimate before Gate 2. N = 3 has two degrees of
+freedom — do not quote a prediction interval from it. One model, one day, one
+prefix. Per-degradation-class noise is unmeasured until FE-11.
+
+
+## D52 — `clinical-degradations` is a standalone distribution; `cdi.degrade` is a shim
+
+**Decided 2026-12-05.** FE-11 extracts the degradation engine from
+`src/cdi/degrade/` into `packages/clinical-degradations/` (distribution
+`clinical-degradations`, module `clinical_degradations`). The acceptance is
+that the package imports from outside this repository and its tests pass
+without it; the parent project keeps working through a thin `cdi.degrade`
+re-export.
+
+**Dependencies point one way.** The package depends only on `pydantic>=2.7`.
+It owns the small vocabulary it needs — `Language`, `Presence`,
+`ResourceType`, `EvidenceSpan`, `FieldKey`, `FieldInstance`, `RenderedNote` —
+in `clinical_degradations.types`. `cdi.extract` stays the parent project's
+canonical extraction schema and does not import the degradation package; D32
+requires extraction to stay independent of degradation, so canonicalising the
+vocabulary into the package would invert the layering. The engine converts a
+caller's note at its boundary (copying span text and offsets into its own
+model), which is what keeps a foreign `RenderedNote` acceptable.
+
+**Two `StrEnum`s, one value.** `clinical_degradations.Language` and
+`cdi.extract.Language` are different classes with the same string values.
+Equality and hashing agree (`StrEnum` is a `str`), and Pydantic validates one
+into the other by value, so JSON artifacts, split manifests and label logs are
+unchanged. Tests that compared enum members with `is` across the boundary now
+compare with `==`; that is the only semantic difference callers see.
+
+**Packaging.** The root `pyproject.toml` declares `clinical-degradations` and
+maps it to the local path with `[tool.uv.sources]` (editable). No uv workspace:
+one path dependency is enough, and the package keeps its own `pyproject.toml`,
+ruff config and test suite. The package has no CLI and no I/O; publishing to
+PyPI (build plan 4.11) is a separate, post-Gate-4 task.
+
+**Verified.** The engine's behaviour is unchanged: full root suite passes
+(656 tests), the B0 dev report still reads 90.0 % clean → 72.6 % degraded
+(ΔF1 17.4 pp, CI 16.2–18.5) and two consecutive runs are byte-identical. The
+built wheel was installed into a clean virtualenv outside the repository; it
+imports without `cdi`, and its 16 standalone tests pass there.

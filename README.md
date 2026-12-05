@@ -58,6 +58,19 @@ cd clinical-doc-intelligence
 uv sync
 ```
 
+### Standalone packages
+
+The degradation engine is also published as its own distribution,
+[`clinical-degradations`](packages/clinical-degradations/): `uv sync` installs
+it from the local path, and the repo's `cdi.degrade` is a compatibility shim
+over it. It depends only on `pydantic` and is tested without the rest of this
+project:
+
+```bash
+pip install ./packages/clinical-degradations
+pytest packages/clinical-degradations/tests
+```
+
 ## Usage
 
 ### 1. Generate the synthetic corpus
