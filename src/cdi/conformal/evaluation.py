@@ -88,6 +88,9 @@ class FieldOutcome:
         instance: The field identity, used to attribute a field to the
             degradation class that edited it. ``None`` only on hand-built
             outcomes that do not need the attribution.
+        variant: The clean or degraded variant the field was scored on. A
+            clean and a degraded note share a ``document_id``, so the review
+            workload keys on the pair. ``None`` only on hand-built outcomes.
     """
 
     document_id: str
@@ -95,6 +98,7 @@ class FieldOutcome:
     score: float
     correct: bool
     instance: FieldInstance | None = None
+    variant: str | None = None
 
 
 class BootstrapInterval(BaseModel):
@@ -445,6 +449,7 @@ def collect_outcomes(
             score=score,
             correct=_is_correct(label, claim, failed),
             instance=_instance_of(label, claim),
+            variant=variant.value,
         )
         for document_id, stratum, score, label, claim, failed in _document_scores(
             ground_truth, predictions, variant, calibration.quality_threshold

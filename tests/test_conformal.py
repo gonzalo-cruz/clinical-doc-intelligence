@@ -40,6 +40,7 @@ from cdi.conformal.evaluation import (
     collect_outcomes,
     evaluate_strata,
 )
+from cdi.conformal.policy import summarize_review_policy
 from cdi.conformal.quality import (
     QualityBucket,
     quality_bucket,
@@ -152,10 +153,16 @@ def _outcome(
     stratum: MondrianStratum,
     score: float,
     correct: bool,
+    *,
+    variant: str | None = None,
 ) -> FieldOutcome:
     """Build one scored field outcome."""
     return FieldOutcome(
-        document_id=document_id, stratum=stratum, score=score, correct=correct
+        document_id=document_id,
+        stratum=stratum,
+        score=score,
+        correct=correct,
+        variant=variant,
     )
 
 
@@ -347,6 +354,73 @@ def test_coverage_acceptance_and_risk_use_distinct_denominators() -> None:
     assert report.accuracy == pytest.approx(1 / 3)
 
 
+def test_review_policy_counts_fields_and_note_variants() -> None:
+    """The workload counts fields and note variants, not source documents."""
+    calibration = _graded_calibration()
+    outcomes = [
+        _outcome("doc-a", HIGH_CRITICAL, 0.1, True, variant="clean"),
+        _outcome("doc-a", HIGH_CRITICAL, 0.6, False, variant="clean"),
+        _outcome("doc-a", HIGH_CRITICAL, 0.1, False, variant="degraded"),
+        _outcome("doc-b", HIGH_CRITICAL, 0.1, True, variant="clean"),
+    ]
+
+    summary = summarize_review_policy(outcomes, calibration)
+
+    assert summary.fields == 4
+    assert summary.reviewed_fields == 1
+    assert summary.field_review_volume == pytest.approx(0.25)
+    # doc-a clean, doc-a degraded and doc-b clean are three notes.
+    assert summary.document_variants == 3
+    assert summary.reviewed_document_variants == 1
+    assert summary.document_review_volume == pytest.approx(1 / 3)
+    assert summary.accepted_errors == 1
+    assert summary.accepted_error_rate == pytest.approx(0.25)
+    assert summary.pooled_within_budget is False
+
+
+def test_review_policy_reports_a_budget_verdict() -> None:
+    """A held-out loss at or below alpha is within budget."""
+    calibration = _graded_calibration()
+    outcomes = [
+        _outcome(f"doc-{index}", HIGH_CRITICAL, 0.1, True, variant="clean")
+        for index in range(20)
+    ]
+
+    summary = summarize_review_policy(outcomes, calibration)
+
+    assert summary.field_review_volume == 0.0
+    assert summary.accepted_errors == 0
+    assert summary.pooled_within_budget is True
+
+
+def test_review_policy_without_outcomes_has_no_rates() -> None:
+    """An empty evaluation has no review volume and no budget verdict."""
+    summary = summarize_review_policy([], _calibration())
+
+    assert summary.fields == 0
+    assert summary.field_review_volume is None
+    assert summary.document_variants == 0
+    assert summary.document_review_volume is None
+    assert summary.accepted_error_rate is None
+    assert summary.pooled_within_budget is None
+
+
+def test_review_policy_escalates_every_field_of_an_uncalibrated_stratum() -> None:
+    """Without a certified threshold, review volume is the whole stratum."""
+    calibration = _calibration({LOW_CRITICAL: []})
+    outcomes = [
+        _outcome("doc-a", LOW_CRITICAL, 0.0, True, variant="clean"),
+        _outcome("doc-b", LOW_CRITICAL, 0.0, True, variant="degraded"),
+    ]
+
+    summary = summarize_review_policy(outcomes, calibration)
+
+    assert summary.reviewed_fields == summary.fields
+    assert summary.field_review_volume == 1.0
+    assert summary.reviewed_document_variants == 2
+    assert summary.accepted_errors == 0
+
+
 def test_bootstrap_replays_with_the_same_seed() -> None:
     """A fixed seed makes the interval part of the deterministic report."""
     calibration = _calibration()
@@ -472,6 +546,46 @@ def test_report_writes_stable_json_and_markdown(tmp_path: Path) -> None:
     assert "low/non_critical" in markdown
 
 
+def test_report_renders_the_review_policy_at_the_budget(tmp_path: Path) -> None:
+    """The artifact carries both workload numbers and the budget caveat."""
+    calibration = _graded_calibration()
+    outcomes = [
+        _outcome("doc-a", HIGH_CRITICAL, 0.1, True, variant="clean"),
+        _outcome("doc-a", HIGH_CRITICAL, 0.6, False, variant="clean"),
+        _outcome("doc-a", HIGH_CRITICAL, 0.1, False, variant="degraded"),
+        _outcome("doc-b", HIGH_CRITICAL, 0.1, True, variant="clean"),
+    ]
+    report = ConformalReport(
+        alpha=calibration.alpha,
+        target_coverage=calibration.target_coverage,
+        quality_threshold=calibration.quality_threshold,
+        quality_proxy=calibration.quality_proxy,
+        score_version=calibration.score_version,
+        calibration=calibration,
+        confidence=0.90,
+        evaluation_split="dev",
+        evaluation_run="synthetic",
+        documents=2,
+        fields=len(outcomes),
+        strata=evaluate_strata(outcomes, calibration, confidence=0.90),
+        all_strata_meet_threshold=None,
+        policy=summarize_review_policy(outcomes, calibration),
+    )
+
+    json_path, markdown_path = write_conformal_report(report, tmp_path)
+
+    payload = json.loads(json_path.read_text(encoding="utf-8"))
+    assert payload["policy"]["fields"] == 4
+    assert payload["policy"]["document_variants"] == 3
+    assert payload["policy"]["pooled_within_budget"] is False
+    markdown = markdown_path.read_text(encoding="utf-8")
+    assert "## Review policy at the error budget" in markdown
+    assert "| Fields | 1 | 4 | 25.0% |" in markdown
+    assert "| Document variants | 1 | 3 | 33.3% |" in markdown
+    assert "ABOVE budget" in markdown
+    assert "oracle minimum" in markdown
+
+
 def test_stratum_calibration_label_is_stable() -> None:
     """Artifacts are keyed by ``quality/criticality``."""
     row = StratumCalibration(
@@ -527,6 +641,39 @@ def test_failed_document_earns_no_credit_for_absent_labels() -> None:
 
     assert len(outcomes) == 1
     assert outcomes[0].correct is False
+
+
+def test_review_policy_keeps_a_failed_document_in_both_denominators() -> None:
+    """A document with no extraction stays in the field and note counts."""
+    from cdi.eval.predictions import Variant
+
+    field = GroundTruthField(
+        resource_type=ResourceType.PATIENT,
+        field_path="name",
+        presence=Presence.PRESENT,
+        value="Ana",
+    )
+    label = VariantField(
+        resource_type=ResourceType.PATIENT,
+        field_path="name",
+        presence=Presence.PRESENT,
+        span=EvidenceSpan(text="Ana", start=0, end=3),
+    )
+    ground_truth = _fake_split_ground_truth(field, label, "Ana")
+
+    outcomes = collect_outcomes(
+        ground_truth,  # type: ignore[arg-type]
+        {},
+        Variant.CLEAN,
+        _calibration(),
+    )
+    summary = summarize_review_policy(outcomes, _calibration())
+
+    assert outcomes[0].variant == "clean"
+    assert summary.fields == 1
+    assert summary.document_variants == 1
+    assert summary.accepted_errors == 1
+    assert summary.pooled_within_budget is False
 
 
 def test_malformed_evidence_span_is_rejected() -> None:
@@ -788,6 +935,9 @@ def test_fit_and_evaluate_glue_produces_a_replayable_report() -> None:
     assert high_non.fields == 10
     assert high_non.coverage == 1.0
     assert high_non.risk == 0.0
+    assert report.policy is not None
+    assert report.policy.fields == report.fields
+    assert report.policy.reviewed_fields == sum(row.reviewed for row in report.strata)
 
 
 def test_load_run_rejects_a_run_from_another_split(

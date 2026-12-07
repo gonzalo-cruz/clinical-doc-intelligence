@@ -3,7 +3,7 @@
 Clinical discharge summaries (ES/EN) to validated FHIR R4 resources with CIE-10-ES coding, a per-stratum conformal coverage guarantee, and a human-in-the-loop review policy.
 
 > **Status: Phase F1 complete (`Gate 1` passed); Phase F2 complete (`Gate 2` passed 2026-12-07).**
-> The deterministic synthetic corpus, 7-class degradation engine, patient-level splits, evaluation harness, `B0` baseline, and offline MLflow tracking are implemented and tested. F2 adds segmentation (`FE-01`), Extraction v0 (`FE-02`: LiteLLM + Gemini, JSON-schema output), mandatory evidence spans (`FE-03`), FHIR validation (`FE-04`), the capped self-correction loop (`FE-05`), CIE-10-ES retrieval and reranking (`FE-06`–`FE-07`), the cost/latency ledger (`FE-08`), the replay cache (`FE-09`), the N=3 sampling study (`FE-10`), the standalone `clinical-degradations` package (`FE-11`), the Gate 2 scoring fixes (`FE-12`), and the prompt-v1 full dev replay (`FE-13`). Gate 2: **757/800 variants schema-valid (94.6 %)**, macro F1 **99.8 % clean / 79.9 % degraded**, critical miss **0.0 % / 36.1 %**, with paired bootstrap CIs. The observation plane is live: MLflow tracking (`FO-01`) and the local trace ledger with an optional Langfuse mirror (`FO-02`). Next: F3 (Mondrian CP + review queue, culminating in `GT-03`); CodiEsp OOD evaluation (`F4`) and serving/ops (`FO-03`–`FO-12`) are planned.
+> The deterministic synthetic corpus, 7-class degradation engine, patient-level splits, evaluation harness, `B0` baseline, and offline MLflow tracking are implemented and tested. F2 adds segmentation (`FE-01`), Extraction v0 (`FE-02`: LiteLLM + Gemini, JSON-schema output), mandatory evidence spans (`FE-03`), FHIR validation (`FE-04`), the capped self-correction loop (`FE-05`), CIE-10-ES retrieval and reranking (`FE-06`–`FE-07`), the cost/latency ledger (`FE-08`), the replay cache (`FE-09`), the N=3 sampling study (`FE-10`), the standalone `clinical-degradations` package (`FE-11`), the Gate 2 scoring fixes (`FE-12`), and the prompt-v1 full dev replay (`FE-13`). Gate 2: **757/800 variants schema-valid (94.6 %)**, macro F1 **99.8 % clean / 79.9 % degraded**, critical miss **0.0 % / 36.1 %**, with paired bootstrap CIs. The observation plane is live: MLflow tracking (`FO-01`) and the local trace ledger with an optional Langfuse mirror (`FO-02`). Next: F3 is in progress — Mondrian CP over four strata, the degradation-class diagnostic, the review queue and the split-level review policy are done; ACI is next, culminating in `GT-03`. CodiEsp OOD evaluation (`F4`) and serving/ops (`FO-03`–`FO-12`) are planned.
 
 ## Architecture
 
@@ -33,6 +33,7 @@ Scope (v3): **one document type** (Discharge Summary, Spanish and English) and *
 - **Standalone degradation package (`FE-11`):** The engine extracted to `packages/clinical-degradations` with its own `pydantic`-only distribution, standalone test suite and `cdi.degrade` compatibility shim.
 - **Gate 2 scoring and prompt v1 (`FE-12`, `FE-13`, `GT-02`):** Extraction-stage scoring aligned `Condition.code` with the printed display term and canonicalised equivalent timing units and Synthea allergy tags; prompt `v1` removed strength-as-dose extraction. The full dev replay is tracked in MLflow and reproducible offline from the replay cache.
 - **Realism-gap audit (`FC-12`):** Measured surface gap against 200 unannotated CodiEsp cases ([docs/10-realism-gap.md](docs/10-realism-gap.md)).
+- **Review queue and policy (`F3-01`–`F3-04`):** Mondrian conformal risk control over four observable strata, a coverage-by-degradation-class diagnostic, a single-document review queue (accept/edit/reject), and the split-level review workload at the error budget — both fields and note variants, reproduced from the stored calibration instead of a remembered number.
 - **Experiment tracking and tracing (`FO-01`, `FO-02`):** Offline-by-default SQLite MLflow logging wired into `uv run eval`; a local per-document trace ledger with an optional Langfuse mirror.
 
 ### Gate 1 Baseline (`B0`, `dev` split — 200 patients, 400 ES/EN docs per variant)
@@ -250,6 +251,38 @@ carries the correctness labels ACI consumes (`accept` = correct, `edit` and
 `reject` = wrong) and is written under `data/reviews/<review-id>/` by default.
 Those labels cover reviewed fields only: auto-accepted fields are not labelled,
 so the review artifact is not a coverage measurement.
+
+### 8. Review policy at the error budget
+
+The calibrated thresholds decide what a reviewer sees, so `uv run eval
+conformal` also records the workload the policy costs on the evaluated split.
+The summary is written into `conformal.json` (`policy`) and a section of
+`conformal.md`, and is reproduced from the stored calibration and its `alpha` —
+not typed into a document.
+
+| Predictor | Alpha | Fields reviewed | Note variants reviewed | Pooled accepted-error loss |
+|---|---:|---:|---:|---:|
+| B0 | 0.10 | 8.8 % (3,298 / 37,363) | 27.6 % (221 / 800) | 6.0 % |
+| LLM (`deepseek-flash`, prompt v1) | 0.10 | 11.2 % (4,239 / 37,724) | 29.0 % (232 / 800) | 7.6 % |
+
+- **Two workloads.** Fields are the metric; note variants answer how many notes
+  a reviewer opens. Clean and degraded text of one source document count as
+  two variants, because each is a note a reviewer sees.
+- **"Minimum" is conditional.** Per stratum the policy takes the largest
+  certified threshold, so among observed-score thresholds this is the least
+  review that stays within the budget on the calibration split. It is not a
+  label-aware oracle minimum (F3-08) and not a held-out guarantee: the pooled
+  accepted-error rate is a measured loss, while the certified bound is the
+  calibration table's `(errors + 1) / (n + 1) <= alpha` per stratum.
+- **Rerun it** with a tighter budget by changing `--alpha`:
+
+  ```bash
+  uv run eval conformal \
+    --split-dir data/splits/dev \
+    --predictions data/runs/llm-dev-deepseek-flash-v1-replay \
+    --calibration-predictions data/runs/llm-calibration-deepseek-flash-v1 \
+    --alpha 0.05
+  ```
 
 ## Configuration
 

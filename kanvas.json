@@ -932,12 +932,33 @@
     {
       "id": "F3-04",
       "title": "Review policy at the error budget",
-      "state": "todo",
+      "state": "done",
       "group": "F3",
       "deps": ["F3-03"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 4 h. Acceptance: minimum review volume reproduced from config, not memory."
+      "desc": "Budget 4 h. Acceptance: minimum review volume reproduced from config, not memory.",
+      "notes": [
+        {
+          "at": "2026-12-07T15:39:48Z",
+          "by": "DeepSeek Volume",
+          "text": "Plan: locate review policy implementation and config, reproduce minimum review volume from config, add/adjust tests, run pytest + ruff."
+        },
+        {
+          "at": "2026-12-07T16:03:52Z",
+          "by": "DeepSeek Volume",
+          "text": "Finding while measuring the policy (not changed here): a document with no extraction is scored as an absent answer, so in a high-quality bucket it can fall under the accept threshold. On the Gate 2 replay, 31 of the 43 failed degraded documents were escalated but 12 were auto-accepted entirely (0 of their fields reviewed). That is a score/observability issue for F3-08 or a validation hook, not part of F3-04's workload accounting; the policy summary counts what the thresholds actually escalated."
+        },
+        {
+          "at": "2026-12-07T16:11:06Z",
+          "by": "DeepSeek Volume",
+          "text": "The conformal artifact now reports the review policy at the error budget, and the number is reproduced from the stored calibration + alpha rather than typed from memory.\n\n**What it reports.** `conformal.json` (`policy`) and a new `conformal.md` section carry two workloads plus the budget check:\n- **fields reviewed** — escalated fields / evaluable fields;\n- **note variants reviewed** — note variants with any escalation / scored variants, counting clean and degraded text of one source document separately (each is a note a reviewer opens).\n\nResult at alpha 0.10 on dev, regenerated from the cached runs at EUR 0:\n\n| Predictor | Fields reviewed | Note variants reviewed | Pooled accepted-error loss |\n|---|---:|---:|---:|\n| LLM (`deepseek-flash`, prompt v1) | 11.2 % (4,239/37,724) | 29.0 % (232/800) | 7.6 % |\n| B0 | 8.8 % (3,298/37,363) | 27.6 % (221/800) | 6.0 % |\n\n**How to read \"minimum\".** Per stratum risk control takes the largest certified threshold, so among observed-score thresholds this is the least review that stays within the budget on the calibration split. It is not a label-aware oracle minimum (F3-08) and not a held-out guarantee. The 7.6 % is a pooled measured rate; the certified bound stays the calibration table's per-stratum `(errors + 1)/(n + 1) <= alpha`, and a stratum can exceed alpha while the pool does not. The `<= 2 %` critical-miss target remains Gate 3 / F3-07, not this summary.\n\n**To reproduce:** `uv run eval conformal --split-dir data/splits/dev --predictions data/runs/llm-dev-deepseek-flash-v1-replay --calibration-predictions data/runs/llm-calibration-deepseek-flash-v1` (change `--alpha` for a tighter budget). The same command regenerates the B0 pair with the `b0-*` runs. Records: `data/reports/conformal-llm-dev-v1/conformal.{json,md}`, `data/reports/conformal-b0-dev/...`, D58 in `docs/03-decisions.md`, docs/08 §4, README §8.\n\n**Worth knowing.** A document with no extraction is scored as an absent answer, so in a high-quality bucket it can fall under the accept threshold: on the Gate 2 replay 12 of the 43 failed degraded documents were auto-accepted entirely. That is an F3-01 score / validation-hook issue, noted on the board, not changed here.\n\n**Verified.** `uv run pytest` 762 passed; `ruff check .` and `ruff format --check .` clean; both stored conformal reports regenerated from cached predictions with zero model calls; no commit made."
+        }
+      ],
+      "started": {
+        "at": "2026-12-07T15:39:48Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "F3-05",

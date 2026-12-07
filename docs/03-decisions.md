@@ -2285,3 +2285,61 @@ the interactive path, overwrite protection, and the acceptance case: a document
 id no split knows goes from text + extraction + calibration through the CLI to
 `review.json`/`review.md`. `uv run pytest` (756 tests) and `ruff check` /
 `ruff format --check` pass.
+
+## D58 — The split-driven review policy reports two workloads at alpha (F3-04)
+
+**Decided 2026-12-07.** F3-04 turns the per-field accept/review decision into
+the workload a held-out split implies. It adds no second policy: the summary
+reuses `decision_for` and `summarize_policy`, so a field is escalated exactly
+when F3-01's calibrated threshold does not accept it. The calibration artifact
+and its `alpha` are the config the numbers are reproduced from; the report now
+carries the summary so a reader does not have to remember it.
+
+**Two workloads, because one is gameable.** The policy reports escalated
+fields over evaluable fields, and note variants with at least one escalated
+field over scored note variants. A field-only percentage can be lowered by
+inflating the field count, and a document percentage answers the scheduling
+question ("how many notes does a reviewer open?"). The denominator is note
+variants, keyed on `(variant, document_id)`: the clean and degraded text of
+one source document are different notes a reviewer sees, so unioning them by
+source id would silently measure "either variant needed review" and understate
+the per-note workload. Clean and degraded variants of a document can carry
+different strata because the quality proxy sees different text.
+
+**Certified bound and measured loss are different numbers.** The calibration
+table's `(accepted errors + 1) / (n + 1) <= alpha` per stratum is the certified
+bound. The policy summary's `accepted_error_rate` is the held-out observed loss
+`accepted-and-wrong / fields`, and `pooled_within_budget` compares the pooled
+rate with alpha as a descriptive check on this split. A stratum can be above
+alpha while the pool is below it, so this flag never substitutes for the
+per-stratum check. A finite dev sample can land on either side of
+alpha without contradicting the per-stratum guarantee, exactly as coverage can
+fluctuate; D55's caveats still apply.
+
+**Minimality is conditional, not an oracle claim.** Risk control takes the
+largest certified threshold per stratum, so among observed-score thresholds
+this is the least review volume that stays within the budget on the calibration
+split. It does not prove that fewer fields could be reviewed by a policy that
+knows the labels; the oracle gap is F3-08's ablation, and the critical-miss vs
+review Pareto curve is F3-07's. The report says this next to the numbers so
+"minimum review volume" is not read as a global optimum. The all-field
+`alpha = 0.10` budget also does not establish the product's `<= 2 %`
+critical-miss target: that is the Gate 3 / Pareto accounting, not this summary.
+
+**Numbers (alpha = 0.10, dev, cached runs).** Every stratum clears the Gate 3
+floor; the cost is concentrated in the weak low/critical score.
+
+| Predictor | Fields reviewed | Note variants reviewed | Pooled accepted-error loss |
+|---|---:|---:|---:|
+| B0 | 8.8 % (3,298 / 37,363) | 27.6 % (221 / 800) | 6.0 % |
+| LLM (`deepseek-flash`, prompt v1) | 11.2 % (4,239 / 37,724) | 29.0 % (232 / 800) | 7.6 % |
+
+The artifact stores the counts behind each percentage, so a percentage can be
+recomputed and a zero-denominator case stays `null` rather than `NaN`.
+
+**Verified.** `tests/test_conformal.py` pins field and note-variant counts
+(including clean/degraded variants of one source document), the empty
+evaluation, the uncalibrated stratum escalating everything, the
+`pooled_within_budget` verdict, and the rendered artifact section. `uv run pytest`
+(762) and `ruff check` / `ruff format --check` pass; both stored conformal
+reports were regenerated from the cached prediction runs at zero model cost.

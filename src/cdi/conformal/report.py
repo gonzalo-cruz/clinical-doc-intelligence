@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from cdi.conformal.calibration import MondrianCalibration
 from cdi.conformal.degradation import DegradationDiagnostic
 from cdi.conformal.evaluation import BootstrapInterval, StratumReport
+from cdi.conformal.policy import ReviewPolicySummary
 
 JSON_REPORT = "conformal.json"
 MARKDOWN_REPORT = "conformal.md"
@@ -51,6 +52,14 @@ class ConformalReport(BaseModel):
             "Coverage per degradation class on the degraded variant. A "
             "diagnostic of where the marginal claim breaks, not a guarantee: "
             "the class is unobservable at inference."
+        ),
+    )
+    policy: ReviewPolicySummary | None = Field(
+        default=None,
+        description=(
+            "Review workload and accepted-error loss of the calibrated policy "
+            "on the evaluated split. The split-driven policy F3-04 asks for; "
+            "the calibration and its alpha are the config it reproduces from."
         ),
     )
 
@@ -161,6 +170,57 @@ def _render_degradation(
     return lines
 
 
+def _render_policy(policy: ReviewPolicySummary) -> list[str]:
+    """Render the split-level review policy at the error budget."""
+    budget = "n/a"
+    if policy.pooled_within_budget is not None:
+        budget = "within budget" if policy.pooled_within_budget else "ABOVE budget"
+    return [
+        "## Review policy at the error budget",
+        "",
+        (
+            f"Alpha **{policy.alpha:g}** (target coverage "
+            f"{policy.target_coverage * 100:.0f}%). The calibrated thresholds "
+            "escalate:"
+        ),
+        "",
+        "| Workload | Reviewed | Evaluated | Review volume |",
+        "|---|---:|---:|---:|",
+        (
+            f"| Fields | {policy.reviewed_fields:,} | {policy.fields:,} | "
+            f"{_format_ratio(policy.field_review_volume)} |"
+        ),
+        (
+            f"| Document variants | {policy.reviewed_document_variants:,} | "
+            f"{policy.document_variants:,} | "
+            f"{_format_ratio(policy.document_review_volume)} |"
+        ),
+        "",
+        (
+            f"- Pooled held-out accepted-error loss: "
+            f"**{_format_ratio(policy.accepted_error_rate)}** "
+            f"({policy.accepted_errors:,} / {policy.fields:,} fields), "
+            f"**{budget}** at alpha {policy.alpha:g}. This is a measured, "
+            "pooled rate, not the certified bound and not a per-stratum "
+            "verdict: the guarantee is the calibration's per-stratum "
+            "`(errors + 1) / (n + 1) <= alpha` shown in the table above."
+        ),
+        (
+            "- `Document variants` counts clean and degraded notes separately: "
+            "each is a note a reviewer sees, even when they share a source "
+            "document."
+        ),
+        (
+            "- Risk control takes the largest certified threshold per stratum, "
+            "so among observed-score thresholds this is the least review "
+            "volume that stays within the budget on the calibration split. It "
+            "is not a label-aware oracle minimum and not a held-out guarantee; "
+            "F3-08 measures the oracle gap."
+        ),
+        "",
+    ]
+
+
 def render_markdown(report: ConformalReport) -> str:
     """Render the conformal report as markdown."""
     calibration = report.calibration
@@ -236,6 +296,8 @@ def render_markdown(report: ConformalReport) -> str:
         "GT-03 remains a human decision.",
         "",
     ]
+    if report.policy is not None:
+        lines += _render_policy(report.policy)
     if report.degradation is not None:
         lines += _render_degradation(report.degradation, report.confidence)
     lines += [

@@ -53,6 +53,7 @@ from cdi.conformal.fit import (
     fit_calibration,
     load_run,
 )
+from cdi.conformal.policy import ReviewPolicySummary, summarize_review_policy
 from cdi.conformal.quality import (
     QUALITY_PROXY_VERSION,
     QualityBucket,
@@ -88,6 +89,7 @@ __all__ = [
     "MondrianStratum",
     "QualityBucket",
     "QualitySignals",
+    "ReviewPolicySummary",
     "StratumCalibration",
     "StratumReport",
     "bootstrap_coverage",
@@ -109,6 +111,7 @@ __all__ = [
     "quality_signals",
     "risk_controlled_threshold",
     "stratum_for_field",
+    "summarize_review_policy",
     "threshold_for",
     "write_conformal_report",
 ]

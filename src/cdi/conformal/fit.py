@@ -28,6 +28,7 @@ from cdi.conformal.evaluation import (
     collect_outcomes,
     evaluate_strata,
 )
+from cdi.conformal.policy import summarize_review_policy
 from cdi.conformal.quality import QUALITY_PROXY_VERSION, quality_score
 from cdi.conformal.report import ConformalReport
 from cdi.conformal.scores import SCORE_VERSION, MondrianStratum
@@ -200,4 +201,5 @@ def evaluate_conformal(
         strata=strata,
         all_strata_meet_threshold=None if None in verdicts else all(verdicts),
         degradation=degradation,
+        policy=summarize_review_policy(outcomes, calibration),
     )

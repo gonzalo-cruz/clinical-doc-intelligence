@@ -1090,6 +1090,26 @@ def _run_conformal(args: argparse.Namespace) -> int:
         if report.all_strata_meet_threshold is None
         else ("pass" if report.all_strata_meet_threshold else "FAIL"),
     )
+    if report.policy is not None:
+        logger.info(
+            "Review policy at alpha %.2f: %s of fields (%d/%d), %s of "
+            "note variants (%d/%d); pooled accepted-error loss %s (%s)",
+            report.policy.alpha,
+            _format_rate(report.policy.field_review_volume),
+            report.policy.reviewed_fields,
+            report.policy.fields,
+            _format_rate(report.policy.document_review_volume),
+            report.policy.reviewed_document_variants,
+            report.policy.document_variants,
+            _format_rate(report.policy.accepted_error_rate),
+            "within budget"
+            if report.policy.pooled_within_budget
+            else (
+                "ABOVE budget"
+                if report.policy.pooled_within_budget is False
+                else "not evaluable"
+            ),
+        )
     if report.degradation is not None:
         logger.info(
             "Coverage by degradation class (diagnostic; classes overlap, "

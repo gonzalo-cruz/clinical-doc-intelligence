@@ -173,6 +173,23 @@ Two numbers, because they answer different questions:
 
 Field-percentage alone is gameable by inflating the field count. Report both.
 
+**Accounting (F3-04/D58).** The split-driven policy is the F3-01 accept/review
+decision applied to a held-out split, and `conformal.json` now carries both
+workloads (escalated fields / evaluable fields, and note variants with any
+escalation / scored note variants) plus the pooled held-out accepted-error loss. The
+denominator is note **variants**, not source documents: clean and degraded text
+of one document are different notes a reviewer opens, and unioning them by
+source id would measure "either variant needed review". Risk control takes the
+largest certified threshold per stratum, so within observed-score thresholds
+this is the least review that stays within the budget on the calibration split;
+it is not a label-aware oracle minimum (F3-08) and not a held-out guarantee. The
+certified bound is the calibration's per-stratum
+`(accepted errors + 1) / (n + 1) <= alpha`; the reported loss is a measured
+pooled rate, so a finite split can land on either side of alpha and a stratum
+can be above alpha while the pool is below it. This summary does not
+establish the `<= 2 %` critical-miss product target; that is Gate 3 and the
+F3-07 Pareto curve.
+
 ### Review-cost / error Pareto curve
 x = review volume (% fields), y = critical-field miss rate. Three lines: heuristic threshold, calibrated probability, conformal. **This is the README figure.**
 
