@@ -15,6 +15,7 @@ import math
 from pathlib import Path
 
 import pytest
+from clinical_degradations import TextClass, TransformKind
 
 from cdi.conformal.calibration import (
     CalibrationSample,
@@ -26,6 +27,10 @@ from cdi.conformal.calibration import (
     error_budget,
     risk_controlled_threshold,
     threshold_for,
+)
+from cdi.conformal.degradation import (
+    degradation_scope_by_document,
+    evaluate_degradation_classes,
 )
 from cdi.conformal.errors import ConformalError
 from cdi.conformal.evaluation import (
@@ -803,3 +808,230 @@ def test_load_run_rejects_a_run_from_another_split(
 
     with pytest.raises(ConformalError):
         fit_module.load_run(tmp_path, tmp_path)
+
+
+def _degradation_ground_truth(*, lexical_unreadable: bool = False) -> object:
+    """Two degraded documents, each carrying one distinct degradation class."""
+    from types import SimpleNamespace
+
+    entries = []
+    documents = {}
+    texts = {}
+    labels = {}
+    for document_id, text_class in (
+        ("doc-lexical", TextClass.LEXICAL),
+        ("doc-structural", TextClass.STRUCTURAL_LOSS),
+    ):
+        targeted = text_class is TextClass.LEXICAL
+        target = (
+            SimpleNamespace(
+                resource_type=ResourceType.PATIENT,
+                field_path="name",
+                occurrence_index=0,
+            )
+            if targeted
+            else None
+        )
+        kind = TransformKind.SHORTHAND if targeted else TransformKind.SECTION_DROP
+        entries.append(
+            SimpleNamespace(
+                document_id=document_id,
+                language=Language.EN,
+                transforms=[
+                    SimpleNamespace(text_class=text_class, target=target, kind=kind)
+                ],
+            )
+        )
+        documents[document_id] = GroundTruthDocument(
+            document_id=document_id,
+            fields=[
+                GroundTruthField(
+                    resource_type=ResourceType.PATIENT,
+                    field_path="name",
+                    presence=Presence.PRESENT,
+                    value="Ana",
+                )
+            ],
+        )
+        texts[document_id] = {Variant.CLEAN: "Ana", Variant.DEGRADED: "Ana"}
+        labels[document_id] = {
+            Variant.CLEAN: (
+                VariantField(
+                    resource_type=ResourceType.PATIENT,
+                    field_path="name",
+                    presence=Presence.PRESENT,
+                    span=EvidenceSpan(text="Ana", start=0, end=3),
+                ),
+            ),
+            Variant.DEGRADED: (
+                VariantField(
+                    resource_type=ResourceType.PATIENT,
+                    field_path="name",
+                    presence=Presence.PRESENT,
+                    span=EvidenceSpan(text="Ana", start=0, end=3),
+                    unreadable=lexical_unreadable and targeted,
+                ),
+            ),
+        }
+    return SimpleNamespace(
+        manifest=SimpleNamespace(documents=entries),
+        documents=documents,
+        texts=texts,
+        labels=labels,
+        languages={entry.document_id: Language.EN for entry in entries},
+    )
+
+
+def _degradation_prediction(document_id: str) -> DocumentExtraction:
+    """A correct extraction for one patient name field."""
+    return DocumentExtraction(
+        document_id=document_id,
+        language=Language.EN,
+        fields=[
+            ExtractedField(
+                resource_type=ResourceType.PATIENT,
+                field_path="name",
+                presence=Presence.PRESENT,
+                value="Ana",
+                evidence=EvidenceSpan(text="Ana", start=0, end=3),
+            )
+        ],
+    )
+
+
+def test_degradation_scope_follows_field_targets_and_document_wide_edits() -> None:
+    """A targeted class names instances; a target-less class names the document."""
+    from cdi.eval.scoring import FieldInstance
+
+    scopes = degradation_scope_by_document(_degradation_ground_truth())  # type: ignore[arg-type]
+
+    name = FieldInstance(ResourceType.PATIENT, "name", 0)
+    assert scopes["doc-lexical"] == {TextClass.LEXICAL: frozenset({name})}
+    assert scopes["doc-structural"] == {TextClass.STRUCTURAL_LOSS: None}
+
+
+def test_degradation_diagnostic_uses_each_class_scope() -> None:
+    """A targeted class scores edited fields; a wide class scores the document."""
+    ground_truth = _degradation_ground_truth()
+    predictions = {
+        Variant.DEGRADED: {"doc-lexical": _degradation_prediction("doc-lexical")},
+        Variant.CLEAN: {
+            document_id: _degradation_prediction(document_id)
+            for document_id in ("doc-lexical", "doc-structural")
+        },
+    }
+
+    diagnostic = evaluate_degradation_classes(
+        ground_truth,  # type: ignore[arg-type]
+        predictions,
+        _calibration(),
+        resamples=10,
+        seed=3,
+    )
+
+    assert diagnostic is not None
+    assert diagnostic.clean is not None
+    assert diagnostic.clean.fields == 2
+    assert diagnostic.clean.coverage == 1.0
+    assert diagnostic.pooled.fields == 2
+    assert diagnostic.pooled.coverage == 0.5
+
+    rows = {row.label: row for row in diagnostic.classes}
+    assert len(rows) == len(TextClass)
+    assert rows["lexical"].scope == "fields"
+    assert rows["lexical"].documents == 1
+    assert rows["lexical"].fields == 1
+    assert rows["lexical"].coverage == 1.0
+    assert rows["lexical"].meets_floor is True
+    # The failure to produce doc-structural is a wrong outcome, not absence.
+    assert rows["structural_loss"].scope == "document"
+    assert rows["structural_loss"].coverage == 0.0
+    assert rows["structural_loss"].meets_floor is False
+    assert rows["capture"].fields == 0
+    assert rows["capture"].coverage is None
+    assert rows["capture"].meets_floor is None
+
+
+def test_degradation_row_counts_unreadable_exclusions() -> None:
+    """A targeted field the harness drops is counted, not silently missing."""
+    ground_truth = _degradation_ground_truth(lexical_unreadable=True)
+    predictions = {
+        Variant.DEGRADED: {"doc-lexical": _degradation_prediction("doc-lexical")}
+    }
+
+    diagnostic = evaluate_degradation_classes(
+        ground_truth,  # type: ignore[arg-type]
+        predictions,
+        _calibration(),
+        resamples=10,
+        seed=3,
+    )
+
+    assert diagnostic is not None
+    rows = {row.label: row for row in diagnostic.classes}
+    assert rows["lexical"].fields == 0
+    assert rows["lexical"].excluded_unreadable == 1
+    assert rows["lexical"].coverage is None
+    assert diagnostic.pooled.excluded_unreadable == 1
+
+
+def test_degradation_diagnostic_is_skipped_without_a_degraded_variant() -> None:
+    """A clean-only run has no degradation class to diagnose."""
+    assert (
+        evaluate_degradation_classes(
+            _degradation_ground_truth(),  # type: ignore[arg-type]
+            {Variant.CLEAN: {}},
+            _calibration(),
+        )
+        is None
+    )
+
+
+def test_report_renders_the_degradation_diagnostic_table(tmp_path: Path) -> None:
+    """The report shows the diagnostic table and its overlap caveat."""
+    ground_truth = _degradation_ground_truth()
+    predictions = {
+        Variant.DEGRADED: {"doc-lexical": _degradation_prediction("doc-lexical")}
+    }
+    calibration = _calibration()
+    diagnostic = evaluate_degradation_classes(
+        ground_truth,  # type: ignore[arg-type]
+        predictions,
+        calibration,
+        resamples=10,
+        seed=3,
+    )
+    assert diagnostic is not None
+    outcomes = collect_outcomes(
+        ground_truth,  # type: ignore[arg-type]
+        predictions[Variant.DEGRADED],
+        Variant.DEGRADED,
+        calibration,
+    )
+    report = ConformalReport(
+        alpha=calibration.alpha,
+        target_coverage=calibration.target_coverage,
+        quality_threshold=calibration.quality_threshold,
+        quality_proxy=calibration.quality_proxy,
+        score_version=calibration.score_version,
+        calibration=calibration,
+        confidence=0.90,
+        evaluation_split="dev",
+        evaluation_run="synthetic",
+        documents=2,
+        fields=len(outcomes),
+        strata=evaluate_strata(outcomes, calibration, confidence=0.90),
+        all_strata_meet_threshold=None,
+        degradation=diagnostic,
+    )
+
+    json_path, markdown_path = write_conformal_report(report, tmp_path)
+
+    payload = json.loads(json_path.read_text(encoding="utf-8"))
+    assert payload["degradation"]["version"] == "degradation-classes-v1"
+    assert len(payload["degradation"]["classes"]) == len(TextClass)
+    markdown = markdown_path.read_text(encoding="utf-8")
+    assert "## Coverage by degradation class (diagnostic)" in markdown
+    assert "| lexical |" in markdown
+    assert "rows overlap" in markdown
+    assert "FAIL" in markdown

@@ -53,5 +53,8 @@ Thumbs.db
 # Generated eval reports
 data/reports/
 
+# Human review artifacts (F3-03); synthetic note content stays out of git
+data/reviews/
+
 # Local MLflow tracking store (SQLite + artifacts); regenerate by rerunning eval
 data/mlflow/

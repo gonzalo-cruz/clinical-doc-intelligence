@@ -14,7 +14,8 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict, Field
 
 from cdi.conformal.calibration import MondrianCalibration
-from cdi.conformal.evaluation import StratumReport
+from cdi.conformal.degradation import DegradationDiagnostic
+from cdi.conformal.evaluation import BootstrapInterval, StratumReport
 
 JSON_REPORT = "conformal.json"
 MARKDOWN_REPORT = "conformal.md"
@@ -44,6 +45,14 @@ class ConformalReport(BaseModel):
             "mechanical Gate 3 check; GT-03 stays a human decision."
         ),
     )
+    degradation: DegradationDiagnostic | None = Field(
+        default=None,
+        description=(
+            "Coverage per degradation class on the degraded variant. A "
+            "diagnostic of where the marginal claim breaks, not a guarantee: "
+            "the class is unobservable at inference."
+        ),
+    )
 
 
 def _format_ratio(value: float | None) -> str:
@@ -53,9 +62,8 @@ def _format_ratio(value: float | None) -> str:
     return f"{value * 100:.1f}%"
 
 
-def _format_interval(row: StratumReport) -> str:
-    """Render a coverage interval, or a dash when the stratum is empty."""
-    interval = row.coverage_interval
+def _format_interval(interval: BootstrapInterval | None) -> str:
+    """Render a coverage interval, or a dash when the group is empty."""
     if interval is None:
         return "—"
     return f"{interval.low * 100:.1f}–{interval.high * 100:.1f}%"
@@ -66,6 +74,91 @@ def _format_threshold(value: float | None) -> str:
     if value is None:
         return "uncalibrated"
     return f"{value:.3f}"
+
+
+def _render_degradation(
+    diagnostic: DegradationDiagnostic, confidence: float
+) -> list[str]:
+    """Render the coverage-by-degradation-class diagnostic table."""
+    lines = [
+        "## Coverage by degradation class (diagnostic)",
+        "",
+        (
+            "The degradation class is not observable at inference. These rows "
+            "locate where the pooled claim breaks; they are **not** a "
+            "guarantee and do not feed Gate 3. A document usually carries "
+            "several classes, so a field appears in every class row whose "
+            "scope covers it: rows overlap and never sum to the pooled total."
+        ),
+        "",
+        (
+            f"| Class | Scope | Docs | Fields | Excl. | Coverage "
+            f"({confidence * 100:.0f}% CI) | Review | Risk | Target | Floor |"
+        ),
+        "|---|---|---:|---:|---:|---|---:|---:|---|---|",
+    ]
+    references = [
+        ("clean (reference)", diagnostic.clean),
+        ("degraded (all)", diagnostic.pooled),
+    ]
+    rows = [(label, row) for label, row in references if row is not None]
+    rows += [(row.label, row) for row in diagnostic.classes]
+    for label, row in rows:
+        review = None if row.auto_acceptance is None else 1.0 - row.auto_acceptance
+        target = (
+            "—"
+            if row.meets_target is None
+            else ("pass" if row.meets_target else "FAIL")
+        )
+        floor = (
+            "—" if row.meets_floor is None else ("pass" if row.meets_floor else "FAIL")
+        )
+        lines.append(
+            f"| {label} | {row.scope} | {row.documents} | {row.fields} | "
+            f"{row.excluded_unreadable} | {_format_ratio(row.coverage)} "
+            f"({_format_interval(row.coverage_interval)}) | "
+            f"{_format_ratio(review)} | {_format_ratio(row.risk)} | "
+            f"{target} | {floor} |"
+        )
+    target = rows[0][1].target
+    floor = rows[0][1].floor
+    lines += [
+        "",
+        (
+            f"- Target is `1 - alpha` = {target * 100:.0f}%; floor is "
+            f"`1 - alpha - 0.05` = {floor * 100:.0f}%, the tolerance the "
+            "stratum check uses. A target FAIL locates where the marginal "
+            "claim breaks. A class can miss the target and still clear the "
+            "floor; both columns are shown so the tolerance is not hidden."
+        ),
+        (
+            "- Scope `fields` means the class's transforms carry a field "
+            "target, so only those instances enter the row. Scope `document` "
+            "means a structural transform (table flow, section drop, "
+            "duplication) put every field of the document in scope. `mixed` "
+            "means both happened across the evaluated documents; `none` means "
+            "the split had no document where the class touched a scored field."
+        ),
+        (
+            "- A target-less leaf edit, such as an accent lost in a header, "
+            "changed no scored field and enters no row."
+        ),
+        (
+            "- A field can enter several rows because classes co-occur; the "
+            "counts are not additive. Absent-in-the-variant labels stay in "
+            "each class's population. A fabricated claim enters the pooled and "
+            "document-wide rows as a wrong outcome; a field-scoped row includes "
+            "it only when the claim sits on an edited instance."
+        ),
+        (
+            "- `Excl.` counts in-scope fields dropped because OCR damage made "
+            "them unreadable, before the policy runs. A targeted row is "
+            "therefore conditioned on the edits that stayed evaluable; a large "
+            "exclusion means the row's coverage describes surviving damage."
+        ),
+        "",
+    ]
+    return lines
 
 
 def render_markdown(report: ConformalReport) -> str:
@@ -125,7 +218,8 @@ def render_markdown(report: ConformalReport) -> str:
         review = None if row.auto_acceptance is None else 1.0 - row.auto_acceptance
         lines.append(
             f"| {row.label} | {row.documents} | {row.fields} | "
-            f"{_format_ratio(row.coverage)} ({_format_interval(row)}) | "
+            f"{_format_ratio(row.coverage)} "
+            f"({_format_interval(row.coverage_interval)}) | "
             f"{_format_ratio(review)} | "
             f"{_format_ratio(row.risk)} | {_format_ratio(row.accuracy)} | "
             f"{threshold} |"
@@ -141,6 +235,10 @@ def render_markdown(report: ConformalReport) -> str:
         f"{(report.target_coverage - 0.05) * 100:.0f}%): **{verdict}**. "
         "GT-03 remains a human decision.",
         "",
+    ]
+    if report.degradation is not None:
+        lines += _render_degradation(report.degradation, report.confidence)
+    lines += [
         "## Method notes",
         "",
         (

@@ -2116,3 +2116,172 @@ reproducible with
 The B0 calibration run had to be regenerated first: the stored one carried
 evidence offsets from an older B0 and no longer passed the harness span check.
 
+## D56 — The degradation-class diagnostic attributes by edit, not by document (F3-02)
+
+The deployed claim is the four observable strata; the degradation class is
+unobservable at inference, so a per-class row cannot be a guarantee. F3-02 adds
+the separate diagnostic table `docs/08` §4 promises: coverage on the degraded
+variant, conditioned on the class that edited the field.
+
+**Attribution.** A layout, duplicated-section or structural-loss transform
+rewrites structure, so every field of the affected document is in scope
+(`document`). Capture, lexical, negation, accent-loss and mojibake transforms
+name the field they edit, so only that instance is in scope (`fields`). A
+target-less leaf edit — an accent lost in a header, say — changed no scored
+field and enters no row. A class that is targeted in some documents and
+structural in others is `mixed`. The alternative, every field of every document
+that carries the class, was measured first and dilutes the signal: because
+classes co-occur, it reported 86.6–88.9 % for every class and located nothing.
+The edit-level view answers the diagnostic question — where does this damage
+break coverage — and is still conservative: a damaged neighbour inside an
+untouched field is not attributed to the class.
+
+**Rows overlap.** A field can be OCR-damaged and carry a negation cue in the
+same document, so the rows are conditional slices, not a partition; they never
+sum to the pooled total. The clean row is the undegraded reference. The table
+shows two checks: `target` (`1 − α`, the deployed claim) and `floor`
+(`1 − α − 0.05`, the Gate 3 tolerance). A class that misses the target but
+clears the tolerance is a finding, not a pass, and both columns keep that
+visible. A target-less class (layout, structural loss) has no field counterfactual,
+so its row is document-wide by construction and is not comparable to a targeted
+row's denominator.
+
+**Result (alpha = 0.10, 95 % document bootstrap; cached runs, EUR 0).**
+
+| Predictor | Class | Scope | Fields | Excl. | Coverage (95 % CI) | Review | Risk |
+|---|---|---|---:|---:|---|---:|---:|
+| B0 | capture | fields | 1,938 | 249 | **13.1 % (10.4–16.0)** | 12.3 % | 99.2 % |
+| B0 | encoding | fields | 373 | 1 | **41.8 % (34.2–49.5)** | 39.7 % | 96.4 % |
+| B0 | lexical | fields | 242 | 5 | **56.6 % (49.6–63.8)** | 16.9 % | 52.2 % |
+| B0 | negation | fields | 1,543 | 23 | **84.3 % (82.2–86.4)** | 36.0 % | 24.5 % |
+| B0 | redundancy | mixed | 6,466 | 86 | 87.0 % (84.4–88.9) | 15.0 % | 15.3 % |
+| B0 | layout | document | 14,189 | 183 | 87.8 % (86.4–89.0) | 18.8 % | 15.0 % |
+| B0 | structural loss | document | 7,366 | 91 | 88.9 % (86.2–90.7) | 24.4 % | 14.7 % |
+| LLM | capture | fields | 1,938 | 249 | **37.6 % (33.4–41.7)** | 20.2 % | 78.3 % |
+| LLM | encoding | fields | 373 | 1 | **50.7 % (42.8–58.5)** | 46.4 % | 92.0 % |
+| LLM | lexical | fields | 242 | 5 | **62.0 % (54.3–69.1)** | 23.1 % | 49.5 % |
+| LLM | negation | fields | 1,543 | 23 | **75.3 % (71.8–78.5)** | 36.7 % | 39.0 % |
+| LLM | redundancy | mixed | 6,648 | 86 | 85.6 % (81.9–88.7) | 25.2 % | 19.3 % |
+| LLM | layout | document | 14,438 | 183 | 85.5 % (83.2–87.6) | 23.7 % | 19.0 % |
+| LLM | structural loss | document | 7,490 | 91 | 85.2 % (81.1–88.9) | 32.1 % | 21.8 % |
+
+The clean references are 100.0 % for B0 and 99.8 % for the LLM; the pooled
+degraded rows are 87.9 % (B0) and 85.0 % (LLM). **Every class misses the 90 %
+target; capture, encoding, lexical and negation also miss the 85 % floor on the
+point estimate.** For comparison, the four observable strata all pass the floor
+(D55): the per-stratum gate is not contradicted, but its coverage is pooled over
+fields whose damage the quality proxy does not see. The guarantee is conditional
+on that proxy, and the diagnostic is the evidence of where the condition bites.
+
+**What this locates.** The break concentrates in token-level damage. The
+cost-based quality proxy is structural; it cannot see OCR confusions or lost
+accents, so those fields stay in the high bucket: in B0 every one of the 917
+capture-targeted fields in the high bucket is wrong *and* auto-accepted.
+Lexical shorthand behaves the same (72/72 high-bucket wrong fields accepted).
+Mojibake is only partly invisible — the proxy counts mojibake characters — yet
+encoding-targeted fields still sit at 41.8 % coverage with 96.4 % accepted-error
+risk: the proxy sees the damage, but the low-bucket error budget is spent
+across a far larger population than the damaged fields. Negation is the
+striking LLM result: 75.3 % against B0's 84.3 %, so the LLM loses negation cues
+the regex baseline still reads — an extraction finding (FE-13/FE-14), not a
+calibration one. Layout, structural loss and duplicated sections sit just above
+the floor because a structurally damaged note is visible to the proxy and
+escalated more (24–32 % review).
+
+**What the rows do not say.** Two limits keep this descriptive. First, the
+harness drops unreadable fields before attribution: 249 of the 2,187
+capture-targeted fields (11.4 %) are excluded, so the capture row describes the
+damage that stayed evaluable, and the table carries an `Excl.` count per class.
+Second, rows overlap, a fabricated claim enters a field-scoped row only when it
+sits on an edited instance, and document-wide rows pool a different denominator.
+These are exposure slices, not causal per-class effects; a paired, same-document
+contrast would be needed to attribute a coverage delta to one class.
+
+**Decision.** Keep the four-stratum contract unchanged. Route the score gap to
+F3-08 (a calibrated score that sees token-level damage) and the review budget
+to F3-04; do not re-cut the strata by class, because the class stays
+unobservable in production. The targeted rows are small (242–1,938 fields):
+the lexical and encoding intervals are 14–16 pp wide, and they overlap in the
+LLM run (encoding 42.8–58.5, lexical 54.3–69.1), so only capture is cleanly
+separated from every other class. Report the point estimates and intervals;
+do not read a full class ordering into them.
+
+**Verified.** `tests/test_conformal.py` covers the edit-level scope (targeted
+instance vs document-wide kind), class-only attribution, the missing-degraded
+run, the unreadable exclusion count, and the rendered table; `uv run pytest` (733) and
+`ruff check` pass. Artifacts:
+`data/reports/conformal-b0-dev/conformal.{md,json}` and
+`data/reports/conformal-llm-dev-v1/conformal.{md,json}`, regenerated from the
+cached prediction runs at zero model cost.
+
+## D57 — The review queue records a verdict, not a second policy (F3-03)
+
+**Decided 2026-12-07.** F3-03 turns the conformal accept/review decision into a
+human workflow. The queue is deliberately thin: it does not re-score fields or
+invent a second cutoff. `cdi.review.build_queue` measures the note's quality
+proxy, scores each extracted claim with `heuristic-v1`, and calls the same
+`decision_for` the F3-01 contract uses. A field is escalated exactly when its
+stratum's calibrated threshold does not accept it; auto-accepted fields are
+carried in the artifact untouched, and an uncalibrated stratum escalates all of
+its fields.
+
+**One document, one extraction, one calibration.** The CLI path is
+`uv run eval review --document N --extraction E --calibration C`; it never reads
+a split manifest, a prediction run or a corpus. `--calibration` accepts either a
+standalone `MondrianCalibration` or the `calibration` member of an existing
+`conformal.json`, so the artifact F3-01 already writes is the source of truth.
+The note's evidence spans are re-checked against its text before the queue is
+shown; offsets copied from another note stop the command instead of displaying
+a quote that is not there. `apply_decisions` re-hashes the text against the
+queue's `document_sha256`, so a library caller cannot ground a correction in a
+different note while keeping the original provenance. The queue also refuses a
+calibration whose `quality_proxy` or `score_version` differs from the current
+implementation: thresholds are only meaningful for the score that fitted them,
+and D55 already requires a refit after a version bump.
+
+**Three verdicts, three meanings.** `accept` says the original claim was
+correct and keeps it. `edit` says it was wrong and carries the corrected field;
+a stated correction must be grounded — the evidence quote must occur in the
+document, and an edit whose value is absent from the note is refused rather
+than invented. A quote that occurs more than once is rejected unless the caller
+supplies explicit offsets, rather than silently picking the first occurrence.
+An edit to `absent` is how a reviewer removes a false positive, so the
+corrected record keeps an explicit absent claim instead of silently dropping
+the instance. `reject` says the claim was wrong and supplies no replacement;
+the field is omitted from the final fields. Thus only `accept` labels the
+original claim correct, which is exactly the label ACI needs in F3-05.
+
+**Labels are not coverage.** The artifact labels the fields a human reviewed;
+auto-accepted fields carry no label. That is inherent to a review queue, and
+escalation is score-based, so the reviewed set is not a random audit of the
+accepted tail. `labels` therefore cannot be read as a long-run coverage
+measurement on their own. F3-05 must either add a sampled audit of
+auto-accepted fields or estimate its update on a labelled split; F3-03 does not
+pretend the queue observes accepted errors it never showed a human.
+
+**Complete or nothing.** Every escalated instance needs exactly one decision;
+missing, duplicate or unknown instances are errors, and no partial artifact is
+written. Interactive mode builds the same `DecisionInput` objects as a
+decisions file, so both paths share one validator. A note with no escalated
+field completes without a decisions file, which keeps the auto-accepted case
+honest. Outputs are `review.json` (queue, verdicts, final fields, labels,
+calibration provenance) and `review.md` (a reviewer-readable table and the
+review volume). `data/reviews/` is gitignored.
+
+**What the standalone queue cannot see.** It reviews the claims the extractor
+produced. A field the extractor silently omitted is not a claim and cannot be
+shown without a label source, so this path cannot measure recall or charge a
+missed field to review; that is a property of the stranger path, not a hidden
+assumption. The split-driven and ACI-driven policies remain F3-04/F3-05 work.
+The artifact therefore records review volume over the claims shown, not over
+the labelled field population the coverage report uses.
+
+**Verified.** `tests/test_review.py` pins the policy partition, critical-first
+ordering, the uncalibrated stratum, the three verdicts, the absent correction,
+evidence grounding (quote, offsets, ambiguity), the calibration-version refusal,
+the wrong-document refusal, the strict one-verdict-per-field contract, both
+decisions-file shapes, both calibration-file shapes, the non-interactive guard,
+the interactive path, overwrite protection, and the acceptance case: a document
+id no split knows goes from text + extraction + calibration through the CLI to
+`review.json`/`review.md`. `uv run pytest` (756 tests) and `ruff check` /
+`ruff format --check` pass.

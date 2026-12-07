@@ -217,6 +217,40 @@ uv run python scripts/realism_gap.py --download
 
 Downloads CodiEsp to `data/external/codiesp/` (gitignored; never committed or redistributed) and compares surface statistics against 200 synthetic Spanish notes.
 
+### 7. Review an extraction (accept, edit, reject)
+
+F3-03 builds the review queue for one document and writes an auditable
+`review.json` + `review.md`. The document does not have to belong to a split:
+a note, its extraction and a fitted calibration are enough. Synthetic notes
+only — never point the queue at real patient data.
+
+```bash
+uv run eval review \
+  --document tests/fixtures/discharge_summary_es.txt \
+  --extraction tests/fixtures/extraction_es.json \
+  --calibration data/reports/conformal-b0-dev/conformal.json \
+  --reviewer alice \
+  --decisions decisions.json
+```
+
+Without `--decisions` the command prompts for one verdict per escalated field.
+Each field is one of:
+
+- `accept` — the extracted claim is correct;
+- `edit` — the claim is wrong; supply `presence` and, unless the corrected
+  field is absent, a `value` plus the printed `evidence` quote (a blank quote
+  searches the document for the value);
+- `reject` — the claim is wrong and no replacement is supplied.
+
+A decisions file is a list (or `{"decisions": [...]}`) of
+`resource_type`, `field_path`, `occurrence_index`, `action` and, for an edit,
+`presence` / `value` / `evidence`. Every escalated field needs exactly one
+verdict; a partial review is refused rather than written. The artifact also
+carries the correctness labels ACI consumes (`accept` = correct, `edit` and
+`reject` = wrong) and is written under `data/reviews/<review-id>/` by default.
+Those labels cover reviewed fields only: auto-accepted fields are not labelled,
+so the review artifact is not a coverage measurement.
+
 ## Configuration
 
 Copy `.env.example` to `.env` — the `eval` CLI loads it automatically, and an exported variable still wins — then fill in the provider key you use:

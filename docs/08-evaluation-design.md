@@ -149,7 +149,16 @@ collapses under degradation. So the design changed.
 
 **Diagnostic — coverage by degradation class.** A separate table reports coverage per class. It is **not** a guarantee
 (the class is unobservable at inference) but it shows *where* the marginal claim breaks — and that is a result, not a
-footnote.
+footnote. A class that names a field target (capture, encoding, lexical, negation, conflict) is scored on the instances
+it edited; a structural class (layout, section duplication/drop, truncation) is scored on every field of the document
+it rewrote; a target-less leaf edit that changed no scored field enters no row (D56). The rows therefore overlap — a
+field can be both OCR-damaged and negated — and never sum to the pooled total. Both `target` (1−α) and `floor`
+(1−α−0.05) are reported, so a class that clears the Gate 3 tolerance while missing the deployed claim is visible.
+Measured on dev (D56): every class misses 90 %; capture, encoding, lexical and negation also miss the 85 % floor on the
+point estimate, while the four observable strata pass it (D55). OCR confusions and lost accents evade the structural
+quality proxy (mojibake
+is only partly visible), which is the mechanism behind the break; the table reports unreadable exclusions per class so
+the row is read as conditioned on surviving damage.
 
 **ACI (adaptive conformal inference).** The review queue produces labels, so α can be updated online: if coverage drops
 below target, α tightens. Reported as long-run coverage over the review stream. This is the only mechanism that handles

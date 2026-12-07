@@ -26,6 +26,13 @@ from cdi.conformal.calibration import (
     risk_controlled_threshold,
     threshold_for,
 )
+from cdi.conformal.degradation import (
+    DEGRADATION_DIAGNOSTIC_VERSION,
+    DegradationClassRow,
+    DegradationDiagnostic,
+    degradation_scope_by_document,
+    evaluate_degradation_classes,
+)
 from cdi.conformal.errors import ConformalError
 from cdi.conformal.evaluation import (
     DEFAULT_ALPHA,
@@ -67,12 +74,15 @@ __all__ = [
     "DEFAULT_CONFIDENCE",
     "DEFAULT_RESAMPLES",
     "DEFAULT_SEED",
+    "DEGRADATION_DIAGNOSTIC_VERSION",
     "QUALITY_PROXY_VERSION",
     "SCORE_VERSION",
     "BootstrapInterval",
     "CalibrationSample",
     "ConformalError",
     "ConformalReport",
+    "DegradationClassRow",
+    "DegradationDiagnostic",
     "FieldOutcome",
     "MondrianCalibration",
     "MondrianStratum",
@@ -86,8 +96,10 @@ __all__ = [
     "collect_calibration_samples",
     "collect_outcomes",
     "decision_for",
+    "degradation_scope_by_document",
     "error_budget",
     "evaluate_conformal",
+    "evaluate_degradation_classes",
     "evaluate_strata",
     "fit_calibration",
     "load_run",

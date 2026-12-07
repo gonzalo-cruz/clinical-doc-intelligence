@@ -45,7 +45,7 @@ from cdi.eval.splits import (
     read_corpus_manifest,
 )
 from cdi.eval.tracking import TrackingError, resolve_target, track_report
-from cdi.extract import ClinicalRecord, Language
+from cdi.extract import ClinicalRecord, Language, Presence
 from cdi.extract.cache import (
     CachedClient,
     CacheError,
@@ -55,6 +55,20 @@ from cdi.extract.cache import (
 from cdi.extract.llm import CompletionClient, ExtractionError, LiteLlmClient
 from cdi.ingest import record_from_bundle
 from cdi.observe.trace import LangfuseSink
+from cdi.review import (
+    DecisionInput,
+    ReviewAction,
+    ReviewError,
+    ReviewItem,
+    ReviewQueue,
+    apply_decisions,
+    build_queue,
+    load_calibration,
+    load_decisions,
+    load_document,
+    load_extraction,
+    write_review,
+)
 from cdi.validate.repair import DEFAULT_MAX_RETRIES, MAX_RETRIES
 
 PROG = "eval"
@@ -487,6 +501,74 @@ def build_parser() -> argparse.ArgumentParser:
         help="Report directory (default data/reports/conformal-<run-id>).",
     )
     conformal.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=("DEBUG", "INFO", "WARNING", "ERROR"),
+        help="Logging verbosity (default INFO).",
+    )
+
+    review = subparsers.add_parser(
+        "review",
+        help="Review an extraction's escalated fields (accept, edit or reject).",
+        description=(
+            "Build the review queue for one document and one extraction under "
+            "a fitted calibration, collect one verdict per escalated field, "
+            "and write review.json + review.md. Works on a document that never "
+            "belonged to a split; reads local files only."
+        ),
+    )
+    review.add_argument(
+        "--document",
+        type=Path,
+        required=True,
+        help="Document text the extraction was produced from.",
+    )
+    review.add_argument(
+        "--extraction",
+        type=Path,
+        required=True,
+        help="DocumentExtraction JSON for that document.",
+    )
+    review.add_argument(
+        "--calibration",
+        type=Path,
+        required=True,
+        help=(
+            "Calibration artifact, or a conformal.json report carrying one "
+            "(both forms are accepted)."
+        ),
+    )
+    review.add_argument(
+        "--reviewer",
+        required=True,
+        help="Name or handle recorded on every verdict.",
+    )
+    review.add_argument(
+        "--decisions",
+        type=Path,
+        default=None,
+        help=(
+            "JSON decisions file. Omit it to answer interactively; a "
+            "non-interactive run requires this file."
+        ),
+    )
+    review.add_argument(
+        "--review-id",
+        default=None,
+        help="Review identifier (default review-<document-stem>).",
+    )
+    review.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="Review directory (default data/reviews/<review-id>).",
+    )
+    review.add_argument(
+        "--force",
+        action="store_true",
+        help="Replace an existing review.json in the output directory.",
+    )
+    review.add_argument(
         "--log-level",
         default="INFO",
         choices=("DEBUG", "INFO", "WARNING", "ERROR"),
@@ -1008,6 +1090,31 @@ def _run_conformal(args: argparse.Namespace) -> int:
         if report.all_strata_meet_threshold is None
         else ("pass" if report.all_strata_meet_threshold else "FAIL"),
     )
+    if report.degradation is not None:
+        logger.info(
+            "Coverage by degradation class (diagnostic; classes overlap, "
+            "class is unobservable at inference):"
+        )
+        for row in report.degradation.classes:
+            logger.info(
+                "  %-18s %-8s %4d docs %6d fields (%3d unreadable)  "
+                "coverage %6s  review %6s  target %s  floor %s",
+                row.label,
+                row.scope,
+                row.documents,
+                row.fields,
+                row.excluded_unreadable,
+                _format_rate(row.coverage),
+                _format_rate(
+                    None if row.auto_acceptance is None else 1.0 - row.auto_acceptance
+                ),
+                "n/a"
+                if row.meets_target is None
+                else ("pass" if row.meets_target else "FAIL"),
+                "n/a"
+                if row.meets_floor is None
+                else ("pass" if row.meets_floor else "FAIL"),
+            )
     logger.info("wrote %s and %s", json_path, markdown_path)
     return 0
 
@@ -1035,6 +1142,193 @@ def _run_coding(args: argparse.Namespace) -> int:
         return 1
     print(render_coding_report(evaluate_coding(index, fixture, pool_size=args.pool)))
     return 0
+
+
+def _run_review(args: argparse.Namespace) -> int:
+    """Build a review queue, collect verdicts and write the review artifacts."""
+    logging.basicConfig(level=args.log_level, format="%(message)s")
+    review_id = args.review_id or f"review-{args.document.stem}"
+    try:
+        text = load_document(args.document)
+        extraction = load_extraction(args.extraction)
+        calibration = load_calibration(args.calibration)
+        queue = build_queue(text, extraction, calibration)
+        if args.decisions is not None:
+            decisions = load_decisions(args.decisions)
+        elif not queue.escalated:
+            decisions = ()
+        elif sys.stdin.isatty():
+            decisions = _collect_decisions(queue, text)
+            if decisions is None:
+                logger.info("review aborted; nothing written")
+                return 1
+        else:
+            logger.error(
+                "stdin is not a terminal; pass --decisions FILE with one verdict "
+                "per escalated field"
+            )
+            return 1
+        review = apply_decisions(
+            queue,
+            decisions,
+            text,
+            reviewer=args.reviewer,
+            review_id=review_id,
+        )
+        out_dir = args.out if args.out is not None else Path("data/reviews") / review_id
+        json_path, markdown_path = write_review(review, out_dir, force=args.force)
+    except ReviewError as exc:
+        logger.error("%s", exc)
+        return 1
+
+    summary = review.summary
+    logger.info(
+        "reviewed %s: %d/%d fields escalated (%s), %d critical; "
+        "%d accepted, %d edited, %d rejected",
+        review.document_id,
+        summary.escalated,
+        summary.fields,
+        "n/a" if summary.review_volume is None else f"{summary.review_volume:.1%}",
+        summary.critical_escalated,
+        summary.accepted,
+        summary.edited,
+        summary.rejected,
+    )
+    logger.info("wrote %s and %s", json_path, markdown_path)
+    return 0
+
+
+def _collect_decisions(
+    queue: ReviewQueue,
+    text: str,
+) -> tuple[DecisionInput, ...] | None:
+    """Ask the reviewer for one verdict per escalated field.
+
+    Returns:
+        The decisions, or ``None`` when the reviewer quits.
+    """
+    decisions: list[DecisionInput] = []
+    total = len(queue.escalated)
+    for position, item in enumerate(queue.escalated, start=1):
+        _print_review_item(item, position, total)
+        while True:
+            try:
+                choice = (
+                    input("  verdict [a]ccept / [e]dit / [r]eject / [q]uit: ")
+                    .strip()
+                    .lower()
+                )
+                if choice in {"q", "quit"}:
+                    return None
+                if choice in {"a", "accept"}:
+                    action = ReviewAction.ACCEPT
+                elif choice in {"e", "edit"}:
+                    action = ReviewAction.EDIT
+                elif choice in {"r", "reject"}:
+                    action = ReviewAction.REJECT
+                else:
+                    print("  choose a, e, r or q")
+                    continue
+                decision = _read_decision(item, action)
+                if (
+                    decision.action is ReviewAction.EDIT
+                    and decision.presence is not Presence.ABSENT
+                ):
+                    quote = (
+                        decision.evidence
+                        if isinstance(decision.evidence, str)
+                        else decision.value
+                    )
+                    if quote is not None:
+                        occurrences = text.count(quote)
+                        if occurrences == 0:
+                            raise ValueError(
+                                f"{quote!r} is not in the document; retype the "
+                                "printed evidence quote"
+                            )
+                        if occurrences > 1:
+                            raise ValueError(
+                                f"{quote!r} appears {occurrences} times; type a "
+                                "longer unique quote"
+                            )
+            except (EOFError, KeyboardInterrupt):
+                return None
+            except ValueError as exc:
+                print(f"  {exc}")
+                continue
+            decisions.append(decision)
+            break
+    return tuple(decisions)
+
+
+def _read_decision(item: ReviewItem, action: ReviewAction) -> DecisionInput:
+    """Read the correction fields of an edit and build one decision."""
+    if action is not ReviewAction.EDIT:
+        return DecisionInput(
+            resource_type=item.claim.resource_type,
+            field_path=item.claim.field_path,
+            occurrence_index=item.claim.occurrence_index,
+            action=action,
+        )
+
+    raw_presence = (
+        input("  presence [p]resent / [n]egated / [a]bsent (default p): ")
+        .strip()
+        .lower()
+    )
+    presence = {
+        "": Presence.PRESENT,
+        "p": Presence.PRESENT,
+        "present": Presence.PRESENT,
+        "n": Presence.NEGATED,
+        "negated": Presence.NEGATED,
+        "a": Presence.ABSENT,
+        "absent": Presence.ABSENT,
+    }.get(raw_presence)
+    if presence is None:
+        raise ValueError("presence must be p, n or a")
+
+    value = None
+    evidence = None
+    if presence is not Presence.ABSENT:
+        value = input("  corrected value: ").strip()
+        evidence = (
+            input(
+                "  evidence quote (blank = search the value in the document): "
+            ).strip()
+            or None
+        )
+    note = input("  note (optional): ").strip() or None
+    return DecisionInput(
+        resource_type=item.claim.resource_type,
+        field_path=item.claim.field_path,
+        occurrence_index=item.claim.occurrence_index,
+        action=action,
+        presence=presence,
+        value=value,
+        evidence=evidence,
+        note=note,
+    )
+
+
+def _print_review_item(item: ReviewItem, position: int, total: int) -> None:
+    """Print one escalated field for a human reviewer."""
+    claim = item.claim
+    print()
+    print(
+        f"[{position}/{total}] {claim.resource_type.value}.{claim.field_path}"
+        f"[{claim.occurrence_index}]  {item.criticality.value}, "
+        f"{item.quality.value} quality"
+    )
+    value = "none" if claim.value is None else claim.value
+    print(f"  claim: {claim.presence.value}: {value}")
+    if claim.evidence is not None:
+        print(
+            f'  evidence: "{claim.evidence.text}" '
+            f"[{claim.evidence.start}:{claim.evidence.end}]"
+        )
+    threshold = "uncalibrated" if item.threshold is None else f"{item.threshold:.3f}"
+    print(f"  score {item.score:.3f} > threshold {threshold}")
 
 
 def _warn_if_golden_split(split_dir: Path) -> None:
@@ -1134,5 +1428,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _run_conformal(parsed)
     if parsed.command == "coding":
         return _run_coding(parsed)
+    if parsed.command == "review":
+        return _run_review(parsed)
     parser.print_help()
     return 0

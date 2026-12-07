@@ -54,6 +54,7 @@ from cdi.eval.harness import SplitGroundTruth, expected_fields
 from cdi.eval.predictions import Variant
 from cdi.eval.scoring import (
     ExpectedField,
+    FieldInstance,
     index_prediction,
     value_matches,
 )
@@ -84,12 +85,16 @@ class FieldOutcome:
         correct: Whether the prediction agrees with the variant's label. A
             fabricated claim and a document the run failed to produce are
             always ``False``.
+        instance: The field identity, used to attribute a field to the
+            degradation class that edited it. ``None`` only on hand-built
+            outcomes that do not need the attribution.
     """
 
     document_id: str
     stratum: MondrianStratum
     score: float
     correct: bool
+    instance: FieldInstance | None = None
 
 
 class BootstrapInterval(BaseModel):
@@ -175,6 +180,79 @@ def _ratio(numerator: int, denominator: int) -> float | None:
     if denominator == 0:
         return None
     return numerator / denominator
+
+
+@dataclass(frozen=True, slots=True)
+class PolicyCounts:
+    """Counts behind one coverage row after the accept/review policy.
+
+    Attributes:
+        fields: Evaluable outcomes in the row.
+        accepted: Fields the threshold auto-accepted.
+        accepted_correct: Auto-accepted fields that were right.
+        correct: Fields that were right before the policy.
+    """
+
+    fields: int
+    accepted: int
+    accepted_correct: int
+    correct: int
+
+    @property
+    def reviewed(self) -> int:
+        """Return the escalated field count."""
+        return self.fields - self.accepted
+
+    @property
+    def coverage(self) -> float | None:
+        """Return correct after review, over all fields."""
+        return _ratio(self.accepted_correct + self.reviewed, self.fields)
+
+    @property
+    def auto_acceptance(self) -> float | None:
+        """Return the share the threshold did not escalate."""
+        return _ratio(self.accepted, self.fields)
+
+    @property
+    def risk(self) -> float | None:
+        """Return the accepted-error rate among auto-accepted fields."""
+        return _ratio(self.accepted - self.accepted_correct, self.accepted)
+
+
+def summarize_policy(
+    outcomes: Iterable[FieldOutcome], calibration: MondrianCalibration
+) -> PolicyCounts:
+    """Count one outcome group under the calibrated accept/review policy.
+
+    The same arithmetic backs the Mondrian rows and the degradation-class
+    diagnostic, so a class row and a stratum row can never disagree about what
+    coverage means.
+
+    Args:
+        outcomes: The group's scored fields.
+        calibration: The fitted artifact.
+
+    Returns:
+        The group's policy counts.
+    """
+    rows = list(outcomes)
+    accepted = sum(
+        1
+        for row in rows
+        if decision_for(calibration, row.stratum, row.score) is Decision.ACCEPT
+    )
+    accepted_correct = sum(
+        1
+        for row in rows
+        if row.correct
+        and decision_for(calibration, row.stratum, row.score) is Decision.ACCEPT
+    )
+    return PolicyCounts(
+        fields=len(rows),
+        accepted=accepted,
+        accepted_correct=accepted_correct,
+        correct=sum(1 for row in rows if row.correct),
+    )
 
 
 def _quantile(values: Sequence[float], probability: float) -> float:
@@ -366,11 +444,27 @@ def collect_outcomes(
             stratum=stratum,
             score=score,
             correct=_is_correct(label, claim, failed),
+            instance=_instance_of(label, claim),
         )
         for document_id, stratum, score, label, claim, failed in _document_scores(
             ground_truth, predictions, variant, calibration.quality_threshold
         )
     ]
+
+
+def _instance_of(
+    label: ExpectedField | None, claim: ExtractedField | None
+) -> FieldInstance | None:
+    """Return the field identity of a labelled or fabricated outcome."""
+    if label is not None:
+        return label.instance
+    if claim is None:
+        return None
+    return FieldInstance(
+        resource_type=claim.resource_type,
+        field_path=claim.field_path,
+        occurrence_index=claim.occurrence_index,
+    )
 
 
 def collect_calibration_samples(
@@ -457,26 +551,14 @@ def _stratum_report(
     seed: int,
 ) -> StratumReport:
     """Aggregate one stratum's outcomes into a report row."""
-    accepted = sum(
-        1
-        for row in rows
-        if decision_for(calibration, stratum, row.score) is Decision.ACCEPT
-    )
-    accepted_correct = sum(
-        1
-        for row in rows
-        if row.correct
-        and decision_for(calibration, stratum, row.score) is Decision.ACCEPT
-    )
-    correct = sum(1 for row in rows if row.correct)
-    fields = len(rows)
-    reviewed = fields - accepted
+    counts = summarize_policy(rows, calibration)
+    field_count = counts.fields
+    reviewed = counts.reviewed
     target = calibration.target_coverage
     # At alpha >= 0.95 the Gate 3 tolerance swallows the target; the check is
     # vacuously true rather than a negative threshold.
     threshold_margin = max(0.0, target - GATE_TOLERANCE)
-    covered = accepted_correct + reviewed
-    coverage = _ratio(covered, fields)
+    coverage = counts.coverage
     interval = bootstrap_coverage(
         rows,
         calibration,
@@ -488,22 +570,22 @@ def _stratum_report(
         quality=stratum.quality.value,
         criticality=stratum.criticality.value,
         documents=len({row.document_id for row in rows}),
-        fields=fields,
-        accepted=accepted,
+        fields=field_count,
+        accepted=counts.accepted,
         reviewed=reviewed,
-        accepted_correct=accepted_correct,
-        accepted_wrong=accepted - accepted_correct,
-        correct=correct,
+        accepted_correct=counts.accepted_correct,
+        accepted_wrong=counts.accepted - counts.accepted_correct,
+        correct=counts.correct,
         coverage=coverage,
         coverage_interval=interval,
-        auto_acceptance=_ratio(accepted, fields),
+        auto_acceptance=counts.auto_acceptance,
         target_coverage=target,
         threshold_margin=threshold_margin,
         meets_threshold=None if coverage is None else coverage >= threshold_margin,
         target_in_interval=(
             None if interval is None else interval.low <= target <= interval.high
         ),
-        risk=_ratio(accepted - accepted_correct, accepted),
-        accuracy=_ratio(correct, fields),
+        risk=counts.risk,
+        accuracy=_ratio(counts.correct, field_count),
         threshold=calibration.row(stratum).threshold,
     )

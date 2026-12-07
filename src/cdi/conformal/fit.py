@@ -18,6 +18,7 @@ from cdi.conformal.calibration import (
     MondrianCalibration,
     calibrate,
 )
+from cdi.conformal.degradation import evaluate_degradation_classes
 from cdi.conformal.errors import ConformalError
 from cdi.conformal.evaluation import (
     DEFAULT_CONFIDENCE,
@@ -176,6 +177,14 @@ def evaluate_conformal(
         seed=seed,
     )
     verdicts = [row.meets_threshold for row in strata]
+    degradation = evaluate_degradation_classes(
+        ground_truth,
+        predictions,
+        calibration,
+        resamples=resamples,
+        confidence=confidence,
+        seed=seed,
+    )
     return ConformalReport(
         alpha=calibration.alpha,
         target_coverage=calibration.target_coverage,
@@ -190,4 +199,5 @@ def evaluate_conformal(
         fields=len(outcomes),
         strata=strata,
         all_strata_meet_threshold=None if None in verdicts else all(verdicts),
+        degradation=degradation,
     )
