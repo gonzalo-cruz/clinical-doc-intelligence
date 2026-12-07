@@ -53,9 +53,9 @@ human-readable copy; if the two disagree about state, Kanvas wins.
 - [ ] 2.9 Replay cache keyed by model, prompt hash and inputs
 - [ ] 2.10 Sampling study N=3 (uncached, one-off)
 - [ ] 2.11 `clinical-degradations` package
-- [ ] **Gate 2 — first real numbers** (dev table with CIs; schema-valid ≥ 90%; `FO-01`/`FO-02` tracking verified)
+- [x] **Gate 2 — first real numbers** (dev table with CIs; schema-valid ≥ 90%; `FO-01`/`FO-02` tracking verified)
 
-### Gate 2 measurement — measured 2026-12-07 (FE-13), awaiting sign-off
+### Gate 2 measurement — measured 2026-12-07 (FE-13), signed off (`GT-02`)
 
 Run `llm-dev-deepseek-flash-v1-replay`: 400 dev documents / 800 variants,
 prompt v1, `deepseek/deepseek-flash`, reasoning off. Schema-valid 757/800
@@ -77,8 +77,8 @@ run `87ecec20257c4bb4a4583e37e0e9db4f`.
 | Negation accuracy (higher is better) | — | 64.9 % (60.8–68.7) | — |
 
 Prompt v1 fixed product-strength over-extraction: `doseQuantity` F1 moved
-47.7 % → 99.7 % clean and 22.4 % → 76.0 % degraded. GT-02 stays a human gate;
-this records the numbers, it does not mark the gate done.
+47.7 % → 99.7 % clean and 22.4 % → 76.0 % degraded. GT-02 was signed off on
+the board on 2026-12-07; these are the recorded Gate 2 numbers.
 
 ## F3 · El contrato — Apr–May 2027 (44 h)
 

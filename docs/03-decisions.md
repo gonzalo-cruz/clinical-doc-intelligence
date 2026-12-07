@@ -1984,10 +1984,9 @@ also change the model (`deepseek-chat` → `deepseek-flash`), so they are not a
 prompt-only ablation; the dose fix is attributable because the remaining
 predicted doses are all bare counts, not product strengths.
 
-**Gate 2 status.** This records the numbers for human sign-off; GT-02 remains
-a human gate and is not marked done here. Schema validity clears 90 %, the
-replay is byte-identical, trace reconciliation passes, and the metric table
-above carries its intervals.
+**Gate 2 status.** Signed off on the board (`GT-02` done, 2026-12-07).
+Schema validity clears 90 %, the replay is byte-identical, trace
+reconciliation passes, and the metric table above carries its intervals.
 
 **Verified.** `uv run pytest` (extraction, cache, CLI and scoring suites) and
 `ruff check` / `ruff format --check` pass on the touched files; the replay was

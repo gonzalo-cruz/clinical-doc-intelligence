@@ -2,8 +2,8 @@
 
 Clinical discharge summaries (ES/EN) to validated FHIR R4 resources with CIE-10-ES coding, a per-stratum conformal coverage guarantee, and a human-in-the-loop review policy.
 
-> **Status: Phase F1 complete (`Gate 1` passed); F2 implementation complete, with `FE-11` in review.**
-> The deterministic synthetic corpus, 7-class degradation engine, patient-level splits, evaluation harness, `B0` baseline, and offline MLflow tracking are implemented and tested. F2 adds segmentation (`FE-01`), Extraction v0 (`FE-02`: LiteLLM + Gemini, JSON-schema output), mandatory evidence spans (`FE-03`), FHIR validation (`FE-04`), the capped self-correction loop (`FE-05`), CIE-10-ES retrieval and reranking (`FE-06`–`FE-07`), the cost/latency ledger (`FE-08`), the replay cache (`FE-09`), the N=3 sampling study (`FE-10`), and the standalone `clinical-degradations` package (`FE-11`, in review). The observation plane is live: MLflow tracking (`FO-01`) and the local trace ledger with an optional Langfuse mirror (`FO-02`). Next: Gate 2 (human) and the F3 conformal/review policy; CodiEsp OOD evaluation (`F4`) and serving/ops (`FO-03`–`FO-12`) are planned.
+> **Status: Phase F1 complete (`Gate 1` passed); Phase F2 complete (`Gate 2` passed 2026-12-07).**
+> The deterministic synthetic corpus, 7-class degradation engine, patient-level splits, evaluation harness, `B0` baseline, and offline MLflow tracking are implemented and tested. F2 adds segmentation (`FE-01`), Extraction v0 (`FE-02`: LiteLLM + Gemini, JSON-schema output), mandatory evidence spans (`FE-03`), FHIR validation (`FE-04`), the capped self-correction loop (`FE-05`), CIE-10-ES retrieval and reranking (`FE-06`–`FE-07`), the cost/latency ledger (`FE-08`), the replay cache (`FE-09`), the N=3 sampling study (`FE-10`), the standalone `clinical-degradations` package (`FE-11`), the Gate 2 scoring fixes (`FE-12`), and the prompt-v1 full dev replay (`FE-13`). Gate 2: **757/800 variants schema-valid (94.6 %)**, macro F1 **99.8 % clean / 79.9 % degraded**, critical miss **0.0 % / 36.1 %**, with paired bootstrap CIs. The observation plane is live: MLflow tracking (`FO-01`) and the local trace ledger with an optional Langfuse mirror (`FO-02`). Next: F3 (Mondrian CP + review queue, culminating in `GT-03`); CodiEsp OOD evaluation (`F4`) and serving/ops (`FO-03`–`FO-12`) are planned.
 
 ## Architecture
 
@@ -11,8 +11,8 @@ Clinical discharge summaries (ES/EN) to validated FHIR R4 resources with CIE-10-
 document (Discharge Summary, ES / EN)
   │
   ├─ [F1 · done]  ingest → flatten → deterministic ES/EN render → 7-class degradation
-  ├─ [F2 · in progress]  segmentation → LLM extraction (evidence spans) → FHIR validation + self-correction → CIE-10-ES coding
-  ├─ [F3 · plan]  Mondrian CP (4 observable strata) + ACI → human review queue
+  ├─ [F2 · done]  segmentation → LLM extraction (evidence spans) → FHIR validation + self-correction → CIE-10-ES coding
+  ├─ [F3 · next]  Mondrian CP (4 observable strata) + ACI → human review queue
   │
   ├─ [measurement plane]  uv run eval (splits, field P/R/F1, critical-miss, copy-code, Gate 1)
   └─ [observation plane]  MLflow tracking (FO-01 done) · local trace ledger + Langfuse (FO-02 done) · Prometheus / Grafana / CI-CD (planned)
@@ -27,10 +27,11 @@ Scope (v3): **one document type** (Discharge Summary, Spanish and English) and *
 - **Corpus & schema (`FC-01`–`FC-06`, `FC-13`–`FC-14`):** Pinned `tietai-synthea==1.5.0` (Spain locale, plain R4), discharge-episode filtering, reference-free field flattening, criticality weights, Spanish condition display terms, and deterministic ES/EN templates with seeded variation.
 - **Degradation engine (`FC-07`, `FC-08`, `FC-15`):** Seven seeded corruption classes (`capture` split into legible OCR and severe unreadable damage, `layout`, `lexical`, `negation`, `redundancy`, `structural`, `encoding`).
 - **Evaluation harness & Gate 1 (`FC-09`–`FC-11`, `GT-01`):** Disjoint patient-level splits (`dev` 200 / `calibration` 300 / `golden` 60 / `pool`), field-level P/R/F1, critical-field weighted miss, grounding and copy-code checks, and deterministic `B0` regex/template baseline.
-- **Extraction v0 (`FE-01`–`FE-05`):** ES/EN section segmentation, one LiteLLM structured-output call per document with a flat JSON schema, evidence spans that must contain the field's surface form, strict Pydantic validation, a validator that assembles the four-resource FHIR record and rejects invalid output with a named field and reason, and a capped self-correction loop that feeds the named issues back to the model.
+- **Extraction v0 (`FE-01`–`FE-05`, prompt `v1`):** ES/EN section segmentation, one LiteLLM structured-output call per document with a flat JSON schema, evidence spans that must contain the field's surface form, strict Pydantic validation, a validator that assembles the four-resource FHIR record and rejects invalid output with a named field and reason, and a capped self-correction loop that feeds the named issues back to the model. Prompt `v1` stops reading a product-name strength as a dose and separates negation cues from uncertainty.
 - **Coding (`FE-06`–`FE-07`):** CIE-10-ES retrieval over an official checksummed table (BM25), plus a lexical reranker and a coding eval that reports recall and reranked top-1 separately.
 - **Replay and cost (`FE-08`–`FE-10`):** A per-call token/euro/millisecond ledger owned by the adapter, a replay cache keyed by model, prompt hash and inputs, and an N=3 sampling study that quantifies provider noise next to the cached numbers.
-- **Standalone degradation package (`FE-11`, in review):** The engine extracted to `packages/clinical-degradations` with its own `pydantic`-only distribution, standalone test suite and `cdi.degrade` compatibility shim.
+- **Standalone degradation package (`FE-11`):** The engine extracted to `packages/clinical-degradations` with its own `pydantic`-only distribution, standalone test suite and `cdi.degrade` compatibility shim.
+- **Gate 2 scoring and prompt v1 (`FE-12`, `FE-13`, `GT-02`):** Extraction-stage scoring aligned `Condition.code` with the printed display term and canonicalised equivalent timing units and Synthea allergy tags; prompt `v1` removed strength-as-dose extraction. The full dev replay is tracked in MLflow and reproducible offline from the replay cache.
 - **Realism-gap audit (`FC-12`):** Measured surface gap against 200 unannotated CodiEsp cases ([docs/10-realism-gap.md](docs/10-realism-gap.md)).
 - **Experiment tracking and tracing (`FO-01`, `FO-02`):** Offline-by-default SQLite MLflow logging wired into `uv run eval`; a local per-document trace ledger with an optional Langfuse mirror.
 
@@ -43,6 +44,20 @@ Scope (v3): **one document type** (Discharge Summary, Spanish and English) and *
 
 - **Gate 1 (`ΔF1` clean → degraded):** **17.4 pp** (95% paired document bootstrap CI: `16.2` to `18.5` pp; threshold `≥ 10.0 pp`) — **PASS**.
 - **Copy-code check (`Condition.code`):** `0` / `7888` codes printed verbatim in notes — **PASS**.
+
+### Gate 2 Extraction (`deepseek/deepseek-flash`, prompt `v1`, `dev` split — 200 patients, 400 ES/EN docs per variant)
+
+95% intervals are a paired document bootstrap over 400 documents (1,000 resamples, seed `20260101`); a document's clean and degraded twins enter each resample together.
+
+| Variant | Schema-valid | Macro F1 | Micro F1 | Critical miss | Weighted miss (clinical) | Grounded | Negation acc. |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `clean` | 400/400 | 99.8% (99.6–99.9) | 99.8% (99.7–99.9) | 0.0% (0.0–0.0) | 0.2% (0.1–0.2) | 100.0% | — |
+| `degraded` | 357/400 | 79.9% (77.8–81.6) | 77.5% (75.2–79.5) | 36.1% (33.0–39.5) | 28.5% (25.6–32.0) | 94.9% (93.4–96.4) | 64.9% (60.8–68.7) |
+
+- **Schema validity:** **757/800 variants (94.6 %)**, threshold `≥ 90.0 %` — **PASS**. All 43 failures are degraded notes.
+- **Replay:** 1,069/1,069 calls served from the cache, **0 live calls**, clean/degraded predictions byte-identical, `traces.json` reconciles with `costs.json`.
+- **Dose fix:** `doseQuantity` F1 rose from 47.7 % → **99.7 %** clean and 22.4 % → **76.0 %** degraded; clean predictions contain no product-name strength used as a dose.
+- **Run:** `llm-dev-deepseek-flash-v1`, 1,069 calls, 0 provider failures, **EUR 1.24**; MLflow run `87ecec20257c4bb4a4583e37e0e9db4f`.
 
 ### Declared Corpus Limitation
 
@@ -92,14 +107,18 @@ uv run eval splits
 
 Partitions patients disjointly and renders clean and degraded ES/EN variants under `data/splits/`.
 
-### 3. Run the `B0` baseline or score a prediction run
+### 3. Run the `B0` baseline, score a run, or recompute Gate 2 CIs
 
 ```bash
 # Run B0 end-to-end on dev (logs to local MLflow by default; pass --no-track to skip)
 uv run eval --baseline b0 --split-dir data/splits/dev
 
-# Score an existing prediction directory
+# Score an existing prediction directory (logs to MLflow by default)
 uv run eval score --split-dir data/splits/dev --predictions data/runs/b0-dev
+
+# Recompute the Gate 2 metric table with paired document-bootstrap CIs
+uv run python scripts/gate2_cis.py --split-dir data/splits/dev \
+  --run-dir data/runs/llm-dev-deepseek-flash-v1-replay
 ```
 
 Reports are written as `report.json` and `report.md` under `data/reports/<run-id>/`.
@@ -169,14 +188,26 @@ Mistral is a drop-in alternative:
 MISTRAL_API_KEY=... CDI_MODEL=mistral/mistral-medium-latest uv run eval extract --limit 10
 ```
 
+DeepSeek V4.1 Flash (`deepseek/deepseek-flash`) is the Gate 2 model. It reasons
+by default, which is wasteful for schema-bound extraction; `--reasoning off`
+disables thinking, and `low` / `high` / `max` set the provider's effort levels:
+
+```bash
+# Full dev run used for Gate 2
+DEEPSEEK_API_KEY=... uv run eval extract --split-dir data/splits/dev \
+  --model deepseek/deepseek-flash --reasoning off \
+  --workers 32 --max-tokens 8192 \
+  --run-id llm-dev-deepseek-flash-v1 --out data/runs/llm-dev-deepseek-flash-v1
+```
+
 Replay cache. `eval extract` caches every provider response under
 `$CDI_CACHE_DIR` (default `data/cache/llm`), keyed by model, prompt, response
-schema and temperature. A second run with the same split and model serves the
-recorded text without a provider call; its predictions are byte-identical, its
-`costs.json` has `live_calls: 0`, and its traces are tagged `cache_hit`. The
-cache does not expire: change the model or prompt to miss, or delete the entry.
-`--no-cache` forces live calls (needed for the uncached sampling study), and
-`--cache-dir` picks another store.
+schema, temperature and any non-default reasoning setting. A second run with
+the same split and model serves the recorded text without a provider call; its
+predictions are byte-identical, its `costs.json` has `live_calls: 0`, and its
+traces are tagged `cache_hit`. The cache does not expire: change the model or
+prompt to miss, or delete the entry. `--no-cache` forces live calls (needed for
+the uncached sampling study), and `--cache-dir` picks another store.
 
 ### 6. Reproduce the realism-gap measurement (optional)
 
@@ -194,10 +225,11 @@ Copy `.env.example` to `.env` — the `eval` CLI loads it automatically, and an 
 |---|---|---|
 | `MLFLOW_TRACKING_URI` | MLflow tracking URI (defaults to local `data/mlflow/mlflow.db`) | Active (`FO-01`) |
 | `GEMINI_API_KEY` | Primary LLM provider key | Active (`FE-02`) |
-| `GROQ_API_KEY` | Secondary LLM provider key | Planned (`F2`) |
+| `DEEPSEEK_API_KEY` | DeepSeek platform key (`deepseek/deepseek-flash`, Gate 2) | Active (`FE-13`) |
+| `GROQ_API_KEY` | Groq provider key for the provider-neutral client | Optional |
 | `MISTRAL_API_KEY` | Mistral API provider key | Active (`FE-02`) |
 | `OPENROUTER_API_KEY` | OpenRouter provider key | Optional (`FE-02`) |
-| `OLLAMA_HOST` | Local Ollama fallback endpoint | Planned (`F2`) |
+| `OLLAMA_HOST` | Local Ollama endpoint (no automatic fallback route yet) | Optional |
 | `CDI_MODEL` | Model identifier override | Active (`FE-02`) |
 | `CDI_EUR_PER_USD` | Pinned USD→EUR rate in `costs.json` (default `0.92`) | Active (`FE-08`) |
 | `CDI_CACHE_DIR` | Replay cache directory (default `data/cache/llm`) | Active (`FE-09`) |
@@ -220,10 +252,10 @@ src/cdi/
   ingest/     # Synthea discharge-episode filtering & reference-free flattening
   render/     # Deterministic ES/EN templates, seeded variation, Spanish diagnosis labels
   degrade/    # 7-class seeded degradation engine (text + physical/capture)
-  extract/    # Extraction schema, criticality weights, B0 baseline, LiteLLM v0 extractor
+  extract/    # Extraction schema, criticality weights, B0 baseline, LiteLLM extractor (prompt v1)
   validate/   # Canonical-value parsing, FHIR R4B assembly & named validation errors
   eval/       # Splits, ground-truth scoring, copy-code & Gate 1 checks, MLflow tracking, CLI
-scripts/      # generate_data.py, realism_gap.py
+scripts/      # generate_data.py, realism_gap.py, gate2_cis.py, build_coding_index.py
 tests/        # Unit & integration tests (pytest)
 docs/         # Architecture spec, decisions, evaluation contract, realism-gap study
 ```
