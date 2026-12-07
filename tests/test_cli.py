@@ -112,3 +112,64 @@ def test_module_entry_point_help() -> None:
 
     assert result.returncode == 0
     assert "usage: eval" in result.stdout
+
+
+def test_conformal_parser_defaults_match_the_contract() -> None:
+    """The conformal command defaults to the documented alpha and seed."""
+    args = build_parser().parse_args(
+        [
+            "conformal",
+            "--predictions",
+            "data/runs/b0-dev",
+            "--calibration-predictions",
+            "data/runs/b0-calibration",
+        ]
+    )
+
+    assert args.alpha == 0.1
+    assert args.resamples == 1000
+    assert args.confidence == 0.95
+    assert args.seed == 20260101
+    assert str(args.split_dir) == "data/splits/dev"
+    assert str(args.calibration_split_dir) == "data/splits/calibration"
+
+
+def test_conformal_reports_a_calibration_error_without_a_traceback(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """A malformed calibration prediction is a clean CLI error, not a crash."""
+    import argparse
+    from types import SimpleNamespace
+
+    from cdi.conformal import ConformalError
+    from cdi.eval import cli
+    from cdi.eval.splits import SplitName
+
+    cal_gt = SimpleNamespace(manifest=SimpleNamespace(split=SplitName.CALIBRATION))
+    eval_gt = SimpleNamespace(manifest=SimpleNamespace(split=SplitName.DEV))
+    # Calibration and evaluation must load different splits.
+    loads = iter([(cal_gt, object(), {}), (eval_gt, object(), {})])
+    monkeypatch.setattr(cli, "load_run", lambda *_: next(loads))
+    monkeypatch.setattr(
+        cli,
+        "fit_calibration",
+        lambda *_, **__: (_ for _ in ()).throw(ConformalError("bad span")),
+    )
+    args = argparse.Namespace(
+        split_dir=Path("dev"),
+        predictions=Path("run-dev"),
+        calibration_split_dir=Path("calibration"),
+        calibration_predictions=Path("run-calibration"),
+        alpha=0.1,
+        resamples=10,
+        confidence=0.95,
+        seed=1,
+        out=None,
+        log_level="ERROR",
+    )
+
+    with caplog.at_level(logging.ERROR):
+        code = cli._run_conformal(args)
+
+    assert code == 1
+    assert "bad span" in caplog.text

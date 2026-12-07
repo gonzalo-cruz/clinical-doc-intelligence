@@ -8,9 +8,9 @@
 
 | Split | Size | Purpose | Committed? | Gated? |
 |---|---|---|---|---|
-| **dev** | 200 docs | prompt iteration, error analysis, **and every gate** | no | **yes** |
-| **calibration** | 300 docs | **conformal quantiles only** | no | no |
-| **golden (test)** | 60 docs | **reported exactly once, at the end** | yes | **never** |
+| **dev** | 200 patients (400 ES/EN docs) | prompt iteration, error analysis, **and every gate** | no | **yes** |
+| **calibration** | 300 patients (600 ES/EN docs) | **conformal thresholds only** | no | no |
+| **golden (test)** | 60 patients (120 ES/EN docs) | **reported exactly once, at the end** | yes | **never** |
 | **pool** | remainder | regeneration source | no | no |
 
 Every split has a **clean** and a **degraded** variant of each document, generated deterministically from the same source record.
@@ -38,11 +38,11 @@ Consequences, in order of importance:
 3. **Conditional coverage is a diagnostic, not a guarantee.** See §4.
 
 **Per-stratum power — the deployed claim.** The guarantee is per stratum, so the relevant n is
-fields per stratum, not documents overall. Calibration is 300 docs (~75 per stratum); golden is 60
-docs (~30 per quality bucket). Pooled fields per stratum on golden land at roughly 150–225. Report
-per-stratum coverage with a **cluster bootstrap CI** that resamples documents, not fields — fields
-inside one document are correlated. A per-stratum CI wider than ±10 pp is descriptive; do not sell
-it as a guarantee.
+fields per stratum, not documents overall. Calibration is 600 documents from 300 patients (ES/EN,
+about 300 documents per quality bucket); golden is 120 documents from 60 patients (~30 documents
+per quality bucket). Pooled fields per stratum on golden land at roughly 150–225. Report per-stratum coverage with a **cluster
+bootstrap CI** that resamples documents, not fields — fields inside one document are correlated. A
+per-stratum CI wider than ±10 pp is descriptive; do not sell it as a guarantee.
 
 ## 2. Degradation configuration (fixed)
 
@@ -140,10 +140,11 @@ collapses under degradation. So the design changed.
 
 - The quality bucket comes from a **cheap, observable proxy** at inference (parse confidence / OCR-quality score) —
   **never** from the degradation class, which is unknown in production.
-- Quantiles computed per stratum on the calibration split (300 docs, ~75 per stratum).
+- Thresholds fitted per stratum on the calibration split (600 documents, 300 patients × ES/EN).
 - Claim: coverage ≥ 1−α **within each stratum**, pooled over fields, reported with a cluster bootstrap CI. A per-stratum CI wider than ±10 pp is descriptive, not a guarantee (see §1a).
+- **Accounting (F3-01/D55).** Calibration is **conformal risk control**, not a score quantile. The loss of a threshold is the accepted-error indicator `1[score ≤ threshold and wrong]`, and the policy takes the largest threshold whose finite-sample bound `(accepted errors + 1) / (n + 1) ≤ α`. That bounds the expected accepted-error loss (accepted-and-wrong fields over all fields) by α, so expected coverage is ≥ 1−α per stratum under exchangeability. `coverage` is measured after the policy: accepted-and-correct plus every escalated field the reviewer resolves, over all fields. `auto_acceptance` (the share not escalated) is chosen endogenously by the budget and is **not** pinned near 1−α; `risk` is the conditional accepted-error rate among accepted fields, which risk control does **not** bound. Never read `auto_acceptance` as coverage.
 
-**Why 4 and not 28.** 4 resources × 7 classes ≈ 10 docs per group → unstable quantiles and vacuous prediction sets
+**Why 4 and not 28.** 4 resources × 7 classes ≈ 10 docs per group → unstable thresholds and vacuous prediction sets
 (everything flagged for review). Four strata keep ~75 docs each.
 
 **Diagnostic — coverage by degradation class.** A separate table reports coverage per class. It is **not** a guarantee
@@ -214,7 +215,7 @@ Rules:
 - **All reported numbers come from replay.** The cache is a committed artifact, so a reviewer reruns the eval exactly. This is what makes "reproducible" defensible. The dev split is **not** committed, but it is reproducible: the generator version, seed and manifest are committed, so input hashes are stable across builds. If a generator change would alter those hashes, bump the cache version instead of silently reusing a stale cache.
 - **Report the sampling study separately.** It quantifies how much of the result is provider noise. If that noise is larger than an effect you claim, the claim is dead — and finding that out early is the point.
 - Paired bootstrap on the **same documents** for any A/B claim; never a fresh sample.
-- **Check the rate limit before designing the sweep.** The corpus is 200 + 300 + 60 = 560 documents × 2 variants (clean/degraded) = **1,120 base calls**; with up to 3 retries, budget **~3,360 calls**. Confirm the current Gemini free-tier requests-per-day in the console. If 3,360 exceeds it, build the cache over several days — it is committed — instead of trying to run it in one pass. CI reads the replay cache only.
+- **Check the rate limit before designing the sweep.** The corpus is 200 + 300 + 60 = 560 patients = 1,120 ES/EN documents; × 2 variants (clean/degraded) = **2,240 base calls**; with up to 3 attempts, budget **~6,720 calls**. Confirm the current Gemini free-tier requests-per-day in the console. If 6,720 exceeds it, build the cache over several days — it is committed — instead of trying to run it in one pass. CI reads the replay cache only.
 
 ## 7. Acceptance criteria for Phase 0
 

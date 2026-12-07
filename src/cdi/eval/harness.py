@@ -388,7 +388,7 @@ def expected_fields(
     return expected
 
 
-def _load_variant_predictions(
+def load_variant_predictions(
     run_dir: Path,
     ground_truth: SplitGroundTruth,
     run: PredictionRun,
@@ -548,7 +548,7 @@ def evaluate(split_dir: Path, predictions_dir: Path) -> EvalReport:
 
     reports = []
     for variant in (item for item in Variant if item in run.variants):
-        predictions = _load_variant_predictions(
+        predictions = load_variant_predictions(
             predictions_dir, ground_truth, run, variant
         )
         try:

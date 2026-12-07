@@ -15,6 +15,18 @@ from dotenv import find_dotenv, load_dotenv
 from cdi import __version__
 from cdi.code import DEFAULT_INDEX_PATH, CodeIndex, TerminologyError, load_artifact
 from cdi.code.rerank import RERANK_POOL
+from cdi.conformal import (
+    DEFAULT_ALPHA,
+    DEFAULT_CONFIDENCE,
+    DEFAULT_RESAMPLES,
+    DEFAULT_SEED,
+    ConformalError,
+    evaluate_conformal,
+    fit_calibration,
+    load_run,
+    write_conformal_report,
+)
+from cdi.conformal.evaluation import GATE_TOLERANCE
 from cdi.eval.baseline import run_id_for, write_b0_run
 from cdi.eval.coding import build_coding_cases, evaluate_coding, render_coding_report
 from cdi.eval.copy_code import check_copy_code
@@ -401,6 +413,80 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
     coding.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=("DEBUG", "INFO", "WARNING", "ERROR"),
+        help="Logging verbosity (default INFO).",
+    )
+
+    conformal = subparsers.add_parser(
+        "conformal",
+        help="Fit Mondrian thresholds and measure per-stratum coverage.",
+        description=(
+            "Fit the four observable-strata risk-controlled thresholds on the "
+            "calibration split, then measure coverage, review volume and "
+            "accepted risk per stratum on a held-out split. Reads local "
+            "predictions only; never calls a model."
+        ),
+    )
+    conformal.add_argument(
+        "--split-dir",
+        type=Path,
+        default=Path("data/splits/dev"),
+        help="Split to evaluate coverage on (default data/splits/dev).",
+    )
+    conformal.add_argument(
+        "--predictions",
+        type=Path,
+        required=True,
+        help="Evaluation prediction run directory.",
+    )
+    conformal.add_argument(
+        "--calibration-split-dir",
+        type=Path,
+        default=Path("data/splits/calibration"),
+        help="Calibration split (default data/splits/calibration).",
+    )
+    conformal.add_argument(
+        "--calibration-predictions",
+        type=Path,
+        required=True,
+        help="Calibration prediction run directory.",
+    )
+    conformal.add_argument(
+        "--alpha",
+        type=float,
+        default=DEFAULT_ALPHA,
+        help=(
+            "Accepted-error budget in (0, 1); the target coverage is "
+            f"1 - alpha (default {DEFAULT_ALPHA})."
+        ),
+    )
+    conformal.add_argument(
+        "--resamples",
+        type=int,
+        default=DEFAULT_RESAMPLES,
+        help=f"Bootstrap resamples per stratum (default {DEFAULT_RESAMPLES}).",
+    )
+    conformal.add_argument(
+        "--confidence",
+        type=float,
+        default=DEFAULT_CONFIDENCE,
+        help=f"Bootstrap interval confidence (default {DEFAULT_CONFIDENCE}).",
+    )
+    conformal.add_argument(
+        "--seed",
+        type=int,
+        default=DEFAULT_SEED,
+        help=f"Bootstrap seed (default {DEFAULT_SEED}).",
+    )
+    conformal.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="Report directory (default data/reports/conformal-<run-id>).",
+    )
+    conformal.add_argument(
         "--log-level",
         default="INFO",
         choices=("DEBUG", "INFO", "WARNING", "ERROR"),
@@ -819,6 +905,113 @@ def _run_score(args: argparse.Namespace) -> int:
     return 0
 
 
+def _run_conformal(args: argparse.Namespace) -> int:
+    """Fit Mondrian thresholds and report per-stratum coverage on a split."""
+    logging.basicConfig(level=args.log_level, format="%(message)s")
+    _warn_if_golden_split(args.split_dir)
+    _warn_if_golden_split(args.calibration_split_dir)
+    if any(part.casefold() == "golden" for part in args.calibration_split_dir.parts):
+        logger.error(
+            "the golden split never calibrates thresholds; use calibration "
+            "(docs/08-evaluation-design.md §1)"
+        )
+        return 2
+    if not 0.0 < args.alpha < 1.0:
+        logger.error("--alpha must be within (0, 1)")
+        return 2
+    if args.resamples <= 0:
+        logger.error("--resamples must be positive")
+        return 2
+    if not 0.0 < args.confidence < 1.0:
+        logger.error("--confidence must be within (0, 1)")
+        return 2
+
+    try:
+        cal_gt, cal_run, cal_predictions = load_run(
+            args.calibration_split_dir, args.calibration_predictions
+        )
+        eval_gt, eval_run, eval_predictions = load_run(args.split_dir, args.predictions)
+    except (ConformalError, HarnessError, PredictionError) as exc:
+        logger.error("%s", exc)
+        return 1
+
+    if cal_gt.manifest.split is eval_gt.manifest.split:
+        logger.error(
+            "calibration and evaluation must use different splits "
+            f"(both are {cal_gt.manifest.split.value!r}); reusing dev "
+            "invalidates the coverage guarantee"
+        )
+        return 1
+
+    try:
+        calibration = fit_calibration(
+            cal_gt, cal_run, cal_predictions, alpha=args.alpha
+        )
+        report = evaluate_conformal(
+            calibration,
+            eval_gt,
+            eval_run,
+            eval_predictions,
+            resamples=args.resamples,
+            confidence=args.confidence,
+            seed=args.seed,
+        )
+    except (ConformalError, ValueError) as exc:
+        logger.error("%s", exc)
+        return 1
+
+    out_dir = (
+        args.out
+        if args.out is not None
+        else Path("data/reports") / f"conformal-{eval_run.run_id}"
+    )
+    try:
+        json_path, markdown_path = write_conformal_report(report, out_dir)
+    except OSError as exc:
+        logger.error("could not write the conformal report: %s", exc)
+        return 1
+
+    logger.info(
+        "calibrated on %s (%s): alpha %.2f, quality cutoff %.3f, %d fields",
+        calibration.calibration_split,
+        calibration.calibration_run,
+        calibration.alpha,
+        calibration.quality_threshold,
+        calibration.calibration_fields,
+    )
+    for row in report.strata:
+        interval = row.coverage_interval
+        ci = (
+            "n/a"
+            if interval is None
+            else f"{interval.low * 100:.1f}-{interval.high * 100:.1f}%"
+        )
+        logger.info(
+            "%-16s %5d fields  coverage %6s (CI %s)  review %6s  risk %6s  "
+            "threshold %s",
+            row.label,
+            row.fields,
+            _format_rate(row.coverage),
+            ci,
+            _format_rate(
+                1.0 - row.auto_acceptance if row.auto_acceptance is not None else None
+            ),
+            _format_rate(row.risk),
+            "n/a"
+            if row.meets_threshold is None
+            else ("pass" if row.meets_threshold else "FAIL"),
+        )
+    logger.info(
+        "Threshold check (>= %.0f%% per stratum): %s; GT-03 is the human gate",
+        (report.target_coverage - GATE_TOLERANCE) * 100,
+        "not evaluable"
+        if report.all_strata_meet_threshold is None
+        else ("pass" if report.all_strata_meet_threshold else "FAIL"),
+    )
+    logger.info("wrote %s and %s", json_path, markdown_path)
+    return 0
+
+
 def _run_coding(args: argparse.Namespace) -> int:
     """Measure retrieval and reranking on a split's coding fixture."""
     logging.basicConfig(level=args.log_level, format="%(message)s")
@@ -937,6 +1130,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _run_extract(parsed)
     if parsed.command == "score":
         return _run_score(parsed)
+    if parsed.command == "conformal":
+        return _run_conformal(parsed)
     if parsed.command == "coding":
         return _run_coding(parsed)
     parser.print_help()

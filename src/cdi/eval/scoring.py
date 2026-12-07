@@ -412,7 +412,7 @@ def macro_metrics(summaries: Iterable[Summary]) -> MacroMetrics:
     )
 
 
-def _index_prediction(
+def index_prediction(
     prediction: DocumentExtraction,
     text: str,
 ) -> dict[FieldInstance, ExtractedField]:
@@ -435,6 +435,29 @@ def _index_prediction(
                 )
         index[instance] = field
     return index
+
+
+def value_matches(
+    label: ExpectedField,
+    claim: ExtractedField | None,
+) -> bool:
+    """Return whether a claim agrees with a label's presence and value.
+
+    This is the one correctness rule shared by the harness counters and the
+    conformal coverage check. An absent label is matched by an absent claim; a
+    stated label needs the same presence and the same normalised value. A
+    missing claim is an absent answer, not a missing comparison.
+    """
+    predicted_presence = Presence.ABSENT if claim is None else claim.presence
+    if predicted_presence is not label.presence:
+        return False
+    if label.presence is Presence.ABSENT:
+        return True
+    if claim is None or claim.value is None or label.value is None:
+        return False
+    return normalise_value(claim.value, key=label.key) == normalise_value(
+        label.value, key=label.key
+    )
 
 
 def _tally_unlabelled(
@@ -486,7 +509,7 @@ def score_document(
     """
     labels = list(expected)
     known = {label.instance for label in labels}
-    index = {} if prediction is None else _index_prediction(prediction, text)
+    index = {} if prediction is None else index_prediction(prediction, text)
     has_output = prediction is not None
 
     for label in labels:
@@ -525,15 +548,7 @@ def score_document(
         if predicted_stated:
             tally.predicted_present += 1
 
-        correct = (
-            stated
-            and predicted_presence is label.presence
-            and claim is not None
-            and claim.value is not None
-            and label.value is not None
-            and normalise_value(claim.value, key=key)
-            == normalise_value(label.value, key=key)
-        )
+        correct = stated and value_matches(label, claim)
         if correct:
             tally.correct += 1
             if label.presence is Presence.NEGATED:

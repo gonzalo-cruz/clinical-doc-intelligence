@@ -1992,3 +1992,127 @@ reconciliation passes, and the metric table above carries its intervals.
 `ruff check` / `ruff format --check` pass on the touched files; the replay was
 diffed against the live run; `scripts/gate2_cis.py` reproduces the table from
 the replay run and writes `data/reports/llm-dev-deepseek-flash-v1/gate2_cis.json`.
+
+## D55 — The Mondrian score, strata and coverage accounting (F3-01)
+
+**Decided 2026-12-07, corrected the same day.** F3-01 fixes the four-stratum
+contract before the review policy or ACI exists, so every later number reads
+the same definition. Five choices were not specified by D19 and had to be made
+here.
+
+**Correction: label-free split conformal was the wrong calibration.** The first
+implementation took the `ceil((n + 1)(1 − α))`-th smallest *score* per stratum.
+That pins the share of fields auto-accepted near 1−α, but says nothing about
+whether the accepted fields are correct — exactly the failure the low-quality
+strata showed (70.7 % coverage at 9.6 % review). A second review caught it, and
+the calibration was replaced with **Mondrian conformal risk control**
+(Angelopoulos et al., 2024), which uses the calibration split's ground-truth
+labels. The score itself is unchanged (`heuristic-v1`): fixing a weak score is
+F3-08, not F3-01.
+
+**The nonconformity score is label-free and hand-set (`heuristic-v1`).** The
+extraction schema has no model-reported confidence, and asking the model for one
+would be free text we could not trust. The score is a sum of observable
+penalties: abstaining (`absent`) and negating are riskier than asserting a
+value; a printed surface (condition display term, medication name, allergy
+substance) is riskier than a canonical rendering; a worse quality proxy raises
+the score; a damaged evidence quote adds a penalty. The weights are a judgment,
+fixed before calibration. F3-08 is the place to compare this with a calibrated
+score; swapping it means a new `SCORE_VERSION` and a new calibration artifact,
+never reusing the old thresholds.
+
+**The quality proxy is structural (`structure-damage-v1`).** It reuses the F2
+segmenter: the share of the five expected section kinds found, minus a penalty
+for duplicated clinical sections, plus a mojibake/control-character damage rate.
+The bucket cutoff is the median of the calibration notes, stored in the
+artifact. Lexical, negation and redundancy damage leave the structure intact, so
+those notes land in the high bucket — that is exactly the residual break F3-02
+measures, not a bug to hide.
+
+**Calibration is risk control, not a quantile.** For a threshold λ, the loss of
+a field is the accepted-error indicator `L_i(λ) = 1[s_i ≤ λ and wrong_i]`. Each
+stratum takes the largest λ whose finite-sample bound meets the budget:
+`(sum_i L_i(λ) + 1) / (n + 1) ≤ α`. Because the loss is in `[0, 1]`, the bound
+is on the **marginal** expected accepted-error loss — accepted-and-wrong fields
+over all fields — so expected coverage is ≥ 1 − α per stratum, under
+exchangeability of calibration and evaluation fields within the stratum.
+Candidate thresholds are the observed scores, so the policy never invents an
+intermediate cutoff; accepting everything is represented by 1.0, which
+intentionally admits any score a future field can take. The error budget is
+`floor(α(n + 1) − 1)`, computed from the decimal string of α so a value just
+below a boundary stays below it.
+
+**Three rates, never conflated.** `auto_acceptance` is the share of fields the
+threshold does not escalate. Risk control chooses it endogenously to spend the
+error budget, so it is **not** pinned near 1−α and is 36.5 % in LLM
+low/critical. `risk` is the accepted-error rate among auto-accepted fields, a
+descriptive conditional rate that risk control does **not** bound — its 28.2 %
+in LLM low/critical is compatible with the bound. **`coverage`** is the metric
+the docs and Gate 3 mean: accepted-and-correct plus every escalated field the
+reviewer resolves, over all fields — i.e. `1 − accepted errors / fields`. The
+population is every evaluable labelled instance — an absent label is a
+prediction too — plus fabricated claims, which enter as wrong outcomes in their
+own stratum. OCR-unreadable instances stay excluded, and a document with no
+output earns no credit for its absent labels. The bootstrap resamples documents,
+not fields.
+
+**Degenerate strata.** An empty stratum, or one where `1 / (n + 1) > α` (too few
+fields to certify even an empty acceptance set), is uncalibrated and escalates
+every field instead of inventing a threshold. A zero-error stratum has zero loss
+at every threshold, so it accepts everything (`threshold = 1.0`) and reports
+`risk = 0.0`. If the empty acceptance set is certified but the best-scoring
+field is wrong, the threshold sits just below the smallest score: no calibration
+field is accepted, and a better-scoring field at inference still is. When that
+placement would fall below 0 — the smallest score is itself 0 and wrong — no
+field in the score domain can be accepted, so the stratum is uncalibrated and
+escalates all. `risk` is `None` when nothing was accepted, never `NaN`.
+
+**Numbers (B0 and LLM, alpha = 0.10, 1,000 document resamples).** Two pairs
+are reported. B0 is the free deterministic baseline that pins the machinery; the
+LLM pair is the first production-style measurement. The LLM calibration run is
+`llm-calibration-deepseek-flash-v1` (600 documents / 1,200 variants, 1,572
+calls, 1,145/1,200 schema-valid, **EUR 2.03**) and the evaluated run is the
+Gate 2 replay `llm-dev-deepseek-flash-v1-replay`. The B0 pair was regenerated at
+zero model cost.
+
+| Predictor | Stratum | Fields | Coverage (95 % CI) | Review | Risk |
+|---|---|---:|---|---:|---:|
+| B0 | high/critical | 12,064 | 94.8 % (94.1–95.5) | 0.0 % | 5.2 % |
+| B0 | high/non-critical | 15,007 | 95.5 % (94.5–96.2) | 0.0 % | 4.5 % |
+| B0 | low/critical | 4,347 | 91.9 % (90.8–93.0) | **50.1 %** | 16.2 % |
+| B0 | low/non-critical | 5,945 | 90.1 % (89.1–91.1) | 18.8 % | 12.2 % |
+| LLM | high/critical | 12,106 | 93.2 % (91.9–94.4) | 0.0 % | 6.8 % |
+| LLM | high/non-critical | 15,085 | 93.9 % (92.5–95.2) | 0.0 % | 6.1 % |
+| LLM | low/critical | 4,431 | 89.7 % (87.4–91.7) | **63.5 %** | 28.2 % |
+| LLM | low/non-critical | 6,102 | 88.7 % (86.1–91.1) | 23.4 % | 14.7 % |
+
+**Every stratum clears the Gate 3 floor (85 %) on both predictors.** That is an
+empirical finite-sample check, not a proof of the guarantee: the bound needs
+calibration and dev fields to be exchangeable within a stratum, and documents
+are clustered and appear as paired clean/degraded variants, which weakens that
+assumption. The cost is review volume: the weak low/critical score cannot
+separate wrong from right, so risk control escalates 63.5 % of that stratum to
+buy the bound. The high-quality strata need no review because the score already
+sorts their errors below the budget. This is the honest trade the contract
+makes: coverage holds on dev, review is expensive where the score is weak.
+Closing that gap with a calibrated score is F3-08; spending a tighter α or a
+different review budget is F3-04. The earlier label-free numbers (70.7 % /
+81.4 %) showed the quantile bug, not a data artefact.
+
+**Verified.** `tests/test_conformal.py` covers the error budget `floor(α(n + 1)
+− 1)` including decimal boundaries and a value just below one, largest-threshold
+selection, the one-error budget boundary, the zero-error stratum, the
+empty/uncertifiable stratum, the empty-but-certified set just below the minimum
+score, the negative-threshold score-domain case, inclusive thresholding, the
+three denominators, the fabricated-claim and failed-document calibration
+population, the document bootstrap, the quality proxy against a rendered
+fixture, and the fit/evaluate glue on a one-document run plus the cross-split
+rejection; `tests/test_cli.py` pins the command defaults, the alpha = 0.95
+boundary and a clean CLI error on a malformed prediction. Full `pytest` (728)
+and `ruff check` pass. Artifacts:
+`data/reports/conformal-b0-dev/` and `data/reports/conformal-llm-dev-v1/`,
+reproducible with
+`uv run eval conformal --predictions data/runs/<run> --calibration-predictions data/runs/<calibration-run>`.
+The B0 calibration run had to be regenerated first: the stored one carried
+evidence offsets from an older B0 and no longer passed the harness span check.
+
