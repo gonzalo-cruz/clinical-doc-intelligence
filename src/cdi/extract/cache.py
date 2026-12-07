@@ -33,6 +33,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 from cdi.extract.llm import CompletionClient
 from cdi.observe.cost import CallLedger, CallUsage
@@ -98,6 +99,7 @@ def cache_key(
     response_schema: Mapping[str, Any],
     schema_name: str,
     temperature: float | None = None,
+    reasoning: str | None = None,
 ) -> CacheKey:
     """Return the cache identity of one completion request.
 
@@ -113,6 +115,9 @@ def cache_key(
         temperature: Sampling temperature, or ``None`` when the adapter has no
             such setting. It changes the distribution of answers, so it is part
             of the identity.
+        reasoning: Reasoning effort, or ``None`` for the provider default. A
+            model that thinks before answering can produce a different response
+            at another effort, so a non-default setting is part of the identity.
 
     Returns:
         The request's key.
@@ -126,6 +131,10 @@ def cache_key(
         "schema": dict(response_schema),
         "temperature": temperature,
     }
+    # Only a non-default setting enters the hash, so every entry recorded before
+    # reasoning controls existed keeps its key and still replays.
+    if reasoning is not None:
+        request["reasoning"] = reasoning
     return CacheKey(
         key=_sha256(request),
         prompt_sha256=prompt_sha256,
@@ -207,7 +216,7 @@ class ReplayCache:
             "response": response,
         }
         text = json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
-        temporary = path.with_suffix(".json.tmp")
+        temporary = path.with_name(f".{path.name}.{uuid4().hex}.tmp")
         temporary.write_text(text, encoding="utf-8")
         temporary.replace(path)
         return path
@@ -271,6 +280,7 @@ class CachedClient:
             response_schema=response_schema,
             schema_name=schema_name,
             temperature=getattr(self.inner, "temperature", None),
+            reasoning=getattr(self.inner, "reasoning", None),
         )
         cached = self.cache.read(key)
         if cached is not None:
@@ -287,6 +297,15 @@ class CachedClient:
         self.cache.write(key, response)
         self.misses += 1
         return response
+
+    def with_ledger(self, ledger: CallLedger) -> CachedClient:
+        """Return a worker copy sharing the cache with an isolated ledger."""
+        clone = getattr(self.inner, "with_ledger", None)
+        if not callable(clone):
+            raise TypeError(
+                f"{type(self.inner).__name__} does not support per-worker ledgers"
+            )
+        return CachedClient(inner=clone(ledger), cache=self.cache)
 
 
 __all__ = [

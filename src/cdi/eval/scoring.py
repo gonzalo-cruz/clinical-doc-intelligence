@@ -34,9 +34,12 @@ them offline and tests can exercise the arithmetic directly.
 
 from __future__ import annotations
 
+import re
 import unicodedata
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
+from decimal import Decimal
+from fractions import Fraction
 from typing import NamedTuple
 
 from cdi.extract import (
@@ -99,7 +102,75 @@ class ExpectedField:
         return FieldKey(self.instance.resource_type, self.instance.field_path)
 
 
-def normalise_value(value: str) -> str:
+_TIMING_KEY = FieldKey(ResourceType.MEDICATION_REQUEST, "dosageInstruction.timing")
+_ALLERGY_CODE_KEY = FieldKey(ResourceType.ALLERGY_INTOLERANCE, "code")
+
+_UNIT_SECONDS: dict[str, int] = {
+    "s": 1,
+    "min": 60,
+    "h": 3600,
+    "d": 86400,
+    "wk": 604800,
+}
+_ORDERED_SECOND_UNITS: tuple[tuple[str, int], ...] = (
+    ("wk", 604800),
+    ("d", 86400),
+    ("h", 3600),
+    ("min", 60),
+    ("s", 1),
+)
+_CALENDAR_MONTHS: dict[str, int] = {"mo": 1, "a": 12}
+_ORDERED_CALENDAR_UNITS: tuple[tuple[str, int], ...] = (("a", 12), ("mo", 1))
+_TIMING_PATTERN = re.compile(
+    r"^(?P<freq>\d+(?:\.\d+)?)\s*(?:/\s*(?P<period>\d+(?:\.\d+)?))?\s*"
+    r"(?P<unit>s|min|h|d|wk|mo|a)$"
+)
+# Synthea appends SNOMED semantic tags such as "(substance)" to allergy labels;
+# models routinely drop them when quoting the clinical term.
+_SYNTHEA_TAG_PATTERN = re.compile(
+    r"(?:\s*\((?:substance|organism|finding|disorder)\))+\s*$"
+)
+
+
+def _format_fraction(value: Fraction) -> str:
+    """Format a terminating positive rational without trailing decimal zeros."""
+    if value.denominator == 1:
+        return str(value.numerator)
+    decimal = Decimal(value.numerator) / Decimal(value.denominator)
+    return format(decimal.normalize(), "f")
+
+
+def _normalise_timing(value: str) -> str:
+    """Canonicalise equivalent timing period units (e.g. ``1/24 h`` -> ``1/1 d``)."""
+    match = _TIMING_PATTERN.fullmatch(value)
+    if match is None:
+        return value
+    freq = Fraction(Decimal(match["freq"]))
+    period = Fraction(Decimal(match["period"])) if match["period"] else Fraction(1)
+    if freq <= 0 or period <= 0:
+        return value
+    unit = match["unit"]
+    if unit in _UNIT_SECONDS:
+        total = period * _UNIT_SECONDS[unit]
+        scale_table = _ORDERED_SECOND_UNITS
+    else:
+        total = period * _CALENDAR_MONTHS[unit]
+        scale_table = _ORDERED_CALENDAR_UNITS
+    freq_text = _format_fraction(freq)
+    for target_unit, target_scale in scale_table:
+        scaled = total / target_scale
+        if scaled.denominator == 1:
+            return f"{freq_text}/{scaled.numerator} {target_unit}"
+    return value
+
+
+def _strip_synthea_tags(value: str) -> str:
+    """Strip trailing Synthea semantic parenthetical tags from an allergy label."""
+    stripped = _SYNTHEA_TAG_PATTERN.sub("", value)
+    return " ".join(stripped.split())
+
+
+def normalise_value(value: str, *, key: FieldKey | None = None) -> str:
     """Return the comparison form of a field value.
 
     Value equality stays accent-sensitive: ``López`` and ``Lopez`` are different
@@ -107,13 +178,27 @@ def normalise_value(value: str) -> str:
     :func:`cdi.extract.surface.contains_surface_form` instead, which tolerates
     accent loss precisely because the note's text and OCR are what lose them.
 
+    When ``key`` is supplied, field-specific canonicalisation eliminates
+    artefactual string-formatting mismatches:
+
+    - ``MedicationRequest.dosageInstruction.timing``: canonicalises equivalent
+      period units (e.g. ``1/24 h`` and ``1/1 d`` both become ``1/1 d``).
+    - ``AllergyIntolerance.code``: strips trailing Synthea semantic tags
+      (``(substance)``, ``(organism)``, ``(finding)``, ``(disorder)``).
+
     Args:
         value: Raw value from the ground truth or a prediction.
+        key: Optional field catalogue key selecting field-level canonicalisation.
 
     Returns:
         The normalised string.
     """
-    return " ".join(unicodedata.normalize("NFKC", value).casefold().split())
+    collapsed = " ".join(unicodedata.normalize("NFKC", value).casefold().split())
+    if key == _TIMING_KEY:
+        return _normalise_timing(collapsed)
+    if key == _ALLERGY_CODE_KEY:
+        return _strip_synthea_tags(collapsed)
+    return collapsed
 
 
 @dataclass(slots=True)
@@ -446,7 +531,8 @@ def score_document(
             and claim is not None
             and claim.value is not None
             and label.value is not None
-            and normalise_value(claim.value) == normalise_value(label.value)
+            and normalise_value(claim.value, key=key)
+            == normalise_value(label.value, key=key)
         )
         if correct:
             tally.correct += 1

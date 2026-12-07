@@ -67,7 +67,7 @@ from cdi.observe.cost import CallLedger, CallUsage
 
 SCHEMA_NAME = "clinical_document_extraction"
 DEFAULT_MODEL = "gemini/gemini-2.5-flash"
-PROMPT_VERSION = "v0"
+PROMPT_VERSION = "v1"
 
 # Minimum similarity for a damaged copy of a printed surface to still ground a
 # field. Deliberately high: OCR damages a character, it does not change a term.
@@ -82,6 +82,10 @@ _REQUIRED_KEYS: Mapping[str, str] = {
     "mistral/": "MISTRAL_API_KEY",
     "openrouter/": "OPENROUTER_API_KEY",
 }
+
+# Reasoning settings a provider may expose. "off" disables thinking for models
+# that support it; the other values are the provider's effort levels.
+REASONING_OPTIONS = ("off", "low", "high", "max")
 
 _CLINICAL_STATUSES = (
     "active",
@@ -161,10 +165,21 @@ class LiteLlmClient:
     model: str = field(default_factory=lambda: os.environ.get("CDI_MODEL", ""))
     temperature: float = 0.0
     timeout: float = 90.0
+    max_tokens: int | None = None
+    reasoning: str | None = None
     ledger: CallLedger = field(default_factory=CallLedger, compare=False, repr=False)
 
     def __post_init__(self) -> None:
         """Default the model from ``CDI_MODEL`` and fail before a dead call."""
+        if self.max_tokens is not None and self.max_tokens < 1:
+            raise ValueError(
+                f"max_tokens must be a positive integer, got {self.max_tokens}"
+            )
+        if self.reasoning is not None and self.reasoning not in REASONING_OPTIONS:
+            raise ValueError(
+                f"reasoning must be one of {', '.join(REASONING_OPTIONS)}, "
+                f"got {self.reasoning!r}"
+            )
         model = self.model or os.environ.get("CDI_MODEL") or DEFAULT_MODEL
         object.__setattr__(self, "model", model)
         for prefix, variable in _REQUIRED_KEYS.items():
@@ -202,20 +217,27 @@ class LiteLlmClient:
         import litellm
 
         started = perf_counter()
-        try:
-            response = litellm.completion(
-                model=self.model,
-                messages=list(messages),
-                temperature=self.temperature,
-                timeout=self.timeout,
-                response_format={
-                    "type": "json_schema",
-                    "json_schema": {
-                        "name": schema_name,
-                        "schema": dict(response_schema),
-                    },
+        kwargs: dict[str, Any] = {
+            "model": self.model,
+            "messages": list(messages),
+            "temperature": self.temperature,
+            "timeout": self.timeout,
+            "response_format": {
+                "type": "json_schema",
+                "json_schema": {
+                    "name": schema_name,
+                    "schema": dict(response_schema),
                 },
-            )
+            },
+        }
+        if self.max_tokens is not None:
+            kwargs["max_tokens"] = self.max_tokens
+        if self.reasoning == "off":
+            kwargs["thinking"] = {"type": "disabled"}
+        elif self.reasoning is not None:
+            kwargs["reasoning_effort"] = self.reasoning
+        try:
+            response = litellm.completion(**kwargs)
         except Exception as exc:  # noqa: BLE001 - provider errors are open-ended
             self.ledger.record(
                 CallUsage(
@@ -245,6 +267,17 @@ class LiteLlmClient:
         if content is None or not content.strip():
             raise ExtractionError(empty_message)
         return content
+
+    def with_ledger(self, ledger: CallLedger) -> LiteLlmClient:
+        """Return a copy of this client recording into ``ledger``."""
+        return LiteLlmClient(
+            model=self.model,
+            temperature=self.temperature,
+            timeout=self.timeout,
+            max_tokens=self.max_tokens,
+            reasoning=self.reasoning,
+            ledger=ledger,
+        )
 
 
 def _milliseconds_since(started: float) -> float:
@@ -426,9 +459,11 @@ schema. Do not return prose or markdown.
 Extraction rules:
 - Extract only what the note states. Never invent a value.
 - presence is "present" when the note states the field, "negated" when a
-  negation cue applies to it (niega, no presenta, sin, no constatar, denies, no
-  evidence of, without, cannot confirm), and "absent" when the note does not
-  mention it at all.
+  negation cue applies to it, and "absent" when the note does not mention it
+  at all. Negation cues include niega, no presenta, sin, no constatar, denies,
+  no evidence of, without and cannot confirm.
+- "cannot confirm" and "no constatar" are negation cues, not uncertainty: when
+  either applies to a field, return "negated" and quote the cue with the value.
 - An uncertainty cue (posible, probable, descartar, rule out, not excluded)
   does not make a field negated: the note still states it, so return
   "present" and quote the cue with the value.
@@ -453,6 +488,13 @@ Extraction rules:
   2015-03-14).
 - Dose is "<number> <unit>" (5 mg). Timing is "<frequency>/<period> <unit>"
   (1/1 d, 1/8 h, 2/1 d). The note may spell the timing in prose.
+- doseQuantity is the amount given per administration that the note states
+  separately from the product name. Never treat a strength embedded in a
+  medication product name as a dose: in "Ibuprofen 400 MG Oral Tablet" the
+  400 mg describes the product, so the dose is absent unless the note states
+  a separate amount. A bare count before a frequency ("1 every 24 hours") is
+  the stated dose; keep it as written ("1"). Do not turn the timing into a
+  dose.
 
 Field catalogue:
 {_catalogue()}

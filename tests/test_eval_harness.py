@@ -55,6 +55,7 @@ from cdi.eval.splits import (
     field_log_digest,
 )
 from cdi.extract import ClinicalRecord, Language, Presence, ResourceType
+from cdi.render.terms import condition_display
 
 FIXTURES = Path(__file__).parent / "fixtures"
 SEED = 20260101
@@ -137,7 +138,14 @@ def prediction_payload(built: BuiltDocument, variant: Variant) -> dict:
             presence, span = labels[key]
             entry["presence"] = presence.value
             if span is not None:
-                entry["value"] = row.value
+                value = row.value
+                if (
+                    row.resource_type is ResourceType.CONDITION
+                    and row.field_path == "code"
+                    and row.value is not None
+                ):
+                    value = condition_display(row.value, row.display, built.language)
+                entry["value"] = value
                 entry["evidence"] = {
                     "text": span.text,
                     "start": span.start,
@@ -930,3 +938,67 @@ def test_near_zero_delta_reads_as_unchanged_without_a_sign(delta: float) -> None
     )
 
     assert _format_delta(row) == "0.0 pp unchanged"
+
+
+def test_condition_code_scores_printed_display_term_not_snomed_code(
+    tmp_path: Path,
+) -> None:
+    """Extraction scoring expects the printed diagnosis display term (D30/FE-03)."""
+    from cdi.ingest import GroundTruthDocument, GroundTruthField
+
+    snomed_doc = GroundTruthDocument(
+        document_id="syn-doc",
+        fields=[
+            GroundTruthField(
+                resource_type=ResourceType.CONDITION,
+                field_path="code",
+                presence=Presence.PRESENT,
+                value="59621000",
+                display="Essential hypertension",
+            )
+        ],
+    )
+    label_log = [
+        {
+            "resource_type": ResourceType.CONDITION,
+            "field_path": "code",
+            "occurrence_index": 0,
+            "presence": Presence.PRESENT,
+            "span": {"text": "x", "start": 0, "end": 1},
+        }
+    ]
+    from cdi.eval.harness import VariantField
+
+    labels = [VariantField.model_validate(item) for item in label_log]
+    assert (
+        expected_fields(snomed_doc, labels, language=Language.ES)[0].value
+        == "hipertensión arterial esencial"
+    )
+    assert (
+        expected_fields(snomed_doc, labels, language=Language.EN)[0].value
+        == "Essential hypertension"
+    )
+
+    corpus, split_dir, run_dir = perfect_run(tmp_path)
+    es_doc = next(
+        built
+        for built in corpus.documents[SplitName.DEV]
+        if built.language is Language.ES
+    )
+    # Replacing the predicted display term with the code is a miss at
+    # the extraction stage (coding lives in cdi.eval.coding).
+    path = run_dir / Variant.CLEAN.value / f"{es_doc.document_id}.json"
+    payload = load_json(path)
+    for entry in payload["fields"]:
+        if (
+            entry["resource_type"] == ResourceType.CONDITION.value
+            and entry["field_path"] == "code"
+        ):
+            entry["value"] = "I10"
+            break
+    write_json(path, payload)
+
+    report = evaluate(split_dir, run_dir)
+    condition_row = field_row(report, Variant.CLEAN, ResourceType.CONDITION, "code")
+    assert condition_row.summary.missed == 1
+    assert condition_row.summary.fabricated == 1

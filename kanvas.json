@@ -782,7 +782,7 @@
     {
       "id": "FE-11",
       "title": "clinical-degradations package",
-      "state": "review",
+      "state": "done",
       "group": "FE",
       "deps": ["FE-10"],
       "at": "2026-11-25T12:18:18Z",
@@ -803,12 +803,23 @@
     {
       "id": "GT-02",
       "title": "Gate 2 - first real numbers",
-      "state": "proposed",
+      "state": "done",
       "group": "GT",
-      "deps": ["FE-11", "FO-02"],
+      "deps": ["FE-11", "FO-02", "FE-13"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "HUMAN GATE, not an agent task. Full dev run from replay; metric table with CIs; schema-valid >= 90%. Golden stays sealed."
+      "desc": "HUMAN GATE, not an agent task. Full dev run from replay; metric table with CIs; schema-valid >= 90%. Golden stays sealed.",
+      "notes": [
+        {
+          "at": "2026-12-07T12:14:12Z",
+          "by": "human",
+          "text": "Started in the board."
+        }
+      ],
+      "started": {
+        "at": "2026-12-07T12:14:12Z",
+        "by": "human"
+      }
     },
     {
       "id": "F3-01",
@@ -818,7 +829,14 @@
       "deps": ["GT-02"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 5 h. Acceptance: coverage per stratum within the bootstrap CI on dev."
+      "desc": "Budget 5 h. Acceptance: coverage per stratum within the bootstrap CI on dev.",
+      "notes": [
+        {
+          "at": "2026-12-07T12:14:07Z",
+          "by": "gemini",
+          "text": "Gate 2 calibration caveat: on the v1 dev replay (D54), clean critical miss is 0.0% (clean weighted miss 0.2%) while degraded critical miss is 36.1%. When implementing Mondrian CP across the 4 observable strata (2 quality buckets x critical/non-critical), make sure the nonconformity score, finite-sample quantile (ceil((n+1)(1-alpha))/n), and coverage/review calculations handle zero-error or near-zero-error strata cleanly (no division by zero, degenerate threshold collapse, or NaN/undefined quantiles), and add a unit test explicitly covering a zero-error stratum."
+        }
+      ]
     },
     {
       "id": "F3-02",
@@ -1390,6 +1408,58 @@
       "started": {
         "at": "2026-11-29T18:23:54Z",
         "by": "DeepSeek Volume"
+      }
+    },
+    {
+      "id": "FE-12",
+      "title": "Fix Gate 2 scoring canonicalisation and Condition.code eval",
+      "state": "done",
+      "group": "FE",
+      "deps": ["FE-07", "FE-09"],
+      "at": "2026-12-07T11:36:15Z",
+      "by": "gemini",
+      "desc": "Eliminate artefactual scoring penalties before F3 conformal calibration so Mondrian CP calibrates on real clinical errors rather than string-formatting mismatches.\n\nWhat to fix:\n- Condition.code (currently 0.0% F1, driving 87.9% clean critical_miss and collapsing degraded negation_accuracy to 7.1% even though negation presence is 82.3% right): align extraction-stage scoring with the printed diagnosis display term (per D30/FE-03) while keeping code assignment in the coding stage, and document the decision in docs/03-decisions.md.\n- MedicationRequest.dosageInstruction.timing (50.0% clean): canonicalise equivalent period units (e.g. 1/24 h <-> 1/1 d).\n- AllergyIntolerance.code (51.4% clean): strip Synthea semantic parenthetical tags ((substance), (organism), (finding), (disorder)) during comparison so 'Animal dander' matches 'Animal dander (substance)'.\n\nDone when:\n- Unit tests cover all three rules and full pytest + ruff check/format pass.\n- Re-scoring the existing data/runs/llm-dev-deepseek-chat-replay run (zero API spend) removes the artefactual penalties on Condition.code, AllergyIntolerance.code, timing, and negation_accuracy.\n\nworker:tier2",
+      "notes": [
+        {
+          "at": "2026-12-07T11:46:13Z",
+          "by": "Worker Tier 2",
+          "text": "Aligned extraction-stage scoring with printed Condition.code display terms and canonicalised timing period units and AllergyIntolerance.code Synthea tags (D53).\n\nWhat changed:\n- Condition.code extraction scoring (src/cdi/eval/harness.py, gate.py): expected_fields now resolves Condition.code against condition_display(code, display, language) per D30/FE-03 while keeping GroundTruthField.value as the canonical SNOMED code for cdi.eval.coding, copy_code, and render. Documented as D53 in docs/03-decisions.md.\n- Timing period canonicalisation (src/cdi/eval/scoring.py): normalise_value canonicalises equivalent period units on MedicationRequest.dosageInstruction.timing (e.g. 1/24 h <-> 1/1 d, 1/7 d <-> 1/1 wk) without collapsing distinct schedules (1/12 h vs 2/1 d).\n- AllergyIntolerance.code tag stripping (src/cdi/eval/scoring.py): normalise_value strips trailing Synthea semantic parenthetical tags ((substance), (organism), (finding), (disorder)) on AllergyIntolerance.code while preserving inner modifiers like 'Eggs (edible)'.\n\nVerified:\n- Unit tests added in tests/test_scoring.py and tests/test_eval_harness.py; full suite 679 passed, ruff check and ruff format --check clean.\n- Re-scored data/runs/llm-dev-deepseek-chat-replay (zero API spend): clean Condition.code F1 0.0% -> 99.4%, timing 50.0% -> 99.0%, AllergyIntolerance.code 51.4% -> 99.8%, clean critical_miss 87.9% -> 3.8%, clean macro F1 74.0% -> 93.7%; degraded macro F1 61.2% -> 73.3%, degraded negation_accuracy 7.1% -> 57.3%.\n- Verified b0-dev Gate 1 still passes: ΔF1 = 20.4 pp (95% CI 19.1–21.6 pp)."
+        }
+      ],
+      "started": {
+        "at": "2026-12-07T11:38:10Z",
+        "by": "Worker Tier 2"
+      }
+    },
+    {
+      "id": "FE-13",
+      "title": "Prompt v1 for doseQuantity and Gate 2 full dev replay rerun",
+      "state": "done",
+      "group": "FE",
+      "deps": ["FE-12"],
+      "at": "2026-12-07T11:36:22Z",
+      "by": "gemini",
+      "desc": "Tighten the extraction prompt to stop over-extracting doseQuantity from medication product names, then run a clean full-dev replay for Gate 2 sign-off.\n\nWhat to do:\n- Bump PROMPT_VERSION to v1: instruct the model not to infer MedicationRequest.dosageInstruction.doseAndRate.doseQuantity from strength embedded in the product name (e.g. '400 mg' inside 'Ibuprofen 400 MG Oral Tablet') when no separate dose is stated, and clarify negation cues ('cannot confirm', 'no constatar').\n- Run full 400-doc / 800-variant dev extraction on deepseek/deepseek-chat (--workers 12 --max-tokens 8192, ~EUR 1.30) into the replay cache.\n- Verify offline replay (0 live calls, byte-identical predictions) and score with MLflow tracking.\n- Record the final Gate 2 metric table with 95% paired document bootstrap CIs in docs/03-decisions.md and docs/04-progress.md.\n\nDone when:\n- Schema-valid >= 90%, replay is byte-identical, trace reconciliation passes, and Gate 2 numbers with CIs are recorded for human sign-off.\n\nworker:tier1",
+      "notes": [
+        {
+          "at": "2026-12-07T11:51:48Z",
+          "by": "Worker Tier 1",
+          "text": "Question: The prompt v1 change and tests are ready, but the repo .env only has MISTRAL_API_KEY and CDI_MODEL=mistral/mistral-medium-latest; DEEPSEEK_API_KEY is unset in the shell too. The full v1 dev replay needs deepseek/deepseek-chat (all 800 variants miss the cache because the prompt hash changed). Please add DEEPSEEK_API_KEY to .env so I can run the mandated full dev extraction."
+        },
+        {
+          "at": "2026-12-07T11:54:47Z",
+          "by": "Worker Tier 1",
+          "text": "Human supplied a DeepSeek platform key and asked to run DeepSeek v4.1 Flash with more concurrency. The platform exposes deepseek-flash (DeepSeek-V4.1-Flash); using litellm deepseek/deepseek-flash instead of deepseek/deepseek-chat, with --workers 24."
+        },
+        {
+          "at": "2026-12-07T12:10:59Z",
+          "by": "Worker Tier 1",
+          "text": "Prompt v1 (D54): doseQuantity is the separately stated amount, never a product-name strength; bare counts before a frequency remain the dose; cannot confirm/no constatar classified as negation, not uncertainty. Added --reasoning off|low|high|max and keyed non-default reasoning into the replay cache (default None preserves old keys). Human supplied a DeepSeek key and asked for V4.1 Flash, so ran deepseek/deepseek-flash with reasoning off and workers 32 (CLI already had --workers). Full 400-doc/800-variant dev run: 757/800 schema-valid (94.6%), 0 provider failures, EUR 1.2411. Replay: 1069/1069 cache hits, 0 live calls, clean/degraded predictions byte-identical, traces reconcile with costs.json. MLflow run 87ecec20257c4bb4a4583e37e0e9db4f. Gate 2 table with 95% paired document bootstrap CIs (doseQuantity clean 47.7->99.7%, degraded 22.4->76.0%; macro F1 99.8%/79.9%; critical miss 0.0%/36.1%) recorded in docs/03-decisions.md D54 and docs/04-progress.md. Verified: 681 pytest passed, ruff check/format clean."
+        }
+      ],
+      "started": {
+        "at": "2026-12-07T11:48:43Z",
+        "by": "Worker Tier 1"
       }
     }
   ]

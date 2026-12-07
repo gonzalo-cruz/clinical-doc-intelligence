@@ -122,6 +122,131 @@ def test_normalise_value_folds_case_unicode_and_whitespace() -> None:
     assert normalise_value("５ mg") == normalise_value("5 mg")
 
 
+@pytest.mark.parametrize(
+    ("left", "right"),
+    [
+        ("1/24 h", "1/1 d"),
+        ("1 d", "1/1 d"),
+        ("1/7 d", "1/1 wk"),
+        ("1/168 h", "1/1 wk"),
+        ("1/60 min", "1/1 h"),
+        ("1/60 s", "1/1 min"),
+        ("1/12 mo", "1/1 a"),
+        ("2/24 h", "2/1 d"),
+        ("1/48 h", "1/2 d"),
+    ],
+)
+def test_normalise_value_canonicalises_equivalent_timing_units(
+    left: str, right: str
+) -> None:
+    """Equivalent timing period units canonicalise to one comparison form."""
+    key = FieldKey(ResourceType.MEDICATION_REQUEST, "dosageInstruction.timing")
+    assert normalise_value(left, key=key) == normalise_value(right, key=key)
+
+
+@pytest.mark.parametrize(
+    ("left", "right"),
+    [
+        ("1/12 h", "2/1 d"),
+        ("2/1 wk", "1/1 wk"),
+        ("1/4 h", "1/1 d"),
+        ("168/1 h", "1/1 wk"),
+        ("Q8H", "BID"),
+    ],
+)
+def test_normalise_value_keeps_distinct_timings_separate(left: str, right: str) -> None:
+    """Different clinical schedules must not collapse under unit canonicalisation."""
+    key = FieldKey(ResourceType.MEDICATION_REQUEST, "dosageInstruction.timing")
+    assert normalise_value(left, key=key) != normalise_value(right, key=key)
+
+
+@pytest.mark.parametrize(
+    ("predicted", "ground_truth"),
+    [
+        ("Animal dander", "Animal dander (substance)"),
+        ("Mold", "Mold (organism)"),
+        ("Allergic disposition", "Allergic disposition (finding)"),
+        ("Contact dermatitis", "Contact dermatitis (disorder)"),
+        ("Eggs (edible)", "Eggs (edible) (substance)"),
+    ],
+)
+def test_normalise_value_strips_synthea_tags_on_allergy_code(
+    predicted: str, ground_truth: str
+) -> None:
+    """Synthea semantic parenthetical tags are stripped on AllergyIntolerance.code."""
+    key = FieldKey(ResourceType.ALLERGY_INTOLERANCE, "code")
+    assert normalise_value(predicted, key=key) == normalise_value(ground_truth, key=key)
+
+
+def test_normalise_value_preserves_inner_parentheticals_and_other_fields() -> None:
+    """Non-tag parentheticals and non-allergy fields keep their parentheticals."""
+    allergy_key = FieldKey(ResourceType.ALLERGY_INTOLERANCE, "code")
+    assert normalise_value("Eggs", key=allergy_key) != normalise_value(
+        "Eggs (edible) (substance)", key=allergy_key
+    )
+
+    condition_key = FieldKey(ResourceType.CONDITION, "code")
+    assert normalise_value("Stress", key=condition_key) != normalise_value(
+        "Stress (finding)", key=condition_key
+    )
+
+
+def test_score_document_applies_timing_and_allergy_canonicalisation() -> None:
+    """Equivalent timing units and untagged allergy names score as correct."""
+    text = "Allergy: Animal dander (substance)\nMed: Aspirin every 24 hours\n"
+    allergy_instance = FieldInstance(ResourceType.ALLERGY_INTOLERANCE, "code", 0)
+    timing_instance = FieldInstance(
+        ResourceType.MEDICATION_REQUEST, "dosageInstruction.timing", 0
+    )
+    expected = [
+        ExpectedField(
+            instance=allergy_instance,
+            presence=Presence.PRESENT,
+            value="Animal dander (substance)",
+            expected_form="Animal dander (substance)",
+        ),
+        ExpectedField(
+            instance=timing_instance,
+            presence=Presence.PRESENT,
+            value="1/1 d",
+            expected_form="every 24 hours",
+        ),
+    ]
+    allergy_start = text.index("Animal dander")
+    timing_start = text.index("every 24 hours")
+    prediction = extraction(
+        ExtractedField(
+            resource_type=ResourceType.ALLERGY_INTOLERANCE,
+            field_path="code",
+            presence=Presence.PRESENT,
+            value="Animal dander",
+            evidence=EvidenceSpan(
+                text="Animal dander",
+                start=allergy_start,
+                end=allergy_start + len("Animal dander"),
+            ),
+        ),
+        ExtractedField(
+            resource_type=ResourceType.MEDICATION_REQUEST,
+            field_path="dosageInstruction.timing",
+            presence=Presence.PRESENT,
+            value="1/24 h",
+            evidence=EvidenceSpan(
+                text="every 24 hours",
+                start=timing_start,
+                end=timing_start + len("every 24 hours"),
+            ),
+        ),
+    )
+
+    summary = summary_of(score_text(expected, prediction, text))
+
+    assert summary.correct == 2
+    assert summary.missed == 0
+    assert summary.fabricated == 0
+    assert summary.f1 == 1.0
+
+
 def test_condition_is_grounded_by_its_display_term_not_its_code() -> None:
     """The cited span must contain the display term; the code proves copying (D30)."""
     text = "Juicio clínico: hipertensión arterial esencial. CIE-10: I10."

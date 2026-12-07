@@ -474,6 +474,10 @@ class TraceRecorder:
             if span.trace_id == trace_id:
                 span.cache_hit = True
 
+    def merge(self, other: TraceRecorder) -> None:
+        """Append all spans collected by a worker recorder."""
+        self._spans.extend(other._spans)
+
     def totals(self) -> dict[str, Any]:
         """Return the run-level totals over every document trace."""
         totals = _usage_totals(self._spans, self.eur_per_usd)

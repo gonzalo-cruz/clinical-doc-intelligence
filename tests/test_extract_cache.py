@@ -171,6 +171,11 @@ def test_cache_key_is_stable_and_covers_every_input() -> None:
     assert base.key != _key(schema_name="other").key
     assert base.key != _key(response_schema={"type": "object"}).key
     assert base.key != _key(temperature=0.7).key
+    # A non-default reasoning setting is part of the identity; the default keeps
+    # the key it had before reasoning controls existed.
+    assert base.key != _key(reasoning="off").key
+    assert base.key != _key(reasoning="low").key
+    assert _key(reasoning="off").key != _key(reasoning="low").key
     changed_prompt = _key(
         messages=[
             {"role": "system", "content": "system"},

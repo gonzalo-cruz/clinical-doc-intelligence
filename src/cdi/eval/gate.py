@@ -203,14 +203,16 @@ def _document_counts(
     # so a module-level import would close the cycle.
     from cdi.eval.harness import expected_fields
 
+    language = ground_truth.language_of(document_id)
     tallies: dict[tuple[Language, FieldKey], Tally] = {}
     score_document(
         expected_fields(
             ground_truth.documents[document_id],
             ground_truth.labels[document_id][variant],
+            language=language,
         ),
         prediction,
-        ground_truth.language_of(document_id),
+        language,
         ground_truth.texts[document_id][variant],
         tallies,
     )

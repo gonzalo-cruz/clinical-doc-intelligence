@@ -287,6 +287,27 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
     extract.add_argument(
+        "--max-tokens",
+        type=int,
+        default=None,
+        help="Optional output token cap per provider call (guards runaway loops).",
+    )
+    extract.add_argument(
+        "--reasoning",
+        choices=("off", "low", "high", "max"),
+        default=None,
+        help=(
+            "Reasoning effort for models that expose it; 'off' disables "
+            "thinking (default: provider default)."
+        ),
+    )
+    extract.add_argument(
+        "--workers",
+        type=int,
+        default=1,
+        help="Concurrent extraction threads (default 1; preserves manifest order).",
+    )
+    extract.add_argument(
         "--cache-dir",
         type=Path,
         default=None,
@@ -610,7 +631,11 @@ def _run_extract(args: argparse.Namespace) -> int:
         if not (args.split_dir / "manifest.json").exists():
             _ensure_split(args.split_dir, args.corpus)
         ground_truth = load_split_ground_truth(args.split_dir)
-        provider = LiteLlmClient(model=args.model or "")
+        provider = LiteLlmClient(
+            model=args.model or "",
+            max_tokens=args.max_tokens,
+            reasoning=args.reasoning,
+        )
         cache: CachedClient | None = None
         client: CompletionClient = provider
         if not args.no_cache:
@@ -639,6 +664,7 @@ def _run_extract(args: argparse.Namespace) -> int:
             run_id=run_id,
             minimum_rate=args.min_valid_rate,
             max_retries=args.max_retries,
+            workers=args.workers,
             sink=sink,
         )
     except (CacheError, ExtractionError, ValueError, OSError) as exc:

@@ -693,9 +693,12 @@ def render_markdown(report: EvalReport) -> str:
         "",
         "- A field instance is `(resource_type, field_path, occurrence_index)` "
         "inside one document variant.",
-        "- Values match exactly after NFKC normalisation, case folding and "
-        "whitespace collapse; dates and units are already canonical in the "
-        "flattened ground truth.",
+        "- Values match after NFKC normalisation, case folding and "
+        "whitespace collapse, with canonicalisation of equivalent timing period "
+        "units (`1/24 h` vs `1/1 d`) and trailing Synthea semantic tags stripped "
+        "from `AllergyIntolerance.code`; `Condition.code` is scored at the "
+        "extraction stage against the printed diagnosis display term (D30/FE-03), "
+        "leaving code assignment to the coding stage.",
         "- Precision and recall are field-level: a wrong value is both a "
         "missed field and a fabricated one.",
         "- Labels are per variant. A field the variant does not state is not "

@@ -28,8 +28,10 @@ run was a replay.
 from __future__ import annotations
 
 import json
+import logging
 import re
 from collections.abc import Iterable, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
@@ -59,6 +61,8 @@ from cdi.validate.repair import (
     CorrectionOutcome,
     extract_with_correction,
 )
+
+logger = logging.getLogger(__name__)
 
 VALIDITY_FILE = "schema_validity.json"
 CORRECTIONS_FILE = "corrections.json"
@@ -297,11 +301,82 @@ def extraction_inputs(
     ]
 
 
+def _extract_one(
+    item: ExtractionInput,
+    client: CompletionClient,
+    *,
+    max_retries: int,
+) -> CorrectionOutcome:
+    """Run segmentation and bounded extraction for one document variant."""
+    calls_before = len(client.ledger.calls)
+    with document_trace(
+        item.document_id,
+        item.variant.value,
+        language=item.language.value,
+        text_chars=len(item.text),
+        cache_hit=item.cache_hit,
+    ) as document_span:
+        _record_segmentation(item.text, item.language)
+        outcome = extract_with_correction(
+            item.document_id,
+            item.language,
+            item.text,
+            client=client,
+            max_retries=max_retries,
+        )
+        _mark_replay(document_span, client.ledger, calls_before)
+        if outcome.extraction is None and document_span is not None:
+            document_span.set_error(outcome.failure or "extraction failed")
+    return outcome
+
+
+def _run_worker_item(
+    item: ExtractionInput,
+    client: CompletionClient,
+    *,
+    max_retries: int,
+    parent_recorder: TraceRecorder | None,
+) -> tuple[CorrectionOutcome, CallLedger, TraceRecorder | None, int, int]:
+    """Run one extraction inside a worker thread with isolated ledger and trace."""
+    clone = getattr(client, "with_ledger", None)
+    if not callable(clone):
+        raise ValueError(
+            f"workers > 1 requires a client with with_ledger(); "
+            f"got {type(client).__name__}"
+        )
+    local_ledger = CallLedger(eur_per_usd=client.ledger.eur_per_usd)
+    worker_client = clone(local_ledger)
+    if parent_recorder is None:
+        outcome = _extract_one(item, worker_client, max_retries=max_retries)
+        return (
+            outcome,
+            local_ledger,
+            None,
+            getattr(worker_client, "hits", 0),
+            getattr(worker_client, "misses", 0),
+        )
+    local_recorder = TraceRecorder(
+        run_id=parent_recorder.run_id,
+        eur_per_usd=parent_recorder.eur_per_usd,
+        sink=parent_recorder.sink,
+    )
+    with local_recorder.activate():
+        outcome = _extract_one(item, worker_client, max_retries=max_retries)
+    return (
+        outcome,
+        local_ledger,
+        local_recorder,
+        getattr(worker_client, "hits", 0),
+        getattr(worker_client, "misses", 0),
+    )
+
+
 def run_extraction(
     documents: Iterable[ExtractionInput],
     client: CompletionClient,
     *,
     max_retries: int = DEFAULT_MAX_RETRIES,
+    workers: int = 1,
 ) -> tuple[
     dict[Variant, dict[str, DocumentExtraction]],
     SchemaValidityReport,
@@ -314,6 +389,10 @@ def run_extraction(
         client: Provider adapter, or a test double.
         max_retries: Correction attempts after the first call; 0 disables the
             loop.
+        workers: Number of concurrent extraction threads (default 1). When
+            greater than 1, each worker uses an isolated ledger and trace
+            recorder that are merged back in manifest order so artifacts stay
+            deterministic.
 
     Returns:
         Valid extractions keyed by variant then document id, the validity
@@ -321,35 +400,54 @@ def run_extraction(
         A document still invalid at the cap appears in both reports' failures.
 
     Raises:
-        ValueError: If ``max_retries`` is outside the supported range.
+        ValueError: If ``max_retries`` is outside the supported range or
+            ``workers`` is less than 1.
     """
+    if workers < 1:
+        raise ValueError(f"workers must be a positive integer, got {workers}")
     predictions: dict[Variant, dict[str, DocumentExtraction]] = {
         variant: {} for variant in Variant
     }
     failures: list[ExtractionFailure] = []
     corrections: list[DocumentCorrection] = []
-    total = 0
-    for item in documents:
-        total += 1
-        calls_before = len(client.ledger.calls)
-        with document_trace(
-            item.document_id,
-            item.variant.value,
-            language=item.language.value,
-            text_chars=len(item.text),
-            cache_hit=item.cache_hit,
-        ) as document_span:
-            _record_segmentation(item.text, item.language)
-            outcome = extract_with_correction(
-                item.document_id,
-                item.language,
-                item.text,
-                client=client,
-                max_retries=max_retries,
-            )
-            _mark_replay(document_span, client.ledger, calls_before)
-            if outcome.extraction is None and document_span is not None:
-                document_span.set_error(outcome.failure or "extraction failed")
+    items = list(documents)
+    total = len(items)
+
+    if workers == 1:
+        outcomes: list[CorrectionOutcome] = []
+        for idx, item in enumerate(items, start=1):
+            outcomes.append(_extract_one(item, client, max_retries=max_retries))
+            if total >= 50 and (idx % 50 == 0 or idx == total):
+                logger.info("extracted %d/%d document variants", idx, total)
+    else:
+        parent_recorder = current_recorder()
+        outcomes = []
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            futures = [
+                pool.submit(
+                    _run_worker_item,
+                    item,
+                    client,
+                    max_retries=max_retries,
+                    parent_recorder=parent_recorder,
+                )
+                for item in items
+            ]
+            for idx, future in enumerate(futures, start=1):
+                outcome, local_ledger, local_recorder, hits, misses = future.result()
+                outcomes.append(outcome)
+                for call in local_ledger.calls:
+                    client.ledger.record(call)
+                if hasattr(client, "hits"):
+                    client.hits += hits  # type: ignore[attr-defined]
+                if hasattr(client, "misses"):
+                    client.misses += misses  # type: ignore[attr-defined]
+                if parent_recorder is not None and local_recorder is not None:
+                    parent_recorder.merge(local_recorder)
+                if total >= 50 and (idx % 50 == 0 or idx == total):
+                    logger.info("extracted %d/%d document variants", idx, total)
+
+    for item, outcome in zip(items, outcomes, strict=True):
         corrections.append(_correction(outcome, item.variant))
         if outcome.extraction is None:
             failures.append(
@@ -362,7 +460,7 @@ def run_extraction(
             continue
         predictions[item.variant][item.document_id] = outcome.extraction
 
-    valid = sum(len(items) for items in predictions.values())
+    valid = sum(len(entries) for entries in predictions.values())
     return (
         predictions,
         SchemaValidityReport(
@@ -427,6 +525,7 @@ def write_llm_run(
     run_id: str | None = None,
     minimum_rate: float = 0.9,
     max_retries: int = DEFAULT_MAX_RETRIES,
+    workers: int = 1,
     cache_hit: bool = False,
     sink: TraceSink | None = None,
 ) -> tuple[SchemaValidityReport, CorrectionReport]:
@@ -449,6 +548,7 @@ def write_llm_run(
         minimum_rate: Acceptance threshold recorded in the validity report.
         max_retries: Correction attempts after the first call; 0 disables the
             loop.
+        workers: Concurrent extraction threads (default 1).
         cache_hit: Tag every trace as a replay when the caller already knows
             the responses are cached. A run whose ledger rows are all cache hits
             is also tagged automatically, so a second run needs no extra flag.
@@ -490,6 +590,7 @@ def write_llm_run(
             ),
             client,
             max_retries=max_retries,
+            workers=workers,
         )
     run_ledger = client.ledger.snapshot(calls_before)
     if cache_hit:

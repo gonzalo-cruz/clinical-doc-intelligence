@@ -55,6 +55,31 @@ human-readable copy; if the two disagree about state, Kanvas wins.
 - [ ] 2.11 `clinical-degradations` package
 - [ ] **Gate 2 — first real numbers** (dev table with CIs; schema-valid ≥ 90%; `FO-01`/`FO-02` tracking verified)
 
+### Gate 2 measurement — measured 2026-12-07 (FE-13), awaiting sign-off
+
+Run `llm-dev-deepseek-flash-v1-replay`: 400 dev documents / 800 variants,
+prompt v1, `deepseek/deepseek-flash`, reasoning off. Schema-valid 757/800
+(94.6 %; clean 400/400, degraded 357/400), replay 1,069/1,069 cache hits with
+0 live calls and byte-identical predictions, trace reconciliation PASS, MLflow
+run `87ecec20257c4bb4a4583e37e0e9db4f`.
+
+95 % paired document bootstrap over 400 documents, 1,000 resamples, seed
+`20260101` (clean and degraded twins drawn together):
+
+| Metric | Clean (95 % CI) | Degraded (95 % CI) | Δ degraded − clean (95 % CI) |
+|---|---|---|---|
+| Macro F1 (higher is better) | 99.8 % (99.6–99.9) | 79.9 % (77.8–81.6) | −19.9 pp (−21.9 to −18.1) |
+| Micro F1 (higher is better) | 99.8 % (99.7–99.9) | 77.5 % (75.2–79.5) | −22.3 pp (−24.6 to −20.2) |
+| Presence accuracy (higher is better) | 100.0 % (100.0–100.0) | 85.5 % (81.6–88.5) | −14.5 pp (−18.4 to −11.5) |
+| Critical miss (lower is better) | 0.0 % (0.0–0.0) | 36.1 % (33.0–39.5) | +36.1 pp (+33.0 to +39.5) |
+| Weighted miss, clinical (lower is better) | 0.2 % (0.1–0.2) | 28.5 % (25.6–32.0) | +28.4 pp (+25.5 to +31.8) |
+| Grounded fraction (higher is better) | 100.0 % (100.0–100.0) | 94.9 % (93.4–96.4) | −5.1 pp (−6.6 to −3.6) |
+| Negation accuracy (higher is better) | — | 64.9 % (60.8–68.7) | — |
+
+Prompt v1 fixed product-strength over-extraction: `doseQuantity` F1 moved
+47.7 % → 99.7 % clean and 22.4 % → 76.0 % degraded. GT-02 stays a human gate;
+this records the numbers, it does not mark the gate done.
+
 ## F3 · El contrato — Apr–May 2027 (44 h)
 
 - [ ] 3.1 Mondrian CP over 4 observable strata

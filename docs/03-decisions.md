@@ -1846,3 +1846,150 @@ PyPI (build plan 4.11) is a separate, post-Gate-4 task.
 (ΔF1 17.4 pp, CI 16.2–18.5) and two consecutive runs are byte-identical. The
 built wheel was installed into a clean virtualenv outside the repository; it
 imports without `cdi`, and its 16 standalone tests pass there.
+
+
+## D53 — Extraction-stage scoring aligns `Condition.code` with the display term and canonicalises timing/allergy formatting (FE-12)
+
+**Decided 2026-12-07.** Re-scoring the first full `deepseek/deepseek-chat` dev
+replay (`llm-dev-deepseek-chat-replay`) exposed three artefactual scoring
+penalties that would otherwise dominate F3 Mondrian conformal calibration
+instead of genuine clinical errors:
+
+1. **`Condition.code` vs SNOMED ground truth.** Under D30 and FE-03 (`llm.py`),
+   the extraction stage is instructed to return the printed diagnosis display
+   term and explicitly forbidden from inventing a SNOMED or ICD code, because
+   code assignment belongs to the separate coding stage (`cdi.eval.coding`).
+   `cdi.eval.harness.expected_fields` still passed `GroundTruthField.value` (the
+   SNOMED code) into `score_document`, pinning `Condition.code` F1 to 0.0 %,
+   inflating clean `critical_miss` to 87.9 %, and collapsing degraded
+   `negation_accuracy` to 7.1 % even when negation presence was right.
+   `expected_fields` now resolves `Condition.code` to
+   `condition_display(row.value, row.display, language)` when `language` is
+   supplied (falling back to `row.display or row.value` otherwise). The
+   flattened ground truth (`GroundTruthField.value`) stays the canonical SNOMED
+   code so `cdi.eval.coding`, `cdi.eval.copy_code`, and `cdi.render` keep one
+   source of truth.
+2. **Equivalent timing period units.** `normalise_value` in `cdi.eval.scoring`
+   canonicalises `MedicationRequest.dosageInstruction.timing` period units
+   within fixed-duration (`wk`, `d`, `h`, `min`, `s`) and calendar (`a`, `mo`)
+   groups while preserving the stated frequency, so `1/24 h` and `1/1 d` both
+   normalise to `1/1 d` (and `1/7 d` / `1/168 h` to `1/1 wk`) without conflating
+   distinct schedules such as `1/12 h` and `2/1 d`.
+3. **Synthea semantic parenthetical tags on `AllergyIntolerance.code`.**
+   `normalise_value` strips trailing `(substance)`, `(organism)`, `(finding)`,
+   and `(disorder)` tags on `AllergyIntolerance.code` so `'Animal dander'`
+   matches `'Animal dander (substance)'` while preserving inner substance
+   modifiers (`'Eggs (edible) (substance)'` → `'eggs (edible)'`).
+
+**Alternatives considered.** (a) Keep `Condition.code` scored against SNOMED in
+the extraction harness and run the coder inline before Gate 2: rejected because
+extraction and coding are evaluated as separate stages with distinct inputs and
+metrics (D45–D47), and mixing them would hide whether a miss came from text
+extraction or terminology mapping. (b) Prompt the LLM to emit `1/1 d` and keep
+Synthea `(substance)` tags strictly: `1/24 h` is clinically synonymous with
+`1/1 d` and `(substance)` is ontology metadata rather than a clinical entity, so
+punishing them in the scorer measures formatting quirks instead of clinical
+accuracy. (c) Strip all trailing parentheticals indiscriminately: rejected
+because `'Eggs (edible)'` carries a clinically relevant modifier.
+
+**Measured effect (zero API spend, re-scoring `llm-dev-deepseek-chat-replay` on
+dev).**
+- `Condition.code` F1: clean 0.0 % → 99.4 %, degraded 0.0 % → 60.8 %.
+- `MedicationRequest.dosageInstruction.timing` F1: clean 50.0 % → 99.0 %,
+  degraded 39.5 % → 77.8 %.
+- `AllergyIntolerance.code` F1: clean 51.4 % → 99.8 %, degraded 52.4 % → 74.0 %.
+- `critical_miss`: clean 87.9 % → 3.8 % (isolating `doseQuantity` at 47.7 % for
+  FE-13), degraded 90.2 % → 41.1 %.
+- `negation_accuracy` (degraded): 7.1 % → 57.3 %.
+- Macro F1: clean 74.0 % → 93.7 %, degraded 61.2 % → 73.3 %.
+- `b0-dev` Gate 1 still passes with margin: ΔF1 = 20.4 pp (95 % CI 19.1–21.6 pp).
+
+**Verified.** Unit tests in `tests/test_scoring.py` and
+`tests/test_eval_harness.py` cover all three rules and their negative cases;
+full `pytest` and `ruff check`/`ruff format` pass.
+
+## D54 — Extraction prompt v1 stops strength-as-dose; Gate 2 dev replay numbers (FE-13)
+
+**Decided 2026-12-07.** The v0 full-dev replay put
+`MedicationRequest.dosageInstruction.doseAndRate.doseQuantity` at 47.7 % F1
+clean and 22.4 % degraded, the largest residual critical-field miss after D53
+fixed the scoring artefacts. Reading the predictions showed the cause: the
+model copied the strength out of a Synthea product name. In
+`lisinopril 10 MG Oral Tablet 1 every 24 hours` it returned `10 mg` as the
+dose, although the note states a separate dose of `1`; in a product-only line
+such as `Penicillin V Potassium 250 MG Oral Tablet` it invented `250 mg`.
+The ground truth dose is the amount the note states separately, so the output
+was wrong even though the characters appear in the line.
+
+**Prompt v1.** `PROMPT_VERSION` becomes `v1`. The system prompt now says that
+`doseQuantity` is the separately stated amount per administration and that a
+strength embedded in a product name describes the product, not a dose; a
+product-only line has an absent dose. It also names a bare count before a
+frequency (`1 every 24 hours`) as the stated dose, so the model does not drop
+that case while suppressing strengths. `cannot confirm` and `no constatar` are
+called out as negation cues rather than uncertainty: they mean the field is
+`negated`, while `posible` / `probable` / `descartar` / `rule out` /
+`not excluded` keep a stated field `present`.
+
+**Model substitution.** The task named `deepseek/deepseek-chat`; the human
+supplied a DeepSeek platform key and asked for DeepSeek v4.1 Flash. The
+platform exposes that model as `deepseek-flash` (DeepSeek-V4.1-Flash), so the
+run uses `deepseek/deepseek-flash`. Its default reasoning effort (`high`) spent
+roughly 7.5 k completion tokens per call and returned no content when the
+8,192-token cap truncated the answer; `reasoning=off` produced the same
+parseable payload in roughly 2.2 k tokens. The client gained
+`--reasoning off|low|high|max`, and the replay cache key now includes a
+non-default reasoning setting, while `None` keeps every pre-existing key
+valid. The run therefore uses `--reasoning off`, `--workers 32`,
+`--max-tokens 8192`.
+
+**Run.** 400 dev documents / 800 variants, corpus and split seed `20260101`,
+replay cache `data/cache/llm`, run `llm-dev-deepseek-flash-v1`. It made 1,069
+calls (985 live, 84 replayed from the 20-document smoke run), 0 provider
+failures, 4,188,494 tokens and **EUR 1.2411**. The replay run
+`llm-dev-deepseek-flash-v1-replay` served 1,069/1,069 calls from the cache,
+made **0 live calls**, wrote byte-identical `clean/` and `degraded/`
+predictions (`diff -rq` reports no difference), and its `traces.json`
+reconciles with `costs.json` (`ok: true`, no mismatches). MLflow logged the
+scored replay as run `87ecec20257c4bb4a4583e37e0e9db4f` in experiment
+`cdi-eval`.
+
+**Schema validity.** 757/800 variants are valid (**94.6 %**, threshold 90 %):
+clean 400/400, degraded 357/400. All 43 failures are degraded notes, mostly
+`Patient.name` (13) and `Condition.code` evidence quotes that did not survive
+the damage.
+
+**Gate 2 metrics (dev, 95 % paired document bootstrap).** Intervals resample
+the 400 documents with replacement (1,000 resamples, seed `20260101`,
+percentile interval); a document's clean and degraded twins enter each resample
+together, so every Δ is paired. Point estimates match `report.json`.
+
+| Metric | Clean (95 % CI) | Degraded (95 % CI) | Δ degraded − clean (95 % CI) |
+|---|---|---|---|
+| Macro F1 (higher is better) | 99.8 % (99.6–99.9) | 79.9 % (77.8–81.6) | −19.9 pp (−21.9 to −18.1) |
+| Micro F1 (higher is better) | 99.8 % (99.7–99.9) | 77.5 % (75.2–79.5) | −22.3 pp (−24.6 to −20.2) |
+| Presence accuracy (higher is better) | 100.0 % (100.0–100.0) | 85.5 % (81.6–88.5) | −14.5 pp (−18.4 to −11.5) |
+| Critical miss (lower is better) | 0.0 % (0.0–0.0) | 36.1 % (33.0–39.5) | +36.1 pp (+33.0 to +39.5) |
+| Weighted miss, clinical (lower is better) | 0.2 % (0.1–0.2) | 28.5 % (25.6–32.0) | +28.4 pp (+25.5 to +31.8) |
+| Grounded fraction (higher is better) | 100.0 % (100.0–100.0) | 94.9 % (93.4–96.4) | −5.1 pp (−6.6 to −3.6) |
+| Negation accuracy (higher is better) | — | 64.9 % (60.8–68.7) | — |
+| Schema-valid variants (800) | 400/400 (100.0 %) | 357/400 (89.3 %) | 757/800 (94.6 %) |
+
+**Effect versus the v0 replay.** `doseQuantity` F1 moved 47.7 % → **99.7 %**
+clean and 22.4 % → **76.0 %** degraded; clean predictions no longer contain a
+single strength-as-dose value. Macro F1 moved 93.7 % → 99.8 % clean and
+73.3 % → 79.9 % degraded; critical miss 3.8 % → 0.0 % clean and 41.1 % →
+36.1 % degraded; degraded negation accuracy 57.3 % → 64.9 %. These numbers
+also change the model (`deepseek-chat` → `deepseek-flash`), so they are not a
+prompt-only ablation; the dose fix is attributable because the remaining
+predicted doses are all bare counts, not product strengths.
+
+**Gate 2 status.** This records the numbers for human sign-off; GT-02 remains
+a human gate and is not marked done here. Schema validity clears 90 %, the
+replay is byte-identical, trace reconciliation passes, and the metric table
+above carries its intervals.
+
+**Verified.** `uv run pytest` (extraction, cache, CLI and scoring suites) and
+`ruff check` / `ruff format --check` pass on the touched files; the replay was
+diffed against the live run; `scripts/gate2_cis.py` reproduces the table from
+the replay run and writes `data/reports/llm-dev-deepseek-flash-v1/gate2_cis.json`.

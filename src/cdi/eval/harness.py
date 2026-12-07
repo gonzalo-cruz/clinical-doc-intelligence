@@ -71,6 +71,7 @@ from cdi.extract import (
     tier_for,
 )
 from cdi.ingest import GroundTruthDocument
+from cdi.render.terms import condition_display
 
 _FIELD_ORDER = {spec.key: index for index, spec in enumerate(FIELD_SPECS)}
 
@@ -332,9 +333,17 @@ def _check_labels(
 
 
 def expected_fields(
-    document: GroundTruthDocument, labels: Sequence[VariantField]
+    document: GroundTruthDocument,
+    labels: Sequence[VariantField],
+    *,
+    language: Language | None = None,
 ) -> list[ExpectedField]:
-    """Merge the source record with one variant's label log."""
+    """Merge the source record with one variant's label log.
+
+    For ``Condition.code``, extraction-stage scoring compares against the printed
+    diagnosis display term (D30/FE-03) rather than the canonical SNOMED code;
+    code assignment is scored separately in ``cdi.eval.coding``.
+    """
     by_instance = {label.instance: label for label in labels}
     expected: list[ExpectedField] = []
     for row in document.fields:
@@ -354,11 +363,21 @@ def expected_fields(
             continue
         if label is None:  # pragma: no cover - _check_labels rejects this
             raise HarnessError(f"{document.document_id} has no label for {instance}")
+        value = row.value
+        if (
+            row.resource_type is ResourceType.CONDITION
+            and row.field_path == "code"
+            and row.value is not None
+        ):
+            if language is not None:
+                value = condition_display(row.value, row.display, language)
+            elif row.display is not None:
+                value = row.display
         expected.append(
             ExpectedField(
                 instance=instance,
                 presence=label.presence,
-                value=row.value,
+                value=value,
                 expected_form=label.span.text if label.span is not None else None,
                 uncertain=label.uncertain,
                 conflict_present=label.conflict_present,
@@ -439,6 +458,7 @@ def variant_tallies(
             expected_fields(
                 ground_truth.documents[entry.document_id],
                 ground_truth.labels[entry.document_id][variant],
+                language=entry.language,
             ),
             predictions.get(entry.document_id),
             entry.language,

@@ -570,6 +570,47 @@ def test_litellm_client_passes_a_json_schema_response_format(
     assert captured["temperature"] == 0.0
 
 
+def test_litellm_client_passes_reasoning_controls(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A reasoning setting reaches the provider; 'off' disables thinking."""
+    import litellm
+
+    captured: list[dict[str, Any]] = []
+    raw = json.dumps(provider_payload())
+
+    def fake_completion(**kwargs: Any) -> Any:
+        captured.append(kwargs)
+        return SimpleNamespace(
+            choices=[SimpleNamespace(message=SimpleNamespace(content=raw))]
+        )
+
+    monkeypatch.setattr(litellm, "completion", fake_completion)
+    messages = [{"role": "user", "content": "note"}]
+
+    LiteLlmClient(model="deepseek/deepseek-flash", reasoning="off").complete(
+        messages=messages,
+        response_schema=extraction_json_schema(),
+        schema_name="clinical_document_extraction",
+    )
+    LiteLlmClient(model="deepseek/deepseek-flash", reasoning="low").complete(
+        messages=messages,
+        response_schema=extraction_json_schema(),
+        schema_name="clinical_document_extraction",
+    )
+
+    assert captured[0]["thinking"] == {"type": "disabled"}
+    assert "reasoning_effort" not in captured[0]
+    assert captured[1]["reasoning_effort"] == "low"
+    assert "thinking" not in captured[1]
+
+
+def test_litellm_client_rejects_an_unknown_reasoning_setting() -> None:
+    """A typo must fail before a paid call rather than silently use the default."""
+    with pytest.raises(ValueError, match="reasoning must be one of"):
+        LiteLlmClient(model="deepseek/deepseek-flash", reasoning="medium")
+
+
 def test_litellm_client_records_tokens_cost_and_latency(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
