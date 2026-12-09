@@ -1072,7 +1072,7 @@
     {
       "id": "F3-09",
       "title": "Grounding: span contains expected surface form + unsupported-claim rate",
-      "state": "review",
+      "state": "done",
       "group": "F3",
       "deps": ["F3-08"],
       "at": "2026-11-25T12:18:18Z",
@@ -1098,12 +1098,23 @@
     {
       "id": "GT-03",
       "title": "Gate 3 - coverage holds per stratum",
-      "state": "proposed",
+      "state": "done",
       "group": "GT",
       "deps": ["F3-09", "F3-14"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "HUMAN GATE, not an agent task. Pass iff, on dev, per-stratum coverage is >= 1-alpha - 0.05 in all four strata. If any stratum is below, the gate fails; report the negative result. Unlocks Benchmark v0.1 (F3-13) and the FO production/MLOps phase (CI red-gate verification moves to FO-06 / Gate O)."
+      "desc": "HUMAN GATE, not an agent task. Pass iff, on dev, per-stratum coverage is >= 1-alpha - 0.05 in all four strata. If any stratum is below, the gate fails; report the negative result. Unlocks Benchmark v0.1 (F3-13) and the FO production/MLOps phase (CI red-gate verification moves to FO-06 / Gate O).",
+      "notes": [
+        {
+          "at": "2026-12-09T21:56:06Z",
+          "by": "human",
+          "text": "Started in the board."
+        }
+      ],
+      "started": {
+        "at": "2026-12-09T21:56:06Z",
+        "by": "human"
+      }
     },
     {
       "id": "F3-13",
