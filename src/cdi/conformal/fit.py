@@ -103,6 +103,67 @@ def calibration_quality_threshold(
     return statistics.median(scores)
 
 
+def collect_calibration_data(
+    ground_truth: SplitGroundTruth,
+    predictions: Mapping[Variant, Mapping[str, DocumentExtraction]],
+) -> tuple[float, dict[MondrianStratum, list[CalibrationSample]]]:
+    """Return the quality cutoff and every labelled calibration sample.
+
+    The online ACI loop refits its thresholds at a moving budget, so it needs
+    the samples the initial calibration was fitted from rather than the fitted
+    artifact alone. Both paths share this function, so a refit can never use a
+    different population from the F3-01 calibration.
+
+    Args:
+        ground_truth: The calibration split.
+        predictions: Its predictions by variant.
+
+    Returns:
+        The median quality cutoff and the samples keyed by stratum.
+    """
+    variants = tuple(variant for variant in Variant if variant in predictions)
+    threshold = calibration_quality_threshold(ground_truth, variants)
+    samples: dict[MondrianStratum, list[CalibrationSample]] = {}
+    for variant in variants:
+        for stratum, values in collect_calibration_samples(
+            ground_truth, predictions[variant], variant, threshold
+        ).items():
+            samples.setdefault(stratum, []).extend(values)
+    return threshold, samples
+
+
+def calibration_and_samples(
+    ground_truth: SplitGroundTruth,
+    run: PredictionRun,
+    predictions: Mapping[Variant, Mapping[str, DocumentExtraction]],
+    *,
+    alpha: float,
+) -> tuple[MondrianCalibration, dict[MondrianStratum, list[CalibrationSample]]]:
+    """Fit the calibration and return the samples it was fitted from.
+
+    Args:
+        ground_truth: The calibration split.
+        run: The calibration run's manifest.
+        predictions: Its predictions by variant.
+        alpha: Accepted-error budget in ``(0, 1)``.
+
+    Returns:
+        The calibration artifact and its per-stratum samples.
+    """
+    threshold, samples = collect_calibration_data(ground_truth, predictions)
+    calibration = calibrate(
+        samples,
+        alpha=alpha,
+        quality_threshold=threshold,
+        calibration_split=run.split.value,
+        calibration_run=run.run_id,
+        calibration_documents=ground_truth.manifest.document_count,
+        quality_proxy=QUALITY_PROXY_VERSION,
+        score_version=SCORE_VERSION,
+    )
+    return calibration, samples
+
+
 def fit_calibration(
     ground_truth: SplitGroundTruth,
     run: PredictionRun,
@@ -121,24 +182,10 @@ def fit_calibration(
     Returns:
         The calibration artifact, including the quality threshold it used.
     """
-    variants = tuple(variant for variant in Variant if variant in predictions)
-    threshold = calibration_quality_threshold(ground_truth, variants)
-    samples: dict[MondrianStratum, list[CalibrationSample]] = {}
-    for variant in variants:
-        for stratum, values in collect_calibration_samples(
-            ground_truth, predictions[variant], variant, threshold
-        ).items():
-            samples.setdefault(stratum, []).extend(values)
-    return calibrate(
-        samples,
-        alpha=alpha,
-        quality_threshold=threshold,
-        calibration_split=run.split.value,
-        calibration_run=run.run_id,
-        calibration_documents=ground_truth.manifest.document_count,
-        quality_proxy=QUALITY_PROXY_VERSION,
-        score_version=SCORE_VERSION,
+    calibration, _ = calibration_and_samples(
+        ground_truth, run, predictions, alpha=alpha
     )
+    return calibration
 
 
 def evaluate_conformal(

@@ -164,6 +164,19 @@ the row is read as conditioned on surviving damage.
 below target, α tightens. Reported as long-run coverage over the review stream. This is the only mechanism that handles
 *unobserved* shift.
 
+**Accounting (F3-05/D59).** The loop updates `alpha_t + gamma * (alpha_target - loss_t)`, clipped to `(0, 1)`, and
+refits every stratum's risk-controlled threshold at the new budget. An escalated field is resolved by review and
+contributes no loss; an auto-accepted field needs a **sampled audit** (`audit_rate`, default 10 %) because the reviewed
+set is not a random sample of the accepted tail (D57). The window loss reweights the audited share by the accepted count
+(`accepted * wrong / audited / fields`). The signal is the **worst stratum** with at least five audited fields, not the
+pooled average: one deployed `alpha_t` must react when one stratum slips while the others hide it. A window with no audit
+holds `alpha_t` unchanged. The report tracks latent post-review coverage over the whole stream and over its second half;
+the second half plus every populated stratum is the verdict. The first half is adaptation, so cumulative coverage can
+sit below target while the loop recovers. On the degraded dev stream (calibration on clean+degraded, 5 replays of 400
+notes, `gamma=0.02`, 10 % audit) the loop tightens from `alpha=0.1` to 0.030, holds 94.9 % long-run coverage with all
+four strata at target, and costs 55.3 % review volume. The cost is the price of one global budget reacting to a
+stratum-specific shift; a per-stratum `alpha_t` is the natural follow-up.
+
 ### Review volume at the error budget
 
 Two numbers, because they answer different questions:
@@ -191,7 +204,28 @@ establish the `<= 2 %` critical-miss product target; that is Gate 3 and the
 F3-07 Pareto curve.
 
 ### Review-cost / error Pareto curve
-x = review volume (% fields), y = critical-field miss rate. Three lines: heuristic threshold, calibrated probability, conformal. **This is the README figure.**
+x = review volume (% fields reviewed over evaluable fields), y = critical-field miss rate. The miss is **stated** critical fields still wrong after review over stated critical fields; an escalated wrong field is resolved because review is modelled as perfect, and an absent critical label is not a miss. Three lines: heuristic threshold, calibrated probability, conformal. **This is the README figure.**
+
+- **Heuristic threshold** sweeps one global cutoff on the label-free `heuristic-v1` score (`score <= threshold` accepts). It makes no coverage claim and is the naive reference.
+- **Mondrian (conformal) CRC** refits the F3-01 per-stratum risk-controlled thresholds at each swept α on the calibration split. The evaluated split never touches a threshold, and this is the only curve with a finite-sample coverage claim.
+- **Calibrated probability** is F3-08's out-of-fold score: a patient-grouped, additively fitted probability of error from observable field, presence, evidence, document-quality and cue features. Its Mondrian thresholds are refitted from the out-of-fold calibration scores at each α; dev labels never fit a feature weight or a threshold.
+
+The sweep runs at several α (tight near the 2 % target) and at a 0.01 threshold grid. A point is dominated when another needs no more review and misses less; only non-dominated points are plotted, while the JSON keeps the full sweep (consecutive duplicate outcomes collapsed) and a `frontier` flag. The headline reading is the least-review point at or below the critical-miss target, reported with the grid it came from — not as an interpolation. The endpoint at full review is a zero miss by construction; the trade between the endpoints is the measurement.
+
+`uv run eval pareto` writes `pareto.{json,md}` (gitignored) and, with `--figure`, the committed `docs/figures/pareto.svg`. The default is the **degraded** variant: the clean curve sits near the origin. This is a single-split measurement and does not replace Gate 3.
+
+**F3-08 result.** The calibrated score is fitted on the calibration split only (5 patient-grouped folds, 60,478 fields, 300 patients; out-of-fold AUC 0.829, log loss 0.288). On the same degraded fields it moves the 2 %-target workload from 71.8 % (heuristic) / 75.9 % (heuristic-Mondrian) to **71.6 %** at 1.52 % miss, and the α = 0.10 operating point from 22.4 % to 18.8 % review. The gain is real but small: at the 2 % tail the line barely moves. The ablation (below) shows why the rest of the oracle gap is not a threshold problem.
+
+### Three-policy ablation at the error budget
+`uv run eval ablation` scores the same dev fields (clean and degraded, 37,724) three ways at α = 0.10:
+
+| Policy | low/critical review | low/non review | pooled review | h/c cov. | h/n cov. | l/c cov. | l/n cov. |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| heuristic-v1 + Mondrian CRC | 63.5 % | 23.4 % | 11.2 % | 93.2 % | 93.9 % | 89.7 % | 88.7 % |
+| calibrated score + one global threshold | 9.3 % | 9.1 % | 2.8 % | 93.8 % | 94.1 % | **77.2 %** | **81.9 %** |
+| calibrated score + Mondrian CRC | **57.5 %** | **16.4 %** | **9.4 %** | 93.2 % | 93.9 % | 88.6 % | 88.0 % |
+
+The **global** row is the ablation's control: pooling the strata before risk control looks cheap (2.8 % review) and destroys the per-stratum claim in exactly the low-quality strata (77.2 % / 81.9 % coverage). The Mondrian row keeps the guarantee and buys 6.0 pp of low/critical review and 7.0 pp of low/non review for 1.1 / 0.7 pp of coverage. The calibrated low strata land at 88.6 % / 88.0 %, slightly below the 90 % target on this split (the heuristic row is 89.7 % / 88.7 %); all four strata stay above the 85 % Gate 3 floor, and the finite-sample claim is on the calibration, not on this measured split. The label-aware oracle floor for low/critical on this population is `32.2 % error − 10 % budget = 22.2 %` review; the remaining 35 pp is a ranking limit, not a threshold-tuning one. Most residual `Condition.code` errors return a term that is not any label's value in the document (a seeded decoy or an OCR-mutated mention), and a missing claim is indistinguishable from a correct absence without labels. A score built only from observable evidence cannot separate those from correct fields.
 
 ### Groundedness / unsupported-claim rate
 A mention field is *grounded* if its cited span contains the expected surface form — `expected_form` for a condition, which is its display term, not its code (§3). A coded value is grounded through its mention, never by the code appearing in the text. `unsupported-claim rate = 1 − grounded fraction`. Reported next to accuracy, never instead of it.

@@ -6,6 +6,7 @@ import argparse
 import json
 import logging
 import sys
+from collections import defaultdict
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
@@ -17,14 +18,31 @@ from cdi.code import DEFAULT_INDEX_PATH, CodeIndex, TerminologyError, load_artif
 from cdi.code.rerank import RERANK_POOL
 from cdi.conformal import (
     DEFAULT_ALPHA,
+    DEFAULT_ALPHAS,
+    DEFAULT_AUDIT_RATE,
     DEFAULT_CONFIDENCE,
+    DEFAULT_GAMMA,
     DEFAULT_RESAMPLES,
     DEFAULT_SEED,
+    DEFAULT_TARGET,
+    DEFAULT_THRESHOLD_STEP,
+    DEFAULT_VARIANT,
+    DEFAULT_WINDOW_DOCUMENTS,
     ConformalError,
+    StreamDocument,
+    StreamField,
+    build_ablation,
+    build_pareto,
+    calibration_and_samples,
+    collect_outcomes,
     evaluate_conformal,
     fit_calibration,
     load_run,
+    run_aci,
+    write_ablation_report,
+    write_aci_report,
     write_conformal_report,
+    write_pareto_report,
 )
 from cdi.conformal.evaluation import GATE_TOLERANCE
 from cdi.eval.baseline import run_id_for, write_b0_run
@@ -507,6 +525,271 @@ def build_parser() -> argparse.ArgumentParser:
         help="Logging verbosity (default INFO).",
     )
 
+    pareto = subparsers.add_parser(
+        "pareto",
+        help="Sweep review volume against critical-field miss on one split.",
+        description=(
+            "Measure the review-cost / critical-miss curve for the "
+            "heuristic-v1 score threshold, the Mondrian risk-controlled "
+            "policy and the out-of-fold calibrated score. Writes pareto.json, "
+            "pareto.md and, with --figure, the committed SVG. Reads local "
+            "predictions only; never calls a model."
+        ),
+    )
+    pareto.add_argument(
+        "--split-dir",
+        type=Path,
+        default=Path("data/splits/dev"),
+        help="Split to measure the curve on (default data/splits/dev).",
+    )
+    pareto.add_argument(
+        "--predictions",
+        type=Path,
+        required=True,
+        help="Evaluation prediction run directory.",
+    )
+    pareto.add_argument(
+        "--calibration-split-dir",
+        type=Path,
+        default=Path("data/splits/calibration"),
+        help="Calibration split (default data/splits/calibration).",
+    )
+    pareto.add_argument(
+        "--calibration-predictions",
+        type=Path,
+        required=True,
+        help="Calibration prediction run directory.",
+    )
+    pareto.add_argument(
+        "--variant",
+        choices=tuple(variant.value for variant in Variant),
+        default=DEFAULT_VARIANT.value,
+        help=(
+            "Variant to measure (default degraded: the clean curve sits near "
+            "the origin and flattens the axes)."
+        ),
+    )
+    pareto.add_argument(
+        "--target-critical-miss",
+        type=float,
+        default=DEFAULT_TARGET,
+        help=(
+            f"Critical-miss target the workload is read at (default {DEFAULT_TARGET})."
+        ),
+    )
+    pareto.add_argument(
+        "--threshold-step",
+        type=float,
+        default=DEFAULT_THRESHOLD_STEP,
+        help=(
+            "Spacing of the heuristic threshold sweep "
+            f"(default {DEFAULT_THRESHOLD_STEP})."
+        ),
+    )
+    pareto.add_argument(
+        "--alphas",
+        type=_parse_alphas,
+        default=DEFAULT_ALPHAS,
+        help="Comma-separated Mondrian alpha grid (default: documented grid).",
+    )
+    pareto.add_argument(
+        "--figure",
+        type=Path,
+        default=None,
+        help=("Optional SVG path for the README figure, e.g. docs/figures/pareto.svg."),
+    )
+    pareto.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help=("Report directory (default data/reports/pareto-<run-id>-<variant>)."),
+    )
+    pareto.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=("DEBUG", "INFO", "WARNING", "ERROR"),
+        help="Logging verbosity (default INFO).",
+    )
+
+    ablation = subparsers.add_parser(
+        "ablation",
+        help="Compare heuristic, calibrated-global and calibrated-Mondrian scores.",
+        description=(
+            "Measure the three score policies at one error budget on the same "
+            "fields: the deployed heuristic-v1 Mondrian policy, the "
+            "out-of-fold calibrated score with one global threshold, and the "
+            "calibrated score with Mondrian thresholds. Writes "
+            "ablation.json + ablation.md. Reads local predictions only; never "
+            "calls a model."
+        ),
+    )
+    ablation.add_argument(
+        "--split-dir",
+        type=Path,
+        default=Path("data/splits/dev"),
+        help="Split the ablation is measured on (default data/splits/dev).",
+    )
+    ablation.add_argument(
+        "--predictions",
+        type=Path,
+        required=True,
+        help="Evaluation prediction run directory.",
+    )
+    ablation.add_argument(
+        "--calibration-split-dir",
+        type=Path,
+        default=Path("data/splits/calibration"),
+        help="Calibration split (default data/splits/calibration).",
+    )
+    ablation.add_argument(
+        "--calibration-predictions",
+        type=Path,
+        required=True,
+        help="Calibration prediction run directory.",
+    )
+    ablation.add_argument(
+        "--alpha",
+        type=float,
+        default=DEFAULT_ALPHA,
+        help=f"Accepted-error budget (default {DEFAULT_ALPHA}).",
+    )
+    ablation.add_argument(
+        "--target-critical-miss",
+        type=float,
+        default=DEFAULT_TARGET,
+        help=(
+            f"Critical-miss target of the degraded Pareto reading "
+            f"(default {DEFAULT_TARGET})."
+        ),
+    )
+    ablation.add_argument(
+        "--folds",
+        type=int,
+        default=5,
+        help="Patient-grouped folds of the calibrated score (default 5).",
+    )
+    ablation.add_argument(
+        "--fold-seed",
+        type=int,
+        default=20260101,
+        help="Fold-assignment seed (default 20260101).",
+    )
+    ablation.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="Report directory (default data/reports/ablation-<run-id>).",
+    )
+    ablation.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=("DEBUG", "INFO", "WARNING", "ERROR"),
+        help="Logging verbosity (default INFO).",
+    )
+
+    aci = subparsers.add_parser(
+        "aci",
+        help="Replay a labelled stream through the ACI loop from review labels.",
+        description=(
+            "Simulate the online loop on a labelled split: the calibrated "
+            "policy decides, escalated fields are reviewed, a sampled audit "
+            "labels accepted fields, and alpha is updated per window. Reports "
+            "the long-run coverage and the per-stratum readout. Reads local "
+            "predictions only; never calls a model."
+        ),
+    )
+    aci.add_argument(
+        "--split-dir",
+        type=Path,
+        default=Path("data/splits/dev"),
+        help="Split the stream is scored from (default data/splits/dev).",
+    )
+    aci.add_argument(
+        "--predictions",
+        type=Path,
+        required=True,
+        help="Evaluation prediction run directory.",
+    )
+    aci.add_argument(
+        "--calibration-split-dir",
+        type=Path,
+        default=Path("data/splits/calibration"),
+        help="Calibration split (default data/splits/calibration).",
+    )
+    aci.add_argument(
+        "--calibration-predictions",
+        type=Path,
+        required=True,
+        help="Calibration prediction run directory.",
+    )
+    aci.add_argument(
+        "--variant",
+        choices=("clean", "degraded", "both"),
+        default="degraded",
+        help=(
+            "Stream to replay. `both` plays every clean note before the "
+            "degraded ones, a labelled proxy for a shift; degraded-only is "
+            "the stress stream (default degraded)."
+        ),
+    )
+    aci.add_argument(
+        "--alpha",
+        type=float,
+        default=DEFAULT_ALPHA,
+        help=(
+            "Initial and target accepted-error budget in (0, 1); target "
+            f"coverage is 1 - alpha (default {DEFAULT_ALPHA})."
+        ),
+    )
+    aci.add_argument(
+        "--gamma",
+        type=float,
+        default=DEFAULT_GAMMA,
+        help=f"ACI step size (default {DEFAULT_GAMMA}).",
+    )
+    aci.add_argument(
+        "--audit-rate",
+        type=float,
+        default=DEFAULT_AUDIT_RATE,
+        help=(
+            "Share of auto-accepted fields whose label the audit observes "
+            f"(default {DEFAULT_AUDIT_RATE})."
+        ),
+    )
+    aci.add_argument(
+        "--window",
+        type=int,
+        default=DEFAULT_WINDOW_DOCUMENTS,
+        help=f"Documents per alpha update (default {DEFAULT_WINDOW_DOCUMENTS}).",
+    )
+    aci.add_argument(
+        "--epochs",
+        type=int,
+        default=1,
+        help=(
+            "Passes over the stream; more than one turns a finite split into "
+            "a long-run trace (default 1)."
+        ),
+    )
+    aci.add_argument(
+        "--seed",
+        type=int,
+        default=DEFAULT_SEED,
+        help=f"Audit seed (default {DEFAULT_SEED}).",
+    )
+    aci.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="Report directory (default data/reports/aci-<run-id>-<variant>).",
+    )
+    aci.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=("DEBUG", "INFO", "WARNING", "ERROR"),
+        help="Logging verbosity (default INFO).",
+    )
+
     review = subparsers.add_parser(
         "review",
         help="Review an extraction's escalated fields (accept, edit or reject).",
@@ -575,6 +858,21 @@ def build_parser() -> argparse.ArgumentParser:
         help="Logging verbosity (default INFO).",
     )
     return parser
+
+
+def _parse_alphas(value: str) -> tuple[float, ...]:
+    """Parse a comma-separated alpha grid for the Pareto sweep."""
+    try:
+        alphas = tuple(
+            sorted({float(part) for part in value.split(",") if part.strip()})
+        )
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(
+            "alphas must be comma-separated numbers"
+        ) from exc
+    if not alphas:
+        raise argparse.ArgumentTypeError("at least one alpha is required")
+    return alphas
 
 
 def _parse_sizes(values: Sequence[str]) -> dict[SplitName, int] | None:
@@ -1139,6 +1437,330 @@ def _run_conformal(args: argparse.Namespace) -> int:
     return 0
 
 
+def _run_pareto(args: argparse.Namespace) -> int:
+    """Sweep review volume against critical-field miss and write the figure."""
+    logging.basicConfig(level=args.log_level, format="%(message)s")
+    _warn_if_golden_split(args.split_dir)
+    _warn_if_golden_split(args.calibration_split_dir)
+    if any(part.casefold() == "golden" for part in args.calibration_split_dir.parts):
+        logger.error(
+            "the golden split never calibrates thresholds; use calibration "
+            "(docs/08-evaluation-design.md §1)"
+        )
+        return 2
+    if not 0.0 <= args.target_critical_miss <= 1.0:
+        logger.error("--target-critical-miss must be within [0, 1]")
+        return 2
+    if not 0.0 < args.threshold_step <= 1.0:
+        logger.error("--threshold-step must be within (0, 1]")
+        return 2
+
+    variant = Variant(args.variant)
+    try:
+        report = build_pareto(
+            args.split_dir,
+            args.predictions,
+            args.calibration_split_dir,
+            args.calibration_predictions,
+            variant=variant,
+            target=args.target_critical_miss,
+            threshold_step=args.threshold_step,
+            alphas=args.alphas,
+        )
+    except (ConformalError, HarnessError, PredictionError, ValueError) as exc:
+        logger.error("%s", exc)
+        return 1
+
+    out_dir = (
+        args.out
+        if args.out is not None
+        else Path("data/reports") / f"pareto-{report.evaluation_run}-{report.variant}"
+    )
+    try:
+        json_path, markdown_path, figure_path = write_pareto_report(
+            report, out_dir, figure=args.figure
+        )
+    except OSError as exc:
+        logger.error("could not write the Pareto report: %s", exc)
+        return 1
+
+    logger.info(
+        "Pareto curve on %s (%s): %d fields across %d documents, calibrated on %s",
+        report.split,
+        report.variant,
+        report.fields,
+        report.documents,
+        report.calibration_split,
+    )
+    for curve in report.curves:
+        point = curve.at_target
+        if point is None:
+            logger.info(
+                "%-18s target %.1f%% miss: not reached on the swept grid",
+                curve.policy,
+                report.target_critical_miss * 100,
+            )
+        else:
+            logger.info(
+                "%-18s target %.1f%% miss: %s review (%s/%s), miss %s",
+                curve.policy,
+                report.target_critical_miss * 100,
+                _format_rate(point.review_volume),
+                f"{point.reviewed_fields:,}",
+                f"{point.fields:,}",
+                _format_rate(point.critical_miss),
+            )
+        if curve.operating is not None:
+            logger.info(
+                "%-18s alpha %.2f: %s review, miss %s",
+                curve.policy,
+                curve.operating.parameter,
+                _format_rate(curve.operating.review_volume),
+                _format_rate(curve.operating.critical_miss),
+            )
+    logger.info("Wrote %s and %s", json_path, markdown_path)
+    if figure_path is not None:
+        logger.info("Wrote figure %s", figure_path)
+    return 0
+
+
+def _run_ablation(args: argparse.Namespace) -> int:
+    """Measure the three score policies at one error budget."""
+    logging.basicConfig(level=args.log_level, format="%(message)s")
+    _warn_if_golden_split(args.split_dir)
+    _warn_if_golden_split(args.calibration_split_dir)
+    if any(part.casefold() == "golden" for part in args.calibration_split_dir.parts):
+        logger.error(
+            "the golden split never calibrates thresholds; use calibration "
+            "(docs/08-evaluation-design.md §1)"
+        )
+        return 2
+    if not 0.0 < args.alpha < 1.0:
+        logger.error("--alpha must be within (0, 1)")
+        return 2
+    if not 0.0 <= args.target_critical_miss <= 1.0:
+        logger.error("--target-critical-miss must be within [0, 1]")
+        return 2
+    if args.folds < 2:
+        logger.error("--folds must be at least 2")
+        return 2
+
+    try:
+        report = build_ablation(
+            args.split_dir,
+            args.predictions,
+            args.calibration_split_dir,
+            args.calibration_predictions,
+            alpha=args.alpha,
+            target=args.target_critical_miss,
+            folds=args.folds,
+            fold_seed=args.fold_seed,
+        )
+    except (ConformalError, HarnessError, PredictionError, ValueError) as exc:
+        logger.error("%s", exc)
+        return 1
+
+    out_dir = (
+        args.out
+        if args.out is not None
+        else Path("data/reports") / f"ablation-{report.evaluation_run}"
+    )
+    try:
+        json_path, markdown_path = write_ablation_report(report, out_dir)
+    except OSError as exc:
+        logger.error("could not write the ablation report: %s", exc)
+        return 1
+
+    logger.info(
+        "Score ablation on %s: %d fields across %d documents, alpha %.2f",
+        report.split,
+        report.fields,
+        report.documents,
+        report.alpha,
+    )
+    for row in report.rows:
+        low_critical = row.stratum("low", "critical")
+        target = row.degraded_at_target
+        logger.info(
+            "%-34s review %s (low/critical %s), coverage %s, degraded at target %s",
+            row.policy,
+            _format_rate(row.review_volume),
+            _format_rate(low_critical.review_volume),
+            _format_rate(row.coverage),
+            "not reached"
+            if target is None
+            else f"{_format_rate(target.review_volume)} review /"
+            f" {_format_rate(target.critical_miss)} miss",
+        )
+    if report.calibrated is not None:
+        logger.info(
+            "calibrated score: %d folds, OOF AUC %.3f, log loss %.3f",
+            report.calibrated.folds,
+            report.calibrated.auc,
+            report.calibrated.log_loss,
+        )
+    logger.info("Wrote %s and %s", json_path, markdown_path)
+    return 0
+
+
+def _run_aci(args: argparse.Namespace) -> int:
+    """Replay a labelled split through the online ACI loop."""
+    logging.basicConfig(level=args.log_level, format="%(message)s")
+    _warn_if_golden_split(args.split_dir)
+    if any(part.casefold() == "golden" for part in args.calibration_split_dir.parts):
+        logger.error(
+            "the golden split never calibrates thresholds; use calibration "
+            "(docs/08-evaluation-design.md §1)"
+        )
+        return 2
+    if not 0.0 < args.alpha < 1.0:
+        logger.error("--alpha must be within (0, 1)")
+        return 2
+    if args.gamma <= 0.0:
+        logger.error("--gamma must be positive")
+        return 2
+    if not 0.0 <= args.audit_rate <= 1.0:
+        logger.error("--audit-rate must be within [0, 1]")
+        return 2
+    if args.window < 1:
+        logger.error("--window must be positive")
+        return 2
+    if args.epochs < 1:
+        logger.error("--epochs must be positive")
+        return 2
+
+    try:
+        cal_gt, cal_run, cal_predictions = load_run(
+            args.calibration_split_dir, args.calibration_predictions
+        )
+        eval_gt, eval_run, eval_predictions = load_run(args.split_dir, args.predictions)
+    except (ConformalError, HarnessError, PredictionError) as exc:
+        logger.error("%s", exc)
+        return 1
+
+    if cal_gt.manifest.split is eval_gt.manifest.split:
+        logger.error(
+            "calibration and evaluation must use different splits "
+            f"(both are {cal_gt.manifest.split.value!r}); reusing dev "
+            "invalidates the coverage guarantee"
+        )
+        return 1
+
+    try:
+        calibration, samples = calibration_and_samples(
+            cal_gt, cal_run, cal_predictions, alpha=args.alpha
+        )
+    except (ConformalError, ValueError) as exc:
+        logger.error("%s", exc)
+        return 1
+
+    if args.variant == "both":
+        variants = (Variant.CLEAN, Variant.DEGRADED)
+    else:
+        variants = (Variant(args.variant),)
+
+    documents: list[StreamDocument] = []
+    for variant in variants:
+        if variant not in eval_predictions:
+            continue
+        outcomes = collect_outcomes(
+            eval_gt, eval_predictions[variant], variant, calibration
+        )
+        by_document: dict[str, list] = defaultdict(list)
+        for outcome in outcomes:
+            by_document[outcome.document_id].append(outcome)
+        for document_id in sorted(by_document):
+            documents.append(
+                StreamDocument(
+                    document_id=f"{variant.value}:{document_id}",
+                    fields=tuple(
+                        StreamField(
+                            stratum=outcome.stratum,
+                            score=outcome.score,
+                            correct=outcome.correct,
+                        )
+                        for outcome in by_document[document_id]
+                    ),
+                )
+            )
+    if not documents:
+        logger.error("the run has no predictions for variant %r", args.variant)
+        return 1
+
+    try:
+        report = run_aci(
+            documents,
+            samples,
+            alpha=args.alpha,
+            gamma=args.gamma,
+            audit_rate=args.audit_rate,
+            window_documents=args.window,
+            epochs=args.epochs,
+            seed=args.seed,
+            variant=args.variant,
+            calibration_split=calibration.calibration_split,
+            calibration_run=calibration.calibration_run,
+            evaluation_split=eval_run.split.value,
+            evaluation_run=eval_run.run_id,
+            quality_threshold=calibration.quality_threshold,
+            quality_proxy=calibration.quality_proxy,
+            score_version=calibration.score_version,
+        )
+    except ValueError as exc:
+        logger.error("%s", exc)
+        return 1
+
+    out_dir = (
+        args.out
+        if args.out is not None
+        else Path("data/reports") / f"aci-{eval_run.run_id}-{args.variant}"
+    )
+    try:
+        json_path, markdown_path = write_aci_report(report, out_dir)
+    except OSError as exc:
+        logger.error("could not write the ACI report: %s", exc)
+        return 1
+
+    logger.info(
+        "ACI on %s (%s), variant %s: %d docs/epoch x %d, alpha %g, gamma %g, "
+        "audit %s, window %d",
+        report.evaluation_split,
+        report.evaluation_run,
+        report.variant,
+        report.documents,
+        report.epochs,
+        report.target_alpha,
+        report.gamma,
+        _format_rate(report.audit_rate),
+        report.window_documents,
+    )
+    logger.info(
+        "final alpha %.4f; cumulative coverage %s; long-run coverage %s "
+        "(target %s): %s",
+        report.final_alpha,
+        _format_rate(report.cumulative_coverage),
+        _format_rate(report.long_run_coverage),
+        _format_rate(report.target_coverage),
+        "not evaluable"
+        if report.meets_target is None
+        else ("pass" if report.meets_target else "FAIL"),
+    )
+    for row in report.strata:
+        logger.info(
+            "  %-18s %7d fields  accepted %6d  escalated %6d  coverage %6s  target %s",
+            row.label,
+            row.fields,
+            row.accepted,
+            row.escalated,
+            _format_rate(row.coverage),
+            "n/a"
+            if row.meets_target is None
+            else ("pass" if row.meets_target else "FAIL"),
+        )
+    logger.info("wrote %s and %s", json_path, markdown_path)
+    return 0
+
+
 def _run_coding(args: argparse.Namespace) -> int:
     """Measure retrieval and reranking on a split's coding fixture."""
     logging.basicConfig(level=args.log_level, format="%(message)s")
@@ -1446,6 +2068,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _run_score(parsed)
     if parsed.command == "conformal":
         return _run_conformal(parsed)
+    if parsed.command == "pareto":
+        return _run_pareto(parsed)
+    if parsed.command == "ablation":
+        return _run_ablation(parsed)
+    if parsed.command == "aci":
+        return _run_aci(parsed)
     if parsed.command == "coding":
         return _run_coding(parsed)
     if parsed.command == "review":

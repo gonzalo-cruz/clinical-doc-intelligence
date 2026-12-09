@@ -3,7 +3,7 @@
 Clinical discharge summaries (ES/EN) to validated FHIR R4 resources with CIE-10-ES coding, a per-stratum conformal coverage guarantee, and a human-in-the-loop review policy.
 
 > **Status: Phase F1 complete (`Gate 1` passed); Phase F2 complete (`Gate 2` passed 2026-12-07).**
-> The deterministic synthetic corpus, 7-class degradation engine, patient-level splits, evaluation harness, `B0` baseline, and offline MLflow tracking are implemented and tested. F2 adds segmentation (`FE-01`), Extraction v0 (`FE-02`: LiteLLM + Gemini, JSON-schema output), mandatory evidence spans (`FE-03`), FHIR validation (`FE-04`), the capped self-correction loop (`FE-05`), CIE-10-ES retrieval and reranking (`FE-06`–`FE-07`), the cost/latency ledger (`FE-08`), the replay cache (`FE-09`), the N=3 sampling study (`FE-10`), the standalone `clinical-degradations` package (`FE-11`), the Gate 2 scoring fixes (`FE-12`), and the prompt-v1 full dev replay (`FE-13`). Gate 2: **757/800 variants schema-valid (94.6 %)**, macro F1 **99.8 % clean / 79.9 % degraded**, critical miss **0.0 % / 36.1 %**, with paired bootstrap CIs. The observation plane is live: MLflow tracking (`FO-01`) and the local trace ledger with an optional Langfuse mirror (`FO-02`). Next: F3 is in progress — Mondrian CP over four strata, the degradation-class diagnostic, the review queue and the split-level review policy are done; ACI is next, culminating in `GT-03`. CodiEsp OOD evaluation (`F4`) and serving/ops (`FO-03`–`FO-12`) are planned.
+> The deterministic synthetic corpus, 7-class degradation engine, patient-level splits, evaluation harness, `B0` baseline, and offline MLflow tracking are implemented and tested. F2 adds segmentation (`FE-01`), Extraction v0 (`FE-02`: LiteLLM + Gemini, JSON-schema output), mandatory evidence spans (`FE-03`), FHIR validation (`FE-04`), the capped self-correction loop (`FE-05`), CIE-10-ES retrieval and reranking (`FE-06`–`FE-07`), the cost/latency ledger (`FE-08`), the replay cache (`FE-09`), the N=3 sampling study (`FE-10`), the standalone `clinical-degradations` package (`FE-11`), the Gate 2 scoring fixes (`FE-12`), and the prompt-v1 full dev replay (`FE-13`). Gate 2: **757/800 variants schema-valid (94.6 %)**, macro F1 **99.8 % clean / 79.9 % degraded**, critical miss **0.0 % / 36.1 %**, with paired bootstrap CIs. The observation plane is live: MLflow tracking (`FO-01`) and the local trace ledger with an optional Langfuse mirror (`FO-02`). Next: F3 is in progress — Mondrian CP over four strata, the degradation-class diagnostic, the review queue, the split-level review policy, the online ACI loop, baselines B1–B3 and the Pareto curve are done; the calibrated-score ablation (`F3-08`) is next, culminating in `GT-03`. CodiEsp OOD evaluation (`F4`) and serving/ops (`FO-03`–`FO-12`) are planned.
 
 ## Architecture
 
@@ -33,7 +33,8 @@ Scope (v3): **one document type** (Discharge Summary, Spanish and English) and *
 - **Standalone degradation package (`FE-11`):** The engine extracted to `packages/clinical-degradations` with its own `pydantic`-only distribution, standalone test suite and `cdi.degrade` compatibility shim.
 - **Gate 2 scoring and prompt v1 (`FE-12`, `FE-13`, `GT-02`):** Extraction-stage scoring aligned `Condition.code` with the printed display term and canonicalised equivalent timing units and Synthea allergy tags; prompt `v1` removed strength-as-dose extraction. The full dev replay is tracked in MLflow and reproducible offline from the replay cache.
 - **Realism-gap audit (`FC-12`):** Measured surface gap against 200 unannotated CodiEsp cases ([docs/10-realism-gap.md](docs/10-realism-gap.md)).
-- **Review queue and policy (`F3-01`–`F3-04`):** Mondrian conformal risk control over four observable strata, a coverage-by-degradation-class diagnostic, a single-document review queue (accept/edit/reject), and the split-level review workload at the error budget — both fields and note variants, reproduced from the stored calibration instead of a remembered number.
+- **Review queue and policy (`F3-01`–`F3-05`):** Mondrian conformal risk control over four observable strata, a coverage-by-degradation-class diagnostic, a single-document review queue (accept/edit/reject), the split-level review workload at the error budget, and the online ACI loop fed by review labels plus a sampled audit — with long-run per-stratum coverage tracked.
+- **Baselines, the Pareto curve and the score ablation (`F3-06`–`F3-08`):** B1–B3 on the same dev documents with paired document-bootstrap intervals, the review-volume / critical-miss curve behind the README figure, and a three-policy ablation of the heuristic score against an out-of-fold calibrated score (global and Mondrian thresholds). Reproducible with `uv run eval pareto` and `uv run eval ablation`.
 - **Experiment tracking and tracing (`FO-01`, `FO-02`):** Offline-by-default SQLite MLflow logging wired into `uv run eval`; a local per-document trace ledger with an optional Langfuse mirror.
 
 ### Gate 1 Baseline (`B0`, `dev` split — 200 patients, 400 ES/EN docs per variant)
@@ -283,6 +284,121 @@ not typed into a document.
     --calibration-predictions data/runs/llm-calibration-deepseek-flash-v1 \
     --alpha 0.05
   ```
+
+### 9. Online coverage: ACI from review labels
+
+`uv run eval aci` replays a labelled split through the adaptive conformal
+inference (ACI) loop. The calibrated policy decides each field; an escalated
+field is resolved by the reviewer and is covered after review; a sampled audit
+(`--audit-rate`, default 10 %) labels auto-accepted fields. Per window
+(`--window`, default 20 notes) the audit estimates the worst stratum's
+accepted-error loss and updates
+
+```text
+alpha_{t+1} = clip(alpha_t + gamma * (alpha_target - loss_t), 0, 1)
+```
+
+The next window refits every stratum's risk-controlled threshold at the new
+budget. Loss above target tightens alpha and escalates more; loss below target
+spends the budget. A window with no audited field records no loss and leaves
+alpha unchanged rather than inventing a zero.
+
+```bash
+uv run eval aci \
+  --split-dir data/splits/dev \
+  --predictions data/runs/llm-dev-deepseek-flash-v1-replay \
+  --calibration-predictions data/runs/llm-calibration-deepseek-flash-v1 \
+  --variant degraded --epochs 5
+```
+
+`--variant degraded` replays only the damaged notes. The calibration split holds
+clean and degraded notes, so this is a labelled proxy for a shift the
+calibration never saw; it is not a claim that deployment traffic is only
+degraded. `--variant both` plays every clean note before the degraded ones.
+
+| Stream | Fields | Final alpha | Long-run coverage (target 90 %) | Strata at target | Review volume |
+|---|---:|---:|---:|---:|---:|
+| Degraded, 5 × 400 docs | 94,590 | 0.030 | 94.9 % | 4 / 4 | 55.3 % |
+
+Per-stratum long-run coverage: high/critical 91.3 %, high/non-critical 91.3 %,
+low/critical 98.3 %, low/non-critical 97.3 %. The loop starts at `alpha = 0.1`
+and the first windows pay the adaptation cost: cumulative coverage over the
+whole replay is 93.4 %, and the second half — the long-run window the verdict
+reads — is 94.9 %.
+
+- **One alpha, the worst stratum.** The controller carries one deployed
+  `alpha_t` and reacts to the worst stratum with enough audited fields, not to
+  the pooled average. A single stratum cannot drift below target while the pool
+  hides it. The cost is visible above: rescuing the drifting high-quality
+  strata also tightens the low ones, so 55.3 % of fields are reviewed. That is
+  the stress-stream price of one global budget; a per-stratum `alpha_t` is the
+  natural next step if the review volume matters.
+- **Labels, not oracle leakage.** The controller sees review verdicts on
+  escalated fields and audit labels on a sample of accepted fields. The
+  long-run and per-stratum coverages are latent measurements on the labelled
+  split — the check, not an input.
+- **Not a live reviewer.** The simulation resolves every escalated field
+  perfectly and draws audit labels from ground truth, the "estimate its update
+  on a labelled split" branch D57 allows. A reviewer who accepts a wrong edit
+  lowers coverage outside this model.
+- The artifact is `data/reports/aci-<run-id>-<variant>/aci.{json,md}`
+  (gitignored), with every window's audit counts, observed loss, signal
+  stratum and `alpha_t`.
+
+### 10. The Pareto curve: what catching errors costs
+
+![Review volume against critical-field miss on dev](docs/figures/pareto.svg)
+
+`uv run eval pareto` sweeps the review policy and records what each point
+buys. The axes are the contract: `x` is fields sent to review over evaluable
+fields, `y` is **stated** critical fields still wrong after review. An
+escalated wrong field is resolved because review is modelled as perfect, the
+same model B3 uses; an absent critical label is not a miss, and a fabricated
+claim is a false positive, not a critical miss.
+
+| Policy | Setting | Review volume | Critical miss |
+|---|---|---:|---:|
+| heuristic-v1 threshold | score ≤ 0.10 | 71.8 % (13,591 / 18,918) | 1.98 % (95 / 4,800) |
+| Mondrian CRC | α = 0.0125 | 75.9 % (14,366 / 18,918) | 0.81 % (39 / 4,800) |
+| calibrated Mondrian CRC | α = 0.01 | 71.6 % (13,545 / 18,918) | 1.52 % (73 / 4,800) |
+| Mondrian CRC | α = 0.10 (operating point) | 22.4 % (4,239 / 18,918) | 21.40 % (1,027 / 4,800) |
+| calibrated Mondrian CRC | α = 0.10 (operating point) | 18.8 % (3,552 / 18,918) | 22.29 % (1,070 / 4,800) |
+
+The α = 0.10 row is F3-06's B3 measurement, reproduced from the sweep. The
+heuristic-v1 score is the bottleneck: holding the 2 % critical-miss target costs
+about three quarters of the fields, and the per-stratum guarantee does not make
+that cheaper on this score. The calibrated line (F3-08) is fitted out-of-fold on
+the calibration split from observable field, presence, evidence, document-quality
+and cue features; it buys a few points of review at a slightly lower measured
+coverage on this split (88.6 % vs 89.7 % low/critical, both above the 85 % floor)
+but barely moves the 2 % tail. That is the honest result: the residual errors are
+valid-looking wrong condition mentions and silent absences, which a label-free
+score cannot separate from correct fields — the rest of the gap is an
+observability limit, not a threshold-tuning one. The heuristic has no coverage
+claim; Mondrian is the only curve with a finite-sample one.
+
+`uv run eval ablation` prints the three-policy comparison behind that reading at
+α = 0.10 on the same dev fields: low/critical review falls from 63.5 % to 57.5 %
+under the calibrated Mondrian policy (low/non 23.4 % → 16.4 %), while one pooled
+global threshold — the ablation's control — looks cheaper at 9.3 % but drops
+low/critical coverage to 77.2 %. The stratification is load-bearing; the score
+gain is real but modest.
+
+```bash
+uv run eval pareto \
+  --split-dir data/splits/dev \
+  --predictions data/runs/llm-dev-deepseek-flash-v1-replay \
+  --calibration-predictions data/runs/llm-calibration-deepseek-flash-v1 \
+  --figure docs/figures/pareto.svg
+```
+
+The command writes `data/reports/pareto-<run-id>-<variant>/pareto.{json,md}`
+(gitignored) and the committed SVG. The sweep is measured on the degraded
+variant: the clean curve sits near (0 %, 0 %) and would flatten the axes. The
+at-target setting is read off this same split, so it is an optimistic operating
+point, not a held-out estimate: the Mondrian thresholds are fitted on
+calibration, but the choice of alpha is not. This is a single-split
+measurement, not a held-out gate; it does not replace Gate 3.
 
 ## Configuration
 

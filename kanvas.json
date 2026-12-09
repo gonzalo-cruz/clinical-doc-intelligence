@@ -963,42 +963,91 @@
     {
       "id": "F3-05",
       "title": "ACI fed by review-queue labels",
-      "state": "proposed",
+      "state": "done",
       "group": "F3",
       "deps": ["F3-04"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 4 h. Acceptance: long-run coverage tracked; no drift below target."
+      "desc": "Budget 4 h. Acceptance: long-run coverage tracked; no drift below target.",
+      "notes": [
+        {
+          "at": "2026-12-07T17:00:48Z",
+          "by": "DeepSeek Volume",
+          "text": "Added cdi.conformal.aci (ACI update, risk-controlled threshold refit at alpha_t, sampled audit of auto-accepted fields, worst-stratum signal, long-run/per-stratum report) and 'uv run eval aci' with aci.json/aci.md. Refactored fit.py to share calibration samples; docs D59, eval-design accounting, README section 9. Verified: uv run pytest (782 passed), ruff check and format check pass. Real cached dev replay: alpha 0.1 -> 0.030, long-run coverage 94.9% at target 90%, all 4 strata hold; artifact data/reports/aci-llm-dev-deepseek-flash-v1-replay-degraded."
+        },
+        {
+          "at": "2026-12-07T17:06:32Z",
+          "by": "Reviewer",
+          "text": "Reviewed diff (aci.py + tests/test_aci.py new; fit.py refactor, cli.py, docs D59, eval-design, README §9) and verified independently. Evidence: uv run pytest 782 passed; ruff check + format --check clean; re-ran 'uv run eval aci --variant degraded --epochs 5' from the cached runs into /tmp (stored artifact untouched) and reproduced the claim byte-for-byte: final alpha 0.0295 (~0.030), cumulative 93.4%, long-run 94.9% vs target 90%, all four strata pass (91.3/91.3/98.3/97.3%), review volume 52,332/94,590 = 55.3%. Acceptance met: long-run coverage is tracked (second-half window + per-stratum rows) and meets_target requires long-run AND every populated stratum at target — no drift below target on the stress stream. Checked for oracle leakage: the update reads only audit labels on auto-accepted fields; escalated fields count as covered and carry no loss; latent coverage is report-only, and the report says so. Split guard blocks calibrate-on-dev; golden guarded on both split args; dev strata bucketed with the stored calibration quality threshold, not refit. fit.py extraction is behavior-preserving (fit_calibration delegates to calibration_and_samples). No PHI/secrets; report artifacts gitignored. Minor, non-blocking: (1) once any stratum clears MIN_STRATUM_AUDITS the pooled fallback is ignored even when pooled loss is higher, so a small drifting stratum under-moves alpha until it accumulates 5 audits — documented deliberate noise/floor tradeoff; (2) epochs>1 replays the same 400 notes, so the long-run half is in-sample adaptation to a fixed labelled proxy (D57 branch), not deployment traffic — docs state this correctly; (3) eval aci CLI guard paths (golden, same-split) are not unit-tested, consistent with the existing conformal command's pattern; parser defaults are pinned; (4) an audited-and-wrong accepted field stays uncovered in the latent metric (audit signals, does not correct) — conservative and consistent with the docstring. No defects blocking approval."
+        }
+      ],
+      "started": {
+        "at": "2026-12-07T16:21:39Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "F3-06",
       "title": "Baselines B1-B3 on dev",
-      "state": "proposed",
+      "state": "done",
       "group": "F3",
       "deps": ["F3-05"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 5 h. Acceptance: three rows, same documents, paired bootstrap."
+      "desc": "Budget 5 h. Acceptance: three rows, same documents, paired bootstrap.",
+      "notes": [
+        {
+          "at": "2026-12-09T18:10:32Z",
+          "by": "DeepSeek Volume",
+          "text": "Added scripts/baseline_table.py and tests/test_baseline_table.py: B1 (deepseek-flash, max-retries 0, replayed 800/800 cache hits), B2 (+ validation/self-correction), B3 (B2 + Mondrian review policy) on all 400 dev documents, with one paired document bootstrap draw for every row. Artifact data/reports/baselines-dev/table.{json,md} (gitignored). Degraded: B1 macro F1 46.1%, B2 79.9%, B3 coverage 85.0% / critical miss 21.4% / review 22.4%; B2-B1 macro F1 +33.8 pp (29.2-38.6), B3-B2 coverage +10.3 pp (7.6-13.4), critical miss -14.7 pp (-18.3 to -11.6). Documented as D60. Verified: full pytest 785 passed, ruff check and format pass; artifact byte-identical on rerun."
+        }
+      ],
+      "started": {
+        "at": "2026-12-09T17:55:08Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "F3-07",
       "title": "Pareto curve: review volume vs critical-field miss",
-      "state": "proposed",
+      "state": "done",
       "group": "F3",
       "deps": ["F3-06"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 5 h. Acceptance: the README figure, reproducible from the harness."
+      "desc": "Budget 5 h. Acceptance: the README figure, reproducible from the harness.",
+      "notes": [
+        {
+          "at": "2026-12-09T18:46:31Z",
+          "by": "DeepSeek Volume",
+          "text": "Added `cdi.conformal.pareto` and `uv run eval pareto`: a heuristic-v1 global-threshold sweep and a Mondrian CRC alpha sweep on the same outcomes, non-dominated frontier, and the least-review point at the 2% critical-miss target. It writes pareto.json/pareto.md (gitignored) and, with --figure, the deterministic SVG at docs/figures/pareto.svg. README §10 embeds the figure and the exact rerun command; docs/08 and D61 record the axis definitions, the stated-critical denominator, the stepwise target reading and the optimistic-operating-point caveat. The calibrated-score line stays F3-08 by design.\n\nNumbers on the cached dev replay (degraded, 400 docs, 18,918 evaluable / 4,800 stated critical fields): at <=2% miss, heuristic-v1 needs 71.8% review (1.98% miss) and Mondrian alpha=0.0125 needs 75.9% (0.81%); alpha=0.10 reproduces F3-06 B3 exactly (22.4% review, 21.40% miss).\n\nVerified: uv run pytest 806 passed; ruff check and ruff format --check clean; a fresh run produced byte-identical JSON, markdown and SVG. tests/test_pareto.py pins the stated-critical denominator, review-resolves-the-miss rule, frontier, target selection, operating point surviving dedupe, deterministic SVG and the split/variant guards; tests/test_cli.py pins the CLI defaults and alpha parsing. Independent advisor review returned proceed. Working tree still also carries the earlier uncommitted F3-05/F3-06 work; nothing committed."
+        }
+      ],
+      "started": {
+        "at": "2026-12-09T18:16:09Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "F3-08",
       "title": "Ablation: heuristic vs calibrated vs Mondrian",
-      "state": "proposed",
+      "state": "doing",
       "group": "F3",
       "deps": ["F3-07"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 4 h. Fit a calibrated nonconformity score out-of-fold on the calibration split (disjoint folds, zero leakage from dev, zero new LLM calls — reuse cached predictions) using observable features (field key, presence, evidence quality, document quality, conflict/negation cues). Compare heuristic-v1 vs calibrated score vs Mondrian CRC in a three-row ablation table showing both per-stratum coverage and review volume (targeting the ~63.5% -> ~19% oracle review gap in low/critical at alpha=0.10)."
+      "desc": "Budget 4 h. Fit a calibrated nonconformity score out-of-fold on the calibration split (disjoint folds, zero leakage from dev, zero new LLM calls — reuse cached predictions) using observable features (field key, presence, evidence quality, document quality, conflict/negation cues). Compare heuristic-v1 vs calibrated score vs Mondrian CRC in a three-row ablation table showing both per-stratum coverage and review volume (targeting the ~63.5% -> ~19% oracle review gap in low/critical at alpha=0.10).",
+      "notes": [
+        {
+          "at": "2026-12-09T18:52:01Z",
+          "by": "gemini",
+          "text": "Feature and figure guidance from F3-02 & F3-07:\n\n1. Observable features to include in the out-of-fold calibrated score (fitted strictly on calibration via patient-grouped CV, zero dev leakage, zero new LLM calls):\n   - OCR / capture anomalies (F3-02 showed capture=37.6% and encoding=50.7% are where heuristic-v1 is blind): digits embedded inside alphabetic tokens (e.g. 'mi9rana'), non-ASCII/mojibake character ratios, unexpected casing/punctuation inside values and evidence spans, and normalised edit distance between extracted value and cited evidence span.\n   - Structural & field context: structure-damage-v1 score, section presence/duplication, field key / criticality tier, presence state (present/negated/absent), negation/uncertainty/conflict cue counts in the evidence clause, and document-level failed-retry / extraction-attempt count if observable at inference.\n\n2. Deliverables:\n   - Three-row ablation table (heuristic-v1 vs calibrated global threshold vs calibrated Mondrian CRC) showing per-stratum coverage (all 4 strata at alpha=0.10), low/critical review volume (vs 63.5% heuristic-v1 baseline), and degraded review volume at the <=2% critical-miss target (vs 71.8-75.9% heuristic-v1 baseline).\n   - Add the calibrated Mondrian CRC curve as the third line on docs/figures/pareto.svg (completing the 3-line README figure in docs/08 s4) and verify deterministic regeneration."
+        }
+      ],
+      "started": {
+        "at": "2026-12-09T18:58:08Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "F3-09",

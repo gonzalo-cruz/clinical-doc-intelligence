@@ -2343,3 +2343,295 @@ evaluation, the uncalibrated stratum escalating everything, the
 `pooled_within_budget` verdict, and the rendered artifact section. `uv run pytest`
 (762) and `ruff check` / `ruff format --check` pass; both stored conformal
 reports were regenerated from the cached prediction runs at zero model cost.
+
+## D59 — ACI moves one budget from the worst audited stratum (F3-05)
+
+**Decided 2026-12-07.** F3-05 closes the online loop. It adds
+`cdi.conformal.aci` and `uv run eval aci`, which replay a labelled split through
+the same policy F3-01–F3-04 use: the calibrated thresholds decide, escalated
+fields are reviewed, and a sampled audit labels auto-accepted fields. Per
+window the loop updates
+
+    alpha_{t+1} = clip(alpha_t + gamma * (alpha_target - loss_t), min, max)
+
+and the next window refits every stratum's risk-controlled threshold at the
+new budget. Raising `alpha` spends the budget; lowering it escalates more. The
+thresholds are never fitted on the stream: `thresholds_for` calls the same
+`risk_controlled_threshold` on the same calibration samples, so the loop moves
+the budget, not the score or the labels.
+
+**The audit is not optional.** An escalated field is covered after review and
+contributes no loss, but an auto-accepted field carries no label, and
+escalation is score-based, so the reviewed set is not a random sample of the
+accepted tail (D57). Without an audit the loop is blind: on the stress stream it
+accepts wrong fields forever and reports 0 % coverage while never moving
+`alpha`. `audit_rate` (default 0.10) draws the latent label of an accepted
+field; a window with no audited field records `None` and holds `alpha`
+unchanged rather than inventing a zero loss. The window loss is
+`accepted * (audited_wrong / audited) / fields`, the accepted-error rate over
+all fields reweighted by the audited share.
+
+**Worst stratum, one alpha.** The signal is the maximum audit-reweighted loss
+across strata with at least `MIN_STRATUM_AUDITS` (5) audited fields; below that
+the pooled rate is the fallback. A pooled signal would let one drifting stratum
+hide behind strong ones, and the deployed guarantee is per stratum. On the
+degraded dev stream the pooled rate at `alpha = 0.1` is 15 % while the two
+high-quality strata sit near 17 %: a pooled controller would tighten too slowly
+and leave them below target. The cost is real: one global `alpha_t` cannot
+tighten only the drifting stratum, so the low strata are over-reviewed. The
+report states the volume next to the coverage; a per-stratum `alpha_t` is the
+natural next step if the cost matters, and is not this task.
+
+**What "long-run" means here.** The report tracks latent post-review coverage
+(a field is covered when escalated or accepted-and-correct) over the whole
+stream and over its second half. The verdict is the second half plus every
+populated stratum: the first half is adaptation, so cumulative coverage can sit
+below target while the loop recovers. `minimum_window_coverage` is a
+volatility diagnostic, not a gate; a single window may dip and recover.
+
+**Numbers.** Calibration on the mixed calibration split, stream = the 400
+degraded dev notes replayed 5 times, `gamma = 0.02`, audit 10 %, window 20,
+seed `20260101`, target 90 %. The loop tightens from `alpha = 0.1` to 0.030.
+Long-run coverage is **94.9 %** (cumulative 93.4 %) and all four strata hold:
+high/critical 91.3 %, high/non-critical 91.3 %, low/critical 98.3 %,
+low/non-critical 97.3 %. Review volume is 55.3 % of 94,590 fields — the
+stress-stream price of one global budget. The stream is a labelled proxy for a
+shift, not a claim that deployment sees only degraded traffic; clean traffic is
+near-perfect and cannot exercise the loop.
+
+**Not a live reviewer.** The simulation resolves every escalated field
+perfectly and the audit draws latent labels from the labelled split; that is
+the "estimate its update on a labelled split" branch D57 allows. A reviewer who
+accepts a wrong edit lowers coverage outside this model, and the report says so.
+
+**Verified.** `tests/test_aci.py` pins the update direction and clipping, the
+refit tightening, the uncalibrated stratum, the blind loop (no audit, no
+movement), the shift recovery, the stable stream, deterministic replay, epoch
+accounting, the empty stream, malformed scores, the four-stratum contract, the
+parser defaults and the JSON/markdown artifact. `uv run pytest` (782 tests) and
+`ruff check` / `ruff format --check` pass. The artifact was regenerated at zero
+model cost from the cached prediction runs:
+`data/reports/aci-llm-dev-deepseek-flash-v1-replay-degraded/aci.{json,md}`
+(gitignored).
+
+## D60 — B1–B3 are one paired table, and B3 is B2 plus the policy (F3-06)
+
+**Decided 2026-12-09.** F3-06 measures the three learned baselines from
+`docs/08-evaluation-design.md` §5 on the same dev documents:
+
+- **B1** — one zero-shot extraction call (`--max-retries 0`).
+- **B2** — the same call plus FHIR validation and the capped self-correction
+  loop.
+- **B3** — B2's extraction behind the fitted Mondrian review policy.
+
+B3 does not change extraction, so its macro F1 is B2's. What the row adds is
+field coverage after review, the critical miss that survives review and the
+review volume that policy costs. Reporting an invented "post-review F1" would
+have meant correcting per-field predictions, not measuring the policy the
+project deploys.
+
+**Same documents, one draw.** Every row scores every document in the manifest.
+A note a run failed to extract is a failure, not a missing row: the harness
+(D43) and the conformal population both count it as wrong, so B1's 576/800
+valid notes and B2's 757/800 stay comparable without narrowing the population
+to the intersection of their valid sets. The bootstrap resamples documents with
+replacement and uses the same draw for every row and variant, so each delta is
+paired; fields inside one note are correlated (§6). The population is the
+conformal one — every evaluable label, absent labels included, plus any
+fabricated claim as a wrong field. Critical miss counts stated critical labels
+only, matching the harness, and a B3 escalation resolves a wrong critical field
+because review is modelled as perfect.
+
+**Numbers (`deepseek/deepseek-flash`, prompt v1, dev, 400 source documents,
+1,000 resamples, seed `20260101`, alpha 0.10).**
+
+| Baseline | Degraded macro F1 | Degraded coverage | Degraded critical miss | Review volume | Missing degraded |
+|---|---:|---:|---:|---:|---:|
+| B1 zero-shot | 46.1 % (41.0–50.9) | 30.1 % (25.5–34.5) | 76.6 % (72.7–80.7) | 0 % | 223/400 |
+| B2 + validation/self-correction | 79.9 % (77.8–81.6) | 74.7 % (71.3–77.6) | 36.1 % (33.0–39.5) | 0 % | 43/400 |
+| B3 + Mondrian policy | = B2 | 85.0 % (82.7–86.9) | 21.4 % (18.9–24.1) | 22.4 % (19.3–26.0) | 43/400 |
+
+Clean is near the ceiling for every row: B1 99.7 %, B2 99.8 %, B3 99.8 %
+coverage, 0.0 % critical miss and 0 % review. The paired deltas are
+**B2 − B1** degraded macro F1 **+33.8 pp** (29.2–38.6), coverage **+44.6 pp**
+(39.8–49.5) and critical miss **−40.5 pp** (−45.1 to −36.2); **B3 − B2**
+degraded coverage **+10.3 pp** (7.6–13.4) and critical miss **−14.7 pp**
+(−18.3 to −11.6). The policy buys its gain with review on the degraded half
+only, which is why the clean row has no workload.
+
+**What this does not establish.** B3 is the policy at one configurable alpha,
+not the Pareto frontier: the review-volume / critical-miss curve is F3-07, and
+the heuristic/calibrated/Mondrian ablation is F3-08. The critical-miss numbers
+are post-review counts from the same outcomes the coverage table uses; they are
+not the product's `<= 2 %` target and do not replace Gate 3.
+
+**Verified.** `scripts/baseline_table.py` builds the table and
+`tests/test_baseline_table.py` pins macro-F1 agreement with
+`cdi.eval.scoring`, the paired draw, the interval and an end-to-end three-row
+table. B1 was replayed at zero model cost from the existing cache (800/800
+hits); B2 and the calibration run are the recorded Gate 2 artifacts. Full suite
+**785 passed**, `ruff check` and `ruff format --check` pass. Artifact:
+`data/reports/baselines-dev/table.{json,md}` (gitignored).
+
+## D61 — The Pareto curve is two policies on one definition, and the figure is a committed SVG (F3-07)
+
+**Decided 2026-12-09.** `docs/08-evaluation-design.md` §4 names the
+review-cost / critical-miss curve as the README figure but leaves the
+accounting open. F3-07 fixes it against the definitions the rest of F3 already
+uses, so the curve cannot tell a different story from the coverage table.
+
+**The axes.** `x` is reviewed fields over evaluable fields: the share a reviewer
+opens. `y` is **stated** critical fields still wrong after review over stated
+critical fields. An escalated wrong field is resolved because review is
+modelled as perfect, exactly as B3 does (D60); an absent critical label is not
+a miss, and a fabricated claim is a false positive, not a critical miss. The
+zero-review endpoint is the raw extraction; the full-review endpoint is a zero
+miss by construction. The curve between them is the measurement, and the
+2 % product target is a line on the plot, not a claim that the line is reached
+on unseen documents.
+
+**Two policies, not three.** The sweep measures the heuristic-v1 global
+threshold and the Mondrian risk-controlled policy. The calibrated-score line
+needs an out-of-fold model and is F3-08's ablation; the report keeps a list of
+curves so that task appends to the same artifact and figure instead of
+rewriting them. Delivering a made-up third line here would have been worse than
+leaving the gap visible.
+
+**The heuristic has no guarantee.** A threshold sweep on the label-free score
+is the naive reference. It can look competitive at the target on this split,
+but it has no per-stratum coverage claim and no finite-sample bound. Mondrian
+refits the F3-01 threshold at each alpha on the calibration split; the
+evaluated split never touches a threshold. The alpha = 0.10 point reproduces
+F3-06's B3 row exactly (22.4 % review, 21.4 % critical miss).
+
+**The target reading is a swept point, never an interpolation.** The
+least-review point at or below 2 % is reported with the parameter that produced
+it. The alpha grid is deliberately tight near the target because the policy is
+stepwise: on dev, 0.0125 gives 75.9 % review / 0.81 % miss, and the next
+observable configuration (0.0128–0.0130) gives 74.1 % / 2.23 %, so no point
+with less review meets the target. The heuristic grid is coarser but its
+crossing is flat: an off-grid check at 0.1005 still gives 71.8 % review /
+1.98 % miss, so 0.01 spacing does not inflate its workload. A dominated point
+is not plotted; the JSON keeps the distinct sweep points and a `frontier` flag.
+
+**Why an SVG, not matplotlib.** Every report in this project is deterministic
+and committed artifacts replay byte for byte. A pure-Python SVG keeps the
+figure dependency-free, diffable, and reproducible in CI without pulling a
+plotting stack into the runtime. The figure is `docs/figures/pareto.svg`; the
+data artifact is `data/reports/pareto-<run-id>-<variant>/pareto.{json,md}`
+(gitignored). The figure is measured on the degraded variant: the clean curve
+sits near the origin and would flatten the axes.
+
+**Numbers (`deepseek/deepseek-flash`, prompt v1, dev, degraded, 400 documents,
+18,918 evaluable fields, 4,800 stated critical fields, calibration on
+`calibration`).**
+
+| Policy | Setting | Review volume | Critical miss |
+|---|---|---:|---:|
+| heuristic-v1 threshold | score ≤ 0.10 | 71.8 % (13,591 / 18,918) | 1.98 % (95 / 4,800) |
+| Mondrian CRC | α = 0.0125 | 75.9 % (14,366 / 18,918) | 0.81 % (39 / 4,800) |
+| Mondrian CRC | α = 0.10 (operating) | 22.4 % (4,239 / 18,918) | 21.40 % (1,027 / 4,800) |
+
+The reading is the one F3-02/F3-08 anticipated: `heuristic-v1` does not
+separate the accepted tail well, so the 2 % target costs about three quarters
+of the fields. The per-stratum guarantee does not make review cheaper on this
+score; a calibrated score is the lever (F3-08), not a tighter alpha.
+
+**What this does not establish.** It is a single-split measurement, not a
+held-out gate, and it does not replace Gate 3. The clean variant is not plotted.
+The at-target workload is conditional on the swept grid and is read off the
+same split, so the operating point is optimistic: the Mondrian thresholds are
+fitted on calibration, but the choice of alpha is not a held-out estimate. The
+JSON carries every distinct point so a finer sweep can be audited. Review time
+in seconds is out of scope (§10).
+
+**Verified.** `tests/test_pareto.py` pins the stated-critical denominator, the
+review-resolves-the-miss rule, the frontier, the target selection, the
+Mondrian refit and the byte-identical SVG; `tests/test_cli.py` pins the CLI
+defaults and alpha parsing. `uv run eval pareto` on the cached dev replay
+reproduces the table above and the committed figure. Full suite and lint are
+recorded in the task note.
+
+## D62 — A calibrated score is fitted out-of-fold, and the ablation shows its limit (F3-08)
+
+**Decided 2026-12-09.** F3-07 left the calibrated-score line open because a
+score fitted on labels needs an out-of-fold contract. F3-08 fixes that contract
+and measures whether the score or the stratification is the bottleneck.
+
+**The score.** `cdi.conformal.calibrated` builds one feature vector per
+evaluator field from signals available at inference: the field catalogue key,
+presence state (including a missing claim), the structure-damage quality bucket
+and duplicated sections, whether the document produced no extraction, the
+printed/canonical value form, the claim's conflict flag, and evidence quality
+(digits inside alphabetic tokens, mojibake and non-ASCII ratios, upper-case
+anomalies, clause punctuation, a span that cuts a token, normalised value-to-span
+edit distance, span length, and negation/uncertainty/conflict cue words in the
+span). A Naive-Bayes additive log-odds model with Laplace smoothing turns the
+categorical buckets into a suspicion score; Platt scaling, fitted on the
+out-of-fold scores, maps it to an estimated error probability in `(0, 1)`.
+
+**Why out-of-fold.** The calibration split supplies both the labels and the
+thresholds, so a score fitted on all of it and then thresholded on the same rows
+would overfit. Patients (not documents) are grouped into five disjoint folds;
+every calibration row is scored by the model fitted on the other four. Dev is
+scored by the average log-odds of the five fold models, none of which saw a dev
+document. The thresholds are then fitted on the out-of-fold calibration scores
+at each alpha, exactly as the heuristic policy is. Dev labels only measure the
+finished policy; they never fit a feature weight or a threshold. No model call
+is made: the whole ablation replays cached predictions.
+
+**The three rows, same population.** `uv run eval ablation` scores the dev
+clean + degraded twins (37,724 fields) at alpha = 0.10:
+
+| Policy | h/c review | h/n review | l/c review | l/n review | pooled review | h/c cov. | h/n cov. | l/c cov. | l/n cov. |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| heuristic-v1 + Mondrian CRC | 0.0 % | 0.0 % | 63.5 % | 23.4 % | 11.2 % | 93.2 % | 93.9 % | 89.7 % | 88.7 % |
+| calibrated + one global threshold | 0.5 % | 0.1 % | 9.3 % | 9.1 % | 2.8 % | 93.8 % | 94.1 % | 77.2 % | 81.9 % |
+| calibrated + Mondrian CRC | 0.0 % | 0.0 % | 57.5 % | 16.4 % | 9.4 % | 93.2 % | 93.9 % | 88.6 % | 88.0 % |
+
+The out-of-fold score has AUC 0.829 and log loss 0.288 on 60,478 calibration
+fields (300 patients, 5 folds). The Mondrian row buys 6.0 pp of low/critical and
+7.0 pp of low/non review for 1.1 / 0.7 pp of coverage. The calibrated low strata
+land at 88.6 % / 88.0 %, slightly below the 90 % target on this split (the
+heuristic row is 89.7 % / 88.7 %); all four strata stay above the 85 % Gate 3
+floor, and the finite-sample claim is on the calibration, not on this measured
+split. The **global** row is the control: pooling the strata before risk control
+looks far cheaper (2.8 % pooled review) and destroys the per-stratum claim in
+exactly the low-quality strata (77.2 % / 81.9 % coverage). The stratification is
+load-bearing, not bookkeeping.
+
+**Why the oracle gap does not close.** The label-aware floor for low/critical on
+this population is `32.2 % error − 10 % budget = 22.2 %` review. The calibrated
+policy reaches 57.5 %, so the remaining 35 pp is a **ranking** limit, not a
+threshold-tuning one. Most residual `Condition.code` errors return a term that
+is not any label's value in the document (a seeded decoy, or an OCR-mutated
+mention that still looks lexical), and a missing claim is indistinguishable from
+a correct absence without labels. The observable feature set cannot separate
+those from correct fields; a stronger claim would need labels or a better
+extractor, and would no longer be a label-free score. At the 2 % critical-miss
+target the calibrated line is essentially flat: 71.6 % review / 1.52 % miss,
+against 71.8 % / 1.98 % for the heuristic threshold and 75.9 % / 0.81 % for
+heuristic Mondrian. The honest reading is that the score moves the α = 0.10
+operating point left and barely moves the extreme tail.
+
+**The figure.** `docs/figures/pareto.svg` now carries the calibrated Mondrian
+curve as its third line. The sweep refits the calibrated thresholds at each
+alpha from the out-of-fold samples; the committed SVG replays byte for byte.
+
+**Limits.** Single split (dev), not a held-out gate. The feature set is fixed
+from the F3-02/F3-08 guidance before measurement, not tuned on dev. Platt scaling
+is a monotone second-stage fit on the out-of-fold scores; it keeps the ranking,
+so it cannot leak a label into the threshold order, but it is fitted on the same
+calibration rows the thresholds use. The reported coverage/risk is measured on
+dev after the policy, not certified on unseen documents. Report artifacts stay
+gitignored; the committed figure is the reproducible artifact.
+
+**Verified.** `tests/test_calibrated.py` pins the feature buckets, patient-grouped
+disjoint folds, determinism, monotonicity of the probability map and the
+out-of-fold/no-dev contract; `tests/test_ablation.py` pins the three rows, the
+sum-to-pooled accounting, the per-stratum coverage and the oracle arithmetic;
+`tests/test_pareto.py` extends the target/frontier/SVG checks to three curves;
+`tests/test_cli.py` pins the `ablation` defaults. `uv run eval ablation` and
+`uv run eval pareto --figure docs/figures/pareto.svg` reproduce the numbers and a
+byte-identical figure from the cached runs. Full suite and lint are recorded in
+the task note.

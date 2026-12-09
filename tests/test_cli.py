@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import logging
 import os
 import subprocess
@@ -11,7 +12,8 @@ from pathlib import Path
 import pytest
 
 from cdi import __version__
-from cdi.eval.cli import _warn_if_golden_split, build_parser, main
+from cdi.conformal import DEFAULT_ALPHAS
+from cdi.eval.cli import _parse_alphas, _warn_if_golden_split, build_parser, main
 from cdi.validate import DEFAULT_MAX_RETRIES
 
 
@@ -130,6 +132,54 @@ def test_conformal_parser_defaults_match_the_contract() -> None:
     assert args.resamples == 1000
     assert args.confidence == 0.95
     assert args.seed == 20260101
+    assert str(args.split_dir) == "data/splits/dev"
+    assert str(args.calibration_split_dir) == "data/splits/calibration"
+
+
+def test_pareto_parser_defaults_match_the_contract() -> None:
+    """The curve defaults to the degraded variant, 2 % target and alpha 0.10."""
+    args = build_parser().parse_args(
+        [
+            "pareto",
+            "--predictions",
+            "data/runs/b0-dev",
+            "--calibration-predictions",
+            "data/runs/b0-calibration",
+        ]
+    )
+
+    assert args.variant == "degraded"
+    assert args.target_critical_miss == 0.02
+    assert args.threshold_step == 0.01
+    assert args.alphas == DEFAULT_ALPHAS
+    assert args.figure is None
+    assert str(args.split_dir) == "data/splits/dev"
+    assert str(args.calibration_split_dir) == "data/splits/calibration"
+
+
+def test_pareto_alpha_grid_is_sorted_and_deduplicated() -> None:
+    """A hand-typed grid cannot make the sweep order-dependent."""
+    assert _parse_alphas("0.1, 0.05,0.1") == (0.05, 0.1)
+    with pytest.raises(argparse.ArgumentTypeError):
+        _parse_alphas(",  ")
+
+
+def test_ablation_parser_defaults_match_the_contract() -> None:
+    """The ablation uses the deployed alpha, target and patient-grouped folds."""
+    args = build_parser().parse_args(
+        [
+            "ablation",
+            "--predictions",
+            "data/runs/b0-dev",
+            "--calibration-predictions",
+            "data/runs/b0-calibration",
+        ]
+    )
+
+    assert args.alpha == 0.1
+    assert args.target_critical_miss == 0.02
+    assert args.folds == 5
+    assert args.fold_seed == 20260101
     assert str(args.split_dir) == "data/splits/dev"
     assert str(args.calibration_split_dir) == "data/splits/calibration"
 

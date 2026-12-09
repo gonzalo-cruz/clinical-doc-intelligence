@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="650" viewBox="0 0 980 650" role="img" aria-labelledby="pareto-title pareto-desc">
+<title id="pareto-title">Review volume versus critical-field miss</title>
+<desc id="pareto-desc">Critical-field miss rate that survives review, against the share of fields sent to review, for the heuristic score, the Mondrian risk-controlled policy, and the out-of-fold calibrated score with Mondrian thresholds.</desc>
+<rect width="980" height="650" fill="#fbfaf7"/>
+<rect x="84.0" y="120.0" width="672.0" height="392.0" fill="#fdfdfb"/>
+<text x="48" y="50" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#23211d">Catching critical-field errors: what review costs</text>
+<text x="48" y="76" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#6b675f">dev split · degraded notes · llm-dev-deepseek-flash-v1-replay · 400 documents · 18,918 fields</text>
+<line x1="84.0" y1="512.0" x2="756.0" y2="512.0" stroke="#e4dfd3" stroke-width="1"/>
+<text x="74.0" y="515.5" text-anchor="end" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#6b675f">0%</text>
+<line x1="84.0" y1="463.0" x2="756.0" y2="463.0" stroke="#e4dfd3" stroke-width="1"/>
+<text x="74.0" y="466.5" text-anchor="end" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#6b675f">5%</text>
+<line x1="84.0" y1="414.0" x2="756.0" y2="414.0" stroke="#e4dfd3" stroke-width="1"/>
+<text x="74.0" y="417.5" text-anchor="end" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#6b675f">10%</text>
+<line x1="84.0" y1="365.0" x2="756.0" y2="365.0" stroke="#e4dfd3" stroke-width="1"/>
+<text x="74.0" y="368.5" text-anchor="end" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#6b675f">15%</text>
+<line x1="84.0" y1="316.0" x2="756.0" y2="316.0" stroke="#e4dfd3" stroke-width="1"/>
+<text x="74.0" y="319.5" text-anchor="end" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#6b675f">20%</text>
+<line x1="84.0" y1="267.0" x2="756.0" y2="267.0" stroke="#e4dfd3" stroke-width="1"/>
+<text x="74.0" y="270.5" text-anchor="end" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#6b675f">25%</text>
+<line x1="84.0" y1="218.0" x2="756.0" y2="218.0" stroke="#e4dfd3" stroke-width="1"/>
+<text x="74.0" y="221.5" text-anchor="end" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#6b675f">30%</text>
+<line x1="84.0" y1="169.0" x2="756.0" y2="169.0" stroke="#e4dfd3" stroke-width="1"/>
+<text x="74.0" y="172.5" text-anchor="end" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#6b675f">35%</text>
+<line x1="84.0" y1="120.0" x2="756.0" y2="120.0" stroke="#e4dfd3" stroke-width="1"/>
+<text x="74.0" y="123.5" text-anchor="end" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#6b675f">40%</text>
+<line x1="84.0" y1="120.0" x2="84.0" y2="512.0" stroke="#e4dfd3" stroke-width="1"/>
+<text x="84.0" y="532.0" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#6b675f">0%</text>
+<line x1="151.2" y1="120.0" x2="151.2" y2="512.0" stroke="#e4dfd3" stroke-width="1"/>
+<text x="151.2" y="532.0" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#6b675f">10%</text>
+<line x1="218.4" y1="120.0" x2="218.4" y2="512.0" stroke="#e4dfd3" stroke-width="1"/>
+<text x="218.4" y="532.0" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#6b675f">20%</text>
+<line x1="285.6" y1="120.0" x2="285.6" y2="512.0" stroke="#e4dfd3" stroke-width="1"/>
+<text x="285.6" y="532.0" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#6b675f">30%</text>
+<line x1="352.8" y1="120.0" x2="352.8" y2="512.0" stroke="#e4dfd3" stroke-width="1"/>
+<text x="352.8" y="532.0" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#6b675f">40%</text>
+<line x1="420.0" y1="120.0" x2="420.0" y2="512.0" stroke="#e4dfd3" stroke-width="1"/>
+<text x="420.0" y="532.0" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#6b675f">50%</text>
+<line x1="487.2" y1="120.0" x2="487.2" y2="512.0" stroke="#e4dfd3" stroke-width="1"/>
+<text x="487.2" y="532.0" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#6b675f">60%</text>
+<line x1="554.4" y1="120.0" x2="554.4" y2="512.0" stroke="#e4dfd3" stroke-width="1"/>
+<text x="554.4" y="532.0" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#6b675f">70%</text>
+<line x1="621.6" y1="120.0" x2="621.6" y2="512.0" stroke="#e4dfd3" stroke-width="1"/>
+<text x="621.6" y="532.0" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#6b675f">80%</text>
+<line x1="688.8" y1="120.0" x2="688.8" y2="512.0" stroke="#e4dfd3" stroke-width="1"/>
+<text x="688.8" y="532.0" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#6b675f">90%</text>
+<line x1="756.0" y1="120.0" x2="756.0" y2="512.0" stroke="#e4dfd3" stroke-width="1"/>
+<text x="756.0" y="532.0" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#6b675f">100%</text>
+<line x1="84.0" y1="512.0" x2="756.0" y2="512.0" stroke="#23211d" stroke-width="1.2"/>
+<line x1="84.0" y1="120.0" x2="84.0" y2="512.0" stroke="#23211d" stroke-width="1.2"/>
+<text x="420.0" y="556.0" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#23211d">Fields sent to review</text>
+<text x="28" y="316.0" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#23211d" transform="rotate(-90 28 316.0)">Critical-field miss after review</text>
+<line x1="84.0" y1="492.4" x2="756.0" y2="492.4" stroke="#6b675f" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="92.0" y="485.4" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#6b675f">2% critical-miss target</text>
+<path d="M84.0,158.4 L84.9,160.2 L85.1,160.8 L89.8,170.0 L95.2,180.2 L95.5,181.5 L96.3,183.7 L99.0,183.9 L99.7,184.7 L102.4,187.6 L103.0,188.6 L105.8,192.3 L107.9,195.5 L118.2,209.8 L163.7,258.6 L199.3,272.1 L205.4,272.5 L211.4,272.7 L216.2,278.0 L224.0,279.7 L227.5,284.4 L296.0,368.7 L305.2,378.9 L320.8,384.8 L323.7,388.9 L354.6,404.6 L370.9,418.5 L388.9,421.8 L430.0,423.0 L478.8,424.6 L483.0,429.5 L485.7,430.1 L500.9,439.3 L506.9,442.2 L520.1,453.2 L521.5,453.6 L551.0,476.5 L566.8,492.6 L588.2,505.9 L597.0,506.3 L622.8,506.9 L634.2,507.3 L658.8,507.7 L702.9,509.6 L727.2,511.2 L756.0,512.0" fill="none" stroke="#b5532c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 4"/>
+<circle cx="756.0" cy="512.0" r="2.4" fill="#b5532c"/>
+<circle cx="727.2" cy="511.2" r="2.4" fill="#b5532c"/>
+<circle cx="702.9" cy="509.6" r="2.4" fill="#b5532c"/>
+<circle cx="658.8" cy="507.7" r="2.4" fill="#b5532c"/>
+<circle cx="634.2" cy="507.3" r="2.4" fill="#b5532c"/>
+<circle cx="622.8" cy="506.9" r="2.4" fill="#b5532c"/>
+<circle cx="597.0" cy="506.3" r="2.4" fill="#b5532c"/>
+<circle cx="588.2" cy="505.9" r="2.4" fill="#b5532c"/>
+<circle cx="566.8" cy="492.6" r="2.4" fill="#b5532c"/>
+<circle cx="551.0" cy="476.5" r="2.4" fill="#b5532c"/>
+<circle cx="521.5" cy="453.6" r="2.4" fill="#b5532c"/>
+<circle cx="520.1" cy="453.2" r="2.4" fill="#b5532c"/>
+<circle cx="506.9" cy="442.2" r="2.4" fill="#b5532c"/>
+<circle cx="500.9" cy="439.3" r="2.4" fill="#b5532c"/>
+<circle cx="485.7" cy="430.1" r="2.4" fill="#b5532c"/>
+<circle cx="483.0" cy="429.5" r="2.4" fill="#b5532c"/>
+<circle cx="478.8" cy="424.6" r="2.4" fill="#b5532c"/>
+<circle cx="430.0" cy="423.0" r="2.4" fill="#b5532c"/>
+<circle cx="388.9" cy="421.8" r="2.4" fill="#b5532c"/>
+<circle cx="370.9" cy="418.5" r="2.4" fill="#b5532c"/>
+<circle cx="354.6" cy="404.6" r="2.4" fill="#b5532c"/>
+<circle cx="323.7" cy="388.9" r="2.4" fill="#b5532c"/>
+<circle cx="320.8" cy="384.8" r="2.4" fill="#b5532c"/>
+<circle cx="305.2" cy="378.9" r="2.4" fill="#b5532c"/>
+<circle cx="296.0" cy="368.7" r="2.4" fill="#b5532c"/>
+<circle cx="227.5" cy="284.4" r="2.4" fill="#b5532c"/>
+<circle cx="224.0" cy="279.7" r="2.4" fill="#b5532c"/>
+<circle cx="216.2" cy="278.0" r="2.4" fill="#b5532c"/>
+<circle cx="211.4" cy="272.7" r="2.4" fill="#b5532c"/>
+<circle cx="205.4" cy="272.5" r="2.4" fill="#b5532c"/>
+<circle cx="199.3" cy="272.1" r="2.4" fill="#b5532c"/>
+<circle cx="163.7" cy="258.6" r="2.4" fill="#b5532c"/>
+<circle cx="118.2" cy="209.8" r="2.4" fill="#b5532c"/>
+<circle cx="107.9" cy="195.5" r="2.4" fill="#b5532c"/>
+<circle cx="105.8" cy="192.3" r="2.4" fill="#b5532c"/>
+<circle cx="103.0" cy="188.6" r="2.4" fill="#b5532c"/>
+<circle cx="102.4" cy="187.6" r="2.4" fill="#b5532c"/>
+<circle cx="99.7" cy="184.7" r="2.4" fill="#b5532c"/>
+<circle cx="99.0" cy="183.9" r="2.4" fill="#b5532c"/>
+<circle cx="96.3" cy="183.7" r="2.4" fill="#b5532c"/>
+<circle cx="95.5" cy="181.5" r="2.4" fill="#b5532c"/>
+<circle cx="95.2" cy="180.2" r="2.4" fill="#b5532c"/>
+<circle cx="89.8" cy="170.0" r="2.4" fill="#b5532c"/>
+<circle cx="85.1" cy="160.8" r="2.4" fill="#b5532c"/>
+<circle cx="84.9" cy="160.2" r="2.4" fill="#b5532c"/>
+<circle cx="84.0" cy="158.4" r="2.4" fill="#b5532c"/>
+<path d="M84.0,158.4 L123.7,232.5 L194.8,264.1 L208.3,287.4 L234.6,302.3 L276.2,347.0 L359.9,398.9 L402.5,412.2 L493.0,444.6 L512.2,453.8 L544.6,472.4 L568.0,482.8 L594.3,504.0 L622.3,504.2 L682.1,504.6 L687.0,505.9 L743.0,507.9 L756.0,512.0" fill="none" stroke="#1d4e6f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray=""/>
+<circle cx="756.0" cy="512.0" r="2.4" fill="#1d4e6f"/>
+<circle cx="743.0" cy="507.9" r="2.4" fill="#1d4e6f"/>
+<circle cx="687.0" cy="505.9" r="2.4" fill="#1d4e6f"/>
+<circle cx="682.1" cy="504.6" r="2.4" fill="#1d4e6f"/>
+<circle cx="622.3" cy="504.2" r="2.4" fill="#1d4e6f"/>
+<circle cx="594.3" cy="504.0" r="2.4" fill="#1d4e6f"/>
+<circle cx="568.0" cy="482.8" r="2.4" fill="#1d4e6f"/>
+<circle cx="544.6" cy="472.4" r="2.4" fill="#1d4e6f"/>
+<circle cx="512.2" cy="453.8" r="2.4" fill="#1d4e6f"/>
+<circle cx="493.0" cy="444.6" r="2.4" fill="#1d4e6f"/>
+<circle cx="402.5" cy="412.2" r="2.4" fill="#1d4e6f"/>
+<circle cx="359.9" cy="398.9" r="2.4" fill="#1d4e6f"/>
+<circle cx="276.2" cy="347.0" r="2.4" fill="#1d4e6f"/>
+<circle cx="234.6" cy="302.3" r="2.4" fill="#1d4e6f"/>
+<circle cx="208.3" cy="287.4" r="2.4" fill="#1d4e6f"/>
+<circle cx="194.8" cy="264.1" r="2.4" fill="#1d4e6f"/>
+<circle cx="123.7" cy="232.5" r="2.4" fill="#1d4e6f"/>
+<circle cx="84.0" cy="158.4" r="2.4" fill="#1d4e6f"/>
+<path d="M84.0,158.4 L107.2,237.8 L187.1,265.8 L202.6,281.9 L210.2,293.5 L233.7,316.8 L288.9,367.0 L381.1,398.5 L417.5,429.1 L435.2,441.0 L475.8,461.6 L526.4,488.1 L541.0,490.8 L565.1,497.1 L599.7,503.4 L622.2,504.6 L703.9,509.6 L726.6,511.4 L756.0,512.0" fill="none" stroke="#4a7c59" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray=""/>
+<circle cx="756.0" cy="512.0" r="2.4" fill="#4a7c59"/>
+<circle cx="726.6" cy="511.4" r="2.4" fill="#4a7c59"/>
+<circle cx="703.9" cy="509.6" r="2.4" fill="#4a7c59"/>
+<circle cx="622.2" cy="504.6" r="2.4" fill="#4a7c59"/>
+<circle cx="599.7" cy="503.4" r="2.4" fill="#4a7c59"/>
+<circle cx="565.1" cy="497.1" r="2.4" fill="#4a7c59"/>
+<circle cx="541.0" cy="490.8" r="2.4" fill="#4a7c59"/>
+<circle cx="526.4" cy="488.1" r="2.4" fill="#4a7c59"/>
+<circle cx="475.8" cy="461.6" r="2.4" fill="#4a7c59"/>
+<circle cx="435.2" cy="441.0" r="2.4" fill="#4a7c59"/>
+<circle cx="417.5" cy="429.1" r="2.4" fill="#4a7c59"/>
+<circle cx="381.1" cy="398.5" r="2.4" fill="#4a7c59"/>
+<circle cx="288.9" cy="367.0" r="2.4" fill="#4a7c59"/>
+<circle cx="233.7" cy="316.8" r="2.4" fill="#4a7c59"/>
+<circle cx="210.2" cy="293.5" r="2.4" fill="#4a7c59"/>
+<circle cx="202.6" cy="281.9" r="2.4" fill="#4a7c59"/>
+<circle cx="187.1" cy="265.8" r="2.4" fill="#4a7c59"/>
+<circle cx="107.2" cy="237.8" r="2.4" fill="#4a7c59"/>
+<circle cx="84.0" cy="158.4" r="2.4" fill="#4a7c59"/>
+<circle cx="566.8" cy="492.6" r="4.6" fill="#fdfdfb" stroke="#b5532c" stroke-width="2"/>
+<circle cx="594.3" cy="504.0" r="4.6" fill="#fdfdfb" stroke="#1d4e6f" stroke-width="2"/>
+<circle cx="565.1" cy="497.1" r="4.6" fill="#fdfdfb" stroke="#4a7c59" stroke-width="2"/>
+<line x1="234.6" y1="302.3" x2="268.6" y2="272.3" stroke="#6b675f" stroke-width="1"/>
+<circle cx="234.6" cy="302.3" r="4.2" fill="#fbfaf7" stroke="#1d4e6f" stroke-width="2.2"/>
+<text x="272.6" y="270.3" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#23211d">alpha 0.10: 22.4% review, 21.4% miss</text>
+<line x1="780.0" y1="148" x2="810.0" y2="148" stroke="#1d4e6f" stroke-width="2.4"/>
+<text x="820.0" y="152" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#23211d">Mondrian CRC</text>
+<line x1="780.0" y1="176" x2="810.0" y2="176" stroke="#4a7c59" stroke-width="2.4"/>
+<text x="820.0" y="180" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#23211d">calibrated Mondrian</text>
+<line x1="780.0" y1="204" x2="810.0" y2="204" stroke="#b5532c" stroke-width="2.2" stroke-dasharray="7 4"/>
+<text x="820.0" y="208" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#23211d">heuristic-v1</text>
+<line x1="780.0" y1="232" x2="810.0" y2="232" stroke="#6b675f" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="820.0" y="236" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#23211d">target</text>
+<text x="780.0" y="272" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#6b675f" letter-spacing="1.2">AT OR BELOW TARGET</text>
+<text x="780.0" y="296" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#23211d">71.8% review</text>
+<text x="780.0" y="312" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#6b675f">heuristic-v1 threshold</text>
+<text x="780.0" y="336" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#23211d">75.9% review</text>
+<text x="780.0" y="352" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#6b675f">Mondrian CRC (alpha sweep)</text>
+<text x="780.0" y="376" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#23211d">71.6% review</text>
+<text x="780.0" y="392" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#6b675f">calibrated Mondrian CRC</text>
+<text x="48" y="596" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#6b675f">x: fields reviewed over evaluable fields. y: stated critical fields still wrong after review; an escalated wrong field is resolved.</text>
+<text x="48" y="612" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#6b675f">Mondrian refits the F3-01 per-stratum thresholds at each alpha and keeps the coverage claim. The heuristic is one global cutoff and makes none. The calibrated line scores the same fields with an out-of-fold label-fitted score.</text>
+<text x="48" y="628" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#6b675f">Full sweep and method: data/reports/pareto-llm-dev-deepseek-flash-v1-replay-degraded/pareto.json.</text>
+</svg>

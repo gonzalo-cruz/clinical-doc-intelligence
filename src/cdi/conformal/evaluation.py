@@ -44,7 +44,12 @@ from cdi.conformal.calibration import (
     decision_for,
 )
 from cdi.conformal.errors import ConformalError
-from cdi.conformal.quality import QualityBucket, quality_bucket, quality_score
+from cdi.conformal.quality import (
+    QualityBucket,
+    QualitySignals,
+    quality_bucket,
+    quality_signals,
+)
 from cdi.conformal.scores import (
     MondrianStratum,
     nonconformity_score,
@@ -62,6 +67,7 @@ from cdi.extract import (
     CriticalityStratum,
     DocumentExtraction,
     ExtractedField,
+    Language,
     Presence,
 )
 
@@ -339,32 +345,68 @@ def bootstrap_coverage(
     )
 
 
-def _document_scores(
+@dataclass(frozen=True, slots=True)
+class ScoredField:
+    """One evaluable field prediction with the context a score may observe.
+
+    The population is the one coverage is measured on: every labelled instance
+    the variant states (including ``absent`` answers), plus every fabricated
+    claim, with OCR-unreadable instances excluded. Both the heuristic score and
+    the calibrated score are computed from these rows, so the two ablations
+    cannot disagree about which fields exist.
+
+    Attributes:
+        document_id: The owning document; the bootstrap cluster.
+        document_language: The note's declared language.
+        variant: Clean or degraded.
+        stratum: The observable ``quality x criticality`` stratum.
+        signals: The note's observable quality components.
+        text: The variant text the evidence span must sit in.
+        score: The label-free ``heuristic-v1`` nonconformity score.
+        label: The variant's label, or ``None`` for a fabricated claim.
+        claim: The predicted field, or ``None`` for an absent answer.
+        failed: The run produced no extraction for the document.
+    """
+
+    document_id: str
+    patient_id: str
+    document_language: Language
+    variant: Variant
+    stratum: MondrianStratum
+    signals: QualitySignals
+    text: str
+    score: float
+    label: ExpectedField | None
+    claim: ExtractedField | None
+    failed: bool
+
+    @property
+    def correct(self) -> bool:
+        """Return whether the claim agrees with its label."""
+        return _is_correct(self.label, self.claim, self.failed)
+
+
+def scored_fields(
     ground_truth: SplitGroundTruth,
     predictions: Mapping[str, DocumentExtraction],
     variant: Variant,
     quality_threshold: float,
-) -> Iterable[
-    tuple[
-        str,
-        MondrianStratum,
-        float,
-        ExpectedField | None,
-        ExtractedField | None,
-        bool,
-    ]
-]:
-    """Yield ``(document, stratum, score, label, claim, failed)`` per field.
+) -> Iterable[ScoredField]:
+    """Yield every evaluable field of one variant with its scoring context.
 
-    ``failed`` marks a document for which the run produced no extraction. The
-    harness gives such a document no presence credit, and the conformal layer
-    must not quietly turn the silence into correct absent answers.
+    This is the single population iterator behind coverage, calibration and the
+    calibrated score ablation (F3-08). A failed document contributes its
+    labelled fields as failures rather than disappearing, and earns no credit
+    for absent labels.
     """
     for entry in ground_truth.manifest.documents:
         document_id = entry.document_id
+        # Real manifests always carry the patient id; a hand-built test entry
+        # may not, and the document id is a safe one-patient grouping key.
+        patient_id = getattr(entry, "patient_id", document_id)
         text = ground_truth.texts[document_id][variant]
-        quality = quality_score(text, entry.language)
-        bucket = quality_bucket(quality, quality_threshold)
+        signals = quality_signals(text, entry.language)
+        bucket = quality_bucket(signals.score, quality_threshold)
         labels = expected_fields(
             ground_truth.documents[document_id],
             ground_truth.labels[document_id][variant],
@@ -383,30 +425,42 @@ def _document_scores(
             if label.unreadable:
                 continue
             claim = claims.get(label.instance)
-            yield (
-                document_id,
-                stratum_for_field(
+            yield ScoredField(
+                document_id=document_id,
+                patient_id=patient_id,
+                document_language=entry.language,
+                variant=variant,
+                stratum=stratum_for_field(
                     label.instance.resource_type,
                     label.instance.field_path,
                     bucket,
                 ),
-                nonconformity_score(claim, quality=quality),
-                label,
-                claim,
-                failed,
+                signals=signals,
+                text=text,
+                score=nonconformity_score(claim, quality=signals.score),
+                label=label,
+                claim=claim,
+                failed=failed,
             )
 
         known = {label.instance for label in labels}
         for instance, claim in claims.items():
             if instance in known or claim.presence is Presence.ABSENT:
                 continue
-            yield (
-                document_id,
-                stratum_for_field(instance.resource_type, instance.field_path, bucket),
-                nonconformity_score(claim, quality=quality),
-                None,
-                claim,
-                failed,
+            yield ScoredField(
+                document_id=document_id,
+                patient_id=patient_id,
+                document_language=entry.language,
+                variant=variant,
+                stratum=stratum_for_field(
+                    instance.resource_type, instance.field_path, bucket
+                ),
+                signals=signals,
+                text=text,
+                score=nonconformity_score(claim, quality=signals.score),
+                label=None,
+                claim=claim,
+                failed=failed,
             )
 
 
@@ -444,14 +498,14 @@ def collect_outcomes(
     """
     return [
         FieldOutcome(
-            document_id=document_id,
-            stratum=stratum,
-            score=score,
-            correct=_is_correct(label, claim, failed),
-            instance=_instance_of(label, claim),
-            variant=variant.value,
+            document_id=row.document_id,
+            stratum=row.stratum,
+            score=row.score,
+            correct=_is_correct(row.label, row.claim, row.failed),
+            instance=_instance_of(row.label, row.claim),
+            variant=row.variant.value,
         )
-        for document_id, stratum, score, label, claim, failed in _document_scores(
+        for row in scored_fields(
             ground_truth, predictions, variant, calibration.quality_threshold
         )
     ]
@@ -495,11 +549,11 @@ def collect_calibration_samples(
         on.
     """
     samples: dict[MondrianStratum, list[CalibrationSample]] = defaultdict(list)
-    for _, stratum, score, label, claim, failed in _document_scores(
-        ground_truth, predictions, variant, quality_threshold
-    ):
-        samples[stratum].append(
-            CalibrationSample(score=score, correct=_is_correct(label, claim, failed))
+    for row in scored_fields(ground_truth, predictions, variant, quality_threshold):
+        samples[row.stratum].append(
+            CalibrationSample(
+                score=row.score, correct=_is_correct(row.label, row.claim, row.failed)
+            )
         )
     return dict(samples)
 
