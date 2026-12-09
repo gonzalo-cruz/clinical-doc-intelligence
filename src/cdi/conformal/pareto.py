@@ -774,7 +774,7 @@ def render_markdown(report: ParetoReport) -> str:
             " alpha, so it keeps the per-stratum coverage claim; the heuristic"
             " does not.",
             "- The calibrated curve replaces the hand-set score with an"
-            " out-of-fold, patient-grouped Naive-Bayes probability fitted on the"
+            " out-of-fold, patient-grouped logistic probability fitted on the"
             " calibration split only. Its Mondrian thresholds are refitted from"
             " the out-of-fold scores, never from the evaluated split.",
             "- The non-dominated frontier is plotted, not every sweep point;"

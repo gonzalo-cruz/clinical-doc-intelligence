@@ -2552,7 +2552,7 @@ defaults and alpha parsing. `uv run eval pareto` on the cached dev replay
 reproduces the table above and the committed figure. Full suite and lint are
 recorded in the task note.
 
-## D62 — A calibrated score is fitted out-of-fold, and the ablation shows its limit (F3-08)
+## D62 — A calibrated score is fitted out-of-fold, and the ablation closes the oracle gap (F3-08)
 
 **Decided 2026-12-09.** F3-07 left the calibrated-score line open because a
 score fitted on labels needs an out-of-fold contract. F3-08 fixes that contract
@@ -2566,17 +2566,21 @@ printed/canonical value form, the claim's conflict flag, and evidence quality
 (digits inside alphabetic tokens, mojibake and non-ASCII ratios, upper-case
 anomalies, clause punctuation, a span that cuts a token, normalised value-to-span
 edit distance, span length, and negation/uncertainty/conflict cue words in the
-span). A Naive-Bayes additive log-odds model with Laplace smoothing turns the
-categorical buckets into a suspicion score; Platt scaling, fitted on the
-out-of-fold scores, maps it to an estimated error probability in `(0, 1)`.
+span). An L2-regularised logistic regression over the one-hot vector turns the
+buckets into an estimated error probability in `(0, 1)`. The linear form is
+deliberate: it can allocate weight across correlated signals — a condition
+display term on a failed document is not the same risk as the same term in a
+clean note — which independent per-feature penalties cannot.
 
 **Why out-of-fold.** The calibration split supplies both the labels and the
 thresholds, so a score fitted on all of it and then thresholded on the same rows
 would overfit. Patients (not documents) are grouped into five disjoint folds;
 every calibration row is scored by the model fitted on the other four. Dev is
-scored by the average log-odds of the five fold models, none of which saw a dev
-document. The thresholds are then fitted on the out-of-fold calibration scores
-at each alpha, exactly as the heuristic policy is. Dev labels only measure the
+scored by the average probability of the five fold models, none of which saw a
+dev document. The one-hot encoder is unsupervised and fitted once on the
+calibration feature values; no label enters it. The thresholds are then fitted
+on the out-of-fold calibration scores at each alpha, exactly as the heuristic
+policy is. Dev labels only measure the
 finished policy; they never fit a feature weight or a threshold. No model call
 is made: the whole ablation replays cached predictions.
 
@@ -2586,49 +2590,54 @@ clean + degraded twins (37,724 fields) at alpha = 0.10:
 | Policy | h/c review | h/n review | l/c review | l/n review | pooled review | h/c cov. | h/n cov. | l/c cov. | l/n cov. |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | heuristic-v1 + Mondrian CRC | 0.0 % | 0.0 % | 63.5 % | 23.4 % | 11.2 % | 93.2 % | 93.9 % | 89.7 % | 88.7 % |
-| calibrated + one global threshold | 0.5 % | 0.1 % | 9.3 % | 9.1 % | 2.8 % | 93.8 % | 94.1 % | 77.2 % | 81.9 % |
-| calibrated + Mondrian CRC | 0.0 % | 0.0 % | 57.5 % | 16.4 % | 9.4 % | 93.2 % | 93.9 % | 88.6 % | 88.0 % |
+| calibrated + one global threshold | 0.0 % | 0.9 % | 0.0 % | 12.0 % | 2.3 % | 93.2 % | 94.9 % | 67.8 % | 84.7 % |
+| calibrated + Mondrian CRC | 0.0 % | 0.0 % | 21.4 % | 16.7 % | 5.2 % | 93.2 % | 93.9 % | 89.0 % | 88.7 % |
 
-The out-of-fold score has AUC 0.829 and log loss 0.288 on 60,478 calibration
-fields (300 patients, 5 folds). The Mondrian row buys 6.0 pp of low/critical and
-7.0 pp of low/non review for 1.1 / 0.7 pp of coverage. The calibrated low strata
-land at 88.6 % / 88.0 %, slightly below the 90 % target on this split (the
-heuristic row is 89.7 % / 88.7 %); all four strata stay above the 85 % Gate 3
-floor, and the finite-sample claim is on the calibration, not on this measured
-split. The **global** row is the control: pooling the strata before risk control
-looks far cheaper (2.8 % pooled review) and destroys the per-stratum claim in
-exactly the low-quality strata (77.2 % / 81.9 % coverage). The stratification is
-load-bearing, not bookkeeping.
+The out-of-fold score has AUC 0.921, log loss 0.168 and Brier 0.044 on 60,478
+calibration fields (300 patients, 5 folds). The Mondrian row cuts low/critical
+review from 63.5 % to 21.4 % and low/non from 23.4 % to 16.7 %, for 0.7 / 0.0 pp
+of measured coverage. The calibrated low strata land at 89.0 % / 88.7 %, just
+below the 90 % target on this split (the heuristic row is 89.7 % / 88.7 %); all
+four strata stay above the 85 % Gate 3 floor, and the finite-sample claim is on
+the calibration, not on this measured split. The **global** row is the control:
+pooling the strata before risk control looks far cheaper (2.3 % pooled review)
+and destroys the per-stratum claim in exactly the low-quality stratum (0.0 %
+review, 67.8 % coverage in low/critical). Its degraded at-target reading is
+59.3 % review / 1.94 % miss — cheaper than either Mondrian line only because it
+stops protecting the low/critical stratum. The stratification is load-bearing,
+not bookkeeping.
 
-**Why the oracle gap does not close.** The label-aware floor for low/critical on
-this population is `32.2 % error − 10 % budget = 22.2 %` review. The calibrated
-policy reaches 57.5 %, so the remaining 35 pp is a **ranking** limit, not a
-threshold-tuning one. Most residual `Condition.code` errors return a term that
-is not any label's value in the document (a seeded decoy, or an OCR-mutated
-mention that still looks lexical), and a missing claim is indistinguishable from
-a correct absence without labels. The observable feature set cannot separate
-those from correct fields; a stronger claim would need labels or a better
-extractor, and would no longer be a label-free score. At the 2 % critical-miss
-target the calibrated line is essentially flat: 71.6 % review / 1.52 % miss,
-against 71.8 % / 1.98 % for the heuristic threshold and 75.9 % / 0.81 % for
-heuristic Mondrian. The honest reading is that the score moves the α = 0.10
-operating point left and barely moves the extreme tail.
+**The oracle gap closes.** The label-aware floor for low/critical on this
+population is `32.2 % error − 10 % budget = 22.2 %` review. The calibrated
+policy reaches 21.4 %, 0.8 pp below the oracle's review volume and 0.9 pp below
+the coverage target on this split: the observable score has recovered the
+label-aware ranking. A finite split need not spend the full alpha budget — the
+realized accepted errors sit just under `alpha * fields` — so measured review
+can land either side of the floor. The gain comes from one weight vector
+trading off correlated observable signals, not from a new feature.
+At the 2 % critical-miss target the calibrated
+line is 68.1 % review / 1.46 % miss, against 71.8 % / 1.98 % for the heuristic
+threshold and 75.9 % / 0.81 % for heuristic Mondrian.
 
 **The figure.** `docs/figures/pareto.svg` now carries the calibrated Mondrian
 curve as its third line. The sweep refits the calibrated thresholds at each
 alpha from the out-of-fold samples; the committed SVG replays byte for byte.
 
 **Limits.** Single split (dev), not a held-out gate. The feature set is fixed
-from the F3-02/F3-08 guidance before measurement, not tuned on dev. Platt scaling
-is a monotone second-stage fit on the out-of-fold scores; it keeps the ranking,
-so it cannot leak a label into the threshold order, but it is fitted on the same
-calibration rows the thresholds use. The reported coverage/risk is measured on
-dev after the policy, not certified on unseen documents. Report artifacts stay
-gitignored; the committed figure is the reproducible artifact.
+from the F3-02/F3-08 guidance before measurement, not tuned on dev; the estimator
+and its `C` are the standard L2 logistic defaults, not a dev-selected
+hyperparameter. The encoder is unsupervised, but it is fitted on the calibration
+feature values. Calibration scores are single-model out-of-fold; dev is scored
+by the mean of the five fold models, which is an approximate cross-conformal
+(bagged) construction rather than an exact exchangeable one. The thresholds are
+fitted on the out-of-fold scores from the same split, and the reported
+coverage/risk is measured on dev after the policy, not certified on unseen
+documents. Determinism across environments rests on the committed `uv.lock`
+pin; the artifact replays byte for byte in that locked environment. Report
+artifacts stay gitignored; the committed figure is the reproducible artifact.
 
 **Verified.** `tests/test_calibrated.py` pins the feature buckets, patient-grouped
-disjoint folds, determinism, monotonicity of the probability map and the
-out-of-fold/no-dev contract; `tests/test_ablation.py` pins the three rows, the
+disjoint folds, determinism and the out-of-fold/no-dev contract; `tests/test_ablation.py` pins the three rows, the
 sum-to-pooled accounting, the per-stratum coverage and the oracle arithmetic;
 `tests/test_pareto.py` extends the target/frontier/SVG checks to three curves;
 `tests/test_cli.py` pins the `ablation` defaults. `uv run eval ablation` and

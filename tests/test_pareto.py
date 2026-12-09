@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+from cdi.conformal.calibrated import CALIBRATED_SCORE_VERSION
 from cdi.conformal.calibration import CalibrationSample, calibrate
 from cdi.conformal.errors import ConformalError
 from cdi.conformal.evaluation import FieldOutcome
@@ -463,7 +464,7 @@ def _report() -> ParetoReport:
                 operating_alpha=0.1,
                 policy="calibrated-mondrian-crc",
                 label="calibrated Mondrian CRC",
-                score_version="calibrated-v1",
+                score_version=CALIBRATED_SCORE_VERSION,
             ),
         ),
     )
@@ -520,7 +521,7 @@ def test_mondrian_curve_policy_override_keeps_the_same_arithmetic() -> None:
         operating_alpha=0.1,
         policy="calibrated-mondrian-crc",
         label="calibrated Mondrian CRC",
-        score_version="calibrated-v1",
+        score_version=CALIBRATED_SCORE_VERSION,
     )
 
     assert curve.policy == "calibrated-mondrian-crc"

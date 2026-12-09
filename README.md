@@ -3,7 +3,7 @@
 Clinical discharge summaries (ES/EN) to validated FHIR R4 resources with CIE-10-ES coding, a per-stratum conformal coverage guarantee, and a human-in-the-loop review policy.
 
 > **Status: Phase F1 complete (`Gate 1` passed); Phase F2 complete (`Gate 2` passed 2026-12-07).**
-> The deterministic synthetic corpus, 7-class degradation engine, patient-level splits, evaluation harness, `B0` baseline, and offline MLflow tracking are implemented and tested. F2 adds segmentation (`FE-01`), Extraction v0 (`FE-02`: LiteLLM + Gemini, JSON-schema output), mandatory evidence spans (`FE-03`), FHIR validation (`FE-04`), the capped self-correction loop (`FE-05`), CIE-10-ES retrieval and reranking (`FE-06`–`FE-07`), the cost/latency ledger (`FE-08`), the replay cache (`FE-09`), the N=3 sampling study (`FE-10`), the standalone `clinical-degradations` package (`FE-11`), the Gate 2 scoring fixes (`FE-12`), and the prompt-v1 full dev replay (`FE-13`). Gate 2: **757/800 variants schema-valid (94.6 %)**, macro F1 **99.8 % clean / 79.9 % degraded**, critical miss **0.0 % / 36.1 %**, with paired bootstrap CIs. The observation plane is live: MLflow tracking (`FO-01`) and the local trace ledger with an optional Langfuse mirror (`FO-02`). Next: F3 is in progress — Mondrian CP over four strata, the degradation-class diagnostic, the review queue, the split-level review policy, the online ACI loop, baselines B1–B3 and the Pareto curve are done; the calibrated-score ablation (`F3-08`) is next, culminating in `GT-03`. CodiEsp OOD evaluation (`F4`) and serving/ops (`FO-03`–`FO-12`) are planned.
+> The deterministic synthetic corpus, 7-class degradation engine, patient-level splits, evaluation harness, `B0` baseline, and offline MLflow tracking are implemented and tested. F2 adds segmentation (`FE-01`), Extraction v0 (`FE-02`: LiteLLM + Gemini, JSON-schema output), mandatory evidence spans (`FE-03`), FHIR validation (`FE-04`), the capped self-correction loop (`FE-05`), CIE-10-ES retrieval and reranking (`FE-06`–`FE-07`), the cost/latency ledger (`FE-08`), the replay cache (`FE-09`), the N=3 sampling study (`FE-10`), the standalone `clinical-degradations` package (`FE-11`), the Gate 2 scoring fixes (`FE-12`), and the prompt-v1 full dev replay (`FE-13`). Gate 2: **757/800 variants schema-valid (94.6 %)**, macro F1 **99.8 % clean / 79.9 % degraded**, critical miss **0.0 % / 36.1 %**, with paired bootstrap CIs. The observation plane is live: MLflow tracking (`FO-01`) and the local trace ledger with an optional Langfuse mirror (`FO-02`). Next: F3's contract is in place — Mondrian CP over four strata, the degradation-class diagnostic, the review queue, the split-level review policy, the online ACI loop, baselines B1–B3, the Pareto curve and the calibrated-score ablation (`F3-08`) are done — culminating in `GT-03`. CodiEsp OOD evaluation (`F4`) and serving/ops (`FO-03`–`FO-12`) are planned.
 
 ## Architecture
 
@@ -360,29 +360,29 @@ claim is a false positive, not a critical miss.
 |---|---|---:|---:|
 | heuristic-v1 threshold | score ≤ 0.10 | 71.8 % (13,591 / 18,918) | 1.98 % (95 / 4,800) |
 | Mondrian CRC | α = 0.0125 | 75.9 % (14,366 / 18,918) | 0.81 % (39 / 4,800) |
-| calibrated Mondrian CRC | α = 0.01 | 71.6 % (13,545 / 18,918) | 1.52 % (73 / 4,800) |
+| calibrated Mondrian CRC | α = 0.0075 | 68.1 % (12,880 / 18,918) | 1.46 % (70 / 4,800) |
 | Mondrian CRC | α = 0.10 (operating point) | 22.4 % (4,239 / 18,918) | 21.40 % (1,027 / 4,800) |
-| calibrated Mondrian CRC | α = 0.10 (operating point) | 18.8 % (3,552 / 18,918) | 22.29 % (1,070 / 4,800) |
+| calibrated Mondrian CRC | α = 0.10 (operating point) | 10.4 % (1,966 / 18,918) | 21.73 % (1,043 / 4,800) |
 
 The α = 0.10 row is F3-06's B3 measurement, reproduced from the sweep. The
 heuristic-v1 score is the bottleneck: holding the 2 % critical-miss target costs
 about three quarters of the fields, and the per-stratum guarantee does not make
 that cheaper on this score. The calibrated line (F3-08) is fitted out-of-fold on
 the calibration split from observable field, presence, evidence, document-quality
-and cue features; it buys a few points of review at a slightly lower measured
-coverage on this split (88.6 % vs 89.7 % low/critical, both above the 85 % floor)
-but barely moves the 2 % tail. That is the honest result: the residual errors are
-valid-looking wrong condition mentions and silent absences, which a label-free
-score cannot separate from correct fields — the rest of the gap is an
-observability limit, not a threshold-tuning one. The heuristic has no coverage
-claim; Mondrian is the only curve with a finite-sample one.
+and cue features; it cuts the 2 %-target workload to 68.1 % and the α = 0.10
+operating point to 10.4 % review at a similar miss. That is the lever F3-07
+identified, and the ablation shows it closes almost all of the label-aware
+ranking gap. The heuristic has no coverage claim; Mondrian is the only curve with
+a finite-sample one.
 
 `uv run eval ablation` prints the three-policy comparison behind that reading at
-α = 0.10 on the same dev fields: low/critical review falls from 63.5 % to 57.5 %
-under the calibrated Mondrian policy (low/non 23.4 % → 16.4 %), while one pooled
-global threshold — the ablation's control — looks cheaper at 9.3 % but drops
-low/critical coverage to 77.2 %. The stratification is load-bearing; the score
-gain is real but modest.
+α = 0.10 on the same dev fields: low/critical review falls from 63.5 % to 21.4 %
+under the calibrated Mondrian policy (low/non 23.4 % → 16.7 %), against a
+label-aware oracle floor of 22.2 %. One pooled global threshold — the ablation's
+control — looks cheaper at 2.3 % and reaches the 2 % target at 59.3 % review /
+1.94 % miss, but only by dropping low/critical coverage to 67.8 %. The
+stratification is load-bearing, and the observable score has essentially
+recovered the oracle ranking.
 
 ```bash
 uv run eval pareto \

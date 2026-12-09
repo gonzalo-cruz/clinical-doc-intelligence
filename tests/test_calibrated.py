@@ -239,6 +239,8 @@ def test_fit_is_deterministic_and_scores_are_probabilities() -> None:
 
     assert first_oof == second_oof
     assert first.artifact == second.artifact
+    assert first.artifact.estimator == "logistic-regression-l2"
+    assert first.artifact.regularisation == 1.0
     assert first.score(rows) == second.score(rows)
     assert all(0.0 < score < 1.0 for score in first.score(rows))
 
@@ -276,6 +278,35 @@ def test_every_feature_is_present_in_the_observable_vector() -> None:
     features = observable_features(_row(_claim()))
 
     assert set(features) == set(FEATURES)
+
+
+def test_an_unseen_category_scores_instead_of_crashing() -> None:
+    """A dev bucket the calibration never saw must not break the encoder."""
+    rows = _calibration_rows()
+    model, _ = fit_calibrated_score(rows, folds=5, seed=3)
+    unseen = ScoreRow(
+        patient_id="new-patient",
+        document_id="doc-new",
+        instance=FieldInstance(ResourceType.CONDITION, "code", 0),
+        variant="degraded",
+        stratum=HIGH_CRITICAL,
+        correct=True,
+        features={**rows[0].features, "casing": "rare-unseen-bucket"},
+        score=0.1,
+    )
+
+    score = model.score([unseen])[0]
+
+    assert 0.0 < score < 1.0
+
+
+def test_invalid_fit_parameters_are_loud() -> None:
+    """A non-positive C or iteration cap is an input error, not a silent fit."""
+    rows = _calibration_rows()
+    with pytest.raises(ValueError, match="regularisation must be positive"):
+        fit_calibrated_score(rows, folds=5, seed=1, regularisation=0.0)
+    with pytest.raises(ValueError, match="max_iter must be positive"):
+        fit_calibrated_score(rows, folds=5, seed=1, max_iter=0)
 
 
 def test_a_row_missing_a_feature_is_rejected() -> None:

@@ -12,6 +12,11 @@ of ``docs/08-evaluation-design.md`` §4. This package owns the whole contract:
   stratum on the calibration split and decides accept/review.
 - :mod:`cdi.conformal.evaluation` measures coverage and risk per stratum on a
   held-out split, with a cluster bootstrap CI over documents.
+- :mod:`cdi.conformal.calibrated` fits an out-of-fold error probability from
+  observable features, and :mod:`cdi.conformal.ablation` compares it with the
+  heuristic policy under global and Mondrian thresholds.
+- :mod:`cdi.conformal.pareto` sweeps the review-cost / critical-miss curve, and
+  :mod:`cdi.conformal.aci` replays the adaptive loop fed by review labels.
 
 Import the public surface from here rather than from the submodules.
 """

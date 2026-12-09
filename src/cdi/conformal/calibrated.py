@@ -17,8 +17,10 @@ inference:
 - **conflict / negation cues** — cue words inside the evidence clause and the
   prediction's own conflict flag.
 
-The model is a **Naive-Bayes additive log-odds score** with Laplace smoothing,
-mapped to a probability by **Platt scaling** fitted on the out-of-fold scores.
+The model is an **L2-regularised logistic regression** over the one-hot feature
+vector. The linear form is deliberate: it can trade weight across correlated
+signals (a condition display term on a failed document is not the same risk as
+the same term in a clean note), which independent per-feature penalties cannot.
 The score is the estimated probability that the field is wrong; a high score is
 a nonconformity signal. It is not a claim that a specific field is wrong.
 
@@ -26,17 +28,17 @@ a nonconformity signal. It is not a claim that a specific field is wrong.
 grouped by patient and split into ``folds`` disjoint groups. Every calibration
 row is scored by the model fitted on the other groups, so the threshold later
 fitted on those scores never saw the row it accepts. A dev row is scored by the
-average log-odds of the same fold models: no fold saw a dev document, and the
-average keeps the score distribution aligned with the out-of-fold calibration
-scores. Dev labels are read only to measure the policy afterwards; they never
-feed the model or a threshold.
+average probability of the same fold models: no fold saw a dev document, and
+the average keeps the score distribution aligned with the out-of-fold
+calibration scores. Dev labels are read only to measure the policy afterwards;
+they never feed the model or a threshold.
 
-The model is deliberately additive and small: it is fitted on a few tens of
-thousands of calibration fields with fixed smoothing, deterministic folds and a
-fixed seed, so the artifact replays byte for byte. Feature weights are not
-exported — the report carries the feature names, fold count and out-of-fold
-quality (AUC, log loss, Brier score) so a reader can see how much signal the
-score has.
+The encoder is unsupervised and fitted once on the calibration feature values;
+no label enters it. The model is fitted on a few tens of thousands of
+calibration fields with deterministic folds and a fixed seed, so the artifact
+replays byte for byte. Feature weights are not exported — the report carries
+the estimator, feature names, fold count and out-of-fold quality (AUC, log
+loss, Brier score) so a reader can see how much signal the score has.
 """
 
 from __future__ import annotations
@@ -44,12 +46,13 @@ from __future__ import annotations
 import math
 import random
 import re
-from collections import Counter
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Final
 
 from pydantic import BaseModel, ConfigDict, Field
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import OneHotEncoder
 
 from cdi.conformal.calibration import CalibrationSample
 from cdi.conformal.evaluation import ScoredField, scored_fields
@@ -65,10 +68,13 @@ from cdi.extract import (
     value_form_for,
 )
 
-CALIBRATED_SCORE_VERSION = "calibrated-v1"
+CALIBRATED_SCORE_VERSION = "calibrated-lr-v1"
 FEATURE_VERSION = "observable-v1"
 DEFAULT_FOLDS = 5
 DEFAULT_FOLD_SEED = 20260101
+DEFAULT_REGULARISATION = 1.0
+DEFAULT_MAX_ITER = 2000
+ESTIMATOR = "logistic-regression-l2"
 
 _WORD = re.compile(r"\S+")
 _MOJIBAKE = re.compile("[\u00c3\u00c2\u00e2\ufffd]")
@@ -184,10 +190,10 @@ def _flag(value: bool) -> str:
 def observable_features(row: ScoredField) -> dict[str, str]:
     """Return the observable feature vector of one scored field.
 
-    Every value is a string bucket, so the additive model needs no scaling and
-    the fitted artifact is reproducible. Nothing here reads a label: the
-    field key and presence come from the claim or the instance, and the rest
-    from the note text and the evidence span.
+    Every value is a string bucket, so the one-hot encoder needs no numeric
+    scaling and the fitted artifact is reproducible. Nothing here reads a
+    label: the field key and presence come from the claim or the instance, and
+    the rest from the note text and the evidence span.
 
     Args:
         row: One evaluator field, with its variant text and quality signals.
@@ -334,59 +340,20 @@ class ScoreRow:
     score: float
 
 
-@dataclass(frozen=True, slots=True)
-class _FoldModel:
-    """Naive-Bayes counts fitted on every calibration patient outside a fold."""
-
-    wrong: Mapping[str, Counter[str]]
-    right: Mapping[str, Counter[str]]
-    categories: Mapping[str, int]
-    wrong_total: int
-    right_total: int
-
-    def log_odds(self, features: Mapping[str, str]) -> float:
-        """Return the additive log-odds that the field is wrong."""
-        value = math.log((self.wrong_total + 1) / (self.right_total + 1))
-        for feature in FEATURES:
-            categories = max(self.categories[feature], 1)
-            bucket = features[feature]
-            p_wrong = (self.wrong[feature].get(bucket, 0) + 1) / (
-                self.wrong_total + categories
-            )
-            p_right = (self.right[feature].get(bucket, 0) + 1) / (
-                self.right_total + categories
-            )
-            value += math.log(p_wrong / p_right)
-        return value
-
-
-@dataclass(frozen=True, slots=True)
-class _Platt:
-    """A monotone map from additive log-odds to an error probability."""
-
-    slope: float
-    intercept: float
-    mean: float
-    scale: float
-
-    def probability(self, raw: float) -> float:
-        """Return the calibrated probability in ``(0, 1)``."""
-        z = self.slope * (raw - self.mean) / self.scale + self.intercept
-        return _sigmoid(max(-60.0, min(60.0, z)))
-
-
 class CalibratedScoreArtifact(BaseModel):
     """Provenance and out-of-fold quality of one fitted score.
 
-    The counts are deliberately not serialised: the model is refitted from the
-    calibration split with the same folds and seed, so the report stays small
-    and the fit remains reproducible.
+    The coefficients are deliberately not serialised: the estimator is refitted
+    from the calibration split with the same encoder, folds and seed, so the
+    report stays small and the fit remains reproducible.
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     version: str = Field(min_length=1)
     feature_version: str = Field(min_length=1)
+    estimator: str = Field(min_length=1)
+    regularisation: float = Field(gt=0.0)
     features: tuple[str, ...] = Field(min_length=1)
     folds: int = Field(ge=2)
     fold_seed: int
@@ -400,25 +367,28 @@ class CalibratedScoreArtifact(BaseModel):
 
 @dataclass(frozen=True, slots=True)
 class CalibratedScore:
-    """The fitted fold models and their shared probability map."""
+    """The shared encoder and one fitted classifier per patient fold."""
 
-    folds: tuple[_FoldModel, ...]
-    platt: _Platt
+    encoder: OneHotEncoder
+    folds: tuple[LogisticRegression, ...]
     artifact: CalibratedScoreArtifact
 
     def score(self, rows: Sequence[ScoreRow]) -> tuple[float, ...]:
-        """Score new rows with the average of the fold models.
+        """Score new rows with the average probability of the fold models.
 
-        No fold was fitted on a dev document, so the average is a valid
-        cross-conformal score; averaging keeps its distribution close to the
-        out-of-fold scores the thresholds were fitted on.
+        No fold was fitted on a dev document, so the average is an approximate
+        cross-conformal (bagged) score; averaging keeps its distribution close
+        to the out-of-fold scores the thresholds were fitted on.
         """
+        if not rows:
+            return ()
+        matrix = _feature_matrix(self.encoder, rows)
+        probabilities = [
+            model.predict_proba(matrix)[:, 1].tolist() for model in self.folds
+        ]
         return tuple(
-            self.platt.probability(
-                sum(model.log_odds(row.features) for model in self.folds)
-                / len(self.folds)
-            )
-            for row in rows
+            sum(values[index] for values in probabilities) / len(probabilities)
+            for index in range(len(rows))
         )
 
 
@@ -468,87 +438,10 @@ def fold_assignment(rows: Sequence[ScoreRow], *, folds: int, seed: int) -> list[
     return [fold_of[row.patient_id] for row in rows]
 
 
-def _fit_fold(rows: Iterable[ScoreRow]) -> _FoldModel:
-    """Fit one Naive-Bayes fold model."""
-    wrong = {feature: Counter() for feature in FEATURES}
-    right = {feature: Counter() for feature in FEATURES}
-    wrong_total = 0
-    right_total = 0
-    for row in rows:
-        target = right if row.correct else wrong
-        for feature in FEATURES:
-            target[feature][row.features[feature]] += 1
-        if row.correct:
-            right_total += 1
-        else:
-            wrong_total += 1
-    categories = {
-        feature: len(set(wrong[feature]) | set(right[feature])) for feature in FEATURES
-    }
-    return _FoldModel(
-        wrong={feature: dict(counts) for feature, counts in wrong.items()},
-        right={feature: dict(counts) for feature, counts in right.items()},
-        categories=categories,
-        wrong_total=wrong_total,
-        right_total=right_total,
-    )
-
-
-def _sigmoid(value: float) -> float:
-    """Return a numerically stable logistic function."""
-    if value >= 0:
-        return 1.0 / (1.0 + math.exp(-value))
-    exponential = math.exp(value)
-    return exponential / (1.0 + exponential)
-
-
-def _fit_platt(
-    scores: Sequence[float], labels: Sequence[bool], *, l2: float = 1.0
-) -> _Platt:
-    """Fit a two-parameter logistic map on out-of-fold log-odds.
-
-    Newton-Raphson on the standardised score, with a small L2 penalty so the
-    map cannot run away when the additive score separates the calibration
-    labels. The penalty is a stabiliser, not a modelling claim.
-    """
-    mean = sum(scores) / len(scores)
-    variance = sum((value - mean) ** 2 for value in scores) / len(scores)
-    scale = math.sqrt(variance) or 1.0
-    standardised = [(value - mean) / scale for value in scores]
-    slope = 1.0
-    intercept = 0.0
-    for _ in range(100):
-        gradient_slope = gradient_intercept = 0.0
-        hessian_slope = hessian_cross = hessian_intercept = 0.0
-        for value, correct in zip(standardised, labels, strict=True):
-            probability = _sigmoid(max(-60.0, min(60.0, slope * value + intercept)))
-            difference = probability - (0.0 if correct else 1.0)
-            weight = probability * (1.0 - probability)
-            gradient_slope += difference * value
-            gradient_intercept += difference
-            hessian_slope += weight * value * value
-            hessian_cross += weight * value
-            hessian_intercept += weight
-        gradient_slope += 2.0 * l2 * slope
-        hessian_slope += 2.0 * l2
-        determinant = hessian_slope * hessian_intercept - hessian_cross**2
-        if abs(determinant) < 1e-12:
-            break
-        slope_step = (
-            hessian_intercept * gradient_slope - hessian_cross * gradient_intercept
-        ) / determinant
-        intercept_step = (
-            hessian_slope * gradient_intercept - hessian_cross * gradient_slope
-        ) / determinant
-        slope -= slope_step
-        intercept -= intercept_step
-        if abs(slope_step) < 1e-10 and abs(intercept_step) < 1e-10:
-            break
-    return _Platt(
-        slope=slope,
-        intercept=intercept,
-        mean=mean,
-        scale=scale,
+def _feature_matrix(encoder: OneHotEncoder, rows: Sequence[ScoreRow]):
+    """Encode rows into the shared one-hot matrix."""
+    return encoder.transform(
+        [[row.features[feature] for feature in FEATURES] for row in rows]
     )
 
 
@@ -598,57 +491,89 @@ def fit_calibrated_score(
     *,
     folds: int = DEFAULT_FOLDS,
     seed: int = DEFAULT_FOLD_SEED,
+    regularisation: float = DEFAULT_REGULARISATION,
+    max_iter: int = DEFAULT_MAX_ITER,
 ) -> tuple[CalibratedScore, tuple[float, ...]]:
     """Fit the score out-of-fold and return it with every row's OOF score.
+
+    The estimator is an L2-regularised logistic regression on the one-hot
+    feature vector, so it can allocate weight across correlated signals instead
+    of treating each feature as independent. The encoder is unsupervised and is
+    fitted once on the calibration feature values; no label enters it. Each fold
+    model is then trained on the other patient groups only, and every row is
+    scored by the model that never saw its patient.
 
     Args:
         rows: Labelled calibration fields from both variants.
         folds: Patient-grouped folds. Each row is scored by the model fitted on
             every other fold.
-        seed: Fixed shuffle seed, so the fold partition replays.
+        seed: Fixed fold-assignment and estimator seed.
+        regularisation: Inverse L2 strength (``C`` in scikit-learn).
+        max_iter: Solver iteration cap.
 
     Returns:
         The fitted score and the out-of-fold probability of each row, aligned
         with ``rows``.
 
     Raises:
-        ValueError: If there are too few patients for the requested folds, or a
-            row carries a feature outside the fixed schema.
+        ValueError: If there are too few patients for the requested folds, a
+            row carries a feature outside the fixed schema, or a parameter is
+            outside its domain.
     """
     if not rows:
         raise ValueError("a calibrated score needs at least one labelled row")
+    if regularisation <= 0.0:
+        raise ValueError("regularisation must be positive")
+    if max_iter < 1:
+        raise ValueError("max_iter must be positive")
     for row in rows:
         missing = set(FEATURES) - set(row.features)
         if missing:
             raise ValueError(f"row is missing features: {sorted(missing)}")
     assignment = fold_assignment(rows, folds=folds, seed=seed)
-    models = tuple(
-        _fit_fold(
-            row for row, fold in zip(rows, assignment, strict=True) if fold != index
-        )
-        for index in range(folds)
+    encoder = OneHotEncoder(handle_unknown="ignore")
+    matrix = encoder.fit_transform(
+        [[row.features[feature] for feature in FEATURES] for row in rows]
     )
-    oof_raw = [
-        models[fold].log_odds(row.features)
-        for row, fold in zip(rows, assignment, strict=True)
-    ]
-    labels = [row.correct for row in rows]
-    platt = _fit_platt(oof_raw, labels)
-    oof_scores = tuple(platt.probability(raw) for raw in oof_raw)
+    labels = [0 if row.correct else 1 for row in rows]
+    models: list[LogisticRegression] = []
+    for fold in range(folds):
+        indices = [
+            index for index, assigned in enumerate(assignment) if assigned != fold
+        ]
+        model = LogisticRegression(
+            C=regularisation,
+            solver="liblinear",
+            max_iter=max_iter,
+            random_state=seed,
+        )
+        model.fit(matrix[indices], [labels[index] for index in indices])
+        models.append(model)
+    oof_scores = [0.0] * len(rows)
+    for index, fold in enumerate(assignment):
+        oof_scores[index] = float(
+            models[fold].predict_proba(matrix[index : index + 1])[0, 1]
+        )
+    correct = [row.correct for row in rows]
     artifact = CalibratedScoreArtifact(
         version=CALIBRATED_SCORE_VERSION,
         feature_version=FEATURE_VERSION,
+        estimator=ESTIMATOR,
+        regularisation=regularisation,
         features=FEATURES,
         folds=folds,
         fold_seed=seed,
         rows=len(rows),
         patients=len({row.patient_id for row in rows}),
-        wrong_rate=sum(1 for correct in labels if not correct) / len(labels),
-        auc=_auc(oof_scores, labels),
-        log_loss=_log_loss(oof_scores, labels),
-        brier=_brier(oof_scores, labels),
+        wrong_rate=sum(1 for value in correct if not value) / len(correct),
+        auc=_auc(oof_scores, correct),
+        log_loss=_log_loss(oof_scores, correct),
+        brier=_brier(oof_scores, correct),
     )
-    return CalibratedScore(folds=models, platt=platt, artifact=artifact), oof_scores
+    return (
+        CalibratedScore(encoder=encoder, folds=tuple(models), artifact=artifact),
+        tuple(oof_scores),
+    )
 
 
 def calibration_samples(
@@ -706,6 +631,9 @@ __all__ = [
     "CALIBRATED_SCORE_VERSION",
     "DEFAULT_FOLDS",
     "DEFAULT_FOLD_SEED",
+    "DEFAULT_MAX_ITER",
+    "DEFAULT_REGULARISATION",
+    "ESTIMATOR",
     "FEATURE_VERSION",
     "FEATURES",
     "CalibratedScore",
