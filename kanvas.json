@@ -1031,7 +1031,7 @@
     {
       "id": "F3-08",
       "title": "Ablation: heuristic vs calibrated vs Mondrian",
-      "state": "review",
+      "state": "done",
       "group": "F3",
       "deps": ["F3-07"],
       "at": "2026-11-25T12:18:18Z",
@@ -1091,7 +1091,7 @@
       "title": "Gate 3 - coverage holds per stratum",
       "state": "proposed",
       "group": "GT",
-      "deps": ["F3-09"],
+      "deps": ["F3-09", "F3-14"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
       "desc": "HUMAN GATE, not an agent task. Pass iff, on dev, per-stratum coverage is >= 1-alpha - 0.05 in all four strata. If any stratum is below, the gate fails; report the negative result. Unlocks Benchmark v0.1 (F3-13) and the FO production/MLOps phase (CI red-gate verification moves to FO-06 / Gate O)."
@@ -1622,6 +1622,16 @@
         "at": "2026-12-07T11:48:43Z",
         "by": "Worker Tier 1"
       }
+    },
+    {
+      "id": "F3-14",
+      "title": "Decoupled critical vs non-critical alpha in Mondrian CRC and Pareto",
+      "state": "todo",
+      "group": "F3",
+      "deps": ["F3-08"],
+      "at": "2026-12-09T21:15:43Z",
+      "by": "gemini",
+      "desc": "Support per-criticality error budgets (alpha_critical vs alpha_non_critical) in Mondrian CRC calibration and the Pareto curve so tightening critical safety to <=2% miss does not waste reviewer capacity over-covering non-critical fields.\n\nWhat to do:\n- Allow per-criticality alpha in cdi.conformal.calibration.calibrate (e.g. optional non_critical_alpha / per-stratum alpha map, keeping uniform alpha as default for full backward compatibility) and record both budgets in MondrianCalibration.\n- Add a decoupled calibrated Mondrian CRC sweep to cdi.conformal.pareto (holding alpha_non_critical=0.10 fixed while sweeping alpha_critical) and expose --non-critical-alpha on `uv run eval pareto` and `uv run eval conformal`.\n- Regenerate data/reports/pareto-llm-dev-deepseek-flash-v1-replay-degraded/ and docs/figures/pareto.svg with the decoupled calibrated Mondrian curve (reusing cached predictions, EUR 0).\n- Update README s10, docs/08 s4, and add a short decision note in docs/03-decisions.md explaining why uniform alpha wastes ~31 pp of review volume on non-critical strata.\n\nExpected numbers on cached dev degraded (verified by simulation):\n- At <=2% critical miss (alpha_crit=0.0075, alpha_noncrit=0.10): 37.1% degraded review (26.8% clean+degraded combined) at 1.46% critical miss (70/4,800), down from 68.1% uniform calibrated and 75.9% heuristic Mondrian, while holding >=90% non-critical coverage.\n\nDone when:\n- Unit tests cover decoupled alpha validation, per-stratum calibration budgets, and deterministic Pareto JSON/MD/SVG regeneration.\n- Full pytest, ruff check, and ruff format --check pass.\n\nworker:tier1"
     }
   ]
 }
