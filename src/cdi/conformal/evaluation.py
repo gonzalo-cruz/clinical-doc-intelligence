@@ -613,7 +613,7 @@ def _stratum_report(
     counts = summarize_policy(rows, calibration)
     field_count = counts.fields
     reviewed = counts.reviewed
-    target = calibration.target_coverage
+    target = calibration.target_coverage_for(stratum.criticality)
     # At alpha >= 0.95 the Gate 3 tolerance swallows the target; the check is
     # vacuously true rather than a negative threshold.
     threshold_margin = max(0.0, target - GATE_TOLERANCE)

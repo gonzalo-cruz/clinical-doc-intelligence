@@ -291,6 +291,67 @@ def test_condition_is_grounded_by_its_display_term_not_its_code() -> None:
     code_only = summary_of(score_text(expected(display), claim("I10"), text))
     assert code_only.grounded == 0
     assert code_only.grounded_fraction == 0.0
+    assert code_only.unsupported_claims == 1
+    assert code_only.unsupported_claim_rate == 1.0
+
+
+def test_unsupported_claim_rate_is_the_complement_over_checkable_claims() -> None:
+    """The complement is taken over claims with a printable expected form."""
+    summary = summary_of(
+        score(
+            expected_fields(),
+            extraction(name_claim(value="Ana", start=0, end=8, text="Paciente")),
+        )
+    )
+
+    assert summary.correct == 1
+    assert summary.grounded_claims == 1
+    assert summary.grounded == 0
+    assert summary.unsupported_claims == 1
+    assert summary.unsupported_claim_rate == 1.0
+
+
+def test_claims_without_an_expected_form_stay_out_of_the_grounding_denominator() -> (
+    None
+):
+    """A fabricated claim is already counted as fabricated, not as unsupported."""
+    birth_claim = ExtractedField(
+        resource_type=ResourceType.PATIENT,
+        field_path="birthDate",
+        presence=Presence.PRESENT,
+        value="1962-03-14",
+        evidence=EvidenceSpan(text="Ana", start=10, end=13),
+    )
+
+    summary = summary_of(
+        score(expected_fields(), extraction(name_claim(), birth_claim))
+    )
+
+    assert summary.predicted_present == 2
+    assert summary.fabricated == 1
+    assert summary.grounded_claims == 1
+    assert summary.unsupported_claim_rate == 0.0
+
+
+def test_grounding_rates_are_undefined_without_a_checkable_claim() -> None:
+    """No printable claim means no denominator, not a zero rate."""
+    summary = summary_of(
+        score(
+            [
+                ExpectedField(
+                    instance=NAME,
+                    presence=Presence.ABSENT,
+                    value=None,
+                    expected_form=None,
+                )
+            ],
+            extraction(),
+        )
+    )
+
+    assert summary.grounded_claims == 0
+    assert summary.grounded_fraction is None
+    assert summary.unsupported_claim_rate is None
 
 
 def test_correct_and_absent_predictions_score_perfectly() -> None:

@@ -22,6 +22,7 @@ from cdi.conformal import (
     DEFAULT_AUDIT_RATE,
     DEFAULT_CONFIDENCE,
     DEFAULT_GAMMA,
+    DEFAULT_NON_CRITICAL_ALPHA,
     DEFAULT_RESAMPLES,
     DEFAULT_SEED,
     DEFAULT_TARGET,
@@ -495,6 +496,16 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
     conformal.add_argument(
+        "--non-critical-alpha",
+        type=float,
+        default=None,
+        help=(
+            "Optional accepted-error budget for the non-critical strata in "
+            "(0, 1). Omit to keep every stratum on --alpha (uniform), which "
+            "is the deployed default."
+        ),
+    )
+    conformal.add_argument(
         "--resamples",
         type=int,
         default=DEFAULT_RESAMPLES,
@@ -531,7 +542,8 @@ def build_parser() -> argparse.ArgumentParser:
         description=(
             "Measure the review-cost / critical-miss curve for the "
             "heuristic-v1 score threshold, the Mondrian risk-controlled "
-            "policy and the out-of-fold calibrated score. Writes pareto.json, "
+            "policy, the out-of-fold calibrated score and the same calibrated "
+            "score with a fixed non-critical budget. Writes pareto.json, "
             "pareto.md and, with --figure, the committed SVG. Reads local "
             "predictions only; never calls a model."
         ),
@@ -591,6 +603,15 @@ def build_parser() -> argparse.ArgumentParser:
         type=_parse_alphas,
         default=DEFAULT_ALPHAS,
         help="Comma-separated Mondrian alpha grid (default: documented grid).",
+    )
+    pareto.add_argument(
+        "--non-critical-alpha",
+        type=float,
+        default=DEFAULT_NON_CRITICAL_ALPHA,
+        help=(
+            "Fixed non-critical error budget of the decoupled calibrated "
+            f"curve (default {DEFAULT_NON_CRITICAL_ALPHA})."
+        ),
     )
     pareto.add_argument(
         "--figure",
@@ -1299,6 +1320,10 @@ def _run_conformal(args: argparse.Namespace) -> int:
     if not 0.0 < args.alpha < 1.0:
         logger.error("--alpha must be within (0, 1)")
         return 2
+    non_critical_alpha = getattr(args, "non_critical_alpha", None)
+    if non_critical_alpha is not None and not 0.0 < non_critical_alpha < 1.0:
+        logger.error("--non-critical-alpha must be within (0, 1)")
+        return 2
     if args.resamples <= 0:
         logger.error("--resamples must be positive")
         return 2
@@ -1325,7 +1350,11 @@ def _run_conformal(args: argparse.Namespace) -> int:
 
     try:
         calibration = fit_calibration(
-            cal_gt, cal_run, cal_predictions, alpha=args.alpha
+            cal_gt,
+            cal_run,
+            cal_predictions,
+            alpha=args.alpha,
+            non_critical_alpha=non_critical_alpha,
         )
         report = evaluate_conformal(
             calibration,
@@ -1359,6 +1388,11 @@ def _run_conformal(args: argparse.Namespace) -> int:
         calibration.quality_threshold,
         calibration.calibration_fields,
     )
+    if calibration.non_critical_alpha is not None:
+        logger.info(
+            "non-critical strata use alpha %.2f (decoupled budget)",
+            calibration.non_critical_alpha,
+        )
     for row in report.strata:
         interval = row.coverage_interval
         ci = (
@@ -1454,6 +1488,9 @@ def _run_pareto(args: argparse.Namespace) -> int:
     if not 0.0 < args.threshold_step <= 1.0:
         logger.error("--threshold-step must be within (0, 1]")
         return 2
+    if not 0.0 < args.non_critical_alpha < 1.0:
+        logger.error("--non-critical-alpha must be within (0, 1)")
+        return 2
 
     variant = Variant(args.variant)
     try:
@@ -1466,6 +1503,7 @@ def _run_pareto(args: argparse.Namespace) -> int:
             target=args.target_critical_miss,
             threshold_step=args.threshold_step,
             alphas=args.alphas,
+            non_critical_alpha=args.non_critical_alpha,
         )
     except (ConformalError, HarnessError, PredictionError, ValueError) as exc:
         logger.error("%s", exc)

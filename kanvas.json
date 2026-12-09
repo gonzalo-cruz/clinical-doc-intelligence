@@ -1072,7 +1072,7 @@
     {
       "id": "F3-09",
       "title": "Grounding: span contains expected surface form + unsupported-claim rate",
-      "state": "proposed",
+      "state": "review",
       "group": "F3",
       "deps": ["F3-08"],
       "at": "2026-11-25T12:18:18Z",
@@ -1083,8 +1083,17 @@
           "at": "2026-11-26T20:33:11Z",
           "by": "DeepSeek Volume",
           "text": "Align title with the display-term contract."
+        },
+        {
+          "at": "2026-12-09T21:52:18Z",
+          "by": "DeepSeek Volume",
+          "text": "Added the unsupported-claim rate as a first-class reported metric. Summary/ScoreSummary now carry unsupported_claims and unsupported_claim_rate (= 1 - grounded_fraction); report.md prints both grounding rates beside macro/micro F1 in the headline, per-field and per-language tables, and the clean -> degraded delta table reports unsupported_claim_rate as lower-is-better. scripts/gate2_cis.py adds the metric so its paired document-bootstrap CI sits next to accuracy. Denominator documented: checkable claims only (non-absent claims at labelled instances with a printable form); claims at instances the variant does not state are already fabricated and stay out; an empty denominator is null, not 0.\n\nDev Gate 2 replay result: unsupported-claim rate 0.0% (0/15,762) clean and 5.1% (636/12,561) degraded, 95% paired document bootstrap CI 3.6-6.6 pp, against 99.8% / 79.9% macro F1 on the same rows. The 500 degraded claims at unstated instances are excluded and already cost precision.\n\nDocs: docs/08 grounding contract and result, D64 in docs/03, the CI row in docs/04, and Unsupported columns in the README Gate 1/2 tables. Tests: test_scoring pins the complement, the exclusion of unlabelled claims and the null empty denominator; test_eval_harness pins both rates on a perfect run, the ungrounded wrong-citation case and the markdown placement beside accuracy.\n\nVerified: uv run pytest 847 passed; ruff check and ruff format --check clean; uv run eval score on the cached replay regenerates the report at EUR 0 with no live calls; scripts/gate2_cis.py reproduces the interval from the same cached run. Nothing committed, pushed, reset or cleaned; the working tree already carried uncommitted F3-08/F3-14 changes."
         }
-      ]
+      ],
+      "started": {
+        "at": "2026-12-09T21:46:06Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "GT-03",
@@ -1626,12 +1635,23 @@
     {
       "id": "F3-14",
       "title": "Decoupled critical vs non-critical alpha in Mondrian CRC and Pareto",
-      "state": "todo",
+      "state": "done",
       "group": "F3",
       "deps": ["F3-08"],
       "at": "2026-12-09T21:15:43Z",
       "by": "gemini",
-      "desc": "Support per-criticality error budgets (alpha_critical vs alpha_non_critical) in Mondrian CRC calibration and the Pareto curve so tightening critical safety to <=2% miss does not waste reviewer capacity over-covering non-critical fields.\n\nWhat to do:\n- Allow per-criticality alpha in cdi.conformal.calibration.calibrate (e.g. optional non_critical_alpha / per-stratum alpha map, keeping uniform alpha as default for full backward compatibility) and record both budgets in MondrianCalibration.\n- Add a decoupled calibrated Mondrian CRC sweep to cdi.conformal.pareto (holding alpha_non_critical=0.10 fixed while sweeping alpha_critical) and expose --non-critical-alpha on `uv run eval pareto` and `uv run eval conformal`.\n- Regenerate data/reports/pareto-llm-dev-deepseek-flash-v1-replay-degraded/ and docs/figures/pareto.svg with the decoupled calibrated Mondrian curve (reusing cached predictions, EUR 0).\n- Update README s10, docs/08 s4, and add a short decision note in docs/03-decisions.md explaining why uniform alpha wastes ~31 pp of review volume on non-critical strata.\n\nExpected numbers on cached dev degraded (verified by simulation):\n- At <=2% critical miss (alpha_crit=0.0075, alpha_noncrit=0.10): 37.1% degraded review (26.8% clean+degraded combined) at 1.46% critical miss (70/4,800), down from 68.1% uniform calibrated and 75.9% heuristic Mondrian, while holding >=90% non-critical coverage.\n\nDone when:\n- Unit tests cover decoupled alpha validation, per-stratum calibration budgets, and deterministic Pareto JSON/MD/SVG regeneration.\n- Full pytest, ruff check, and ruff format --check pass.\n\nworker:tier1"
+      "desc": "Support per-criticality error budgets (alpha_critical vs alpha_non_critical) in Mondrian CRC calibration and the Pareto curve so tightening critical safety to <=2% miss does not waste reviewer capacity over-covering non-critical fields.\n\nWhat to do:\n- Allow per-criticality alpha in cdi.conformal.calibration.calibrate (e.g. optional non_critical_alpha / per-stratum alpha map, keeping uniform alpha as default for full backward compatibility) and record both budgets in MondrianCalibration.\n- Add a decoupled calibrated Mondrian CRC sweep to cdi.conformal.pareto (holding alpha_non_critical=0.10 fixed while sweeping alpha_critical) and expose --non-critical-alpha on `uv run eval pareto` and `uv run eval conformal`.\n- Regenerate data/reports/pareto-llm-dev-deepseek-flash-v1-replay-degraded/ and docs/figures/pareto.svg with the decoupled calibrated Mondrian curve (reusing cached predictions, EUR 0).\n- Update README s10, docs/08 s4, and add a short decision note in docs/03-decisions.md explaining why uniform alpha wastes ~31 pp of review volume on non-critical strata.\n\nExpected numbers on cached dev degraded (verified by simulation):\n- At <=2% critical miss (alpha_crit=0.0075, alpha_noncrit=0.10): 37.1% degraded review (26.8% clean+degraded combined) at 1.46% critical miss (70/4,800), down from 68.1% uniform calibrated and 75.9% heuristic Mondrian, while holding >=90% non-critical coverage.\n\nDone when:\n- Unit tests cover decoupled alpha validation, per-stratum calibration budgets, and deterministic Pareto JSON/MD/SVG regeneration.\n- Full pytest, ruff check, and ruff format --check pass.\n\nworker:tier1",
+      "notes": [
+        {
+          "at": "2026-12-09T21:39:51Z",
+          "by": "Worker Tier 1",
+          "text": "Added optional non_critical_alpha to calibrate() and recorded both budgets on MondrianCalibration (alpha_for/target_coverage_for); evaluation uses per-stratum targets; fit and both CLI commands pass it through. Pareto adds a fourth decoupled calibrated curve holding alpha_non_critical=0.10 while sweeping alpha_critical, exposed as --non-critical-alpha on eval pareto (default 0.10) and eval conformal (default uniform). Regenerated data/reports/pareto-llm-dev-deepseek-flash-v1-replay-degraded/ and docs/figures/pareto.svg from cached predictions (EUR 0): 37.1% degraded review (7,028/18,918) at 1.46% critical miss (70/4,800), vs 68.1% uniform and 75.9% heuristic-Mondrian; 26.8% combined clean+degraded (10,128/37,724); pooled non-critical coverage 92.4%. Updated README s10, docs/08 s4 and added D63. Verified: 843 pytest passed; ruff check and ruff format --check pass; JSON/MD/SVG byte-identical on rerun."
+        }
+      ],
+      "started": {
+        "at": "2026-12-09T21:25:05Z",
+        "by": "Worker Tier 1"
+      }
     }
   ]
 }

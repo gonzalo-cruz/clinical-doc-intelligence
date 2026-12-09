@@ -74,6 +74,7 @@ run `87ecec20257c4bb4a4583e37e0e9db4f`.
 | Critical miss (lower is better) | 0.0 % (0.0–0.0) | 36.1 % (33.0–39.5) | +36.1 pp (+33.0 to +39.5) |
 | Weighted miss, clinical (lower is better) | 0.2 % (0.1–0.2) | 28.5 % (25.6–32.0) | +28.4 pp (+25.5 to +31.8) |
 | Grounded fraction (higher is better) | 100.0 % (100.0–100.0) | 94.9 % (93.4–96.4) | −5.1 pp (−6.6 to −3.6) |
+| Unsupported-claim rate (lower is better) | 0.0 % (0.0–0.0) | 5.1 % (3.6–6.6) | +5.1 pp (+3.6 to +6.6) |
 | Negation accuracy (higher is better) | — | 64.9 % (60.8–68.7) | — |
 
 Prompt v1 fixed product-strength over-extraction: `doseQuantity` F1 moved

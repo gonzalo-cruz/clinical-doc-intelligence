@@ -129,6 +129,7 @@ def test_conformal_parser_defaults_match_the_contract() -> None:
     )
 
     assert args.alpha == 0.1
+    assert args.non_critical_alpha is None
     assert args.resamples == 1000
     assert args.confidence == 0.95
     assert args.seed == 20260101
@@ -152,9 +153,42 @@ def test_pareto_parser_defaults_match_the_contract() -> None:
     assert args.target_critical_miss == 0.02
     assert args.threshold_step == 0.01
     assert args.alphas == DEFAULT_ALPHAS
+    assert args.non_critical_alpha == 0.1
     assert args.figure is None
     assert str(args.split_dir) == "data/splits/dev"
     assert str(args.calibration_split_dir) == "data/splits/calibration"
+
+
+def test_decoupled_alpha_flags_parse_on_both_commands() -> None:
+    """Both commands expose the optional non-critical budget."""
+    conformal = build_parser().parse_args(
+        [
+            "conformal",
+            "--predictions",
+            "data/runs/b0-dev",
+            "--calibration-predictions",
+            "data/runs/b0-calibration",
+            "--alpha",
+            "0.0075",
+            "--non-critical-alpha",
+            "0.1",
+        ]
+    )
+    pareto = build_parser().parse_args(
+        [
+            "pareto",
+            "--predictions",
+            "data/runs/b0-dev",
+            "--calibration-predictions",
+            "data/runs/b0-calibration",
+            "--non-critical-alpha",
+            "0.2",
+        ]
+    )
+
+    assert conformal.alpha == 0.0075
+    assert conformal.non_critical_alpha == 0.1
+    assert pareto.non_critical_alpha == 0.2
 
 
 def test_pareto_alpha_grid_is_sorted_and_deduplicated() -> None:

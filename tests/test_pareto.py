@@ -18,6 +18,7 @@ from cdi.conformal.errors import ConformalError
 from cdi.conformal.evaluation import FieldOutcome
 from cdi.conformal.pareto import (
     DEFAULT_ALPHAS,
+    DEFAULT_NON_CRITICAL_ALPHA,
     DEFAULT_TARGET,
     CurvePoint,
     ParetoReport,
@@ -318,6 +319,42 @@ def test_operating_point_survives_a_deduplicated_alpha() -> None:
     assert all(point.parameter != 0.125 for point in curve.points)
 
 
+def test_mondrian_curve_can_hold_the_non_critical_budget_fixed() -> None:
+    """A tight critical alpha does not drag the non-critical strata with it."""
+    outcomes = _outcomes()
+    labels = _labels(*[(index, Presence.PRESENT) for index in range(10)])
+    samples = _samples()
+    base = _base_calibration()
+
+    uniform = mondrian_curve(
+        outcomes,
+        labels,
+        samples,
+        base,
+        alphas=(0.0001,),
+        operating_alpha=0.1,
+    )
+    decoupled = mondrian_curve(
+        outcomes,
+        labels,
+        samples,
+        base,
+        alphas=(0.0001,),
+        operating_alpha=0.1,
+        non_critical_alpha=0.5,
+        policy="decoupled-calibrated-mondrian-crc",
+        label="calibrated Mondrian CRC (decoupled)",
+    )
+
+    # At alpha 0.0001 neither critical stratum can certify a threshold, so all
+    # 20 critical fields are reviewed. The looser non-critical budget accepts
+    # all 20 of theirs, halving the workload of the uniform curve.
+    assert uniform.points[0].review_volume == 1.0
+    assert decoupled.points[0].review_volume == 0.5
+    assert decoupled.points[0].critical_miss == 0.0
+    assert decoupled.policy == "decoupled-calibrated-mondrian-crc"
+
+
 def test_mondrian_curve_without_the_operating_alpha_reports_none() -> None:
     """A custom grid that omits alpha leaves the operating reading empty."""
     curve = mondrian_curve(
@@ -424,6 +461,21 @@ def test_build_pareto_rejects_invalid_sweep_parameters(
         )
 
 
+@pytest.mark.parametrize("non_critical_alpha", [0.0, 1.0, -0.1, 1.5])
+def test_build_pareto_rejects_an_invalid_non_critical_alpha(
+    non_critical_alpha: float,
+) -> None:
+    """A decoupled non-critical budget outside (0, 1) fails before loading."""
+    with pytest.raises(ValueError, match="non-critical alpha"):
+        build_pareto(
+            Path("dev"),
+            Path("run-dev"),
+            Path("calibration"),
+            Path("run-calibration"),
+            non_critical_alpha=non_critical_alpha,
+        )
+
+
 def _report() -> ParetoReport:
     """Build a small report the figure renderer can draw."""
     outcomes = _outcomes()
@@ -443,6 +495,7 @@ def _report() -> ParetoReport:
         score_version=base.score_version,
         target_critical_miss=0.02,
         operating_alpha=0.1,
+        non_critical_alpha=0.1,
         curves=(
             heuristic_curve(outcomes, labels, step=0.1, target=0.02),
             mondrian_curve(
@@ -466,6 +519,19 @@ def _report() -> ParetoReport:
                 label="calibrated Mondrian CRC",
                 score_version=CALIBRATED_SCORE_VERSION,
             ),
+            mondrian_curve(
+                outcomes,
+                labels,
+                _samples(),
+                base,
+                alphas=DEFAULT_ALPHAS,
+                target=0.02,
+                operating_alpha=0.1,
+                non_critical_alpha=DEFAULT_NON_CRITICAL_ALPHA,
+                policy="decoupled-calibrated-mondrian-crc",
+                label="calibrated Mondrian CRC (decoupled)",
+                score_version=CALIBRATED_SCORE_VERSION,
+            ),
         ),
     )
 
@@ -481,8 +547,10 @@ def test_render_svg_is_deterministic_and_carries_the_reading() -> None:
     assert first.startswith("<svg")
     assert "Mondrian CRC" in first
     assert "calibrated Mondrian" in first
+    assert "decoupled calibrated" in first
     assert "heuristic-v1" in first
     assert "#4a7c59" in first
+    assert "#8a6d2f" in first
     assert "2% critical-miss target" in first
     assert "alpha 0.10" in first
     assert "NaN" not in first
@@ -497,10 +565,12 @@ def test_render_markdown_reports_every_curve_and_the_target() -> None:
     assert "## At the target" in markdown
     assert "## Mondrian CRC sweep" in markdown
     assert "## Calibrated Mondrian CRC sweep" in markdown
+    assert "## Decoupled calibrated Mondrian CRC sweep" in markdown
     assert "## Heuristic-v1 threshold sweep (selected)" in markdown
     assert "Mondrian CRC" in markdown
     assert "calibrated Mondrian CRC" in markdown
     assert "out-of-fold" in markdown
+    assert "alpha_non_critical" in markdown
     assert "| 0.1 |" in markdown
     assert "## Operating point (alpha 0.10)" in markdown
     assert "The calibrated Mondrian policy at alpha 0.10" in markdown
@@ -543,5 +613,15 @@ def test_write_pareto_report_writes_stable_artifacts(tmp_path: Path) -> None:
     assert markdown_path == out / "pareto.md"
     assert figure_path == figure
     payload = json_path.read_text(encoding="utf-8")
+    markdown = markdown_path.read_text(encoding="utf-8")
+    svg = figure.read_text(encoding="utf-8")
     assert '"frontier": true' in payload
-    assert figure.read_text(encoding="utf-8") == render_svg(report)
+    assert '"non_critical_alpha": 0.1' in payload
+    assert "Decoupled calibrated Mondrian CRC sweep" in markdown
+    assert svg == render_svg(report)
+
+    write_pareto_report(report, out, figure=figure)
+
+    assert json_path.read_text(encoding="utf-8") == payload
+    assert markdown_path.read_text(encoding="utf-8") == markdown
+    assert figure.read_text(encoding="utf-8") == svg

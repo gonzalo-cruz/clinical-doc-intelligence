@@ -138,6 +138,7 @@ def calibration_and_samples(
     predictions: Mapping[Variant, Mapping[str, DocumentExtraction]],
     *,
     alpha: float,
+    non_critical_alpha: float | None = None,
 ) -> tuple[MondrianCalibration, dict[MondrianStratum, list[CalibrationSample]]]:
     """Fit the calibration and return the samples it was fitted from.
 
@@ -145,7 +146,9 @@ def calibration_and_samples(
         ground_truth: The calibration split.
         run: The calibration run's manifest.
         predictions: Its predictions by variant.
-        alpha: Accepted-error budget in ``(0, 1)``.
+        alpha: Accepted-error budget in ``(0, 1)`` for critical strata.
+        non_critical_alpha: Optional budget for non-critical strata. ``None``
+            keeps the uniform budget, which is the default.
 
     Returns:
         The calibration artifact and its per-stratum samples.
@@ -154,6 +157,7 @@ def calibration_and_samples(
     calibration = calibrate(
         samples,
         alpha=alpha,
+        non_critical_alpha=non_critical_alpha,
         quality_threshold=threshold,
         calibration_split=run.split.value,
         calibration_run=run.run_id,
@@ -170,6 +174,7 @@ def fit_calibration(
     predictions: Mapping[Variant, Mapping[str, DocumentExtraction]],
     *,
     alpha: float,
+    non_critical_alpha: float | None = None,
 ) -> MondrianCalibration:
     """Fit the four Mondrian thresholds from a calibration run.
 
@@ -177,13 +182,19 @@ def fit_calibration(
         ground_truth: The calibration split.
         run: The calibration run's manifest.
         predictions: Its predictions by variant.
-        alpha: Accepted-error budget in ``(0, 1)``.
+        alpha: Accepted-error budget in ``(0, 1)`` for critical strata.
+        non_critical_alpha: Optional budget for non-critical strata. ``None``
+            keeps the uniform budget, which is the default.
 
     Returns:
         The calibration artifact, including the quality threshold it used.
     """
     calibration, _ = calibration_and_samples(
-        ground_truth, run, predictions, alpha=alpha
+        ground_truth,
+        run,
+        predictions,
+        alpha=alpha,
+        non_critical_alpha=non_critical_alpha,
     )
     return calibration
 

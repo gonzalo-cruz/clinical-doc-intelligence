@@ -271,6 +271,96 @@ def test_calibration_records_the_budget_and_accepted_errors() -> None:
     assert row.errors == 1
 
 
+def test_uniform_calibration_keeps_the_default_budget_everywhere() -> None:
+    """Omitting the decoupled budget leaves every stratum on ``alpha``."""
+    calibration = _calibration(alpha=0.1)
+
+    assert calibration.non_critical_alpha is None
+    assert calibration.alpha_for(CriticalityStratum.CRITICAL) == 0.1
+    assert calibration.alpha_for(CriticalityStratum.NON_CRITICAL) == 0.1
+
+
+def test_decoupled_calibration_uses_a_budget_per_criticality() -> None:
+    """Critical and non-critical strata can spend different error budgets."""
+    scores = [0.0] * 19 + [0.5, 0.6]
+    samples = {
+        stratum: _samples(scores, wrong=frozenset({19, 20})) for stratum in ALL_STRATA
+    }
+    calibration = calibrate(
+        samples,
+        alpha=0.05,
+        non_critical_alpha=0.2,
+        quality_threshold=0.5,
+        calibration_split="calibration",
+        calibration_run="synthetic",
+        calibration_documents=10,
+        quality_proxy="test-proxy",
+        score_version="test-score",
+    )
+
+    assert calibration.alpha == 0.05
+    assert calibration.non_critical_alpha == 0.2
+    assert calibration.alpha_for(CriticalityStratum.CRITICAL) == 0.05
+    assert calibration.alpha_for(CriticalityStratum.NON_CRITICAL) == 0.2
+    assert calibration.target_coverage_for(
+        CriticalityStratum.CRITICAL
+    ) == pytest.approx(0.95)
+    assert calibration.target_coverage_for(
+        CriticalityStratum.NON_CRITICAL
+    ) == pytest.approx(0.8)
+
+    critical = calibration.row(HIGH_CRITICAL)
+    non_critical = calibration.row(HIGH_NON)
+    assert critical.allowed_errors == 0
+    assert critical.threshold == pytest.approx(0.0)
+    assert non_critical.allowed_errors == 3
+    assert non_critical.threshold == pytest.approx(1.0)
+
+
+def test_decoupled_calibration_reports_a_target_per_stratum() -> None:
+    """Coverage rows read their own criticality's budget, not only ``alpha``."""
+    scores = [0.0] * 19 + [0.5, 0.6]
+    samples = {
+        stratum: _samples(scores, wrong=frozenset({19, 20})) for stratum in ALL_STRATA
+    }
+    calibration = calibrate(
+        samples,
+        alpha=0.05,
+        non_critical_alpha=0.2,
+        quality_threshold=0.5,
+        calibration_split="calibration",
+        calibration_run="synthetic",
+        calibration_documents=10,
+        quality_proxy="test-proxy",
+        score_version="test-score",
+    )
+
+    rows = evaluate_strata([], calibration)
+    by_label = {row.label: row for row in rows}
+
+    assert by_label[HIGH_CRITICAL.label].target_coverage == pytest.approx(0.95)
+    assert by_label[HIGH_NON.label].target_coverage == pytest.approx(0.8)
+
+
+@pytest.mark.parametrize("non_critical_alpha", [0.0, 1.0, -0.1, 1.5])
+def test_calibration_rejects_an_out_of_range_non_critical_alpha(
+    non_critical_alpha: float,
+) -> None:
+    """A decoupled budget outside (0, 1) has no coverage interpretation."""
+    with pytest.raises(ValueError, match="non_critical_alpha"):
+        calibrate(
+            {},
+            alpha=0.1,
+            non_critical_alpha=non_critical_alpha,
+            quality_threshold=0.5,
+            calibration_split="calibration",
+            calibration_run="synthetic",
+            calibration_documents=10,
+            quality_proxy="test-proxy",
+            score_version="test-score",
+        )
+
+
 def test_zero_error_stratum_keeps_a_finite_threshold_and_zero_risk() -> None:
     """A stratum where every field was correct is not degenerate.
 

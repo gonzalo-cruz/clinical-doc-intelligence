@@ -271,6 +271,8 @@ def test_perfect_run_scores_one_and_writes_both_reports(tmp_path: Path) -> None:
         assert row.summary.critical_miss == 0.0
         assert all(value == 0.0 for value in row.summary.weighted_miss.values())
         assert row.summary.grounded_fraction == 1.0
+        assert row.summary.unsupported_claims == 0
+        assert row.summary.unsupported_claim_rate == 0.0
         assert row.summary.unreadable == 0
         assert row.summary.conflict == 0
         assert row.summary.negated_expected == 0
@@ -391,6 +393,23 @@ def test_wrong_value_with_unrelated_evidence_is_ungrounded(tmp_path: Path) -> No
     assert dose.summary.grounded == dose.summary.grounded_claims - 1
     assert dose.summary.grounded_fraction is not None
     assert dose.summary.grounded_fraction < 1.0
+    assert dose.summary.unsupported_claims == 1
+    assert dose.summary.unsupported_claim_rate is not None
+    assert dose.summary.unsupported_claim_rate > 0.0
+
+
+def test_report_prints_unsupported_claims_beside_accuracy(tmp_path: Path) -> None:
+    """Grounding is reported next to accuracy, never instead of it."""
+    _, split_dir, run_dir = perfect_run(tmp_path)
+
+    report = evaluate(split_dir, run_dir)
+    markdown = render_markdown(report)
+
+    assert "| Variant | Documents | Missing | Fields | Macro F1 |" in markdown
+    assert "Weighted miss (clinical) | Grounded | Unsupported claims |" in markdown
+    assert "| F1 | Grounded | Unsupported |" in markdown
+    assert "Grounded | Unsupported claims |" in markdown
+    assert "| unsupported_claim_rate | lower is better |" in markdown
 
 
 def test_degraded_run_is_scored_on_degraded_text(tmp_path: Path) -> None:

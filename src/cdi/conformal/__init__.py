@@ -96,6 +96,7 @@ from cdi.conformal.fit import (
 )
 from cdi.conformal.pareto import (
     DEFAULT_ALPHAS,
+    DEFAULT_NON_CRITICAL_ALPHA,
     DEFAULT_OPERATING_ALPHA,
     DEFAULT_TARGET,
     DEFAULT_THRESHOLD_STEP,
@@ -140,6 +141,7 @@ __all__ = [
     "DEFAULT_AUDIT_RATE",
     "DEFAULT_CONFIDENCE",
     "DEFAULT_GAMMA",
+    "DEFAULT_NON_CRITICAL_ALPHA",
     "DEFAULT_OPERATING_ALPHA",
     "DEFAULT_RESAMPLES",
     "DEFAULT_SEED",

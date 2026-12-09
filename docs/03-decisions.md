@@ -2644,3 +2644,97 @@ sum-to-pooled accounting, the per-stratum coverage and the oracle arithmetic;
 `uv run eval pareto --figure docs/figures/pareto.svg` reproduce the numbers and a
 byte-identical figure from the cached runs. Full suite and lint are recorded in
 the task note.
+
+## D63 — Critical and non-critical fields get separate error budgets (F3-14)
+
+**Decided 2026-12-09.** F3-08's calibrated curve still applies one `alpha` to
+all four strata. That is the wrong default for the product target: critical
+safety is stated as `<= 2 %` miss, while non-critical fields are held to the
+coverage target only so the record stays usable. Spending the critical budget on
+non-critical fields buys coverage nobody asked for and pays for it in review.
+
+**The change.** `calibrate` takes an optional `non_critical_alpha`. The two
+critical strata keep `alpha`; the two non-critical strata use the second
+budget, and `MondrianCalibration` records both (`non_critical_alpha` is `None`
+when the budgets are uniform). The Pareto report adds a fourth curve that holds
+`alpha_non_critical = 0.10` fixed while sweeping `alpha_critical`; `uv run eval
+pareto` and `uv run eval conformal` expose it as `--non-critical-alpha`. Uniform
+alpha remains the default, so existing artifacts and commands replay unchanged.
+
+**Why uniform alpha wastes capacity.** On the cached dev degraded fields at
+`alpha = 0.0075` the uniform calibrated curve reviews 68.1 % (12,880 / 18,918)
+for a 1.46 % critical miss (70 / 4,800). Decoupling reaches the **same** critical
+miss at **37.1 %** review (7,028 / 18,918): the critical thresholds are
+identical, and the 31.0 pp difference is the non-critical fields that no longer
+inherit the critical budget. Combined clean + degraded, review falls from 46.8 %
+uniform to 26.8 % (10,128 / 37,724). High/non-critical review drops to 0.0 % and
+low/non to 16.7 %; pooled non-critical coverage is 92.4 % (high/non 93.9 %,
+low/non 88.7 % under its own 90 % target on this finite split, the same small
+shortfall D62 reports). Against the heuristic-Mondrian 75.9 % the decoupled
+curve removes 38.8 pp of degraded review without giving up the 2 % target.
+
+**Alternatives.** Keep one budget and accept the over-coverage (rejected: it
+hides a 31 pp workload decision inside a safety setting); fit a second
+calibration artifact and join it at inference (rejected: two artifacts can
+drift and double the provenance); loosen the critical threshold to buy back
+review (rejected: the target is the safety contract, not a tuning knob).
+
+**Limits.** The 0.10 non-critical budget is a policy choice, not a certified
+optimum: it is the deployed operating alpha and keeps non-critical coverage at
+the 90 % target. The at-target `alpha_critical` is still read off dev, so this
+remains a single-split measurement, not Gate 3. Low/non-critical lands just
+below its nominal target on this split, which is the finite-sample effect D62
+already documents; the guarantee is on calibration, not this measurement.
+
+**Verified.** `tests/test_conformal.py` pins the decoupled budgets, per-stratum
+allowed errors and per-stratum coverage targets plus the out-of-range rejection;
+`tests/test_pareto.py` pins the fixed non-critical sweep, the fourth curve and
+byte-identical JSON/Markdown/SVG regeneration; `tests/test_cli.py` pins both
+`--non-critical-alpha` defaults. `uv run eval pareto
+--non-critical-alpha 0.10 --figure docs/figures/pareto.svg` reproduces the
+numbers from the cached runs at EUR 0.
+
+## D64 — Groundedness is reported as an unsupported-claim rate beside accuracy (F3-09)
+
+**Decided 2026-12-09.** The harness has counted grounded claims since FC-09 and
+the span predicate landed in FE-03/D41, but the safety reading had no named
+complement: the report showed a grounded fraction, and the Gate 2 table placed
+it beside F1 without saying what the unsupported share was. F3-09 completes the
+reporting contract.
+
+**What changed.** `Summary`/`ScoreSummary` carry `unsupported_claims` and
+`unsupported_claim_rate = 1 − grounded_fraction`. The headline, per-field and
+per-language tables print both rates beside macro/micro F1; the clean → degraded
+delta table adds `unsupported_claim_rate` with lower-is-better.
+`scripts/gate2_cis.py` adds the same metric, so its paired document-bootstrap
+interval is reported next to accuracy instead of being recomputed outside the
+harness.
+
+**Denominator.** Both rates are over checkable claims: non-absent claims at
+labelled instances whose variant prints a surface form. Claims at unlabelled
+instances are already counted as fabricated (D44) and stay out; a field with no
+printable form has no expected surface to check. `report.json` carries the
+numerator, denominator and both rates; an empty denominator is `null`, not `0`.
+
+**Not instead of accuracy.** The rate is a complement, so it cannot be read
+alone: a system that claims nothing has no unsupported claims and a 0 % rate.
+The report keeps precision, recall, presence and critical miss in the same row,
+and the docs state the denominator explicitly.
+
+**Result (Gate 2 run, dev).** Unsupported-claim rate **0.0 % (0/15,762)** clean
+and **5.1 % (636/12,561)** degraded, against 99.8 % / 79.9 % macro F1 on the same
+rows. The 95 % paired document-bootstrap CI for the degraded rate is
+`3.6–6.6` pp. The 500 degraded claims at instances the variant does not state
+(absent or unlabelled) are excluded and already cost precision.
+
+**Limits.** Grounding proves the citation contains the printed mention, not that
+the canonical value parses to it (D41's canonical-rendering limit); a paraphrase
+is still ungrounded. The metric is claim-level, not document-level, and this is a
+single-split measurement, not a Gate 3 result.
+
+**Verified.** `tests/test_scoring.py` pins the complement, the exclusion of
+unlabelled claims and the `null` empty denominator; `tests/test_eval_harness.py`
+pins both rates on a perfect run, the ungrounded wrong-citation case and the
+report rendering beside accuracy. `uv run eval score` on the cached replay
+regenerates the headline at EUR 0 with no live calls, and
+`scripts/gate2_cis.py` reproduces the interval from the same cached run.

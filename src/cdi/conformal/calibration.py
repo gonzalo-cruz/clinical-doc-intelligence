@@ -32,6 +32,12 @@ Degenerate cases are explicit rather than accidental (D54's calendar caveat):
 tenth when the error budget is computed. Binary floating point would otherwise
 turn ``floor(0.1 * 11 - 1)`` into an off-by-one on some inputs. A value just
 below a decimal boundary (``nextafter(0.1, 0)``) stays just below it.
+
+Critical and non-critical fields need not share one budget. ``calibrate``
+accepts an optional ``non_critical_alpha``; the two critical strata stay on
+``alpha`` and the two non-critical strata use the looser budget. With ``None``
+(the default) every stratum uses ``alpha``, so existing artifacts and calls are
+unchanged.
 """
 
 from __future__ import annotations
@@ -131,7 +137,23 @@ class MondrianCalibration(BaseModel):
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    alpha: float = Field(gt=0.0, lt=1.0)
+    alpha: float = Field(
+        gt=0.0,
+        lt=1.0,
+        description=(
+            "Critical-field (or uniform, when non_critical_alpha is None) "
+            "accepted-error budget."
+        ),
+    )
+    non_critical_alpha: float | None = Field(
+        default=None,
+        gt=0.0,
+        lt=1.0,
+        description=(
+            "Optional non-critical accepted-error budget. ``None`` keeps every "
+            "stratum on ``alpha``, which is the uniform default."
+        ),
+    )
     quality_threshold: float = Field(ge=0.0, le=1.0)
     quality_proxy: str = Field(min_length=1)
     score_version: str = Field(min_length=1)
@@ -166,8 +188,29 @@ class MondrianCalibration(BaseModel):
 
     @property
     def target_coverage(self) -> float:
-        """Return ``1 - alpha``, the coverage the thresholds target."""
+        """Return ``1 - alpha``, the coverage the critical strata target."""
         return 1.0 - self.alpha
+
+    def alpha_for(self, criticality: CriticalityStratum) -> float:
+        """Return the accepted-error budget of one criticality stratum.
+
+        Args:
+            criticality: Critical or non-critical stratum.
+
+        Returns:
+            ``non_critical_alpha`` for non-critical fields when it is set;
+            otherwise the uniform ``alpha``.
+        """
+        if (
+            criticality is CriticalityStratum.NON_CRITICAL
+            and self.non_critical_alpha is not None
+        ):
+            return self.non_critical_alpha
+        return self.alpha
+
+    def target_coverage_for(self, criticality: CriticalityStratum) -> float:
+        """Return the coverage the given criticality stratum targets."""
+        return 1.0 - self.alpha_for(criticality)
 
 
 def error_budget(fields: int, alpha: float) -> int:
@@ -278,6 +321,7 @@ def calibrate(
     samples: Mapping[MondrianStratum, Sequence[CalibrationSample]],
     *,
     alpha: float,
+    non_critical_alpha: float | None = None,
     quality_threshold: float,
     calibration_split: str,
     calibration_run: str,
@@ -290,7 +334,10 @@ def calibrate(
     Args:
         samples: Labelled calibration fields keyed by stratum. A missing
             stratum is fitted as uncalibrated (``fields = 0``).
-        alpha: Accepted-error budget in ``(0, 1)``.
+        alpha: Accepted-error budget in ``(0, 1)`` for critical strata. When
+            ``non_critical_alpha`` is ``None`` it applies to every stratum.
+        non_critical_alpha: Optional accepted-error budget in ``(0, 1)`` for
+            the two non-critical strata. ``None`` keeps the uniform default.
         quality_threshold: Score cutoff that produced the quality buckets.
         calibration_split: Split name the calibration run read.
         calibration_run: Run id of the calibration predictions.
@@ -302,11 +349,14 @@ def calibrate(
         The complete calibration artifact.
 
     Raises:
-        ValueError: If ``alpha`` is outside ``(0, 1)``, the quality threshold is
-            outside ``[0, 1]`` or a score is outside ``[0, 1]``.
+        ValueError: If ``alpha`` or ``non_critical_alpha`` is outside
+            ``(0, 1)``, the quality threshold is outside ``[0, 1]`` or a score
+            is outside ``[0, 1]``.
     """
     if not 0.0 < alpha < 1.0:
         raise ValueError("alpha must be within (0, 1)")
+    if non_critical_alpha is not None and not 0.0 < non_critical_alpha < 1.0:
+        raise ValueError("non_critical_alpha must be within (0, 1)")
     if not 0.0 <= quality_threshold <= 1.0:
         raise ValueError("quality_threshold must be within [0, 1]")
 
@@ -315,14 +365,20 @@ def calibrate(
         for criticality in CriticalityStratum:
             stratum = MondrianStratum(quality=quality, criticality=criticality)
             values = list(samples.get(stratum, ()))
-            threshold = risk_controlled_threshold(values, alpha=alpha)
+            stratum_alpha = (
+                non_critical_alpha
+                if criticality is CriticalityStratum.NON_CRITICAL
+                and non_critical_alpha is not None
+                else alpha
+            )
+            threshold = risk_controlled_threshold(values, alpha=stratum_alpha)
             accepted, errors = _accepted_counts(values, threshold)
             rows.append(
                 StratumCalibration(
                     quality=quality,
                     criticality=criticality,
                     fields=len(values),
-                    allowed_errors=error_budget(len(values), alpha),
+                    allowed_errors=error_budget(len(values), stratum_alpha),
                     accepted=accepted,
                     errors=errors,
                     threshold=threshold,
@@ -331,6 +387,7 @@ def calibrate(
 
     return MondrianCalibration(
         alpha=alpha,
+        non_critical_alpha=non_critical_alpha,
         quality_threshold=quality_threshold,
         quality_proxy=quality_proxy,
         score_version=score_version,

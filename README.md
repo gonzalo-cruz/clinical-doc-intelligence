@@ -39,10 +39,10 @@ Scope (v3): **one document type** (Discharge Summary, Spanish and English) and *
 
 ### Gate 1 Baseline (`B0`, `dev` split — 200 patients, 400 ES/EN docs per variant)
 
-| Variant | Macro F1 | Micro F1 | Presence | Critical miss | Weighted miss (clinical) | Grounded |
-|---|---:|---:|---:|---:|---:|---:|
-| `clean` | 90.0% | 75.0% | 100.0% | 76.0% | 35.2% | 100.0% |
-| `degraded` | 72.6% | 61.5% | 90.9% | 82.9% | 50.1% | 99.8% |
+| Variant | Macro F1 | Micro F1 | Presence | Critical miss | Weighted miss (clinical) | Grounded | Unsupported claims |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `clean` | 90.0% | 75.0% | 100.0% | 76.0% | 35.2% | 100.0% | 0.0% |
+| `degraded` | 72.6% | 61.5% | 90.9% | 82.9% | 50.1% | 99.8% | 0.2% |
 
 - **Gate 1 (`ΔF1` clean → degraded):** **17.4 pp** (95% paired document bootstrap CI: `16.2` to `18.5` pp; threshold `≥ 10.0 pp`) — **PASS**.
 - **Copy-code check (`Condition.code`):** `0` / `7888` codes printed verbatim in notes — **PASS**.
@@ -59,6 +59,7 @@ Scope (v3): **one document type** (Discharge Summary, Spanish and English) and *
 - **Schema validity:** **757/800 variants (94.6 %)**, threshold `≥ 90.0 %` — **PASS**. All 43 failures are degraded notes.
 - **Replay:** 1,069/1,069 calls served from the cache, **0 live calls**, clean/degraded predictions byte-identical, `traces.json` reconciles with `costs.json`.
 - **Dose fix:** `doseQuantity` F1 rose from 47.7 % → **99.7 %** clean and 22.4 % → **76.0 %** degraded; clean predictions contain no product-name strength used as a dose.
+- **Grounding:** unsupported-claim rate **0.0 % (0/15,762)** clean and **5.1 % (636/12,561)** degraded (95 % paired bootstrap CI `3.6–6.6` pp), reported beside macro/micro F1, not instead of it. The 500 degraded claims at instances the variant does not state sit outside the denominator and already count as fabricated.
 - **Run:** `llm-dev-deepseek-flash-v1`, 1,069 calls, 0 provider failures, **EUR 1.24**; MLflow run `87ecec20257c4bb4a4583e37e0e9db4f`.
 
 ### Declared Corpus Limitation
@@ -361,6 +362,7 @@ claim is a false positive, not a critical miss.
 | heuristic-v1 threshold | score ≤ 0.10 | 71.8 % (13,591 / 18,918) | 1.98 % (95 / 4,800) |
 | Mondrian CRC | α = 0.0125 | 75.9 % (14,366 / 18,918) | 0.81 % (39 / 4,800) |
 | calibrated Mondrian CRC | α = 0.0075 | 68.1 % (12,880 / 18,918) | 1.46 % (70 / 4,800) |
+| **calibrated Mondrian CRC (decoupled)** | **α_crit = 0.0075, α_non = 0.10** | **37.1 % (7,028 / 18,918)** | **1.46 % (70 / 4,800)** |
 | Mondrian CRC | α = 0.10 (operating point) | 22.4 % (4,239 / 18,918) | 21.40 % (1,027 / 4,800) |
 | calibrated Mondrian CRC | α = 0.10 (operating point) | 10.4 % (1,966 / 18,918) | 21.73 % (1,043 / 4,800) |
 
@@ -374,6 +376,18 @@ operating point to 10.4 % review at a similar miss. That is the lever F3-07
 identified, and the ablation shows it closes almost all of the label-aware
 ranking gap. The heuristic has no coverage claim; Mondrian is the only curve with
 a finite-sample one.
+
+The decoupled row splits the error budget by criticality. A single α spends the
+same 0.0075 budget on non-critical fields, so it over-covers them: at the 2 %
+critical target the uniform calibrated curve reviews 68.1 % of degraded fields,
+while holding `alpha_non_critical = 0.10` and tightening only the critical strata
+reviews **37.1 %** at the same 1.46 % critical miss (70 / 4,800) — 31.0 pp of
+review capacity not spent on non-critical strata. Combined clean + degraded that
+is 26.8 % review (10,128 / 37,724), and pooled non-critical coverage stays above
+the 90 % target at 92.4 % (high/non 93.9 %, low/non 88.7 % under its own 90 %
+target on this finite split, the same small shortfall D62 reports for the uniform
+row). The two budgets are recorded in the calibration artifact; uniform α remains
+the default when `--non-critical-alpha` is omitted.
 
 `uv run eval ablation` prints the three-policy comparison behind that reading at
 α = 0.10 on the same dev fields: low/critical review falls from 63.5 % to 21.4 %
@@ -389,16 +403,20 @@ uv run eval pareto \
   --split-dir data/splits/dev \
   --predictions data/runs/llm-dev-deepseek-flash-v1-replay \
   --calibration-predictions data/runs/llm-calibration-deepseek-flash-v1 \
+  --non-critical-alpha 0.10 \
   --figure docs/figures/pareto.svg
 ```
 
 The command writes `data/reports/pareto-<run-id>-<variant>/pareto.{json,md}`
-(gitignored) and the committed SVG. The sweep is measured on the degraded
-variant: the clean curve sits near (0 %, 0 %) and would flatten the axes. The
-at-target setting is read off this same split, so it is an optimistic operating
-point, not a held-out estimate: the Mondrian thresholds are fitted on
-calibration, but the choice of alpha is not. This is a single-split
-measurement, not a held-out gate; it does not replace Gate 3.
+(gitignored) and the committed SVG. The figure carries four lines: the heuristic
+threshold, uniform Mondrian CRC, the uniform calibrated curve and the decoupled
+calibrated curve; `--non-critical-alpha` sets the fixed budget on the last one.
+The sweep is measured on the degraded variant: the clean curve sits near
+(0 %, 0 %) and would flatten the axes. The at-target setting is read off this same
+split, so it is an optimistic operating point, not a held-out estimate: the
+Mondrian thresholds are fitted on calibration, but the choice of alpha is not.
+This is a single-split measurement, not a held-out gate; it does not replace
+Gate 3.
 
 ## Configuration
 

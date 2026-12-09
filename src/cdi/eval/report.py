@@ -62,6 +62,8 @@ class ScoreSummary(BaseModel):
     grounded_claims: int
     grounded: int
     grounded_fraction: float | None
+    unsupported_claims: int
+    unsupported_claim_rate: float | None
     weighted_miss: dict[WeightScheme, float | None]
 
     @classmethod
@@ -93,6 +95,8 @@ class ScoreSummary(BaseModel):
             grounded_claims=summary.grounded_claims,
             grounded=summary.grounded,
             grounded_fraction=summary.grounded_fraction,
+            unsupported_claims=summary.unsupported_claims,
+            unsupported_claim_rate=summary.unsupported_claim_rate,
             weighted_miss=dict(summary.weighted_miss),
         )
 
@@ -312,6 +316,12 @@ def build_deltas(clean: VariantReport, degraded: VariantReport) -> list[MetricDe
             clean.summary.grounded_fraction,
             degraded.summary.grounded_fraction,
         ),
+        _delta(
+            "unsupported_claim_rate",
+            False,
+            clean.summary.unsupported_claim_rate,
+            degraded.summary.unsupported_claim_rate,
+        ),
     ]
 
     clean_languages = {row.language: row for row in clean.languages}
@@ -448,6 +458,7 @@ def render_markdown(report: EvalReport) -> str:
                 "Critical miss",
                 "Weighted miss (clinical)",
                 "Grounded",
+                "Unsupported claims",
             ),
             [
                 (
@@ -463,6 +474,7 @@ def render_markdown(report: EvalReport) -> str:
                         variant.summary.weighted_miss.get(WeightScheme.CLINICAL)
                     ),
                     _format_ratio(variant.summary.grounded_fraction),
+                    _format_ratio(variant.summary.unsupported_claim_rate),
                 )
                 for variant in report.variants
             ],
@@ -635,6 +647,7 @@ def render_markdown(report: EvalReport) -> str:
                     "R",
                     "F1",
                     "Grounded",
+                    "Unsupported",
                 ),
                 [
                     (
@@ -651,6 +664,7 @@ def render_markdown(report: EvalReport) -> str:
                         _format_ratio(field.summary.recall),
                         _format_ratio(field.summary.f1),
                         _format_ratio(field.summary.grounded_fraction),
+                        _format_ratio(field.summary.unsupported_claim_rate),
                     )
                     for field in variant.fields
                 ],
@@ -667,6 +681,7 @@ def render_markdown(report: EvalReport) -> str:
                 _format_ratio(row.summary.critical_miss),
                 _format_ratio(row.summary.weighted_miss.get(WeightScheme.CLINICAL)),
                 _format_ratio(row.summary.grounded_fraction),
+                _format_ratio(row.summary.unsupported_claim_rate),
             )
             for row in variant.languages
         ]
@@ -682,6 +697,7 @@ def render_markdown(report: EvalReport) -> str:
                     "Critical miss",
                     "Weighted miss (clinical)",
                     "Grounded",
+                    "Unsupported claims",
                 ),
                 rows,
             ),
@@ -714,8 +730,10 @@ def render_markdown(report: EvalReport) -> str:
         "not a claim of absence.",
         "- Groundedness is the share of claims whose evidence span contains "
         "the mention this variant prints for the field: a diagnosis is "
-        "grounded by its label, never by its code. Claims without a label or "
-        "an expected form are excluded.",
+        "grounded by its label, never by its code. Its complement, the "
+        "unsupported-claim rate, is reported beside accuracy rather than in "
+        "its place. Claims without a label or an expected form are excluded "
+        "from both denominators; they already count as fabricated.",
         "- Weighted miss uses the harm weights from "
         "`cdi.extract.criticality`; critical miss is the unweighted rate over "
         "critical-tier fields.",

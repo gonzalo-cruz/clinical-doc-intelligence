@@ -23,7 +23,9 @@ labels; §4 fixes the metrics. This module implements both:
   and a fabricated one, because the system named something the document does
   not support;
 - groundedness consumes the evidence span, never the value: a claim is grounded
-  when its span contains the mention this variant prints for the field.
+  when its span contains the mention this variant prints for the field; the
+  unsupported-claim rate is its complement over the checkable claims, and both
+  are reported beside accuracy.
 
 A coded condition enters every aggregate exactly once (D30): the code field is
 scored as one instance, not as a mention plus a code.
@@ -286,6 +288,8 @@ class Summary:
     grounded_claims: int
     grounded: int
     grounded_fraction: float | None
+    unsupported_claims: int
+    unsupported_claim_rate: float | None
     weighted_miss: Mapping[WeightScheme, float | None]
 
 
@@ -373,6 +377,10 @@ def summarise(by_field: Mapping[FieldKey, Tally]) -> Summary:
         grounded_claims=total.grounded_claims,
         grounded=total.grounded,
         grounded_fraction=_ratio(total.grounded, total.grounded_claims),
+        unsupported_claims=total.grounded_claims - total.grounded,
+        unsupported_claim_rate=_ratio(
+            total.grounded_claims - total.grounded, total.grounded_claims
+        ),
         weighted_miss=_weighted_miss(by_field),
     )
 

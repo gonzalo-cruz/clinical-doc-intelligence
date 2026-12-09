@@ -49,6 +49,7 @@ METRICS: tuple[tuple[str, bool], ...] = (
     ("critical_miss", False),
     ("weighted_miss_clinical", False),
     ("grounded_fraction", True),
+    ("unsupported_claim_rate", False),
     ("negation_accuracy", True),
 )
 
@@ -100,6 +101,7 @@ def _metrics(by_document: Mapping[str, Mapping[FieldKey, Tally]], ids: Sequence[
         "critical_miss": summary.critical_miss,
         "weighted_miss_clinical": summary.weighted_miss.get("clinical"),
         "grounded_fraction": summary.grounded_fraction,
+        "unsupported_claim_rate": summary.unsupported_claim_rate,
         "negation_accuracy": summary.negated_accuracy,
     }
     return values

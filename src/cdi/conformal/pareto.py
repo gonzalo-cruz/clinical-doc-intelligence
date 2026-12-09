@@ -17,6 +17,11 @@ Three policies are measured on the same held-out outcomes:
 - **calibrated Mondrian CRC** — the F3-08 out-of-fold error probability with the
   same per-stratum risk control, refitted at each alpha from the out-of-fold
   calibration scores. It answers whether the hand-set score is the bottleneck.
+- **decoupled calibrated Mondrian CRC** — the same calibrated score, but only
+  the critical strata inherit the swept ``alpha``. The two non-critical strata
+  stay on a fixed ``alpha_non_critical`` (0.10 by default), so tightening
+  critical safety to the 2 % miss target does not over-cover non-critical
+  fields and waste reviewer capacity.
 
 The calibrated score is fitted on the calibration split alone; the evaluated
 split never touches a weight or a threshold.
@@ -77,6 +82,10 @@ DEFAULT_VARIANT = Variant.DEGRADED
 DEFAULT_TARGET = 0.02
 DEFAULT_THRESHOLD_STEP = 0.01
 DEFAULT_OPERATING_ALPHA = 0.1
+# The decoupled curve holds the non-critical budget at the deployed alpha and
+# tightens only the critical strata. The 0.10 budget is the coverage target the
+# non-critical review policy is already evaluated at.
+DEFAULT_NON_CRITICAL_ALPHA = 0.1
 # The grid is tight near the 2 % target: one alpha step there moves review by
 # several points, so a coarse grid would make the reported workload an artefact
 # of where the grid happened to land.
@@ -107,6 +116,7 @@ DEFAULT_ALPHAS = (
 _HEURISTIC_POLICY = "heuristic-v1"
 _MONDRIAN_POLICY = "mondrian-crc"
 _CALIBRATED_POLICY = "calibrated-mondrian-crc"
+_DECOUPLED_POLICY = "decoupled-calibrated-mondrian-crc"
 
 # The plot palette is deliberately sober: this figure is read next to a table,
 # not instead of one.
@@ -118,6 +128,7 @@ _PAPER = "#fbfaf7"
 _HEURISTIC_COLOR = "#b5532c"
 _MONDRIAN_COLOR = "#1d4e6f"
 _CALIBRATED_COLOR = "#4a7c59"
+_DECOUPLED_COLOR = "#8a6d2f"
 
 _FONT = "ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif"
 
@@ -189,6 +200,15 @@ class ParetoReport(BaseModel):
     score_version: str = Field(min_length=1)
     target_critical_miss: float = Field(ge=0.0, le=1.0)
     operating_alpha: float = Field(gt=0.0, lt=1.0)
+    non_critical_alpha: float = Field(
+        default=DEFAULT_NON_CRITICAL_ALPHA,
+        gt=0.0,
+        lt=1.0,
+        description=(
+            "Non-critical error budget the decoupled calibrated curve holds "
+            "fixed while it sweeps the critical alpha."
+        ),
+    )
     curves: tuple[PolicyCurve, ...] = Field(min_length=1)
     calibrated: CalibratedScoreArtifact | None = Field(
         default=None,
@@ -428,6 +448,7 @@ def mondrian_curve(
     alphas: Sequence[float] = DEFAULT_ALPHAS,
     target: float = DEFAULT_TARGET,
     operating_alpha: float = DEFAULT_OPERATING_ALPHA,
+    non_critical_alpha: float | None = None,
     policy: str = _MONDRIAN_POLICY,
     label: str = "Mondrian CRC (alpha sweep)",
     score_version: str | None = None,
@@ -436,15 +457,19 @@ def mondrian_curve(
 
     Calibration happens on the calibration split only; the evaluated outcomes
     never touch a threshold. ``base`` supplies the quality cutoff and the
-    provenance strings the refits share. The ``policy``, ``label`` and
-    ``score_version`` overrides let the calibrated-score line reuse the same
-    arithmetic without pretending to be the heuristic policy.
+    provenance strings the refits share. ``non_critical_alpha`` holds the two
+    non-critical strata at a fixed budget while the swept ``alpha`` tightens
+    only the critical strata; ``None`` keeps every stratum on ``alpha``. The
+    ``policy``, ``label`` and ``score_version`` overrides let the calibrated
+    lines reuse the same arithmetic without pretending to be the heuristic
+    policy.
     """
     points: list[CurvePoint] = []
     for alpha in alphas:
         calibration = calibrate(
             samples,
             alpha=alpha,
+            non_critical_alpha=non_critical_alpha,
             quality_threshold=base.quality_threshold,
             calibration_split=base.calibration_split,
             calibration_run=base.calibration_run,
@@ -508,6 +533,7 @@ def build_pareto(
     threshold_step: float = DEFAULT_THRESHOLD_STEP,
     alphas: Sequence[float] = DEFAULT_ALPHAS,
     operating_alpha: float = DEFAULT_OPERATING_ALPHA,
+    non_critical_alpha: float = DEFAULT_NON_CRITICAL_ALPHA,
     folds: int = DEFAULT_FOLDS,
     fold_seed: int = DEFAULT_FOLD_SEED,
 ) -> ParetoReport:
@@ -523,6 +549,8 @@ def build_pareto(
         threshold_step: Heuristic sweep spacing.
         alphas: Mondrian error-budget grid in ``(0, 1)``.
         operating_alpha: Alpha whose point is reported as the operating point.
+        non_critical_alpha: Fixed non-critical budget of the decoupled
+            calibrated curve in ``(0, 1)``.
         folds: Patient-grouped folds of the calibrated score.
         fold_seed: Fixed fold-assignment seed.
 
@@ -537,6 +565,8 @@ def build_pareto(
         raise ValueError("target must be within [0, 1]")
     if not 0.0 < operating_alpha < 1.0:
         raise ValueError("operating alpha must be within (0, 1)")
+    if not 0.0 < non_critical_alpha < 1.0:
+        raise ValueError("non-critical alpha must be within (0, 1)")
     if not alphas:
         raise ValueError("at least one alpha is required")
     if any(not 0.0 < alpha < 1.0 for alpha in alphas):
@@ -566,6 +596,7 @@ def build_pareto(
         calibration_run,
         calibration_predictions_data,
         alpha=operating_alpha,
+        non_critical_alpha=non_critical_alpha,
     )
     variant_predictions = run_predictions[variant]
     outcomes = collect_outcomes(ground_truth, variant_predictions, variant, base)
@@ -605,6 +636,19 @@ def build_pareto(
         label="calibrated Mondrian CRC",
         score_version=CALIBRATED_SCORE_VERSION,
     )
+    decoupled = mondrian_curve(
+        calibrated_outcomes,
+        labels,
+        calibrated_samples,
+        base,
+        alphas=alphas,
+        target=target,
+        operating_alpha=operating_alpha,
+        non_critical_alpha=non_critical_alpha,
+        policy=_DECOUPLED_POLICY,
+        label="calibrated Mondrian CRC (decoupled)",
+        score_version=CALIBRATED_SCORE_VERSION,
+    )
     if heuristic.points[0].critical_stated == 0:
         raise ConformalError(
             f"the {variant.value} variant states no critical field; the "
@@ -624,7 +668,8 @@ def build_pareto(
         score_version=base.score_version,
         target_critical_miss=target,
         operating_alpha=operating_alpha,
-        curves=(heuristic, mondrian, calibrated),
+        non_critical_alpha=non_critical_alpha,
+        curves=(heuristic, mondrian, calibrated, decoupled),
         calibrated=calibrated_score.artifact,
     )
 
@@ -732,6 +777,31 @@ def render_markdown(report: ParetoReport) -> str:
             f"{point.critical_miss * 100:.2f} % |"
             f" {'yes' if point.frontier else ''} |"
         )
+    lines.extend(
+        [
+            "",
+            "## Decoupled calibrated Mondrian CRC sweep",
+            "",
+            "The same calibrated score, but only the critical strata are"
+            f" tightened: `alpha_non_critical` is fixed at"
+            f" {report.non_critical_alpha:.2f} while `alpha_critical` sweeps."
+            " Non-critical fields keep their"
+            f" {(1.0 - report.non_critical_alpha) * 100:.0f} % coverage budget"
+            " instead of inheriting the critical one, so the left tail of the"
+            " curve is not paid for with review capacity the critical target"
+            " does not need.",
+            "",
+            "| Alpha critical | Fields reviewed | Review | Critical miss | Frontier |",
+            "|---:|---:|---:|---:|:---:|",
+        ]
+    )
+    for point in report.curve(_DECOUPLED_POLICY).points:
+        lines.append(
+            f"| {point.parameter:.4g} | {point.reviewed_fields:,} | "
+            f"{point.review_volume * 100:.1f} % | "
+            f"{point.critical_miss * 100:.2f} % |"
+            f" {'yes' if point.frontier else ''} |"
+        )
     lines.append("")
 
     lines.extend(
@@ -777,6 +847,11 @@ def render_markdown(report: ParetoReport) -> str:
             " out-of-fold, patient-grouped logistic probability fitted on the"
             " calibration split only. Its Mondrian thresholds are refitted from"
             " the out-of-fold scores, never from the evaluated split.",
+            "- The decoupled curve keeps that calibrated score and fits two"
+            " budgets: `alpha_critical` on the critical strata and a fixed"
+            f" `alpha_non_critical` = {report.non_critical_alpha:.2f}. A uniform"
+            " alpha over-covers non-critical fields, which spends reviewer"
+            " capacity the critical target never asked for.",
             "- The non-dominated frontier is plotted, not every sweep point;"
             " the JSON carries the full sweep (duplicate outcomes collapsed)"
             " and the `frontier` flag.",
@@ -858,8 +933,9 @@ def render_svg(report: ParetoReport) -> str:
         '<title id="pareto-title">Review volume versus critical-field miss</title>',
         '<desc id="pareto-desc">Critical-field miss rate that survives'
         " review, against the share of fields sent to review, for the"
-        " heuristic score, the Mondrian risk-controlled policy, and the"
-        " out-of-fold calibrated score with Mondrian thresholds.</desc>",
+        " heuristic score, the Mondrian risk-controlled policy, the"
+        " out-of-fold calibrated score with Mondrian thresholds, and the"
+        " same calibrated score with a decoupled non-critical budget.</desc>",
         f'<rect width="{width}" height="{height}" fill="{_PAPER}"/>',
         f'<rect x="{left:.1f}" y="{top:.1f}" width="{right - left:.1f}"'
         f' height="{bottom - top:.1f}" fill="{_PANEL}"/>',
@@ -929,11 +1005,13 @@ def render_svg(report: ParetoReport) -> str:
         _HEURISTIC_POLICY: _HEURISTIC_COLOR,
         _MONDRIAN_POLICY: _MONDRIAN_COLOR,
         _CALIBRATED_POLICY: _CALIBRATED_COLOR,
+        _DECOUPLED_POLICY: _DECOUPLED_COLOR,
     }
     dashes = {
         _HEURISTIC_POLICY: "7 4",
         _MONDRIAN_POLICY: "",
         _CALIBRATED_POLICY: "",
+        _DECOUPLED_POLICY: "",
     }
     for curve in report.curves:
         color = colors.get(curve.policy, _MUTED)
@@ -990,29 +1068,30 @@ def render_svg(report: ParetoReport) -> str:
         )
 
     legend_x = 780.0
-    parts.extend(
-        [
-            f'<line x1="{legend_x}" y1="148" x2="{legend_x + 30}" y2="148"'
-            f' stroke="{_MONDRIAN_COLOR}" stroke-width="2.4"/>',
-            f'<text x="{legend_x + 40}" y="152" font-family="{_FONT}"'
-            f' font-size="12" fill="{_INK}">Mondrian CRC</text>',
-            f'<line x1="{legend_x}" y1="176" x2="{legend_x + 30}" y2="176"'
-            f' stroke="{_CALIBRATED_COLOR}" stroke-width="2.4"/>',
-            f'<text x="{legend_x + 40}" y="180" font-family="{_FONT}"'
-            f' font-size="12" fill="{_INK}">calibrated Mondrian</text>',
-            f'<line x1="{legend_x}" y1="204" x2="{legend_x + 30}" y2="204"'
-            f' stroke="{_HEURISTIC_COLOR}" stroke-width="2.2"'
-            ' stroke-dasharray="7 4"/>',
-            f'<text x="{legend_x + 40}" y="208" font-family="{_FONT}"'
-            f' font-size="12" fill="{_INK}">heuristic-v1</text>',
-            f'<line x1="{legend_x}" y1="232" x2="{legend_x + 30}" y2="232"'
-            f' stroke="{_MUTED}" stroke-width="1.2" stroke-dasharray="6 4"/>',
-            f'<text x="{legend_x + 40}" y="236" font-family="{_FONT}"'
-            f' font-size="12" fill="{_INK}">target</text>',
-            f'<text x="{legend_x}" y="272" font-family="{_FONT}"'
-            f' font-size="10.5" fill="{_MUTED}" letter-spacing="1.2">'
-            "AT OR BELOW TARGET</text>",
-        ]
+    legend_top = 148
+    legend_step = 28
+    legend_entries = (
+        (_MONDRIAN_COLOR, "", "Mondrian CRC"),
+        (_CALIBRATED_COLOR, "", "calibrated Mondrian"),
+        (_DECOUPLED_COLOR, "", "decoupled calibrated"),
+        (_HEURISTIC_COLOR, "7 4", "heuristic-v1"),
+        (_MUTED, "6 4", "target"),
+    )
+    for index, (color, dash, text) in enumerate(legend_entries):
+        y = legend_top + legend_step * index
+        parts.append(
+            f'<line x1="{legend_x}" y1="{y}" x2="{legend_x + 30}" y2="{y}"'
+            f' stroke="{color}" stroke-width="2.4" stroke-dasharray="{dash}"/>'
+        )
+        parts.append(
+            f'<text x="{legend_x + 40}" y="{y + 4}" font-family="{_FONT}"'
+            f' font-size="12" fill="{_INK}">{escape(text)}</text>'
+        )
+    heading_y = legend_top + legend_step * len(legend_entries) + 12
+    parts.append(
+        f'<text x="{legend_x}" y="{heading_y}" font-family="{_FONT}"'
+        f' font-size="10.5" fill="{_MUTED}" letter-spacing="1.2">'
+        "AT OR BELOW TARGET</text>"
     )
     for index, curve in enumerate(report.curves):
         point = curve.at_target
@@ -1021,12 +1100,12 @@ def render_svg(report: ParetoReport) -> str:
         else:
             text = f"{_percent(point.review_volume)} review"
         parts.append(
-            f'<text x="{legend_x}" y="{296 + 40 * index}"'
+            f'<text x="{legend_x}" y="{heading_y + 24 + 40 * index}"'
             f' font-family="{_FONT}" font-size="12.5" fill="{_INK}">'
             f"{escape(text)}</text>"
         )
         parts.append(
-            f'<text x="{legend_x}" y="{312 + 40 * index}"'
+            f'<text x="{legend_x}" y="{heading_y + 40 + 40 * index}"'
             f' font-family="{_FONT}" font-size="10.5" fill="{_MUTED}">'
             f"{escape(curve.label)}</text>"
         )
@@ -1089,6 +1168,7 @@ def write_pareto_report(
 
 __all__ = [
     "DEFAULT_ALPHAS",
+    "DEFAULT_NON_CRITICAL_ALPHA",
     "DEFAULT_OPERATING_ALPHA",
     "DEFAULT_TARGET",
     "DEFAULT_THRESHOLD_STEP",
