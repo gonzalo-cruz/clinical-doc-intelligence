@@ -20,8 +20,8 @@ Calibrated out-of-fold on the disjoint `calibration` split (600 docs, 5 patient-
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | `heuristic-v1` + Mondrian CRC | 63.5% | 23.4% | 11.2% | 93.2% | 93.9% | 89.7% | 88.7% | 75.9% *(0.81%)* |
 | Calibrated score + global threshold | 0.0% | 12.0% | 2.3% | 93.2% | 94.9% | **67.8% (FAIL)** | **84.7% (FAIL)** | 59.3% *(1.94%)* |
-| **Calibrated score + Mondrian CRC** | **21.4%** | **16.7%** | **5.2%** | **93.2%** | **93.9%** | **89.0%** | **88.7%** | **68.1%** *(1.46%)* |
-| **+ Decoupled `α_noncrit = 0.10` (`F3-14`)** | — | — | — | — | — | — | — | **37.1%** *(1.46% · 26.8% combined)* |
+| **Calibrated score + Mondrian CRC (`α = 0.10`)** | **21.4%** | **16.7%** | **5.2%** | **93.2%** | **93.9%** | **89.0%** | **88.7%** | **68.1%** *(1.46%)* |
+| **Calibrated + Mondrian (decoupled: `α_crit = 0.0075`, `α_non = 0.10`)** | **90.1%** | **16.7%** | **26.8%** | **99.4%** | **93.9%** | **99.2%** | **88.7%** | **37.1%** *(1.46%)* |
 
 - **Closes the oracle ranking gap:** `low/critical` review drops **63.5% → 21.4%** (label-aware oracle floor: **22.2%**), cutting pooled review in half (**11.2% → 5.2%**) while keeping all four strata above the 85% **Gate 3** floor (`88.7%–93.9%`).
 - **Stratification is load-bearing:** Dropping Mondrian collapses `low/critical` coverage to **67.8%** even with a 0.921-AUC calibrated score.
