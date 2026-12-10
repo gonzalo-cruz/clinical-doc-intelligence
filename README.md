@@ -3,8 +3,8 @@
 Unstructured ES/EN clinical discharge summaries to validated FHIR R4 resources and CIE-10-ES codes, with a **per-stratum conformal coverage guarantee** (Mondrian Conformal Risk Control + online ACI) and a **human-in-the-loop review policy**.
 
 > **Status: Phases F1–F3 complete (`Gate 1`, `Gate 2`, and `Gate 3` passed; 857 tests green).**
-> The synthetic corpus, 7-class degradation engine (extracted as standalone `clinical-degradations`), LLM extraction with mandatory evidence spans + FHIR validation + self-correction, CIE-10-ES retrieval/reranking, replay cache, MLflow tracking (`FO-01`), reconciled local trace ledger + optional Langfuse mirror (`FO-02`), Mondrian CRC over four observable strata, calibrated nonconformity score, decoupled critical/non-critical error budgets, online ACI, and review queue are implemented and verified.
-> **Next:** Benchmark v0.1 (`F3-13`), serving & MLOps (`FO-03`–`FO-12`: FastAPI, Docker Compose, CI eval gate, Prometheus/Grafana alerts, live deploy, Helm/Terraform), and real-text OOD evaluation on CodiEsp (`F4`).
+> The synthetic corpus, 7-class degradation engine (extracted as standalone `clinical-degradations`), LLM extraction with mandatory evidence spans + FHIR validation + self-correction, CIE-10-ES retrieval/reranking, replay cache, MLflow tracking (`FO-01`), reconciled local trace ledger + optional Langfuse mirror (`FO-02`), Mondrian CRC over four observable strata, calibrated nonconformity score, decoupled critical/non-critical error budgets, online ACI, review queue, and the offline **Benchmark v0.1** release (`F3-13`, `uv run benchmark`) are implemented and verified.
+> **Next:** Serving & MLOps (`FO-03`–`FO-12`: FastAPI, Docker Compose, CI eval gate, Prometheus/Grafana alerts, live deploy, Helm/Terraform), and real-text OOD evaluation on CodiEsp (`F4`).
 
 Scope: **one document type** (Discharge Summary, ES/EN) and **four FHIR R4 resources** (`Patient`, `Condition`, `MedicationRequest`, `AllergyIntolerance`).
 
