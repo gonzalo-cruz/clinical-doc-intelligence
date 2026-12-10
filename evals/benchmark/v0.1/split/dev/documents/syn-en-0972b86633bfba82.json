@@ -1,0 +1,642 @@
+{
+  "clean_fields": [
+    {
+      "conflict_present": false,
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 44,
+        "start": 27,
+        "text": "Ana Gomez Montero"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 56,
+        "start": 50,
+        "text": "female"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 82,
+        "start": 72,
+        "text": "1976-06-25"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 135,
+        "start": 107,
+        "text": "Ortho Tri-Cyclen 28 Day Pack"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 193,
+        "start": 160,
+        "text": "Medication review due (situation)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 201,
+        "start": 195,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 219,
+        "start": 209,
+        "text": "1976-08-06"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 250,
+        "start": 223,
+        "text": "Gingival disease (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 260,
+        "start": 252,
+        "text": "resolved"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 278,
+        "start": 268,
+        "text": "1991-07-26"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 317,
+        "start": 282,
+        "text": "Acute infective cystitis (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 325,
+        "start": 319,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 343,
+        "start": 333,
+        "text": "1991-10-09"
+      },
+      "uncertain": false,
+      "unreadable": false
+    }
+  ],
+  "clean_text": "Discharge Report\n\nPatient: Ana Gomez Montero\nSex: female\nDate of birth: 1976-06-25\n\nDischarge treatment:\n- Ortho Tri-Cyclen 28 Day Pack\n\nPrincipal diagnoses:\n- Medication review due (situation) (active, since 1976-08-06)\n- Gingival disease (disorder) (resolved, since 1991-07-26)\n- Acute infective cystitis (disorder) (active, since 1991-10-09)\n\n",
+  "degradation": {
+    "config": {
+      "capture": {
+        "enabled": true,
+        "max_contrast": 1.0,
+        "max_skew_degrees": 2.0,
+        "min_contrast": 0.7,
+        "rate": 0.15,
+        "resolutions_dpi": [
+          200,
+          300
+        ],
+        "seed": null,
+        "unreadable_share": 0.15
+      },
+      "encoding": {
+        "accent_loss_rate": 0.25,
+        "enabled": true,
+        "mojibake_rate": 0.25,
+        "seed": null
+      },
+      "layout": {
+        "column_bleed_rate": 0.3,
+        "enabled": true,
+        "footnote_reorder_rate": 0.3,
+        "seed": null,
+        "table_flow_rate": 0.5
+      },
+      "lexical": {
+        "enabled": true,
+        "rate": 0.5,
+        "seed": null
+      },
+      "negation": {
+        "enabled": true,
+        "rate": 0.35,
+        "seed": null,
+        "uncertainty_share": 0.4
+      },
+      "redundancy": {
+        "conflict_rate": 0.25,
+        "duplication_rate": 0.4,
+        "enabled": true,
+        "seed": null
+      },
+      "seed": 20260101,
+      "structural_loss": {
+        "drop_rate": 0.15,
+        "enabled": true,
+        "reorder_rate": 0.15,
+        "seed": null,
+        "truncate_rate": 0.15,
+        "truncation_fractions": [
+          0.7,
+          0.85,
+          0.95
+        ]
+      }
+    },
+    "document_id": "syn-en-0972b86633bfba82",
+    "language": "en",
+    "parameters": {
+      "capture": {
+        "contrast": 0.819,
+        "damaged_characters": 2,
+        "engine": "seeded-ocr-v1",
+        "resolution_dpi": 200,
+        "skew_degrees": 0.675
+      },
+      "encoding": {
+        "lost_accents": 0,
+        "mojibake_characters": 0
+      },
+      "layout": {
+        "column_bleed": false,
+        "footnote_reorder": false,
+        "table_flow": false
+      },
+      "structural_loss": {
+        "action": null,
+        "truncation_fraction": null
+      }
+    },
+    "render_seed": 20260101,
+    "seed": 20260101,
+    "transforms": [
+      {
+        "end": 168,
+        "kind": "negation_cue",
+        "original": "",
+        "replacement": "without ",
+        "start": 160,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 0,
+          "resource_type": "Condition"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 305,
+        "kind": "negation_cue",
+        "original": "",
+        "replacement": "no evidence of ",
+        "start": 290,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 2,
+          "resource_type": "Condition"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 126,
+        "kind": "ocr_confusion",
+        "original": "8",
+        "replacement": "3",
+        "start": 125,
+        "target": {
+          "field_path": "medicationCodeableConcept",
+          "occurrence_index": 0,
+          "resource_type": "MedicationRequest"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 286,
+        "kind": "ocr_confusion",
+        "original": "6",
+        "replacement": "5",
+        "start": 285,
+        "target": {
+          "field_path": "onsetDateTime",
+          "occurrence_index": 1,
+          "resource_type": "Condition"
+        },
+        "text_class": "capture"
+      }
+    ],
+    "version": "2.1"
+  },
+  "degraded_fields": [
+    {
+      "conflict_present": false,
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 44,
+        "start": 27,
+        "text": "Ana Gomez Montero"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 56,
+        "start": 50,
+        "text": "female"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 82,
+        "start": 72,
+        "text": "1976-06-25"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 135,
+        "start": 107,
+        "text": "Ortho Tri-Cyclen 23 Day Pack"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "span": {
+        "end": 201,
+        "start": 168,
+        "text": "Medication review due (situation)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 209,
+        "start": 203,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 227,
+        "start": 217,
+        "text": "1976-08-06"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 258,
+        "start": 231,
+        "text": "Gingival disease (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 268,
+        "start": 260,
+        "text": "resolved"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 286,
+        "start": 276,
+        "text": "1991-07-25"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "span": {
+        "end": 340,
+        "start": 305,
+        "text": "Acute infective cystitis (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 348,
+        "start": 342,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 366,
+        "start": 356,
+        "text": "1991-10-09"
+      },
+      "uncertain": false,
+      "unreadable": false
+    }
+  ],
+  "degraded_text": "Discharge Report\n\nPatient: Ana Gomez Montero\nSex: female\nDate of birth: 1976-06-25\n\nDischarge treatment:\n- Ortho Tri-Cyclen 23 Day Pack\n\nPrincipal diagnoses:\n- without Medication review due (situation) (active, since 1976-08-06)\n- Gingival disease (disorder) (resolved, since 1991-07-25)\n- no evidence of Acute infective cystitis (disorder) (active, since 1991-10-09)\n\n",
+  "document_id": "syn-en-0972b86633bfba82",
+  "document_type": "Discharge Summary",
+  "ground_truth": {
+    "document_id": "syn-en-0972b86633bfba82",
+    "fields": [
+      {
+        "display": null,
+        "field_path": "name",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "Ana Gomez Montero"
+      },
+      {
+        "display": null,
+        "field_path": "birthDate",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "1976-06-25"
+      },
+      {
+        "display": null,
+        "field_path": "gender",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "female"
+      },
+      {
+        "display": "Medication review due (situation)",
+        "field_path": "code",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "314529007"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1976-08-06"
+      },
+      {
+        "display": "Gingival disease (disorder)",
+        "field_path": "code",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "18718003"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "resolved"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1991-07-26"
+      },
+      {
+        "display": "Acute infective cystitis (disorder)",
+        "field_path": "code",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "307426000"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1991-10-09"
+      },
+      {
+        "display": null,
+        "field_path": "medicationCodeableConcept",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "MedicationRequest",
+        "value": "Ortho Tri-Cyclen 28 Day Pack"
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+        "occurrence_index": 0,
+        "presence": "absent",
+        "resource_type": "MedicationRequest",
+        "value": null
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.timing",
+        "occurrence_index": 0,
+        "presence": "absent",
+        "resource_type": "MedicationRequest",
+        "value": null
+      }
+    ]
+  },
+  "language": "en",
+  "patient_id": "0972b86633bfba82"
+}

@@ -1,0 +1,316 @@
+{
+  "alpha": 0.1,
+  "calibration_artifact": {
+    "alpha": 0.1,
+    "calibration_documents": 600,
+    "calibration_fields": 60478,
+    "calibration_run": "llm-calibration-deepseek-flash-v1",
+    "calibration_split": "calibration",
+    "non_critical_alpha": null,
+    "quality_proxy": "structure-damage-v1",
+    "quality_threshold": 0.8400000000000001,
+    "score_version": "heuristic-v1",
+    "strata": [
+      {
+        "accepted": 19500,
+        "allowed_errors": 1949,
+        "criticality": "critical",
+        "errors": 1448,
+        "fields": 19500,
+        "quality": "high",
+        "threshold": 1.0
+      },
+      {
+        "accepted": 24179,
+        "allowed_errors": 2417,
+        "criticality": "non_critical",
+        "errors": 1491,
+        "fields": 24179,
+        "quality": "high",
+        "threshold": 1.0
+      },
+      {
+        "accepted": 2686,
+        "allowed_errors": 703,
+        "criticality": "critical",
+        "errors": 648,
+        "fields": 7044,
+        "quality": "low",
+        "threshold": 0.30240153698366956
+      },
+      {
+        "accepted": 7929,
+        "allowed_errors": 974,
+        "criticality": "non_critical",
+        "errors": 932,
+        "fields": 9755,
+        "quality": "low",
+        "threshold": 0.30395569620253166
+      }
+    ]
+  },
+  "calibration_run": "llm-calibration-deepseek-flash-v1",
+  "calibration_split": "calibration",
+  "confidence": 0.95,
+  "deltas": [
+    {
+      "ci_high_pp": 0.0,
+      "ci_low_pp": 0.0,
+      "estimate_pp": 0.0,
+      "from": "B1",
+      "metric": "macro_f1",
+      "to": "B2",
+      "variant": "clean"
+    },
+    {
+      "ci_high_pp": 55.13476871403178,
+      "ci_low_pp": 25.271531660394164,
+      "estimate_pp": 39.20081261663555,
+      "from": "B1",
+      "metric": "macro_f1",
+      "to": "B2",
+      "variant": "degraded"
+    },
+    {
+      "ci_high_pp": 0.0,
+      "ci_low_pp": 0.0,
+      "estimate_pp": 0.0,
+      "from": "B1",
+      "metric": "coverage",
+      "to": "B2",
+      "variant": "clean"
+    },
+    {
+      "ci_high_pp": 60.04102928139652,
+      "ci_low_pp": 30.34926087216571,
+      "estimate_pp": 46.19414157376971,
+      "from": "B1",
+      "metric": "coverage",
+      "to": "B2",
+      "variant": "degraded"
+    },
+    {
+      "ci_high_pp": 0.0,
+      "ci_low_pp": 0.0,
+      "estimate_pp": 0.0,
+      "from": "B1",
+      "metric": "critical_miss",
+      "to": "B2",
+      "variant": "clean"
+    },
+    {
+      "ci_high_pp": -29.978969864384048,
+      "ci_low_pp": -56.72739938840766,
+      "estimate_pp": -43.96396396396396,
+      "from": "B1",
+      "metric": "critical_miss",
+      "to": "B2",
+      "variant": "degraded"
+    },
+    {
+      "ci_high_pp": 0.0,
+      "ci_low_pp": 0.0,
+      "estimate_pp": 0.0,
+      "from": "B2",
+      "metric": "coverage",
+      "to": "B3",
+      "variant": "clean"
+    },
+    {
+      "ci_high_pp": 23.937320679524795,
+      "ci_low_pp": 5.226178116139182,
+      "estimate_pp": 13.684210526315788,
+      "from": "B2",
+      "metric": "coverage",
+      "to": "B3",
+      "variant": "degraded"
+    },
+    {
+      "ci_high_pp": 0.0,
+      "ci_low_pp": 0.0,
+      "estimate_pp": 0.0,
+      "from": "B2",
+      "metric": "critical_miss",
+      "to": "B3",
+      "variant": "clean"
+    },
+    {
+      "ci_high_pp": -7.082984317557823,
+      "ci_low_pp": -29.35993389095254,
+      "estimate_pp": -17.2972972972973,
+      "from": "B2",
+      "metric": "critical_miss",
+      "to": "B3",
+      "variant": "degraded"
+    }
+  ],
+  "documents": 40,
+  "resamples": 1000,
+  "rows": [
+    {
+      "adds": "zero-shot LLM, one call",
+      "missing": {
+        "clean": 0,
+        "degraded": 23
+      },
+      "name": "B1",
+      "predictor": "litellm:deepseek/deepseek-flash",
+      "review_policy": false,
+      "run_id": "benchmark-0.1-b1",
+      "variants": {
+        "clean": {
+          "coverage": {
+            "ci_high": 1.0,
+            "ci_low": 0.9960685647835386,
+            "estimate": 0.9985928705440901
+          },
+          "critical_miss": {
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0
+          },
+          "macro_f1": {
+            "ci_high": 1.0,
+            "ci_low": 0.9891600139233346,
+            "estimate": 0.9967974180734857
+          },
+          "review_volume": {
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0
+          }
+        },
+        "degraded": {
+          "coverage": {
+            "ci_high": 0.4299452866055761,
+            "ci_low": 0.16131102693602697,
+            "estimate": 0.28908833254605576
+          },
+          "critical_miss": {
+            "ci_high": 0.8867837776258829,
+            "ci_low": 0.6645261476989743,
+            "estimate": 0.7801801801801802
+          },
+          "macro_f1": {
+            "ci_high": 0.5776297448451481,
+            "ci_low": 0.2859475150489411,
+            "estimate": 0.44078911950236294
+          },
+          "review_volume": {
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0
+          }
+        }
+      }
+    },
+    {
+      "adds": "+ validation and self-correction",
+      "missing": {
+        "clean": 0,
+        "degraded": 5
+      },
+      "name": "B2",
+      "predictor": "litellm:deepseek/deepseek-flash",
+      "review_policy": false,
+      "run_id": "benchmark-0.1-b2",
+      "variants": {
+        "clean": {
+          "coverage": {
+            "ci_high": 1.0,
+            "ci_low": 0.9960685647835386,
+            "estimate": 0.9985928705440901
+          },
+          "critical_miss": {
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0
+          },
+          "macro_f1": {
+            "ci_high": 1.0,
+            "ci_low": 0.9891600139233346,
+            "estimate": 0.9967974180734857
+          },
+          "review_volume": {
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0
+          }
+        },
+        "degraded": {
+          "coverage": {
+            "ci_high": 0.8452428614453266,
+            "ci_low": 0.6503746666130569,
+            "estimate": 0.7510297482837529
+          },
+          "critical_miss": {
+            "ci_high": 0.4476318909306461,
+            "ci_low": 0.2409620493358634,
+            "estimate": 0.34054054054054056
+          },
+          "macro_f1": {
+            "ci_high": 0.8814060368894848,
+            "ci_low": 0.7696223257600825,
+            "estimate": 0.8327972456687185
+          },
+          "review_volume": {
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0
+          }
+        }
+      }
+    },
+    {
+      "adds": "+ Mondrian review policy",
+      "missing": {
+        "clean": 0,
+        "degraded": 5
+      },
+      "name": "B3",
+      "predictor": "litellm:deepseek/deepseek-flash",
+      "review_policy": true,
+      "run_id": "benchmark-0.1-b2",
+      "variants": {
+        "clean": {
+          "coverage": {
+            "ci_high": 1.0,
+            "ci_low": 0.9960685647835386,
+            "estimate": 0.9985928705440901
+          },
+          "critical_miss": {
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0
+          },
+          "macro_f1": null,
+          "review_volume": {
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0
+          }
+        },
+        "degraded": {
+          "coverage": {
+            "ci_high": 0.9218088211337967,
+            "ci_low": 0.8489841406376002,
+            "estimate": 0.8878718535469108
+          },
+          "critical_miss": {
+            "ci_high": 0.2205659455757649,
+            "ci_low": 0.11170074884792629,
+            "estimate": 0.16756756756756758
+          },
+          "macro_f1": null,
+          "review_volume": {
+            "ci_high": 0.33889196739057165,
+            "ci_low": 0.1316808648602681,
+            "estimate": 0.22791762013729977
+          }
+        }
+      }
+    }
+  ],
+  "seed": 20260101,
+  "split": "dev"
+}

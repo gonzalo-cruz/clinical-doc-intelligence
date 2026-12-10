@@ -1,0 +1,730 @@
+{
+  "clean_fields": [
+    {
+      "conflict_present": false,
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 46,
+        "start": 29,
+        "text": "Ana Gomez Montero"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 58,
+        "start": 53,
+        "text": "mujer"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 90,
+        "start": 80,
+        "text": "25/06/1976"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 140,
+        "start": 108,
+        "text": "revisión de medicación pendiente"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 148,
+        "start": 142,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 166,
+        "start": 156,
+        "text": "06/08/1976"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 197,
+        "start": 170,
+        "text": "Gingival disease (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 207,
+        "start": 199,
+        "text": "resuelto"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 225,
+        "start": 215,
+        "text": "26/07/1991"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 254,
+        "start": 229,
+        "text": "cistitis infecciosa aguda"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 262,
+        "start": 256,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 280,
+        "start": 270,
+        "text": "09/10/1991"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 334,
+        "start": 306,
+        "text": "Ortho Tri-Cyclen 28 Day Pack"
+      },
+      "uncertain": false,
+      "unreadable": false
+    }
+  ],
+  "clean_text": "Epicrisis de alta\n\nPaciente: Ana Gomez Montero\nSexo: mujer\nFecha de nacimiento: 25/06/1976\n\nDiagnósticos:\n- revisión de medicación pendiente (activo, desde 06/08/1976)\n- Gingival disease (disorder) (resuelto, desde 26/07/1991)\n- cistitis infecciosa aguda (activo, desde 09/10/1991)\n\nTratamiento al alta:\n- Ortho Tri-Cyclen 28 Day Pack\n\n",
+  "degradation": {
+    "config": {
+      "capture": {
+        "enabled": true,
+        "max_contrast": 1.0,
+        "max_skew_degrees": 2.0,
+        "min_contrast": 0.7,
+        "rate": 0.15,
+        "resolutions_dpi": [
+          200,
+          300
+        ],
+        "seed": null,
+        "unreadable_share": 0.15
+      },
+      "encoding": {
+        "accent_loss_rate": 0.25,
+        "enabled": true,
+        "mojibake_rate": 0.25,
+        "seed": null
+      },
+      "layout": {
+        "column_bleed_rate": 0.3,
+        "enabled": true,
+        "footnote_reorder_rate": 0.3,
+        "seed": null,
+        "table_flow_rate": 0.5
+      },
+      "lexical": {
+        "enabled": true,
+        "rate": 0.5,
+        "seed": null
+      },
+      "negation": {
+        "enabled": true,
+        "rate": 0.35,
+        "seed": null,
+        "uncertainty_share": 0.4
+      },
+      "redundancy": {
+        "conflict_rate": 0.25,
+        "duplication_rate": 0.4,
+        "enabled": true,
+        "seed": null
+      },
+      "seed": 20260101,
+      "structural_loss": {
+        "drop_rate": 0.15,
+        "enabled": true,
+        "reorder_rate": 0.15,
+        "seed": null,
+        "truncate_rate": 0.15,
+        "truncation_fractions": [
+          0.7,
+          0.85,
+          0.95
+        ]
+      }
+    },
+    "document_id": "syn-es-0972b86633bfba82",
+    "language": "es",
+    "parameters": {
+      "capture": {
+        "contrast": 0.83,
+        "damaged_characters": 4,
+        "engine": "seeded-ocr-v1",
+        "resolution_dpi": 200,
+        "skew_degrees": -1.601
+      },
+      "encoding": {
+        "lost_accents": 4,
+        "mojibake_characters": 0
+      },
+      "layout": {
+        "column_bleed": false,
+        "footnote_reorder": false,
+        "table_flow": false
+      },
+      "structural_loss": {
+        "action": "reorder",
+        "truncation_fraction": null
+      }
+    },
+    "render_seed": 20260101,
+    "seed": 20260101,
+    "transforms": [
+      {
+        "end": 120,
+        "kind": "negation_cue",
+        "original": "",
+        "replacement": "no presenta ",
+        "start": 108,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 0,
+          "resource_type": "Condition"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 253,
+        "kind": "negation_cue",
+        "original": "",
+        "replacement": "no presenta ",
+        "start": 241,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 2,
+          "resource_type": "Condition"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 521,
+        "kind": "section_duplication",
+        "original": "",
+        "replacement": "Diagnósticos:\n- no presenta revision de medicación pendiente (activo, desde 06/08/1976)\n- Gingival disease (disorder) (resuelto, desde 26/07/1991)\n- no presenta cistitis infecciosa aguda (activo, desde 09/10/1991)\n",
+        "start": 307,
+        "target": null,
+        "text_class": "redundancy_conflict"
+      },
+      {
+        "end": 85,
+        "kind": "ocr_confusion",
+        "original": "6",
+        "replacement": "5",
+        "start": 84,
+        "target": {
+          "field_path": "birthDate",
+          "occurrence_index": 0,
+          "resource_type": "Patient"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 190,
+        "kind": "ocr_confusion",
+        "original": "l",
+        "replacement": "1",
+        "start": 189,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 1,
+          "resource_type": "Condition"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 275,
+        "kind": "ocr_confusion",
+        "original": "g",
+        "replacement": "9",
+        "start": 274,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 2,
+          "resource_type": "Condition"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 558,
+        "kind": "ocr_confusion",
+        "original": "l",
+        "replacement": "1",
+        "start": 557,
+        "target": {
+          "field_path": "medicationCodeableConcept",
+          "occurrence_index": 0,
+          "resource_type": "MedicationRequest"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 342,
+        "kind": "accent_loss",
+        "original": "ó",
+        "replacement": "o",
+        "start": 341,
+        "target": null,
+        "text_class": "encoding"
+      },
+      {
+        "end": 141,
+        "kind": "accent_loss",
+        "original": "ó",
+        "replacement": "o",
+        "start": 140,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 0,
+          "resource_type": "Condition"
+        },
+        "text_class": "encoding"
+      },
+      {
+        "end": 127,
+        "kind": "accent_loss",
+        "original": "ó",
+        "replacement": "o",
+        "start": 126,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 0,
+          "resource_type": "Condition"
+        },
+        "text_class": "encoding"
+      },
+      {
+        "end": 98,
+        "kind": "accent_loss",
+        "original": "ó",
+        "replacement": "o",
+        "start": 97,
+        "target": null,
+        "text_class": "encoding"
+      },
+      {
+        "end": 521,
+        "kind": "section_reorder",
+        "original": "Diagnósticos:\n- no presenta revision de medicación pendiente (activo, desde 06/08/1976)\n- Gingival disease (disorder) (resuelto, desde 26/07/1991)\n- no presenta cistitis infecciosa aguda (activo, desde 09/10/1991)\n",
+        "replacement": "Diagnósticos:\n- no presenta revision de medicación pendiente (activo, desde 06/08/1976)\n- Gingival disease (disorder) (resuelto, desde 26/07/1991)\n- no presenta cistitis infecciosa aguda (activo, desde 09/10/1991)\n",
+        "start": 307,
+        "target": null,
+        "text_class": "structural_loss"
+      }
+    ],
+    "version": "2.1"
+  },
+  "degraded_fields": [
+    {
+      "conflict_present": false,
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 46,
+        "start": 29,
+        "text": "Ana Gomez Montero"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 58,
+        "start": 53,
+        "text": "mujer"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 90,
+        "start": 80,
+        "text": "25/05/1976"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "span": {
+        "end": 152,
+        "start": 120,
+        "text": "revision de medicacion pendiente"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 160,
+        "start": 154,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 178,
+        "start": 168,
+        "text": "06/08/1976"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 209,
+        "start": 182,
+        "text": "Gingiva1 disease (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 219,
+        "start": 211,
+        "text": "resuelto"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 237,
+        "start": 227,
+        "text": "26/07/1991"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "span": {
+        "end": 278,
+        "start": 253,
+        "text": "cistitis infecciosa a9uda"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 286,
+        "start": 280,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 304,
+        "start": 294,
+        "text": "09/10/1991"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 572,
+        "start": 544,
+        "text": "Ortho Tri-Cyc1en 28 Day Pack"
+      },
+      "uncertain": false,
+      "unreadable": false
+    }
+  ],
+  "degraded_text": "Epicrisis de alta\n\nPaciente: Ana Gomez Montero\nSexo: mujer\nFecha de nacimiento: 25/05/1976\n\nDiagnosticos:\n- no presenta revision de medicacion pendiente (activo, desde 06/08/1976)\n- Gingiva1 disease (disorder) (resuelto, desde 26/07/1991)\n- no presenta cistitis infecciosa a9uda (activo, desde 09/10/1991)\n\nDiagnósticos:\n- no presenta revision de medicación pendiente (activo, desde 06/08/1976)\n- Gingival disease (disorder) (resuelto, desde 26/07/1991)\n- no presenta cistitis infecciosa aguda (activo, desde 09/10/1991)\nTratamiento al alta:\n- Ortho Tri-Cyc1en 28 Day Pack\n\n",
+  "document_id": "syn-es-0972b86633bfba82",
+  "document_type": "Discharge Summary",
+  "ground_truth": {
+    "document_id": "syn-es-0972b86633bfba82",
+    "fields": [
+      {
+        "display": null,
+        "field_path": "name",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "Ana Gomez Montero"
+      },
+      {
+        "display": null,
+        "field_path": "birthDate",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "1976-06-25"
+      },
+      {
+        "display": null,
+        "field_path": "gender",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "female"
+      },
+      {
+        "display": "Medication review due (situation)",
+        "field_path": "code",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "314529007"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1976-08-06"
+      },
+      {
+        "display": "Gingival disease (disorder)",
+        "field_path": "code",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "18718003"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "resolved"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1991-07-26"
+      },
+      {
+        "display": "Acute infective cystitis (disorder)",
+        "field_path": "code",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "307426000"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1991-10-09"
+      },
+      {
+        "display": null,
+        "field_path": "medicationCodeableConcept",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "MedicationRequest",
+        "value": "Ortho Tri-Cyclen 28 Day Pack"
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+        "occurrence_index": 0,
+        "presence": "absent",
+        "resource_type": "MedicationRequest",
+        "value": null
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.timing",
+        "occurrence_index": 0,
+        "presence": "absent",
+        "resource_type": "MedicationRequest",
+        "value": null
+      }
+    ]
+  },
+  "language": "es",
+  "patient_id": "0972b86633bfba82"
+}

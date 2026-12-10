@@ -27,6 +27,7 @@ tracing = ["langfuse>=4,<6"]
 
 [project.scripts]
 eval = "cdi.eval.cli:main"
+benchmark = "cdi.eval.benchmark:evaluate_main"
 
 [dependency-groups]
 dev = [

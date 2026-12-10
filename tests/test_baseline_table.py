@@ -1,15 +1,13 @@
 """Tests for the B1–B3 baseline table (F3-06).
 
-The script is a measurement aid, so the tests pin the arithmetic that a quiet
+The table is a measurement aid, so the tests pin the arithmetic that a quiet
 bug would corrupt — macro F1, the paired document draw, and the interval — plus
 one end-to-end table built from the hand-written fixture. No provider is called.
 """
 
 from __future__ import annotations
 
-import importlib.util
 import json
-import sys
 from pathlib import Path
 
 import pytest
@@ -24,13 +22,13 @@ from cdi.degrade import (
     RedundancyConfig,
     StructuralLossConfig,
 )
+from cdi.eval import baseline_table
 from cdi.eval.predictions import Variant
 from cdi.eval.scoring import Tally, macro_metrics, summarise
 from cdi.eval.splits import SplitCorpus, SplitName, build_split_corpus
 from cdi.extract import ClinicalRecord, FieldKey, Presence, ResourceType
 from cdi.render.terms import condition_display
 
-_SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "baseline_table.py"
 _FIXTURES = Path(__file__).parent / "fixtures"
 _SEED = 20260101
 _SMALL_SIZES = {
@@ -38,19 +36,6 @@ _SMALL_SIZES = {
     SplitName.CALIBRATION: 2,
     SplitName.GOLDEN: 1,
 }
-
-
-def _load_module():
-    """Import ``scripts/baseline_table.py`` without a package on the path."""
-    spec = importlib.util.spec_from_file_location("baseline_table", _SCRIPT)
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    return module
-
-
-baseline_table = _load_module()
 
 
 def _quiet_degradation() -> DegradationConfig:

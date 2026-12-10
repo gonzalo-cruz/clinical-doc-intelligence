@@ -1,0 +1,21 @@
+{
+  "metadata": {
+    "benchmark_release": "0.1",
+    "cache_hit": "true",
+    "extractor": "llm-v0",
+    "max_retries": "0",
+    "model": "deepseek/deepseek-flash",
+    "package_version": "0.1.0",
+    "prompt_version": "v1",
+    "self_correction": "off",
+    "slice_patients": "20"
+  },
+  "predictor": "litellm:deepseek/deepseek-flash",
+  "regime": "sampling",
+  "run_id": "benchmark-0.1-b1",
+  "split": "dev",
+  "variants": [
+    "clean",
+    "degraded"
+  ]
+}

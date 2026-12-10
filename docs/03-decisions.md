@@ -2738,3 +2738,55 @@ pins both rates on a perfect run, the ungrounded wrong-citation case and the
 report rendering beside accuracy. `uv run eval score` on the cached replay
 regenerates the headline at EUR 0 with no live calls, and
 `scripts/gate2_cis.py` reproduces the interval from the same cached run.
+
+## D65 — Benchmark v0.1 is a verified slice with a frozen calibration, not a second scorer (F3-13)
+
+**Decided 2026-12-10.** Benchmark v0.1 ships as `evals/benchmark/v0.1/`: a
+deterministic 20-patient / 40-document slice of dev, the frozen B1 and B2
+predictions for exactly those documents, the Mondrian calibration fitted on the
+**full** 600-document calibration split, and the resulting table. One command
+rebuilds it offline:
+
+```bash
+uv run benchmark                       # or: uv run python evals/benchmark/evaluate.py
+```
+
+**Why a slice.** The full inputs are ~70 MB of gitignored artifacts, and
+re-running B1/B2 needs a provider key and a cache. Committing the full split
+would make every clone pay for data the git history already regenerates; not
+shipping anything would leave "someone else can run the table" as an
+instruction to download a private dataset. The slice keeps the release under
+5 MB while preserving the exact scoring contract: same manifests, same label
+logs, same predictions, same bootstrap seed. The selection is by sorted patient
+id, so no metric can influence which documents ship.
+
+**Why the calibration is an artifact.** B3's thresholds are fitted state, not
+dev data. Repeating the 600-document calibration split in the release would
+triple its size for no gain, so `calibration.json` ships the fitted
+`MondrianCalibration` and the release records its provenance
+(`calibration_run`, `calibration_split`, document count). Scoring from the
+artifact is bit-identical to scoring from the run; the equivalence is pinned by
+`tests/test_benchmark_release.py` and was re-checked on full dev when this
+release was cut.
+
+**Integrity is part of the package.** `release.json` lists the SHA-256 and size
+of every file. `verify_release` rejects a changed, missing or unlisted file,
+and `evaluate_release` compares the rebuilt table with the committed one before
+printing anything. A number therefore always names the bytes that produced it;
+a scorer change is a new release, not an edit to `table.json`.
+
+**What this is not.** The slice is not a replacement for the 200-patient dev
+table in the root README, and its CIs are correspondingly wider. v0.1 reproduces
+the baselines; external `submissions/` and leaderboard scoring stay in the v1.0
+package (F4). The repo still has no LICENSE file, so a public release needs that
+decision first.
+
+**Verified.** The artifact-built full-dev table is element-for-element the
+recorded `data/reports/baselines-dev/table.json` from D60 (apart from the new
+embedded calibration field), and the run-built and artifact-built tables are
+identical. `uv run benchmark` rebuilds both `table.json` and `table.md` exactly,
+and a throwaway checkout with no `data/` tree and no secrets ran `uv sync &&
+uv run benchmark` to the same table. `tests/test_baseline_table.py` and
+`tests/test_benchmark_release.py` cover the slice selection, digest
+verification, stray-file rejection, missing run manifest, table and Markdown
+mismatch, and the overwrite guard.

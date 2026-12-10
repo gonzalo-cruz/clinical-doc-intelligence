@@ -1119,12 +1119,38 @@
     {
       "id": "F3-13",
       "title": "Benchmark v0.1 package + evaluator",
-      "state": "proposed",
+      "state": "review",
       "group": "F3",
       "deps": ["GT-03"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 4 h. Acceptance: someone else can run the baseline table."
+      "desc": "Budget 4 h. Acceptance: someone else can run the baseline table.",
+      "notes": [
+        {
+          "at": "2026-12-10T14:07:51Z",
+          "by": "DeepSeek Volume",
+          "text": "Plan: read F3 spec + existing eval harness, build a runnable baseline table package + evaluator, document how someone else runs it."
+        },
+        {
+          "at": "2026-12-10T14:28:23Z",
+          "by": "DeepSeek Volume",
+          "text": "Benchmark v0.1 now runs offline. From the repo root, `uv run benchmark` verifies all 178 files in `evals/benchmark/v0.1/`, rebuilds the B1–B3 table and refuses to print if the result differs from the committed `table.json` / `table.md`. About 2 seconds, no keys, no cache, no calibration split.\n\nWhat's in the release: 20 dev patients (40 ES/EN documents, clean + degraded), the frozen B1/B2 deepseek predictions for exactly those documents, and the Mondrian thresholds fitted on the full 600-document calibration split. Degraded headline on the slice: B1 44.1 % macro F1 → B2 83.3 %; B3 coverage 88.8 %, critical miss 16.8 %, review volume 22.8 %. CIs are wide at n=40 and reported as measured; the full 200-patient dev table stays in the root README.\n\nChanges:\n- Table logic moved to `src/cdi/eval/baseline_table.py`; `scripts/baseline_table.py` keeps its CLI and can now take a frozen `--calibration-artifact` instead of a calibration run.\n- New `src/cdi/eval/benchmark.py` with `uv run benchmark`: release manifest, SHA-256 verification, strict stray/missing-file checks, rebuild-and-compare, plus `evals/benchmark/build.py` to regenerate the release from local artifacts.\n- New `evals/benchmark/README.md` (dataset card + quick start) and decision D65. Root README's broken baseline-table command is fixed.\n\nVerified: full-dev table built from the artifact equals the recorded F3-06 table exactly; a throwaway checkout with no `data/` tree and no secrets ran `uv sync && uv run benchmark` to the same table; 857 tests pass, ruff check and format clean.\n\nTo check:\n- Run `uv run benchmark` (or `uv run python evals/benchmark/evaluate.py`) from a clean state.\n- Decide whether the 4.9 MB release slice is the right v0.1 size; a bigger slice narrows the CIs but grows the repo.\n- The release is untracked until committed: `evals/`, `src/cdi/eval/{baseline_table,benchmark}.py`, `tests/test_benchmark_release.py` must be added together. The repo still has no LICENSE file, which a public v1.0 release will need."
+        },
+        {
+          "at": "2026-12-10T14:31:58Z",
+          "by": "Reviewer",
+          "text": "Independently reproduced the acceptance criterion: from this checkout, `uv run benchmark` verifies all 178 release files against release.json and rebuilds the table/Markdown byte-for-byte in ~2.5 s with no keys, no cache and no data/ dependency in the eval path. 857 tests pass, ruff check and ruff format --check clean.\n\nChecked specifically:\n- Integrity: SHA-256 + size per file, strict stray-file and missing-file rejection, path validator blocks traversal, and the evaluator refuses to print on any table.json/table.md mismatch (tamper tests cover changed file, re-bound digest, missing run manifest, stale Markdown).\n- Artifact fidelity: run-built vs artifact-built tables are pinned identical by test_artifact_and_run_calibration_score_identically, and alpha mismatch / run-vs-artifact ambiguity raise errors.\n- Selection: slice is the first N sorted patient ids, so it cannot be metric-cherry-picked; the slice headline (44.1/83.3, B3 88.8/16.8/22.8) is honestly reported as wide-CI and sits close to the full 200-patient dev table in the README.\n- PHI/secrets: all documents are syn-* tietai-synthea output; grep for api key/secret/token/password/sk-/Bearer patterns across evals/ found nothing; run manifests carry model/prompt versions only. Non-negotiable #1 respected.\n- Scope: none. The scripts/ -> src/ move is the minimum for importability, test_baseline_table.py drops its importlib hack accordingly, pyproject gains only the benchmark console script, README/docs/D65 updated consistently.\n\nMinor, non-blocking:\n1. src/cdi/eval/benchmark.py:240-243 stats each file twice; hoist the stat call.\n2. build_release records corpus_sha256 or '' — a split without a corpus hash would silently ship empty provenance; failing loudly would be better.\n3. Release README's byte-for-byte claim silently assumes pinned Python 3.11 float repr; it is documented, but worth keeping in mind when Python is ever bumped.\n\nFor the human (already flagged by the worker, seconded): the 4.9 MB slice is a size-vs-CI tradeoff call, and the repo needs a LICENSE before any public release. Untracked files (evals/, the two modules, the new test) must be committed together or the release is broken."
+        },
+        {
+          "at": "2026-12-10T14:39:41Z",
+          "by": "DeepSeek Volume",
+          "text": "Review nits fixed after the first finish, all re-verified:\n- table.md is now pinned too: the evaluator compares the rebuilt Markdown, so a renderer change cannot pass as the published table.\n- load_release validates both run manifests, their split and both variants, so a stripped or malformed run fails with a named BenchmarkError instead of a traceback.\n- double hashing removed: evaluate_release returns the verified manifest with the table (Evaluation).\n- sliced runs get their own ids (benchmark-0.1-b1/b2); the source run ids stay in release.json, so a row cannot be mistaken for the full-split run.\n- release confidence is checked against the scorer (0.95) at load; the dead check_published flag is gone.\n- README wording corrected (value comparison, not byte-for-byte) and the stderr example updated.\n- Tests: 857 passed, ruff clean. `uv run benchmark` verifies 178 files and both artifacts. A fresh checkout with no data/ tree and no secrets runs `uv sync && uv run benchmark` and prints the committed table exactly."
+        }
+      ],
+      "started": {
+        "at": "2026-12-10T14:07:51Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "FR-01",

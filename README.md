@@ -2,7 +2,7 @@
 
 Unstructured ES/EN clinical discharge summaries to validated FHIR R4 resources and CIE-10-ES codes, with a **per-stratum conformal coverage guarantee** (Mondrian Conformal Risk Control + online ACI) and a **human-in-the-loop review policy**.
 
-> **Status: Phases F1–F3 complete (`Gate 1`, `Gate 2`, and `Gate 3` passed; 847 tests green).**
+> **Status: Phases F1–F3 complete (`Gate 1`, `Gate 2`, and `Gate 3` passed; 857 tests green).**
 > The synthetic corpus, 7-class degradation engine (extracted as standalone `clinical-degradations`), LLM extraction with mandatory evidence spans + FHIR validation + self-correction, CIE-10-ES retrieval/reranking, replay cache, MLflow tracking (`FO-01`), reconciled local trace ledger + optional Langfuse mirror (`FO-02`), Mondrian CRC over four observable strata, calibrated nonconformity score, decoupled critical/non-critical error budgets, online ACI, and review queue are implemented and verified.
 > **Next:** Benchmark v0.1 (`F3-13`), serving & MLOps (`FO-03`–`FO-12`: FastAPI, Docker Compose, CI eval gate, Prometheus/Grafana alerts, live deploy, Helm/Terraform), and real-text OOD evaluation on CodiEsp (`F4`).
 
@@ -101,8 +101,14 @@ uv run eval --baseline b0 --split-dir data/splits/dev
 uv run eval score --split-dir data/splits/dev --predictions data/runs/llm-dev-deepseek-flash-v1-replay
 uv run python scripts/gate2_cis.py --split-dir data/splits/dev --run-dir data/runs/llm-dev-deepseek-flash-v1-replay
 
-# Reproduce B1-B3 baseline table (paired document bootstrap, cached)
-uv run python scripts/baseline_table.py
+# Reproduce B1-B3 baseline table from local runs (paired document bootstrap)
+uv run python scripts/baseline_table.py \
+  --b1-run data/runs/b1-dev-deepseek-flash-v1 \
+  --b2-run data/runs/llm-dev-deepseek-flash-v1-replay \
+  --calibration-run data/runs/llm-calibration-deepseek-flash-v1
+
+# Benchmark v0.1: verify the committed release and rebuild its table offline
+uv run benchmark        # no keys, no cache; see evals/benchmark/README.md
 ```
 
 ### 2. LLM extraction, replay cache & tracing
@@ -190,7 +196,7 @@ Copy `.env.example` to `.env` (loaded automatically by `uv run eval`; exported e
 ## Development
 
 ```bash
-uv run pytest                  # 847 tests
+uv run pytest                  # 857 tests
 uv run ruff check .            # lint
 uv run ruff format --check .   # format check
 ```
@@ -208,13 +214,14 @@ src/cdi/
   conformal/   # Quality proxy, heuristic & calibrated scores, Mondrian CRC, degradation diagnostic, Pareto, ablation, ACI
   review/      # Single-document human review queue (accept/edit/reject)
   observe/     # Per-call cost/latency ledger, local trace ledger & optional Langfuse mirror
-  eval/        # Splits, ground-truth scoring, Gate 1 checks, MLflow tracking, CLI (`uv run eval`)
+  eval/        # Splits, ground-truth scoring, Gate 1 checks, MLflow tracking, CLI (`uv run eval`), baseline table & release evaluator
 packages/
   clinical-degradations/  # Standalone pydantic-only 7-class degradation package
+evals/benchmark/         # Benchmark v0.1: frozen slice, evaluator (`uv run benchmark`), release manifest
 ops/langfuse/  # Local Langfuse 4.x Docker Compose stack
 scripts/       # generate_data.py, realism_gap.py, build_coding_index.py, gate2_cis.py, baseline_table.py, sampling_study.py
 tests/         # Unit & integration test suite (pytest)
-docs/          # Spec, evaluation design, decision log (D01–D64), realism-gap study, figures
+docs/          # Spec, evaluation design, decision log (D01–D65), realism-gap study, figures
 ```
 
 ## Documentation
@@ -224,6 +231,7 @@ docs/          # Spec, evaluation design, decision log (D01–D64), realism-gap 
 | [docs/01-project-spec.md](docs/01-project-spec.md) | Architecture, scope (v3), and the four pillars |
 | [docs/08-evaluation-design.md](docs/08-evaluation-design.md) | Splits, statistical power, matching rules, and metrics contract |
 | [docs/10-realism-gap.md](docs/10-realism-gap.md) | Pre- and post-fix synthetic vs CodiEsp surface comparison |
-| [docs/03-decisions.md](docs/03-decisions.md) | Architecture and methodology decision log (`D01`–`D64`) |
+| [docs/03-decisions.md](docs/03-decisions.md) | Architecture and methodology decision log (`D01`–`D65`) |
 | [docs/00-master-plan.md](docs/00-master-plan.md) | Roadmap, phases, and milestones |
 | [docs/04-progress.md](docs/04-progress.md) | Phase-by-phase checklist |
+| [evals/benchmark/README.md](evals/benchmark/README.md) | Benchmark v0.1 release: what it contains and how to run the table |

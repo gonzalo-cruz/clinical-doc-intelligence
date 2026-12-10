@@ -1,0 +1,193 @@
+{
+  "document_id": "syn-es-0972b86633bfba82",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 46,
+        "start": 19,
+        "text": "Paciente: Ana Gomez Montero"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Ana Gomez Montero"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 58,
+        "start": 47,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 90,
+        "start": 59,
+        "text": "Fecha de nacimiento: 25/06/1976"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1976-06-25"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 167,
+        "start": 108,
+        "text": "revisión de medicación pendiente (activo, desde 06/08/1976)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 167,
+        "start": 108,
+        "text": "revisión de medicación pendiente (activo, desde 06/08/1976)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 166,
+        "start": 150,
+        "text": "desde 06/08/1976"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1976-08-06"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 226,
+        "start": 170,
+        "text": "Gingival disease (disorder) (resuelto, desde 26/07/1991)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Gingival disease (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 226,
+        "start": 170,
+        "text": "Gingival disease (disorder) (resuelto, desde 26/07/1991)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "resolved"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 225,
+        "start": 209,
+        "text": "desde 26/07/1991"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1991-07-26"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 281,
+        "start": 229,
+        "text": "cistitis infecciosa aguda (activo, desde 09/10/1991)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "cistitis infecciosa aguda"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 281,
+        "start": 229,
+        "text": "cistitis infecciosa aguda (activo, desde 09/10/1991)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 280,
+        "start": 264,
+        "text": "desde 09/10/1991"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1991-10-09"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 334,
+        "start": 306,
+        "text": "Ortho Tri-Cyclen 28 Day Pack"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Ortho Tri-Cyclen 28 Day Pack"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    }
+  ],
+  "language": "es"
+}
