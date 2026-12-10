@@ -16,16 +16,24 @@ Scope: **one document type** (Discharge Summary, ES/EN) and **four FHIR R4 resou
 
 Calibrated out-of-fold on the disjoint `calibration` split (600 docs, 5 patient-grouped folds, OOF AUC **0.921**, Brier **0.044**; zero `dev` leakage, €0 via replay cache):
 
-| Policy | `l/c` review | `l/n` review | Pooled review | `h/c` cov. | `h/n` cov. | `l/c` cov. | `l/n` cov. | Degraded review @ ≤2% miss |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `heuristic-v1` + Mondrian CRC | 63.5% | 23.4% | 11.2% | 93.2% | 93.9% | 89.7% | 88.7% | 75.9% *(0.81%)* |
-| Calibrated score + global threshold | 0.0% | 12.0% | 2.3% | 93.2% | 94.9% | **67.8% (FAIL)** | **84.7% (FAIL)** | 59.3% *(1.94%)* |
-| **Calibrated score + Mondrian CRC (`α = 0.10`)** | **21.4%** | **16.7%** | **5.2%** | **93.2%** | **93.9%** | **89.0%** | **88.7%** | **68.1%** *(1.46%)* |
-| **Calibrated + Mondrian (decoupled: `α_crit = 0.0075`, `α_non = 0.10`)** | **90.1%** | **16.7%** | **26.8%** | **99.4%** | **93.9%** | **99.2%** | **88.7%** | **37.1%** *(1.46%)* |
+| Policy (`α = 0.10`) | `l/c` review | `l/n` review | Pooled review | `h/c` cov. | `h/n` cov. | `l/c` cov. | `l/n` cov. |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `heuristic-v1` + Mondrian CRC | 63.5% | 23.4% | 11.2% | 93.2% | 93.9% | 89.7% | 88.7% |
+| Calibrated score + global threshold | 0.0% | 12.0% | 2.3% | 93.2% | 94.9% | **67.8% (FAIL)** | **84.7% (FAIL)** |
+| **Calibrated score + Mondrian CRC** | **21.4%** | **16.7%** | **5.2%** | **93.2%** | **93.9%** | **89.0%** | **88.7%** |
 
 - **Closes the oracle ranking gap:** `low/critical` review drops **63.5% → 21.4%** (label-aware oracle floor: **22.2%**), cutting pooled review in half (**11.2% → 5.2%**) while keeping all four strata above the 85% **Gate 3** floor (`88.7%–93.9%`).
 - **Stratification is load-bearing:** Dropping Mondrian collapses `low/critical` coverage to **67.8%** even with a 0.921-AUC calibrated score.
-- **Decoupled error budgets (`F3-14`):** Holding `α_non_critical = 0.10` (92.4% pooled non-critical coverage) and tightening only `α_critical = 0.0075` cuts degraded review at `≤ 2%` critical miss from **68.1% → 37.1%** (`26.8%` clean+degraded combined) at the same **1.46%** miss (`70/4,800`).
+
+#### Tightening to the `≤ 2%` critical-miss target (`F3-14`, decoupled error budgets)
+
+| Policy | Budget | Degraded review | Critical miss | Non-critical cov. |
+|---|---|---:|---:|---|
+| `heuristic-v1` + Mondrian CRC | uniform `α = 0.0125` | 75.9% | 0.81% *(39/4,800)* | ≥98.75% *(over-covered)* |
+| Calibrated + Mondrian CRC | uniform `α = 0.0075` | 68.1% | 1.46% *(70/4,800)* | ≥99.25% *(over-covered)* |
+| **Calibrated + Mondrian CRC (decoupled)** | **`α_crit = 0.0075`, `α_non = 0.10`** | **37.1%** *(26.8% combined)* | **1.46%** *(70/4,800)* | **92.4%** *(93.9% `h/n`, 88.7% `l/n`)* |
+
+Holding `α_non_critical = 0.10` while tightening only `α_critical = 0.0075` keeps `h/c` at **99.4%** and `l/c` at **99.2%** coverage without spending **31.0 pp** of reviewer capacity over-covering non-critical fields.
 
 ### 2. Baselines B1–B3 (`F3-06`, degraded `dev`, 95% paired document bootstrap)
 
