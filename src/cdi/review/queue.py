@@ -23,8 +23,9 @@ from cdi.conformal.calibration import (
 )
 from cdi.conformal.quality import (
     QUALITY_PROXY_VERSION,
+    QualitySignals,
     quality_bucket,
-    quality_score,
+    quality_signals,
 )
 from cdi.conformal.scores import (
     SCORE_VERSION,
@@ -126,6 +127,34 @@ def build_queue(
             ``text``, or the calibration was fitted with another quality proxy
             or score version.
     """
+    queue, _ = build_queue_with_signals(text, extraction, calibration)
+    return queue
+
+
+def build_queue_with_signals(
+    text: str,
+    extraction: DocumentExtraction,
+    calibration: MondrianCalibration,
+) -> tuple[ReviewQueue, QualitySignals]:
+    """Build the queue and return the quality signals it was scored from.
+
+    The serving layer records the structural components in the drift window.
+    Returning them here keeps one segmentation per request: re-measuring the
+    score outside the queue would segment the note twice.
+
+    Args:
+        text: The note the extraction was produced from.
+        extraction: The extracted fields, including their evidence spans.
+        calibration: The fitted Mondrian artifact.
+
+    Returns:
+        The queue and the measured :class:`QualitySignals`.
+
+    Raises:
+        ReviewError: If an evidence span does not sit at its offsets in
+            ``text``, or the calibration was fitted with another quality proxy
+            or score version.
+    """
     _check_calibration_versions(calibration)
     try:
         index_prediction(extraction, text)
@@ -135,7 +164,8 @@ def build_queue(
             f"document text: {exc}"
         ) from exc
 
-    quality = quality_score(text, extraction.language)
+    signals = quality_signals(text, extraction.language)
+    quality = signals.score
     bucket = quality_bucket(quality, calibration.quality_threshold)
     escalated: list[ReviewItem] = []
     accepted: list[ReviewItem] = []
@@ -154,7 +184,7 @@ def build_queue(
         )
         (escalated if item.escalated else accepted).append(item)
 
-    return ReviewQueue(
+    queue = ReviewQueue(
         document_id=extraction.document_id,
         language=extraction.language,
         document_sha256=hashlib.sha256(text.encode("utf-8")).hexdigest(),
@@ -165,6 +195,7 @@ def build_queue(
         escalated=tuple(sorted(escalated, key=_item_order)),
         auto_accepted=tuple(accepted),
     )
+    return queue, signals
 
 
 def _item_order(item: ReviewItem) -> tuple[float, float, str, str, int]:
@@ -216,6 +247,7 @@ def _read_json(path: Path) -> object:
 
 __all__ = [
     "build_queue",
+    "build_queue_with_signals",
     "load_calibration",
     "load_document",
     "load_extraction",

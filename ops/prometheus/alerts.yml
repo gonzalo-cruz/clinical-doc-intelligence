@@ -11,8 +11,10 @@
 # - a review escalation ratio above 0.5 means most fields need a human, which
 #   is the policy no longer containing cost.
 # - drift is a KS distance of 0.25: the two-sample 95 % critical value at a
-#   50-note window against a 600-note reference is about 0.18, so 0.25 leaves
-#   a margin against false positives while a degraded corpus measures 0.4-0.8.
+#   50-note window against a 600-note reference is about 0.20
+#   (1.358 * sqrt((n + m) / (n * m))), so 0.25 sits above it; five features per scrape
+#   make a nominal crossing likelier than one, and `for: 5m` plus the measured
+#   0.14 nominal margin are the guard. A degraded corpus measures 0.4-0.8.
 # - 5 % 5xx and a 2 s p95 are the service-level objectives the SRE dashboard
 #   already draws.
 #

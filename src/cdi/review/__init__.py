@@ -9,7 +9,9 @@ Public surface:
 
 - :func:`load_document`, :func:`load_extraction`, :func:`load_calibration` read
   the three inputs of a standalone review.
-- :func:`build_queue` scores the extraction with the F3-01 policy.
+- :func:`build_queue` scores the extraction with the F3-01 policy;
+  :func:`build_queue_with_signals` also returns the signals it measured, so the
+  serving layer can record them without segmenting the note twice.
 - :func:`load_decisions`, :func:`apply_decisions` resolve the queue.
 - :func:`write_review` persists ``review.json`` and ``review.md``.
 """
@@ -28,6 +30,7 @@ from cdi.review.models import (
 )
 from cdi.review.queue import (
     build_queue,
+    build_queue_with_signals,
     load_calibration,
     load_document,
     load_extraction,
@@ -56,6 +59,7 @@ __all__ = [
     "ReviewedItem",
     "apply_decisions",
     "build_queue",
+    "build_queue_with_signals",
     "load_calibration",
     "load_decisions",
     "load_document",

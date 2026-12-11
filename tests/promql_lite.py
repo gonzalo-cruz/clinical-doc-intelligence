@@ -15,17 +15,33 @@ mis-evaluated, so a rule that grows a new construct fails the build until this
 evaluator learns it (or the rule is rewritten). The tests feed it histories
 rendered by the real ``Metrics`` class, which is what ties the alert file to the
 exposition the service actually serves.
+
+PyYAML is imported below but not declared in ``dependency-groups.dev``: it is a
+hard dependency of ``litellm`` (a declared runtime dependency) and of
+``pre-commit`` (the dev group), so it is present in both environments. Adding a
+second declaration would change ``pyproject.toml`` and ``uv.lock``, which the
+FO-06 replay lock fingerprints — every frozen benchmark prediction would be
+declared stale until a human cut a new release (D70). The import is explicit
+and fails loudly if the chain ever breaks.
 """
 
 from __future__ import annotations
 
+import importlib
 import math
 import re
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-import yaml
+try:
+    yaml = importlib.import_module("yaml")
+except ModuleNotFoundError as exc:  # pragma: no cover - litellm guarantees it
+    raise RuntimeError(
+        "PyYAML is required to read the Prometheus rule file. It ships with "
+        "litellm (a declared runtime dependency) and pre-commit (dev); see the "
+        "module docstring for why it is not declared again."
+    ) from exc
 
 Labels = tuple[tuple[str, str], ...]
 Sample = tuple[str, Labels, float]

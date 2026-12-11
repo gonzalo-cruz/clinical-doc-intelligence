@@ -3206,11 +3206,15 @@ language-balanced for that reason.
 **KS alerts; PSI is a dashboard trend.** At a 50-note window the null PSI with
 five bins is around 0.08 and its tail reaches the conventional 0.25 without any
 shift, while the two-sample KS 95 % critical value against 600 notes is about
-0.18. The `QualityProxyDrift` rule therefore fires on `cdi_drift_ks > 0.25`
-and the file carries no PSI condition; the gauge is still exported because the
-metric is the one readers expect and it tracks large shifts cleanly once the
-window fills. `tests/test_prometheus_alerts.py` asserts the drift rule does not
-reference PSI, so the reasoning is enforced rather than remembered.
+0.20 (`1.358 * sqrt((n+m)/(n*m))`). Five features are evaluated per scrape, so
+a nominal crossing is likelier than one statistic alone suggests; the 0.25 line
+sits above the critical value and `for: 5m` plus the measured 0.14 nominal
+margin are the guard. The `QualityProxyDrift` rule therefore fires on
+`cdi_drift_ks > 0.25` and the file carries no PSI condition; the gauge is still
+exported because the metric is the one readers expect and it tracks large
+shifts cleanly once the window fills. `tests/test_prometheus_alerts.py` asserts
+the drift rule does not reference PSI, so the reasoning is enforced rather than
+remembered.
 
 **Four rules, one file, thresholds tied to existing contracts.**
 `ops/prometheus/alerts.yml` declares `CoverageBreach` (per-stratum coverage
@@ -3235,6 +3239,18 @@ pending tickets and 20 % 5xx reach `firing`. The measured nominal maximum KS is
 sides. A separate test makes `es_share` drift by sending English-only traffic,
 which proves the language-mix feature is not decorative.
 
+**Review follow-ups.** `cdi.review.queue` now exports
+`build_queue_with_signals`, so the serving layer records the drift vector from
+the measurement the queue already made instead of segmenting the note twice;
+`build_queue` keeps its signature and is implemented in terms of the new
+function. The test evaluator reads the rule file with PyYAML, which is a hard
+dependency of `litellm` (runtime) and `pre-commit` (dev) and stays undeclared on
+purpose: a second declaration would change `pyproject.toml`/`uv.lock` and
+invalidate the FO-06 replay lock, the same trade-off D70 records for
+`prometheus_client`. The KS rationale now states the 0.20 critical value instead
+of 0.18 and names the five-features-per-scrape effect that `for: 5m` guards
+against.
+
 **Alternatives considered.**
 - Alert on PSI because it is the familiar credit-risk statistic — rejected at
   this window size, where its null distribution overlaps the threshold.
@@ -3251,11 +3267,12 @@ grows to thousands of notes, PSI can join the alert with a separate threshold;
 if the rule file learns a construct outside the subset, extend
 `tests/promql_lite.py` in the same change.
 
-**Verified.** `uv run pytest` (the full suite, including the 24 new FO-08
-tests), `uv run ruff check .` and `uv run ruff format --check .` pass; the FO-06
-eval gate still passes (`schema 93.75 %`, worst stratum `87.41 %`, weighted
-miss `11.98 %`). Prometheus v3.6.0's own `promtool check rules` reports
-`SUCCESS: 4 rules found`, and `promtool check config` accepts `prometheus.yml`
-with the mounted rule file. The committed reference is 600 degraded calibration
-notes and the traffic fixture 40 notes; the nominal history leaves all four
-alerts inactive and the shifted history turns all four to `firing`.
+**Verified.** `uv run pytest` (958 tests, including the 24 new FO-08 tests and
+the one-segmentation queue test), `uv run ruff check .` and
+`uv run ruff format --check .` pass; the FO-06 eval gate still passes
+(`schema 93.75 %`, worst stratum `87.41 %`, weighted miss `11.98 %`).
+Prometheus v3.6.0's own `promtool check rules` reports `SUCCESS: 4 rules
+found`, and `promtool check config` accepts `prometheus.yml` with the mounted
+rule file. The committed reference is 600 degraded calibration notes and the
+traffic fixture 40 notes; the nominal history leaves all four alerts inactive
+and the shifted history turns all four to `firing`.

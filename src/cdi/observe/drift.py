@@ -19,12 +19,15 @@ Five features are tracked, all computable from the request text:
 Two statistics are exported per feature, because they fail differently. The
 two-sample **Kolmogorov-Smirnov** distance is the one the alert uses: it is
 distribution-free, needs no binning version to agree on, and its 95 % critical
-value at a 50-note window against a 600-note reference is about 0.18, which is
-why the alert sits at 0.25. **PSI** is exported for the dashboard and for
-readers used to the credit-risk convention. It is deliberately *not* the alert
-trigger at this window size: with five bins and 50 observations the null PSI is
-around 0.08 and its tail reaches the conventional 0.25 threshold without any
-shift, so alerting on it would be noise dressed as rigour.
+value at a 50-note window against a 600-note reference is about 0.20
+(``1.358 * sqrt((n + m) / (n * m))``), so the alert sits at 0.25. Five features
+are evaluated per scrape, which makes a nominal crossing more likely than one
+statistic alone; the 0.25 line plus ``for: 5m`` and the measured 0.14 nominal
+margin are what keep that from paging. **PSI** is exported for the dashboard
+and for readers used to the credit-risk convention. It is deliberately *not*
+the alert trigger at this window size: with five bins and 50 observations the
+null PSI is around 0.08 and its tail reaches the conventional 0.25 threshold
+without any shift, so alerting on it would be noise dressed as rigour.
 
 The reference is the degraded variant of the calibration split, committed as
 package data and rebuilt by ``scripts/build_drift_reference.py``. The degraded

@@ -32,6 +32,7 @@ from cdi.review import (
     ReviewError,
     apply_decisions,
     build_queue,
+    build_queue_with_signals,
     load_calibration,
     load_decisions,
     load_document,
@@ -39,6 +40,7 @@ from cdi.review import (
     render_markdown,
     write_review,
 )
+from cdi.review import queue as review_queue
 
 FIXTURES = Path(__file__).parent / "fixtures"
 NOTE = FIXTURES / "discharge_summary_es.txt"
@@ -110,6 +112,28 @@ def _find(queue, resource_type: str, field_path: str, index: int = 0):
         ):
             return item
     raise AssertionError(f"{resource_type}.{field_path}[{index}] was not escalated")
+
+
+def test_queue_with_signals_segments_the_note_once(monkeypatch) -> None:
+    """The serving layer reuses the queue's measurement, not a second one."""
+    calls: list[str] = []
+    real = review_queue.quality_signals
+
+    def counting(text, language):
+        calls.append(text)
+        return real(text, language)
+
+    monkeypatch.setattr("cdi.review.queue.quality_signals", counting)
+
+    queue, signals = build_queue_with_signals(
+        load_document(NOTE),
+        load_extraction(EXTRACTION),
+        _calibration(threshold=0.25),
+    )
+
+    assert len(calls) == 1
+    assert signals.score == queue.quality_score
+    assert 0 <= signals.section_drop <= 5
 
 
 def test_build_queue_partitions_on_the_calibrated_threshold() -> None:

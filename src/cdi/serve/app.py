@@ -35,7 +35,7 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from cdi.conformal.calibration import MondrianCalibration
-from cdi.conformal.quality import QualityBucket, quality_signals
+from cdi.conformal.quality import QualityBucket, QualitySignals
 from cdi.extract import DocumentExtraction, Language
 from cdi.extract.cache import CacheError
 from cdi.extract.llm import CompletionClient
@@ -48,7 +48,7 @@ from cdi.review import (
     ReviewLabel,
     ReviewQueue,
     apply_decisions,
-    build_queue,
+    build_queue_with_signals,
 )
 from cdi.serve.bundle import BundleLoader
 from cdi.serve.logging import configure_logging
@@ -343,15 +343,15 @@ def _build_queue(
     text: str,
     extraction: DocumentExtraction,
     calibration: MondrianCalibration,
-) -> ReviewQueue:
-    """Build the review queue, reporting a bad extraction as 422.
+) -> tuple[ReviewQueue, QualitySignals]:
+    """Build the review queue and the signals it measured, reporting 422.
 
     The calibration's compatibility with this code is checked when the bundle
     is resolved, so a failure here is the document's evidence rather than a
     deployment mismatch.
     """
     try:
-        return build_queue(text, extraction, calibration)
+        return build_queue_with_signals(text, extraction, calibration)
     except ReviewError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
@@ -542,17 +542,17 @@ def create_app(
                 detail=str(rejection),
             )
 
-        queue = _build_queue(payload.text, outcome.extraction, ready.calibration)
+        queue, signals = _build_queue(
+            payload.text, outcome.extraction, ready.calibration
+        )
         store = service.store
         ticket = store.add(queue=queue, text=payload.text) if queue.escalated else None
         metrics.observe_queue(
             (item.label, item.escalated)
             for item in queue.escalated + queue.auto_accepted
         )
-        # The queue measures the same signals internally but does not expose
-        # the structural components; measure them once here for the drift
-        # window. Segmentation is pure CPU, so this is not a provider call.
-        signals = quality_signals(payload.text, payload.language)
+        # The queue measured the quality signals while scoring the fields, so
+        # the drift window reuses them instead of segmenting the note twice.
         metrics.observe_inference(
             observable_features(
                 text=payload.text,
