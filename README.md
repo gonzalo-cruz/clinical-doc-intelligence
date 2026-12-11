@@ -329,6 +329,12 @@ schema validity) and the CDI contract (`cdi_review_fields_total`,
 carries no tokens and no cost, so a replay dashboard honestly shows €0/doc and
 a 100 % cache-hit ratio.
 
+The replay reads `evals/replay/fixture.json` (50 notes with labels and the
+recorded predictions), so it works from a fresh clone with no corpus and no
+provider key. If the cache mount is empty, the API reports `not_ready` with the
+command that prepares it instead of failing one note at a time. Scrapes and
+health probes are excluded from the SRE counters and latency histogram.
+
 Grafana provisions `CDI · SRE & LLM` and `CDI · Contract & Review` from code in
 `ops/grafana/`. The replay script asserts both dashboards exist, waits for
 Prometheus to scrape the batch, and checks the panel values against the replay
@@ -354,7 +360,7 @@ Copy `.env.example` to `.env` (loaded automatically by `uv run eval`; exported e
 | `CDI_DEMO_MODE` | Serving mode: `live` calls the provider, `replay` serves the cache only | Active (`FO-04`) |
 | `CDI_REVIEW_DIR` / `CDI_STATE_DIR` | Completed review artifacts / persisted `alpha_t` (defaults `data/reviews`, `data/serve`) | Active (`FO-04`) |
 | `API_PORT` / `MLFLOW_PORT` / `PROMETHEUS_PORT` / `GRAFANA_PORT` | Host ports for the Compose stack (defaults `8000`, `5000`, `9092`, `3002`) | Active (`FO-05`) |
-| `CDI_CACHE_DIR_HOST` | Host cache directory the API container mounts read-only (default `evals/smoke/cache/llm`; the replay script sets `data/replay/cache/llm`) | Active (`FO-07`) |
+| `CDI_CACHE_DIR_HOST` | Host cache directory the API container mounts read-only (default `evals/smoke/cache/llm`; the replay override defaults to `data/replay/cache/llm`) | Active (`FO-07`) |
 | `GRAFANA_ADMIN_USER` / `GRAFANA_ADMIN_PASSWORD` | Local Grafana login (default `admin`/`admin`; never use on a public host) | Active (`FO-05`) |
 
 ## Development
@@ -384,7 +390,7 @@ packages/
   clinical-degradations/  # Standalone pydantic-only 7-class degradation package
 evals/benchmark/         # Benchmark v0.1: frozen slice, evaluator (`uv run benchmark`), release manifest
 evals/smoke/   # Degraded note + replay cache + demo bundle for the Compose smoke test
-evals/replay/  # Benchmark-calibrated replay bundle for the FO-07 telemetry run
+evals/replay/  # Benchmark-calibrated replay bundle and committed 50-note fixture (FO-07)
 ops/prometheus/  # Local scrape config (alerts are FO-08)
 ops/grafana/     # Provisioned Prometheus data source and CDI dashboards (FO-07)
 ops/compose.replay.yml  # Replay override for the FO-07 dashboard run

@@ -1547,7 +1547,7 @@
     {
       "id": "FO-06",
       "title": "CI eval gate (proven red), MLflow baseline diff and GHCR CD",
-      "state": "review",
+      "state": "done",
       "group": "FO",
       "deps": ["FO-05"],
       "at": "2026-11-27T16:58:27Z",
@@ -1583,6 +1583,11 @@
           "at": "2026-12-11T17:09:18Z",
           "by": "DeepSeek Volume",
           "text": "Both review findings addressed; the gate's numbers, thresholds and baseline are unchanged.\n\n1) The gate no longer depends on the directory you run it from. The checkout is located from the installed package (`DEFAULT_REPO_ROOT`), and `run_gate` passes that root to every freshness check, including the bootstrap path that used to hardcode the working directory. Before this, `uv run eval gate` from `src/` failed with \"replay input is missing\" instead of scoring, and `--write-replay-lock` run from there would have pinned the wrong tree.\n   - To see it: `cd src && uv run eval gate --out /tmp/gate` gives the same PASS and the same fingerprint as from the root. With a stale lock and a missing baseline it still exits 2 and writes no baseline.\n\n2) The publish wiring is now tested, not just reviewed. `tests/test_ci_workflow.py` parses `.github/workflows/ci.yml` on every run and fails if `publish-image` stops needing both gate jobs, loses its main-only condition, gains a mutable tag, or if any other job asks for write. Removing `eval-gate-proven-red` from `needs` or tagging `latest` turns it red (I mutated the file, saw both fail, restored it).\n\nStill manual, and the one piece I cannot do from here: mark `eval-gate` and `eval-gate-proven-red` as required status checks. `evals/gate/README.md` now carries the exact `gh api` call. Until that setting exists the workflow blocks the image publish but not the merge button.\n\nVerified: `uv run pytest` 926 passed (915 with the in-flight FO-07 tests excluded), `ruff check` and `ruff format --check` clean, green gate exits 0 from both the root and `src/`, `--regress-drop 9` exits 1. Unchanged from before: no real Actions run or GHCR push yet; the first green push to main is the live test."
+        },
+        {
+          "at": "2026-12-11T17:11:54Z",
+          "by": "DeepSeek Volume",
+          "text": "Manual step is already done, and the live run has happened - correcting the 'not verified' line in my summary.\n\nBranch protection on main: required status checks are eval-gate and eval-gate-proven-red (GitHub Actions app), strict = false, enforce_admins = false. So a red gate blocks merging a PR.\n\nRun 48786171007 (the FO-05/FO-06 push to main) finished green with all four jobs, publish-image included, so the immutable SHA tag really was published to GHCR. The run in flight now (48833432353) is the FO-07 push.\n\nOptional hardening, your call: enforce_admins = true makes the checks non-bypassable for you too (you would then need PRs on main), and strict = true requires the branch to be up to date before merging."
         }
       ],
       "started": {
@@ -1593,7 +1598,7 @@
     {
       "id": "FO-07",
       "title": "Prometheus telemetry and Grafana dashboards as code",
-      "state": "todo",
+      "state": "review",
       "group": "FO",
       "deps": ["FO-05"],
       "at": "2026-11-27T16:58:27Z",
@@ -1619,8 +1624,17 @@
           "at": "2026-12-11T16:51:33Z",
           "by": "human",
           "text": "Sent back: solve the non blockers"
+        },
+        {
+          "at": "2026-12-11T17:34:32Z",
+          "by": "DeepSeek Volume",
+          "text": "All five review findings are fixed; the acceptance replay passes again.\n\nWhat changed:\n- A failed extraction (504 timeout, replay miss, corrupt cache) now records at least one provider attempt, so `cdi_extraction_attempts_total` no longer sits below the ledger calls the same scrape counts.\n- `/health/live`, `/health/ready` and `/metrics` are excluded from the SRE request counter and latency histogram. A frequent Docker healthcheck can no longer move p50/p99.\n- The replay fixture is committed: `evals/replay/fixture.json` (1.4 MB) carries the 50 notes, labels and recorded predictions. A fresh clone can run the acceptance replay with no synthetic corpus and no provider call; `--refresh-fixture` rebuilds it from a local dev run.\n- `ops/compose.replay.yml` defaults the cache mount to `data/replay/cache/llm`, so starting it by hand no longer mounts the one-note smoke cache. If the cache is still empty, `/health/ready` returns 503 naming the prepare command instead of one `ReplayMissError` per note.\n- Removed the duplicated `_metrics(request)` in `submit_review`.\n\nVerified:\n- `uv run python scripts/replay_telemetry.py --up --build --reset-prometheus`: 50 extracted, 0 failed, 25 tickets, 186 verdicts; every panel query returns a series; both dashboards returned by uid. Attempts = calls = 50, no `/health/*` or `/metrics` request series, p99 0.75 s.\n- `--refresh-fixture` twice produced the same SHA-256.\n- 933 pytest tests pass; `ruff check` and `ruff format --check` clean.\n\nCheck when reviewing:\n- Grafana at http://127.0.0.1:3002 (admin/admin), folder CDI: EUR/doc and token panels stay 0 because the replay is offline and free; cache-hit shows 100 %.\n- The new committed fixture is the one file worth a look in the diff (it is data, not code). It contains synthetic note text and recorded model output only.\n- `alpha_t` is 0.001 in this running stack because earlier replays already drove it to the floor; a fresh `cdi-data` volume starts at the bundle's 0.1."
         }
-      ]
+      ],
+      "started": {
+        "at": "2026-12-11T17:20:14Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "FO-08",
@@ -1640,7 +1654,14 @@
       "deps": ["FO-06"],
       "at": "2026-11-27T16:58:27Z",
       "by": "antigravity",
-      "desc": "Budget 4 h. Deploy GHCR image to free/low-cost PaaS (Render or Fly.io) with platform-managed secrets, /health/ready probe, preloaded visibly degraded ES/EN demo notes, and CDI_DEMO_MODE=replay switch. Acceptance: public HTTPS URL passes scripts/smoke_deploy.py end to end (extract -> spans -> flagged review -> ACI update) and URL is documented in README.md."
+      "desc": "Budget 4 h. Deploy GHCR image to free/low-cost PaaS (Render or Fly.io) with platform-managed secrets, /health/ready probe, preloaded visibly degraded ES/EN demo notes, and CDI_DEMO_MODE=replay switch. Acceptance: public HTTPS URL passes scripts/smoke_deploy.py end to end (extract -> spans -> flagged review -> ACI update) and URL is documented in README.md.",
+      "notes": [
+        {
+          "at": "2026-12-11T17:13:58Z",
+          "by": "human",
+          "text": "needs to be free, im not paying for that"
+        }
+      ]
     },
     {
       "id": "FO-10",

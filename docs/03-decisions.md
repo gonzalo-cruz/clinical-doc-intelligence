@@ -3135,9 +3135,40 @@ non-zero latency quantile). `tests/test_grafana_dashboards.py` checks every
 PromQL family against `DECLARED_METRICS`, so a renamed metric breaks the build
 instead of leaving an empty panel.
 
+**Review follow-ups (still FO-07).** Five non-blocking findings from the first
+review are fixed rather than documented as caveats:
+
+- **A failed request spends an attempt.** When the outcome is missing (504
+  timeout, replay miss, corrupt cache), the extraction metric recorded zero
+  attempts even though a provider call window was spent, which contradicted
+  the ledger rows the same scrape counted as calls. Attempts now floor at one
+  and never trail the calls in the ledger slice.
+- **Probes and scrapes are not workload.** `/metrics`, `/health/live` and
+  `/health/ready` are excluded from `cdi_http_requests_total` and the latency
+  histogram. A future frequent Docker healthcheck would otherwise move the
+  p50/p99 quantiles, which aggregate across routes.
+- **The replay fixture is committed.** `evals/replay/fixture.json` carries the
+  50 notes, their labels and the recorded predictions, so a fresh clone can run
+  the acceptance replay without the gitignored synthetic split or a paid call.
+  `--refresh-fixture` rebuilds it from a local dev run.
+- **An empty replay mount fails readiness.** The compose override defaults
+  `CDI_CACHE_DIR_HOST` to `data/replay/cache/llm`, so starting it by hand can no
+  longer mount the one-note smoke cache; if the directory is empty anyway,
+  `/health/ready` returns 503 naming the command that prepares it, instead of
+  one `ReplayMissError` per note.
+- The duplicated `_metrics(request)` lookup in `submit_review` is gone.
+
 **Verified.** `scripts/replay_telemetry.py --up --reset-prometheus` ran 50
 documents (0 failures, 25 tickets, 186 verdicts, 296 audits) and reported
 `documents=50`, `cache_hits=50`, `review_verdicts=186`, `escalation_rate≈0.088`,
 `alpha_t=0.001`, p95≈0.19 s and 0 % 5xx, while Grafana returned both
 dashboards by uid. `uv run pytest` (915 tests), `ruff check` and
 `ruff format --check` pass.
+
+**Verified after the follow-ups.** `scripts/replay_telemetry.py --up --build
+--reset-prometheus` rebuilt the API image and replayed the committed fixture:
+50 documents, 0 failures, 25 tickets, 186 verdicts, every panel series present,
+`cdi_extraction_attempts_total` = `cdi_llm_calls_total` = 50, no
+`/health/*` or `/metrics` series in the request counters, p99 0.75 s. The
+fixture rebuilds byte-identically (`--refresh-fixture` twice, same SHA-256).
+`uv run pytest` (933 tests), `ruff check` and `ruff format --check` pass.

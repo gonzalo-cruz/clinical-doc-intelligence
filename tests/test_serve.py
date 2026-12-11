@@ -441,6 +441,21 @@ def test_metrics_expose_sre_llm_and_contract_signals(tmp_path: Path) -> None:
         assert "cdi_review_pending 0.0" in text
 
 
+def test_health_probes_do_not_enter_the_sre_metrics(tmp_path: Path) -> None:
+    """A probe is not workload; a frequent healthcheck must not skew p50/p99."""
+    with _app(tmp_path) as client:
+        assert client.get("/health/live").status_code == 200
+        assert client.get("/health/ready").status_code == 200
+
+        text = client.get("/metrics").text
+
+    assert 'route="/health' not in text
+    assert "cdi_http_requests_total{" not in text
+    assert "cdi_http_request_duration_seconds_count{" not in text
+    # Readiness still publishes the queue depth, which is a gauge, not traffic.
+    assert "cdi_review_pending 0.0" in text
+
+
 def test_metrics_count_a_failed_extraction_without_a_document(tmp_path: Path) -> None:
     """A provider outage still appears in the error and document counters."""
     with _app(tmp_path, client=FailingProviderClient()) as client:
@@ -631,6 +646,29 @@ def test_extract_timeout_returns_504(tmp_path: Path) -> None:
     with _app(tmp_path, client=slow, request_timeout=0.01) as client:
         response = _extract(client)
         assert response.status_code == 504
+        text = client.get("/metrics").text
+
+    # The abandoned thread never returned, but the request did spend an
+    # attempt; zero would contradict the call ledger.
+    assert "cdi_extraction_attempts_total 1.0" in text
+    assert 'cdi_schema_valid_total{valid="false"} 1.0' in text
+
+
+def test_health_ready_rejects_an_empty_replay_cache(tmp_path: Path) -> None:
+    """An empty replay mount fails readiness instead of every note."""
+    app = create_app(
+        settings=_settings(
+            tmp_path,
+            demo_mode="replay",
+            cache_dir=tmp_path / "cache",
+        ),
+        loader=StaticLoader(_loaded(_bundle())),
+    )
+    with TestClient(app) as client:
+        ready = client.get("/health/ready")
+
+    assert ready.status_code == 503
+    assert "no recorded responses" in ready.json()["error"]
 
 
 def test_replay_mode_serves_the_recording_without_a_provider(tmp_path: Path) -> None:

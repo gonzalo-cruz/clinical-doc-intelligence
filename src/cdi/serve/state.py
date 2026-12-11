@@ -141,6 +141,34 @@ class ReplayOnlyClient:
         )
 
 
+def _check_replay_cache(settings: ServiceSettings) -> None:
+    """Refuse replay mode with no recording, before the first note fails.
+
+    A replay cache is normally a read-only mount prepared by
+    ``scripts/replay_telemetry.py`` or seeded from a recorded eval run. When the
+    mount is missing or empty, Docker silently creates an empty directory, and
+    every extraction would fail with a 503 ``ReplayMissError``. Readiness is a
+    better place to say so: ``docker compose up --wait`` and the API probe both
+    surface the actionable message.
+
+    Args:
+        settings: Runtime mode and cache location.
+
+    Raises:
+        ServiceUnavailableError: If replay mode is on and the cache has no
+            recorded responses.
+    """
+    if not settings.replay:
+        return
+    directory = settings.cache_dir
+    if next(directory.glob("*/*.json"), None) is None:
+        raise ServiceUnavailableError(
+            f"replay mode has no recorded responses under {directory}; run "
+            "`uv run python scripts/replay_telemetry.py --prepare-only` or point "
+            "CDI_CACHE_DIR at a recorded cache"
+        )
+
+
 def build_client(
     settings: ServiceSettings,
     model_id: str,
@@ -731,6 +759,7 @@ class ServiceState:
     def _client_for(self, bundle: LoadedBundle) -> CompletionClient:
         """Build the completion client once, or explain why it cannot be built."""
         if self.client is None:
+            _check_replay_cache(self.settings)
             try:
                 self.client = build_client(self.settings, bundle.bundle.model_id)
             except Exception as exc:  # noqa: BLE001 - provider setup is open-ended

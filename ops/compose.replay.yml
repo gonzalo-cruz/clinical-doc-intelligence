@@ -1,16 +1,25 @@
 # Replay telemetry fixtures (FO-07).
 #
-#   CDI_CACHE_DIR_HOST=data/replay/cache/llm \
-#     docker compose -f docker-compose.yml -f ops/compose.replay.yml up -d --build --wait
+#   uv run python scripts/replay_telemetry.py --up --build
+#
+# or, after preparing the cache (`replay_telemetry.py --prepare-only`):
+#
+#   docker compose -f docker-compose.yml -f ops/compose.replay.yml up -d --build --wait
 #
 # The override only changes what the two bookkeeping steps read: the API gets a
 # cache prepared by scripts/replay_telemetry.py, and bundle-init registers the
 # benchmark-calibrated replay bundle instead of the all-escalate smoke bundle.
+# The cache mount defaults to the replay cache, so starting this file by hand
+# cannot silently mount the one-note smoke fixture; an empty cache fails
+# readiness with instructions instead of one ReplayMissError per note.
 # Everything else (ports, hardening, volumes) is the FO-05 stack unchanged.
 services:
   api:
     environment:
       CDI_DEMO_MODE: replay
+    volumes:
+      - cdi-data:/var/lib/cdi
+      - ./${CDI_CACHE_DIR_HOST:-data/replay/cache/llm}:/var/lib/cdi/cache:ro
 
   bundle-init:
     command:

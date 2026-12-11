@@ -2,16 +2,21 @@
 
 The script has two halves:
 
-1. **Fixture.** It turns 50 recorded dev-split predictions into a replay cache
-   in the provider contract the current code sends. The responses are the
-   recorded model output re-serialised as :class:`ProviderPayload`, not labels:
-   the extraction, grounding and validation run again over them, and the cache
-   is safe to rebuild at any time.
+1. **Fixture.** It reads ``evals/replay/fixture.json``, which carries 50 dev
+   notes with their labels and the recorded model output, and turns each
+   prediction into a replay cache entry in the provider contract the current
+   code sends. The responses are the recorded model output re-serialised as
+   :class:`ProviderPayload`, not labels: the extraction, grounding and
+   validation run again over them, and the cache is safe to rebuild at any time.
 2. **Replay.** It brings the Compose stack up with a benchmark-calibrated
    bundle, drives the 50 notes through ``POST /v1/extract``, and resolves every
    opened ticket with simulated verdicts. A verdict is ``accept`` when the
    claim matches the split's ground truth and ``reject`` otherwise; every third
    auto-accepted field is audited, which is what lets ``alpha_t`` move.
+
+The fixture is committed, so the acceptance run needs neither the synthetic
+corpus nor a provider call. Rebuilding it from a local dev run is a maintenance
+step (``--refresh-fixture``) that does need both.
 
 The acceptance check is read-only: it asks Prometheus for the values the
 provisioned Grafana panels query, compares them with the API's own scrape, and
@@ -36,6 +41,7 @@ import math
 import os
 import subprocess
 import sys
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from time import monotonic, sleep
@@ -61,9 +67,22 @@ from cdi.extract.llm import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
+FIXTURE = ROOT / "evals" / "replay" / "fixture.json"
+# Maintenance only: the committed fixture is built from these local artifacts,
+# which are gitignored because the synthetic corpus is regenerable and the run
+# needed a provider. The fixture is what makes the acceptance run work offline.
 DEV_DOCUMENTS = ROOT / "data" / "splits" / "dev" / "documents"
 PREDICTIONS = ROOT / "data" / "runs" / "llm-dev-deepseek-flash-v1" / "degraded"
 CACHE_DIR = ROOT / "data" / "replay" / "cache" / "llm"
+FIXTURE_FORMAT = 1
+FIXTURE_TRUTH_KEYS = (
+    "resource_type",
+    "field_path",
+    "occurrence_index",
+    "presence",
+    "value",
+    "display",
+)
 MODEL_ID = "deepseek/deepseek-flash"
 DOCUMENT_LIMIT = 50
 AUDIT_EVERY = 3
@@ -72,12 +91,13 @@ COMPOSE_FILES = ("-f", "docker-compose.yml", "-f", "ops/compose.replay.yml")
 
 @dataclass(frozen=True, slots=True)
 class ReplayDocument:
-    """One note the replay sends, with the labels its verdicts read."""
+    """One note the replay sends, with its recorded prediction and labels."""
 
     document_id: str
     language: str
     text: str
     truth: dict[FieldInstance, ExpectedField]
+    prediction: DocumentExtraction
 
 
 @dataclass
@@ -129,44 +149,84 @@ def _grafana_auth() -> tuple[str, str]:
     )
 
 
-def select_documents(limit: int = DOCUMENT_LIMIT) -> list[ReplayDocument]:
-    """Return the first ``limit`` dev notes that have a recorded prediction.
+def load_fixture(path: Path = FIXTURE) -> list[ReplayDocument]:
+    """Return the committed replay documents.
+
+    The fixture carries the note text, its ground-truth labels and the recorded
+    extraction in one file, so the acceptance run needs neither the synthetic
+    corpus nor a paid provider call.
 
     Args:
+        path: Fixture file to read.
+
+    Returns:
+        The notes with their predictions and labels.
+
+    Raises:
+        RuntimeError: If the fixture is missing, from another format, or its
+            model does not match the cache key and bundle model.
+    """
+    if not path.exists():
+        raise RuntimeError(
+            f"replay fixture {path} is missing; rebuild it with "
+            "`scripts/replay_telemetry.py --refresh-fixture` from a local dev run"
+        )
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if payload.get("format") != FIXTURE_FORMAT:
+        raise RuntimeError(
+            f"replay fixture {path} has format {payload.get('format')!r}, "
+            f"expected {FIXTURE_FORMAT}"
+        )
+    if payload.get("model_id") != MODEL_ID:
+        raise RuntimeError(
+            f"replay fixture is recorded for model {payload.get('model_id')!r}, "
+            f"but the replay and its bundle use {MODEL_ID!r}"
+        )
+    documents = [
+        ReplayDocument(
+            document_id=row["document_id"],
+            language=row["language"],
+            text=row["text"],
+            truth=_truth_map(row["truth"]),
+            prediction=DocumentExtraction.model_validate(row["prediction"]),
+        )
+        for row in payload.get("documents", ())
+    ]
+    if not documents:
+        raise RuntimeError(f"replay fixture {path} carries no documents")
+    return documents
+
+
+def select_documents(
+    documents: list[ReplayDocument],
+    limit: int = DOCUMENT_LIMIT,
+) -> list[ReplayDocument]:
+    """Return the first ``limit`` fixture documents.
+
+    Args:
+        documents: Every document in the fixture.
         limit: How many documents the replay should carry.
 
     Returns:
-        The notes with their ground-truth labels.
+        The notes the replay sends.
 
     Raises:
-        RuntimeError: If fewer than ``limit`` documents can be replayed, so a
-            partial fixture cannot masquerade as the acceptance run.
+        RuntimeError: If the fixture carries fewer notes than the acceptance
+            run, so a partial fixture cannot masquerade as the acceptance run.
     """
-    selected: list[ReplayDocument] = []
-    for path in sorted(DEV_DOCUMENTS.glob("*.json")):
-        if not (PREDICTIONS / path.name).exists():
-            continue
-        payload = json.loads(path.read_text(encoding="utf-8"))
-        selected.append(
-            ReplayDocument(
-                document_id=payload["document_id"],
-                language=payload["language"],
-                text=payload["degraded_text"],
-                truth=_truth_map(payload["ground_truth"]),
-            )
+    selected = documents[:limit]
+    if len(selected) < limit:
+        raise RuntimeError(
+            f"the replay fixture carries {len(selected)} of the {limit} notes "
+            "the acceptance run needs; rebuild it with --refresh-fixture"
         )
-        if len(selected) == limit:
-            return selected
-    raise RuntimeError(
-        f"only {len(selected)} of {limit} dev notes have a recorded prediction "
-        f"under {PREDICTIONS}; run the dev extraction first"
-    )
+    return selected
 
 
-def _truth_map(ground_truth: dict[str, Any]) -> dict[FieldInstance, ExpectedField]:
+def _truth_map(rows: Sequence[dict[str, Any]]) -> dict[FieldInstance, ExpectedField]:
     """Index one document's labels by field identity."""
     truth: dict[FieldInstance, ExpectedField] = {}
-    for row in ground_truth.get("fields", ()):
+    for row in rows:
         instance = FieldInstance(
             resource_type=ResourceType(row["resource_type"]),
             field_path=row["field_path"],
@@ -179,6 +239,93 @@ def _truth_map(ground_truth: dict[str, Any]) -> dict[FieldInstance, ExpectedFiel
             expected_form=row.get("display"),
         )
     return truth
+
+
+def build_fixture(
+    path: Path = FIXTURE,
+    *,
+    documents_dir: Path = DEV_DOCUMENTS,
+    predictions_dir: Path = PREDICTIONS,
+    limit: int = DOCUMENT_LIMIT,
+) -> int:
+    """Rebuild the committed fixture from a local dev split and run.
+
+    Maintenance entry point, not part of the acceptance run: it needs the
+    gitignored synthetic split and a provider-recorded prediction per note.
+
+    Args:
+        path: Destination fixture file.
+        documents_dir: Dev split documents with ``degraded_text`` and labels.
+        predictions_dir: Recorded ``DocumentExtraction`` JSON per document.
+        limit: How many notes to capture.
+
+    Returns:
+        Number of documents written.
+
+    Raises:
+        RuntimeError: If fewer than ``limit`` notes have a recorded prediction.
+    """
+    documents: list[dict[str, Any]] = []
+    for document_path in sorted(documents_dir.glob("*.json")):
+        prediction_path = predictions_dir / document_path.name
+        if not prediction_path.exists():
+            continue
+        payload = json.loads(document_path.read_text(encoding="utf-8"))
+        truth = [
+            {key: row.get(key) for key in FIXTURE_TRUTH_KEYS}
+            for row in payload["ground_truth"].get("fields", ())
+        ]
+        documents.append(
+            {
+                "document_id": payload["document_id"],
+                "language": payload["language"],
+                "text": payload["degraded_text"],
+                "truth": truth,
+                "prediction": json.loads(prediction_path.read_text(encoding="utf-8")),
+            }
+        )
+        if len(documents) == limit:
+            break
+    if len(documents) < limit:
+        raise RuntimeError(
+            f"only {len(documents)} of {limit} dev notes have a recorded "
+            f"prediction under {predictions_dir}"
+        )
+    fixture = {"format": FIXTURE_FORMAT, "model_id": MODEL_ID, "documents": documents}
+    path.write_text(
+        json.dumps(fixture, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    return len(documents)
+
+
+def prepare_cache(
+    documents: list[ReplayDocument],
+    cache_dir: Path = CACHE_DIR,
+) -> int:
+    """Write one replay entry per document and return how many were written.
+
+    Args:
+        documents: Notes selected for the replay.
+        cache_dir: Destination cache root.
+
+    Returns:
+        Number of entries written.
+    """
+    cache = ReplayCache(directory=cache_dir)
+    written = 0
+    for document in documents:
+        messages = build_messages(document.text, Language(document.language))
+        key = cache_key(
+            model=MODEL_ID,
+            messages=messages,
+            response_schema=extraction_json_schema(),
+            schema_name=SCHEMA_NAME,
+            temperature=0.0,
+        )
+        cache.write(key, _provider_payload(document.prediction))
+        written += 1
+    return written
 
 
 def _provider_payload(extraction: DocumentExtraction) -> str:
@@ -195,44 +342,6 @@ def _provider_payload(extraction: DocumentExtraction) -> str:
         for row in extraction.fields
     ]
     return ProviderPayload(fields=fields).model_dump_json()
-
-
-def prepare_cache(
-    documents: list[ReplayDocument],
-    cache_dir: Path = CACHE_DIR,
-) -> int:
-    """Write one replay entry per document and return how many were written.
-
-    Args:
-        documents: Notes selected for the replay.
-        cache_dir: Destination cache root.
-
-    Returns:
-        Number of entries written.
-
-    Raises:
-        RuntimeError: If a selected note has no recorded prediction.
-    """
-    cache = ReplayCache(directory=cache_dir)
-    written = 0
-    for document in documents:
-        path = PREDICTIONS / f"{document.document_id}.json"
-        if not path.exists():
-            raise RuntimeError(f"no recorded prediction for {document.document_id}")
-        extraction = DocumentExtraction.model_validate(
-            json.loads(path.read_text(encoding="utf-8"))
-        )
-        messages = build_messages(document.text, Language(document.language))
-        key = cache_key(
-            model=MODEL_ID,
-            messages=messages,
-            response_schema=extraction_json_schema(),
-            schema_name=SCHEMA_NAME,
-            temperature=0.0,
-        )
-        cache.write(key, _provider_payload(extraction))
-        written += 1
-    return written
 
 
 def _compose(*args: str) -> subprocess.CompletedProcess[str]:
@@ -638,13 +747,31 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         action="store_true",
         help="Print the plan without starting Compose or sending requests.",
     )
+    parser.add_argument(
+        "--fixture",
+        default=str(FIXTURE),
+        help="Replay fixture (default evals/replay/fixture.json).",
+    )
+    parser.add_argument(
+        "--refresh-fixture",
+        action="store_true",
+        help=(
+            "Rebuild the committed fixture from data/splits and data/runs "
+            "(maintenance; needs the local dev run)."
+        ),
+    )
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:
     """Run the replay and print the acceptance evidence."""
     args = _parse_args(argv)
-    documents = select_documents()
+    fixture = Path(args.fixture)
+    if args.refresh_fixture:
+        written = build_fixture(fixture)
+        print(f"wrote {written} documents to {fixture}")
+        return 0
+    documents = select_documents(load_fixture(fixture))
     written = prepare_cache(documents)
     print(f"prepared {written} replay entries under {CACHE_DIR.relative_to(ROOT)}")
     if args.prepare_only or args.dry_run:

@@ -70,6 +70,11 @@ access_logger = logging.getLogger("cdi.serve.access")
 SERVICE_NAME = "clinical-doc-intelligence"
 SERVICE_VERSION = "0.1.0"
 
+# Routes that are not workload: a scrape or a probe must not enter the SRE
+# counters or the latency histogram, because the quantiles aggregate across
+# routes and a frequent Docker healthcheck would otherwise move p50/p99.
+NON_WORKLOAD_ROUTES = frozenset({"/metrics", "/health/live", "/health/ready"})
+
 
 class ExtractRequest(BaseModel):
     """One document submitted for extraction."""
@@ -297,8 +302,8 @@ def _record_request(
     status: int,
     duration_seconds: float,
 ) -> None:
-    """Record one request, excluding scrapes so metrics do not pollute SRE."""
-    if route == "/metrics":
+    """Record one workload request, excluding scrapes and health probes."""
+    if route in NON_WORKLOAD_ROUTES:
         return
     metrics.observe_request(method, route, status, duration_seconds)
 
@@ -513,11 +518,19 @@ def create_app(
                 status_code=503, detail=f"replay cache is corrupt: {exc}"
             ) from exc
         finally:
+            # A timeout, replay miss or corrupt cache leaves no outcome, but the
+            # request still spent at least one provider attempt; counting zero
+            # would make cdi_extraction_attempts_total disagree with the ledger
+            # calls recorded below. Calls already in the slice set the floor.
+            calls = list(ledger.calls[calls_before:])
+            attempts = (
+                len(outcome.attempts) if outcome is not None else max(len(calls), 1)
+            )
             metrics.observe_extraction(
                 language=payload.language.value,
                 succeeded=outcome is not None and outcome.succeeded,
-                attempts=0 if outcome is None else len(outcome.attempts),
-                calls=list(ledger.calls[calls_before:]),
+                attempts=attempts,
+                calls=calls,
                 eur_per_usd=ledger.eur_per_usd,
             )
 
@@ -643,7 +656,6 @@ def create_app(
             queue=ticket.queue,
             audits=payload.audits,
         )
-        metrics = _metrics(request)
         metrics.observe_ticket("completed")
         metrics.observe_review(
             actions={
