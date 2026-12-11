@@ -5,6 +5,11 @@ trace ledger renders as a hierarchical trace. The compose file is the upstream
 one, with the AI gateway removed (this project does not use it) and every port
 bound to localhost.
 
+The repo-root `docker-compose.yml` includes this stack under the `tracing`
+profile (project `cdi`, separate `cdi_langfuse_*` volumes). The `-f` commands
+below run it as project `langfuse`; pick one path for a given dataset instead of
+expecting the two to share state.
+
 ## Start
 
 ```bash
@@ -14,7 +19,7 @@ cp ops/langfuse/.env.example ops/langfuse/settings.local
 #    (ENCRYPTION_KEY needs 64 hex chars; the others can be any strong string).
 
 # 2. Start web + worker and their stores. The AI gateway is not started.
-docker compose --env-file ops/langfuse/settings.local \
+docker compose --profile tracing --env-file ops/langfuse/settings.local \
   -f ops/langfuse/docker-compose.yml up -d langfuse-web langfuse-worker
 
 # 3. Wait for the health endpoint, then open http://localhost:3001.
@@ -42,11 +47,11 @@ cost on the generation.
 ## Stop / inspect
 
 ```bash
-docker compose --env-file ops/langfuse/settings.local \
+docker compose --profile tracing --env-file ops/langfuse/settings.local \
   -f ops/langfuse/docker-compose.yml ps
-docker compose --env-file ops/langfuse/settings.local \
+docker compose --profile tracing --env-file ops/langfuse/settings.local \
   -f ops/langfuse/docker-compose.yml logs -f langfuse-web
-docker compose --env-file ops/langfuse/settings.local \
+docker compose --profile tracing --env-file ops/langfuse/settings.local \
   -f ops/langfuse/docker-compose.yml down
 ```
 

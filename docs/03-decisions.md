@@ -2933,3 +2933,116 @@ key), a request timeout, the replay hit/miss pair without a provider client,
 the persisted `alpha_t` surviving a restart and resetting on a new bundle
 version, and the JSON formatter's top-level fields. The full suite (885 tests),
 `ruff check` and `ruff format --check` pass.
+
+## D68 — The local stack seeds MLflow, runs the API non-root, and proves persistence from the volume (FO-05)
+
+**Decided 2026-12-11.** `FO-05` adds a multi-stage, non-root API image and one
+root Compose project: `api`, `mlflow`, `prometheus` and `grafana`, with the
+existing Langfuse stack under an optional `tracing` profile. Every long-running
+service has a healthcheck and a named volume; the API healthcheck uses
+`/health/ready`, not liveness, so a container that cannot resolve its bundle is
+never reported healthy. Image tags are explicit (`python:3.11.14-slim-bookworm`,
+`ghcr.io/astral-sh/uv:0.12.5`, `mlflow:v3.18.0`, `prometheus:v3.6.0`,
+`grafana:12.2.1`), and the Langfuse images remain pinned by its own file.
+
+**MLflow is the only bundle source, so the stack seeds it.** The service has no
+file-backed bundle fallback (D66); `bundle-init` registers the sealed
+`evals/smoke/bundle.json` as `@production` before the API starts. The seed is
+idempotent: `scripts/ensure_demo_bundle.py` compares the active digest and does
+nothing when the alias already points at it, so restarting the stack does not
+accumulate versions. The API image carries no fixtures or calibration; the
+replay cache and the bundle are read-only host mounts.
+
+**The smoke policy is deliberately not the production calibration.** The demo
+bundle keeps the replay model id (`deepseek/deepseek-flash`) but sets all four
+Mondrian thresholds to `null`, so every field escalates. A recorded degraded
+note from the dev split then exercises extract → review → artifact → `alpha_t`
+deterministically, without a provider key. This is a smoke fixture, not a
+claim about the policy; `evals/smoke/README.md` says so.
+
+**Persistence is verified where it actually lives.** Pending tickets are
+in-process by design (D67), so an API restart clears the pending queue. The
+durable records are the completed `review.json` under `CDI_REVIEW_DIR` and
+`aci_state.json` under `CDI_STATE_DIR`; `scripts/smoke_compose.py` restarts the
+API container and reads both from the `cdi-data` volume, comparing the
+persisted `alpha_t` with `/health/ready`. A completed review is intentionally
+not re-listed by `GET /v1/review` after a restart, because the queue is a work
+list rather than an audit index.
+
+**Port defaults avoid the common collisions.** The stack binds
+`127.0.0.1` only: API `8000`, MLflow `5000`, Prometheus `9092`, Grafana `3002`
+(overridable through `API_PORT`, `MLFLOW_PORT`, `PROMETHEUS_PORT`,
+`GRAFANA_PORT`). Prometheus already declares the `api:8000/metrics` target;
+`/metrics` itself and the provisioned dashboards/alerts are `FO-07`.
+
+**Verified.** `docker compose up -d --wait` (images built) reached all healthy
+in 15.5 s; the second `up` left `@production` at v1, so the seed is idempotent.
+`uv run python scripts/smoke_compose.py` extracted the 65-field degraded note,
+accepted all 65 escalated fields, restarted `api`, and read back the persisted
+review artifact and `alpha_t = 0.1` with persisted ACI windows. `uv run pytest`
+(888 passed), `ruff check` and `ruff format --check` pass.
+
+## D69 — The eval gate replay is the frozen benchmark, and the weighted-miss budget is baseline-relative (FO-06)
+
+**Decided 2026-12-11.** `FO-06` adds `cdi.eval.ci_gate` and `uv run eval gate`.
+The gate scores the committed `evals/benchmark/v0.1` release instead of calling
+a provider: the CI runner has no keys, and a merge gate that moves with
+provider noise cannot block anything. The release carries the frozen B2
+predictions, the labels and the calibration fitted on the full calibration
+split, so the replay is deterministic (two runs produce the same `gate.json`
+bytes). Its scope is the contract and the scorer: a model or prompt change
+ships a new benchmark release (the release rule in
+`evals/benchmark/README.md`), and that release is what the gate then holds to
+the thresholds. The freshness lock below makes a code change that skips the
+release fail loudly instead of passing against stale predictions.
+
+**Three checks, one contract file.** `evals/gate/thresholds.json` fixes schema
+validity at 90 % (Gate 2), the per-stratum floor at `1 − alpha − 0.05` (Gate 3,
+with `coverage_slack` required to equal the conformal evaluation's
+`GATE_TOLERANCE`), and the degraded harm-weighted miss budget. The coverage
+check reads the same `evaluate_strata` rows the conformal report prints; the
+weighted miss is computed on the harness's stated-label population after the
+review policy, with clinical harm weights.
+
+**The weighted-miss budget is absolute plus relative.** The absolute ceiling is
+15 %; the relative part is the `@production` baseline plus 0.5 pp, and the
+tighter value wins. The packaging slice measures 11.98 %, so an absolute-only
+15 % budget would let a 3 pp regression through, while a baseline-only budget
+would keep accepting a slice that had already drifted. The baseline is a
+committed metric snapshot (`evals/gate/baseline.json`) of the `@production`
+benchmark replay; `--mlflow-run`/`--tracking-uri` read the same keys from a
+live run, and `--track` logs the gate back, recording its run id. CI uses the
+snapshot because the runner has no MLflow server. The baseline cannot be
+loosened quietly: `tests/test_ci_gate.py` recomputes the release and asserts
+the committed snapshot still matches it, so a baseline-only edit fails CI; a
+new number needs a release change and a review.
+
+**Proving red is a job, not a claim.** `--regress-drop N` deletes N degraded
+predictions from a temporary copy and rescoring follows the real path.
+Dropping nine takes schema validity to 82.5 %, the worst stratum to 72.5 % and
+the weighted miss to 26.4 %, so all three checks fail. The workflow runs the
+fault-injected gate after a green gate on every push and pull request, and
+`publish-image` needs both: a regression cannot publish. The image tag is the
+commit SHA only (no mutable `latest`), built from the `runtime` stage of the
+existing Dockerfile and pushed to GHCR on green `main`.
+
+**A frozen replay needs a freshness lock, or it blesses code it never ran.**
+`evals/gate/replay.lock` pins a SHA-256 over the prediction path
+(`packages/clinical-degradations`, `src/cdi/{degrade,extract,ingest,render,
+validate}`, `pyproject.toml`, `uv.lock`). The gate recomputes it before
+scoring; a changed byte on that path reds with "the committed replay is
+stale", so a prompt or extractor edit cannot publish an image whose code the
+benchmark never measured. A new module on the prediction path must be added to
+`REPLAY_INPUTS` in the same change. Cutting a new release ends the red with
+`--write-replay-lock`, a separate assertion from `--write-baseline`. The
+fingerprint is recorded in `gate.json` and the report header.
+
+**Verified.** `uv run eval gate` passes (93.75 % schema-valid, 87.41 % worst
+stratum, 11.98 % weighted miss) and `--regress-drop 9` exits 1 with all three
+checks red; the report is byte-identical across reruns. Appending one comment
+byte to `src/cdi/extract/llm.py` makes the gate exit 2 with the stale-replay
+message, and restoring the file returns it to green. `tests/test_ci_gate.py`
+covers the green and red paths, the threshold/coverage-slack consistency, the
+baseline release guard, the snapshot round trip, the replay lock, the MLflow
+log/read round trip and the 0/1/2 exit-code contract. The full suite passes
+(902 tests); `ruff check` and `ruff format --check` pass.

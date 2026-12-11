@@ -4,6 +4,17 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
+# The eval gate is the merge contract (FO-06): it replays the frozen dev
+# benchmark, checks the @production thresholds, proves the failure path, and
+# only then lets main publish an immutable SHA-tagged image to GHCR.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   lint-and-test:
@@ -22,3 +33,101 @@ jobs:
         run: uv run ruff format --check .
       - name: Test
         run: uv run pytest
+
+  eval-gate:
+    needs: lint-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.11"
+          enable-cache: true
+      - name: Install dependencies
+        run: uv sync --locked
+      - name: Replay the dev benchmark against @production thresholds
+        run: |
+          uv run eval gate \
+            --step-summary "$GITHUB_STEP_SUMMARY" \
+            --out data/reports/gate
+      - name: Upload the gate report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-gate-report
+          path: data/reports/gate
+          if-no-files-found: ignore
+
+  # Kinetic proof that the gate can fail: drop nine degraded predictions from
+  # a temporary copy of the replay and require exit 1 (a failed check, not a
+  # config/staleness exit 2). Publishing waits for this job, so the failure
+  # path is exercised on every run.
+  eval-gate-proven-red:
+    needs: [lint-and-test, eval-gate]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.11"
+          enable-cache: true
+      - name: Install dependencies
+        run: uv sync --locked
+      - name: A deliberate regression must turn the gate red
+        run: |
+          set +e
+          uv run eval gate \
+            --regress-drop 9 \
+            --out data/reports/gate-red
+          status=$?
+          set -e
+          if [ "$status" -ne 1 ]; then
+            echo "::error::expected gate exit 1 (failed check), got ${status}"
+            exit 1
+          fi
+          echo "Gate exited ${status} on the regression, as required."
+      - name: Upload the red gate report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-gate-red-report
+          path: data/reports/gate-red
+          if-no-files-found: ignore
+
+  publish-image:
+    # CD: green main only. Pull requests stop before this job.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [eval-gate, eval-gate-proven-red]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - id: image
+        name: Lowercase the GHCR image name
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push the immutable SHA tag
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: runtime
+          push: true
+          tags: ${{ steps.image.outputs.name }}:${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Record the published image
+        run: |
+          echo "### Published image" >> "$GITHUB_STEP_SUMMARY"
+          echo '`${{ steps.image.outputs.name }}:${{ github.sha }}`' \
+            >> "$GITHUB_STEP_SUMMARY"

@@ -4,7 +4,7 @@ Unstructured ES/EN clinical discharge summaries to validated FHIR R4 resources a
 
 > **Status: Phases F1–F3 complete (`Gate 1`, `Gate 2`, and `Gate 3` passed; 857 tests green).**
 > The synthetic corpus, 7-class degradation engine (extracted as standalone `clinical-degradations`), LLM extraction with mandatory evidence spans + FHIR validation + self-correction, CIE-10-ES retrieval/reranking, replay cache, MLflow tracking (`FO-01`), reconciled local trace ledger + optional Langfuse mirror (`FO-02`), Mondrian CRC over four observable strata, calibrated nonconformity score, decoupled critical/non-critical error budgets, online ACI, review queue, and the offline **Benchmark v0.1** release (`F3-13`, `uv run benchmark`) are implemented and verified.
-> **Next:** Serving & MLOps (`FO-03`–`FO-12`: FastAPI, Docker Compose, CI eval gate, Prometheus/Grafana alerts, live deploy, Helm/Terraform), and real-text OOD evaluation on CodiEsp (`F4`).
+> **Next:** MLOps & evaluation hardening (`FO-07`–`FO-12`: Prometheus/Grafana and proven drift/coverage alerts, live deploy, Helm/Terraform), and real-text OOD evaluation on CodiEsp (`F4`).
 
 Scope: **one document type** (Discharge Summary, ES/EN) and **four FHIR R4 resources** (`Patient`, `Condition`, `MedicationRequest`, `AllergyIntolerance`).
 
@@ -71,7 +71,7 @@ document (Discharge Summary, ES / EN)
   ├─ [F4 · plan]  CodiEsp OOD coding · local 7–13B vs frontier · golden run · Benchmark v1.0
   │
   ├─ [measurement plane]  uv run eval (splits, score, coding, extract, conformal, ablation, pareto, aci, review)
-  └─ [observation plane]  MLflow tracking + @production bundle registry (FO-01, FO-03 done) · local trace ledger + Langfuse (FO-02 done) · FastAPI serving + review API + replay demo (FO-04 done) · Prometheus / CI-CD (FO-05–12 next)
+  └─ [observation plane]  MLflow tracking + @production bundle registry (FO-01, FO-03 done) · local trace ledger + Langfuse (FO-02 done) · FastAPI serving + review API + replay demo (FO-04 done) · Compose stack + CI eval gate + GHCR CD (FO-05, FO-06 done) · Prometheus / Grafana / deploy (FO-07–12 next)
 ```
 
 ## Requirements & Installation
@@ -236,6 +236,78 @@ only an audited accepted field carries a loss signal into ACI. Online `alpha_t`
 is a steering signal, not an actuator: the served thresholds stay the bundle's
 frozen quantiles until an offline refit is promoted as a new bundle version.
 
+### 7. Local MLOps stack (Docker Compose, FO-05)
+
+```bash
+# Build once, then bring up api + mlflow + prometheus + grafana, waiting for health.
+docker compose up -d --build --wait
+
+# Run the degraded-note smoke test: extract -> review verdict -> API restart ->
+# verify the review artifact and alpha_t survived on the cdi-data volume.
+uv run python scripts/smoke_compose.py
+```
+
+The API image is multi-stage and runs as UID/GID `10001` with a read-only root
+filesystem, `cap_drop: [ALL]` and `no-new-privileges`. It carries no corpus or
+calibration: `bundle-init` seeds the sealed `evals/smoke/bundle.json` into the
+MLflow registry under `@production`, and the API resolves it through the
+registry exactly as it does elsewhere. The one degraded note is replayed from a
+read-only cache mount, so the stack needs no provider key.
+
+| Service | URL | Persists |
+|---|---|---|
+| `api` | http://127.0.0.1:8000 | Reviews and `alpha_t` in `cdi-data` |
+| `mlflow` | http://127.0.0.1:5000 | Bundles, runs and artifacts in `mlflow-data` |
+| `prometheus` | http://127.0.0.1:9092 | TSDB in `prometheus-data` |
+| `grafana` | http://127.0.0.1:3002 | Dashboards in `grafana-data` (admin/admin by default; local only) |
+
+Ports are overridable (`API_PORT`, `MLFLOW_PORT`, `PROMETHEUS_PORT`,
+`GRAFANA_PORT`); 9092/3002 avoid the common 9090/3000 collisions. Langfuse is
+opt-in and reuses the stack in `ops/langfuse/`:
+
+```bash
+docker compose --profile tracing --env-file ops/langfuse/settings.local up -d
+```
+
+The tracing profile publishes the same Langfuse ports as the standalone
+`ops/langfuse` stack, so run one or the other (or override its `*_PORT`
+variables). The root profile uses project `cdi` and `cdi_langfuse_*` volumes;
+the standalone `-f` commands use project `langfuse`, so pick one for a given
+dataset instead of expecting shared state. The API itself does not emit
+Langfuse spans; this profile is for the `uv run eval` traces from `FO-02`.
+
+`docker compose down` keeps all named volumes; `down -v` is the explicit reset.
+Prometheus already declares the `cdi-api` scrape job, but `/metrics` arrives
+with `FO-07`; dashboards and alerts are also `FO-07`. Pending review tickets stay
+in process memory by design (D67), so `docker compose restart api` clears the
+pending queue while completed reviews and `alpha_t` remain on disk. The stack
+runs one API worker for that reason.
+
+### 8. CI eval gate & GHCR publishing (FO-06)
+
+```bash
+# Replay the frozen dev benchmark offline; exits 1 when any contract check fails.
+uv run eval gate
+
+# Proving the gate red: drop nine degraded predictions from a temp copy.
+uv run eval gate --regress-drop 9
+
+# Read the baseline from a live MLflow run and log this gate run back.
+uv run eval gate --mlflow-run <production-run-id> \
+  --tracking-uri sqlite:///data/mlflow/mlflow.db --track
+```
+
+The gate checks schema validity ≥ 90 %, every Mondrian stratum ≥
+`1 − alpha − 0.05`, and the degraded harm-weighted miss against the tighter of
+a 15 % ceiling and the `@production` baseline + 0.5 pp. `evals/gate/` holds the
+contract, the baseline snapshot, and a `replay.lock` fingerprint of the
+prediction path: change extraction without cutting a new benchmark release and
+the gate goes red with "the committed replay is stale". Exit codes are `0`
+green, `1` failed check, `2` the gate could not run. On every push and pull
+request `.github/workflows/ci.yml` runs the gate **and** the fault-injected red
+gate; only green `main` then publishes an immutable
+`ghcr.io/<repo>:<commit-sha>` image. A regression blocks the publish job.
+
 ## Configuration
 
 Copy `.env.example` to `.env` (loaded automatically by `uv run eval`; exported env vars take precedence):
@@ -253,11 +325,13 @@ Copy `.env.example` to `.env` (loaded automatically by `uv run eval`; exported e
 | `CDI_BUNDLE_ALIAS` | Registry alias the service resolves (default `production`) | Active (`FO-03`) |
 | `CDI_DEMO_MODE` | Serving mode: `live` calls the provider, `replay` serves the cache only | Active (`FO-04`) |
 | `CDI_REVIEW_DIR` / `CDI_STATE_DIR` | Completed review artifacts / persisted `alpha_t` (defaults `data/reviews`, `data/serve`) | Active (`FO-04`) |
+| `API_PORT` / `MLFLOW_PORT` / `PROMETHEUS_PORT` / `GRAFANA_PORT` | Host ports for the Compose stack (defaults `8000`, `5000`, `9092`, `3002`) | Active (`FO-05`) |
+| `GRAFANA_ADMIN_USER` / `GRAFANA_ADMIN_PASSWORD` | Local Grafana login (default `admin`/`admin`; never use on a public host) | Active (`FO-05`) |
 
 ## Development
 
 ```bash
-uv run pytest                  # 881 tests
+uv run pytest                  # 888 tests
 uv run ruff check .            # lint
 uv run ruff format --check .   # format check
 ```
@@ -280,8 +354,11 @@ src/cdi/
 packages/
   clinical-degradations/  # Standalone pydantic-only 7-class degradation package
 evals/benchmark/         # Benchmark v0.1: frozen slice, evaluator (`uv run benchmark`), release manifest
-ops/langfuse/  # Local Langfuse 4.x Docker Compose stack
-scripts/       # generate_data.py, realism_gap.py, build_coding_index.py, gate2_cis.py, baseline_table.py, sampling_study.py
+evals/smoke/   # Degraded note + replay cache + demo bundle for the Compose smoke test
+ops/prometheus/  # Local scrape config (dashboards/alerts and /metrics are FO-07)
+ops/grafana/     # Provisioned Prometheus data source; dashboards are FO-07
+ops/langfuse/  # Local Langfuse 4.x Docker Compose stack (optional tracing profile)
+scripts/       # generate_data.py, realism_gap.py, build_coding_index.py, gate2_cis.py, baseline_table.py, sampling_study.py, smoke_compose.py
 tests/         # Unit & integration test suite (pytest)
 docs/          # Spec, evaluation design, decision log (D01–D66), realism-gap study, figures
 ```

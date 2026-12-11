@@ -1526,27 +1526,54 @@
     {
       "id": "FO-05",
       "title": "Hardened Docker image and full local Compose MLOps stack",
-      "state": "todo",
+      "state": "done",
       "group": "FO",
       "deps": ["FO-04"],
       "at": "2026-11-27T16:58:27Z",
       "by": "antigravity",
-      "desc": "Budget 5 h (replaces F3-11). Multi-stage non-root Dockerfile + docker-compose.yml bringing up api, mlflow, prometheus, grafana (and optional --profile tracing langfuse) with pinned image tags, healthchecks, and named volumes. Acceptance: docker compose up -d reaches healthy in <60 s; smoke script runs a degraded note, logs a review verdict, and verifies state persists across restart."
+      "desc": "Budget 5 h (replaces F3-11). Multi-stage non-root Dockerfile + docker-compose.yml bringing up api, mlflow, prometheus, grafana (and optional --profile tracing langfuse) with pinned image tags, healthchecks, and named volumes. Acceptance: docker compose up -d reaches healthy in <60 s; smoke script runs a degraded note, logs a review verdict, and verifies state persists across restart.",
+      "notes": [
+        {
+          "at": "2026-12-11T12:01:29Z",
+          "by": "DeepSeek Volume",
+          "text": "Added a multi-stage non-root API image (UID 10001, read-only rootfs, cap_drop ALL, readiness healthcheck) and a root Compose stack: api, mlflow (SQLite + served artifacts), prometheus, grafana, plus the existing Langfuse stack under --profile tracing. Pinned image tags, localhost-only ports, healthchecks and named volumes. Added an idempotent @production seed (scripts/ensure_demo_bundle.py, digest-checked) and a replay smoke fixture (degraded ES note, recorded response, smoke-only all-escalate bundle). scripts/smoke_compose.py runs extract -> accepts 65 escalated fields -> restarts api -> reads review.json and aci_state.json from the cdi-data volume. Added tests for seed idempotency and fixture/prompt drift; README and D68 document the stack. Fixed Langfuse MinIO to bind localhost. Verified: uv run pytest 888 passed; ruff check and format clean; docker compose up -d --wait healthy in 15.4s; a second up left @production at v1; smoke passes across api restart and across a full down/up with persisted windows; api runs as uid 10001 with no fixtures baked into the image. Prometheus /metrics and Grafana dashboards remain FO-07; pending tickets remain in-process per D67. No commits."
+        }
+      ],
+      "started": {
+        "at": "2026-12-11T11:38:18Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "FO-06",
       "title": "CI eval gate (proven red), MLflow baseline diff and GHCR CD",
-      "state": "proposed",
+      "state": "review",
       "group": "FO",
       "deps": ["FO-05"],
       "at": "2026-11-27T16:58:27Z",
       "by": "antigravity",
-      "desc": "Budget 5 h (replaces F3-12). GitHub Actions workflow runs dev replay eval gate against @production thresholds (schema-valid >= 90%, per-stratum coverage >= 1-alpha-0.05, harm-weighted miss within budget), posts metric diff summary, and on green publishes an immutable SHA-tagged image to GHCR. Acceptance: deliberate regression commit turns the gate red and blocks image publish; green main publishes image."
+      "desc": "Budget 5 h (replaces F3-12). GitHub Actions workflow runs dev replay eval gate against @production thresholds (schema-valid >= 90%, per-stratum coverage >= 1-alpha-0.05, harm-weighted miss within budget), posts metric diff summary, and on green publishes an immutable SHA-tagged image to GHCR. Acceptance: deliberate regression commit turns the gate red and blocks image publish; green main publishes image.",
+      "notes": [
+        {
+          "at": "2026-12-11T12:20:23Z",
+          "by": "DeepSeek Volume",
+          "text": "Plan: inspect eval + thresholds (production contract), build dev replay gate script, GH Actions workflow with MLflow baseline diff summary + deliberate-regression job, prove red locally via simulated regression, publish SHA-tagged image to GHCR on green."
+        },
+        {
+          "at": "2026-12-11T12:49:17Z",
+          "by": "DeepSeek Volume",
+          "text": "FO-06 is implemented and verified locally. `uv run eval gate` replays the committed benchmark v0.1 offline and enforces the three @production checks: schema-valid 93.75% (>= 90%), all four strata at or above the 85% floor (worst 87.41%), and degraded harm-weighted miss 11.98% against a 12.48% budget (the tighter of the 15% ceiling and baseline + 0.5 pp). `gate.json`/`gate.md` post the metric diff against the baseline and are byte-identical across reruns.\n\nProven red: `--regress-drop 9` removes nine degraded predictions from a temporary copy, so all three checks fail (82.5% / 72.54% / 26.39%) and the command exits 1. A change to the prediction path without a new release now trips `evals/gate/replay.lock` and exits 2 (\"the committed replay is stale\"), so a prompt or extractor edit cannot publish an image the benchmark never measured. Exit contract: 0 green, 1 failed check, 2 the gate could not run.\n\nCI: `.github/workflows/ci.yml` runs lint/test, the green gate (step summary + artifact), the fault-injected red job, and publishes `ghcr.io/<repo>:<commit-sha>` only on green main. The publish job needs both gate jobs; the red job asserts exactly exit 1 and only runs after a green gate. No mutable image tag.\n\nWhat to check:\n- `uv run eval gate` and `uv run eval gate --regress-drop 9` (seed the release only if you cut v0.2; the lock is `--write-replay-lock`).\n- `evals/gate/README.md` for the contract/baseline/replay-lock files; `docs/03-decisions.md` D69 for the rationale.\n- Repository setting: mark `eval-gate` and `eval-gate-proven-red` as required checks in branch protection. The workflow blocks image publishing, not the merge button.\n\nVerified: `uv run pytest` 902 passed; `ruff check` and `ruff format --check` clean; green (0), check-failure (1), stale-replay (2) paths exercised locally; MLflow baseline log/read round trip. Not verified: an actual GitHub Actions run, GHCR push, or branch protection (no commit/push per the task rules; the first green main push will exercise the publish job)."
+        }
+      ],
+      "started": {
+        "at": "2026-12-11T12:20:23Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "FO-07",
       "title": "Prometheus telemetry and Grafana dashboards as code",
-      "state": "proposed",
+      "state": "todo",
       "group": "FO",
       "deps": ["FO-05"],
       "at": "2026-11-27T16:58:27Z",

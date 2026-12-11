@@ -48,6 +48,15 @@ from cdi.conformal import (
 )
 from cdi.conformal.evaluation import GATE_TOLERANCE
 from cdi.eval.baseline import run_id_for, write_b0_run
+from cdi.eval.ci_gate import (
+    DEFAULT_BASELINE,
+    DEFAULT_OUT_DIR,
+    DEFAULT_RELEASE_DIR,
+    DEFAULT_REPLAY_LOCK,
+    DEFAULT_THRESHOLDS,
+    GateError,
+    run_gate,
+)
 from cdi.eval.coding import build_coding_cases, evaluate_coding, render_coding_report
 from cdi.eval.copy_code import check_copy_code
 from cdi.eval.extraction import TRACES_FILE, default_run_id, write_llm_run
@@ -926,6 +935,125 @@ def build_parser() -> argparse.ArgumentParser:
         help="Logging verbosity (default INFO).",
     )
 
+    gate = subparsers.add_parser(
+        "gate",
+        help="Replay the frozen benchmark and enforce the production gate.",
+        description=(
+            "Score the committed dev benchmark release offline and check "
+            "schema validity, per-stratum coverage and harm-weighted miss "
+            "against the @production thresholds. Exits non-zero when any "
+            "check fails, so the CI workflow never publishes an image for a "
+            "regressed run. --regress-drop is fault injection for the "
+            "proven-red job."
+        ),
+    )
+    gate.add_argument(
+        "--release",
+        type=Path,
+        default=DEFAULT_RELEASE_DIR,
+        help=f"Benchmark release to replay (default {DEFAULT_RELEASE_DIR}).",
+    )
+    gate.add_argument(
+        "--thresholds",
+        type=Path,
+        default=DEFAULT_THRESHOLDS,
+        help=f"Gate contract JSON (default {DEFAULT_THRESHOLDS}).",
+    )
+    gate.add_argument(
+        "--baseline",
+        dest="gate_baseline",
+        type=Path,
+        default=DEFAULT_BASELINE,
+        help=(
+            "Baseline metric snapshot exported from the @production run "
+            f"(default {DEFAULT_BASELINE})."
+        ),
+    )
+    gate.add_argument(
+        "--replay-lock",
+        type=Path,
+        default=DEFAULT_REPLAY_LOCK,
+        help=(
+            "Fingerprint of the code the frozen predictions came from "
+            f"(default {DEFAULT_REPLAY_LOCK})."
+        ),
+    )
+    gate.add_argument(
+        "--out",
+        type=Path,
+        default=DEFAULT_OUT_DIR,
+        help=f"Report directory (default {DEFAULT_OUT_DIR}).",
+    )
+    gate.add_argument(
+        "--step-summary",
+        type=Path,
+        default=None,
+        help=(
+            "Append the Markdown verdict to this file; the workflow points it "
+            "at $GITHUB_STEP_SUMMARY."
+        ),
+    )
+    gate.add_argument(
+        "--regress-drop",
+        type=int,
+        default=0,
+        help=(
+            "Fault injection: delete N degraded predictions from a temporary "
+            "copy before scoring. Used to prove the gate turns red; never set "
+            "in a release run."
+        ),
+    )
+    gate.add_argument(
+        "--write-baseline",
+        type=Path,
+        default=None,
+        help="Write the measured metrics as the next baseline snapshot.",
+    )
+    gate.add_argument(
+        "--write-replay-lock",
+        type=Path,
+        default=None,
+        help=(
+            "Write the current prediction-path fingerprint. Use it only after "
+            "cutting a new benchmark release; it asserts the frozen "
+            "predictions describe this code."
+        ),
+    )
+    gate.add_argument(
+        "--tracking-uri",
+        default=None,
+        help=(
+            "MLflow tracking URI for --mlflow-run/--track; defaults to "
+            "MLFLOW_TRACKING_URI."
+        ),
+    )
+    gate.add_argument(
+        "--mlflow-run",
+        default=None,
+        help="Read the baseline metrics from this MLflow run instead of JSON.",
+    )
+    gate.add_argument(
+        "--track",
+        action="store_true",
+        help="Log the gate result to MLflow (needs a tracking URI).",
+    )
+    gate.add_argument(
+        "--experiment",
+        default="cdi-gate",
+        help="MLflow experiment for --track (default cdi-gate).",
+    )
+    gate.add_argument(
+        "--baseline-source",
+        default=None,
+        help="Provenance note stored with --write-baseline.",
+    )
+    gate.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=("DEBUG", "INFO", "WARNING", "ERROR"),
+        help="Logging verbosity (default INFO).",
+    )
+
     bundle = subparsers.add_parser(
         "bundle",
         help="Package, register, promote or inspect immutable pipeline bundles.",
@@ -1516,6 +1644,38 @@ def _run_score(args: argparse.Namespace) -> int:
         )
     logger.info("wrote %s and %s", json_path, markdown_path)
     _track(report, (json_path, markdown_path), args)
+    return 0
+
+
+def _run_gate(args: argparse.Namespace) -> int:
+    """Replay the benchmark and enforce the production gate."""
+    logging.basicConfig(level=args.log_level, format="%(message)s")
+    try:
+        result = run_gate(
+            args.release,
+            thresholds_path=args.thresholds,
+            baseline_path=args.gate_baseline,
+            replay_lock_path=args.replay_lock,
+            write_replay_lock_to=args.write_replay_lock,
+            out_dir=args.out,
+            step_summary=args.step_summary,
+            regression_drop=args.regress_drop,
+            write_baseline_to=args.write_baseline,
+            baseline_source=args.baseline_source,
+            tracking_uri=args.tracking_uri,
+            mlflow_run_id=args.mlflow_run,
+            track=args.track,
+            experiment=args.experiment,
+        )
+    except (GateError, OSError) as exc:
+        logger.error("%s", exc)
+        # 2 is a configuration/provenance error; 1 means the checks ran and
+        # failed. The proven-red job asserts exactly 1, so a broken gate can
+        # never masquerade as a proven red one.
+        return 2
+    if not result.passed:
+        logger.error("the production gate failed; the image publish job must not run")
+        return 1
     return 0
 
 
@@ -2423,6 +2583,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _run_score(parsed)
     if parsed.command == "conformal":
         return _run_conformal(parsed)
+    if parsed.command == "gate":
+        return _run_gate(parsed)
     if parsed.command == "pareto":
         return _run_pareto(parsed)
     if parsed.command == "ablation":

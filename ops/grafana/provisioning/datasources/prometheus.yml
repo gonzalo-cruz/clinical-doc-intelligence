@@ -1,0 +1,14 @@
+# Grafana data source provisioning (FO-05).
+#
+# The dashboards themselves are FO-07; this makes the stack usable as soon as
+# it is up, with the local Prometheus already selected.
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false

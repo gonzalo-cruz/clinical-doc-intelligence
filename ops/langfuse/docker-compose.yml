@@ -9,7 +9,8 @@
 # External connections from other machines will not be able to reach these services directly.
 services:
   langfuse-worker:
-    image: docker.langfuse.com/langfuse/langfuse-worker:${LANGFUSE_IMAGE_TAG:-4}
+    profiles: ["tracing"]
+    image: docker.langfuse.com/langfuse/langfuse-worker:${LANGFUSE_IMAGE_TAG:-4.91.0}
     restart: always
     depends_on: &langfuse-depends-on
       postgres:
@@ -130,7 +131,8 @@ services:
       LANGFUSE_IN_APP_AGENT_SANDBOX_AWS_LAMBDA_MICROVM_REGION: ${LANGFUSE_IN_APP_AGENT_SANDBOX_AWS_LAMBDA_MICROVM_REGION:-}
 
   langfuse-web:
-    image: docker.langfuse.com/langfuse/langfuse:${LANGFUSE_IMAGE_TAG:-4}
+    profiles: ["tracing"]
+    image: docker.langfuse.com/langfuse/langfuse:${LANGFUSE_IMAGE_TAG:-4.91.0}
     restart: always
     depends_on: *langfuse-depends-on
     ports:
@@ -179,6 +181,7 @@ services:
       LANGFUSE_AI_GATEWAY_ORGANIZATION_ID_ALLOWLIST: ${LANGFUSE_AI_GATEWAY_ORGANIZATION_ID_ALLOWLIST:-}
 
   clickhouse:
+    profiles: ["tracing"]
     image: docker.io/clickhouse/clickhouse-server:26.3.62.3
     restart: always
     user: "101:101"
@@ -200,6 +203,7 @@ services:
       start_period: 1s
 
   minio:
+    profiles: ["tracing"]
     image: cgr.dev/chainguard/minio
     restart: always
     entrypoint: sh
@@ -209,7 +213,7 @@ services:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minio}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-miniosecret} # CHANGEME
     ports:
-      - 9090:9000
+      - 127.0.0.1:9090:9000
       - 127.0.0.1:9091:9001
     volumes:
       - langfuse_minio_data:/data
@@ -221,6 +225,7 @@ services:
       start_period: 1s
 
   redis:
+    profiles: ["tracing"]
     image: docker.io/redis:7
     restart: always
     # CHANGEME: row below to secure redis password
@@ -238,6 +243,7 @@ services:
       retries: 10
 
   postgres:
+    profiles: ["tracing"]
     image: docker.io/postgres:${POSTGRES_VERSION:-17}
     restart: always
     healthcheck:
