@@ -1,8 +1,7 @@
 # Local Prometheus config (FO-05).
 #
-# FO-07 adds the /metrics endpoint and the recording/alerting rules. The API
-# target is declared now so the scrape job is already wired when that lands;
-# the target stays down until then, which is visible but harmless.
+# FO-07 exposes /metrics on the API and provisions the Grafana dashboards;
+# the alert rules that prove themselves red arrive with FO-08.
 global:
   scrape_interval: 15s
   evaluation_interval: 15s

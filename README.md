@@ -277,8 +277,8 @@ dataset instead of expecting shared state. The API itself does not emit
 Langfuse spans; this profile is for the `uv run eval` traces from `FO-02`.
 
 `docker compose down` keeps all named volumes; `down -v` is the explicit reset.
-Prometheus already declares the `cdi-api` scrape job, but `/metrics` arrives
-with `FO-07`; dashboards and alerts are also `FO-07`. Pending review tickets stay
+Prometheus scrapes `api:8000/metrics` and Grafana boots both CDI dashboards from
+`ops/grafana/dashboards/` with no click (FO-07). Pending review tickets stay
 in process memory by design (D67), so `docker compose restart api` clears the
 pending queue while completed reviews and `alpha_t` remain on disk. The stack
 runs one API worker for that reason.
@@ -308,6 +308,34 @@ request `.github/workflows/ci.yml` runs the gate **and** the fault-injected red
 gate; only green `main` then publishes an immutable
 `ghcr.io/<repo>:<commit-sha>` image. A regression blocks the publish job.
 
+### 9. Telemetry & provisioned dashboards (FO-07)
+
+```bash
+# Populate both dashboards from a 50-note replay with simulated verdicts.
+uv run python scripts/replay_telemetry.py --up --build
+
+# Reuse an already running stack; keep Prometheus history or start clean.
+uv run python scripts/replay_telemetry.py --no-up
+uv run python scripts/replay_telemetry.py --up --reset-prometheus
+```
+
+The API serves `/metrics` in Prometheus text format. The families group into
+three questions: SRE (`cdi_http_requests_total`,
+`cdi_http_request_duration_seconds`, 5xx and replay-cache ratios), LLM
+(`cdi_llm_calls_total`, tokens, `cdi_llm_cost_eur_total`, retries and
+schema validity) and the CDI contract (`cdi_review_fields_total`,
+`cdi_review_escalated_fields_total`, `cdi_coverage_fields_covered_total`,
+`cdi_aci_alpha_t`, `cdi_review_pending`). A replay hit is counted as a call but
+carries no tokens and no cost, so a replay dashboard honestly shows €0/doc and
+a 100 % cache-hit ratio.
+
+Grafana provisions `CDI · SRE & LLM` and `CDI · Contract & Review` from code in
+`ops/grafana/`. The replay script asserts both dashboards exist, waits for
+Prometheus to scrape the batch, and checks the panel values against the replay
+it just sent (50 documents, 186 verdicts, per-stratum coverage, `alpha_t`).
+`ops/compose.replay.yml` is the override that swaps the smoke bundle and cache
+for the replay fixtures.
+
 ## Configuration
 
 Copy `.env.example` to `.env` (loaded automatically by `uv run eval`; exported env vars take precedence):
@@ -326,12 +354,13 @@ Copy `.env.example` to `.env` (loaded automatically by `uv run eval`; exported e
 | `CDI_DEMO_MODE` | Serving mode: `live` calls the provider, `replay` serves the cache only | Active (`FO-04`) |
 | `CDI_REVIEW_DIR` / `CDI_STATE_DIR` | Completed review artifacts / persisted `alpha_t` (defaults `data/reviews`, `data/serve`) | Active (`FO-04`) |
 | `API_PORT` / `MLFLOW_PORT` / `PROMETHEUS_PORT` / `GRAFANA_PORT` | Host ports for the Compose stack (defaults `8000`, `5000`, `9092`, `3002`) | Active (`FO-05`) |
+| `CDI_CACHE_DIR_HOST` | Host cache directory the API container mounts read-only (default `evals/smoke/cache/llm`; the replay script sets `data/replay/cache/llm`) | Active (`FO-07`) |
 | `GRAFANA_ADMIN_USER` / `GRAFANA_ADMIN_PASSWORD` | Local Grafana login (default `admin`/`admin`; never use on a public host) | Active (`FO-05`) |
 
 ## Development
 
 ```bash
-uv run pytest                  # 888 tests
+uv run pytest                  # 915 tests
 uv run ruff check .            # lint
 uv run ruff format --check .   # format check
 ```
@@ -348,19 +377,21 @@ src/cdi/
   code/        # CIE-10-ES BM25 retrieval & lexical reranker
   conformal/   # Quality proxy, heuristic & calibrated scores, Mondrian CRC, degradation diagnostic, Pareto, ablation, ACI
   review/      # Single-document human review queue (accept/edit/reject)
-  observe/     # Cost/trace ledgers, optional Langfuse mirror, immutable MLflow bundle registry
+  observe/     # Cost/trace ledgers, Prometheus telemetry, optional Langfuse mirror, MLflow bundle registry
   serve/       # FastAPI service, review queue API, replay fallback, online ACI state
   eval/        # Splits, ground-truth scoring, Gate 1 checks, MLflow tracking, CLI (`uv run eval`), baseline table & release evaluator
 packages/
   clinical-degradations/  # Standalone pydantic-only 7-class degradation package
 evals/benchmark/         # Benchmark v0.1: frozen slice, evaluator (`uv run benchmark`), release manifest
 evals/smoke/   # Degraded note + replay cache + demo bundle for the Compose smoke test
-ops/prometheus/  # Local scrape config (dashboards/alerts and /metrics are FO-07)
-ops/grafana/     # Provisioned Prometheus data source; dashboards are FO-07
+evals/replay/  # Benchmark-calibrated replay bundle for the FO-07 telemetry run
+ops/prometheus/  # Local scrape config (alerts are FO-08)
+ops/grafana/     # Provisioned Prometheus data source and CDI dashboards (FO-07)
+ops/compose.replay.yml  # Replay override for the FO-07 dashboard run
 ops/langfuse/  # Local Langfuse 4.x Docker Compose stack (optional tracing profile)
-scripts/       # generate_data.py, realism_gap.py, build_coding_index.py, gate2_cis.py, baseline_table.py, sampling_study.py, smoke_compose.py
+scripts/       # generate_data.py, realism_gap.py, build_coding_index.py, gate2_cis.py, baseline_table.py, sampling_study.py, smoke_compose.py, replay_telemetry.py
 tests/         # Unit & integration test suite (pytest)
-docs/          # Spec, evaluation design, decision log (D01–D66), realism-gap study, figures
+docs/          # Spec, evaluation design, decision log (D01–D70), realism-gap study, figures
 ```
 
 ## Documentation
@@ -370,7 +401,7 @@ docs/          # Spec, evaluation design, decision log (D01–D66), realism-gap 
 | [docs/01-project-spec.md](docs/01-project-spec.md) | Architecture, scope (v3), and the four pillars |
 | [docs/08-evaluation-design.md](docs/08-evaluation-design.md) | Splits, statistical power, matching rules, and metrics contract |
 | [docs/10-realism-gap.md](docs/10-realism-gap.md) | Pre- and post-fix synthetic vs CodiEsp surface comparison |
-| [docs/03-decisions.md](docs/03-decisions.md) | Architecture and methodology decision log (`D01`–`D65`) |
+| [docs/03-decisions.md](docs/03-decisions.md) | Architecture and methodology decision log (`D01`–`D70`) |
 | [docs/00-master-plan.md](docs/00-master-plan.md) | Roadmap, phases, and milestones |
 | [docs/04-progress.md](docs/04-progress.md) | Phase-by-phase checklist |
 | [evals/benchmark/README.md](evals/benchmark/README.md) | Benchmark v0.1 release: what it contains and how to run the table |

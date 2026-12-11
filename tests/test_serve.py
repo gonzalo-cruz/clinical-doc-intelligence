@@ -404,6 +404,55 @@ def test_review_without_audits_holds_alpha(tmp_path: Path) -> None:
         assert body["aci"]["alpha_after"] == body["aci"]["alpha_before"]
 
 
+def test_metrics_expose_sre_llm_and_contract_signals(tmp_path: Path) -> None:
+    """One extract and review populate every dashboard family, and not scrapes."""
+    with _app(tmp_path) as client:
+        extracted = _extract(client).json()
+        review_id = extracted["review"]["review_id"]
+        queue = client.get(f"/v1/review/{review_id}").json()["queue"]
+        assert (
+            client.post(
+                "/v1/review", json=_review_payload(review_id, queue)
+            ).status_code
+            == 200
+        )
+
+        response = client.get("/metrics")
+
+        assert response.status_code == 200
+        assert response.headers["content-type"].startswith("text/plain")
+        text = response.text
+        assert 'route="/v1/extract",status="200"' in text
+        assert 'route="/v1/review",status="200"' in text
+        assert 'route="/metrics"' not in text
+        assert 'cdi_documents_total{language="es",outcome="extracted"} 1.0' in text
+        assert 'cdi_schema_valid_total{valid="true"} 1.0' in text
+        assert 'cdi_llm_calls_total{cached="false",model="scripted/test-model"}' in text
+        assert 'cdi_review_tickets_total{status="opened"} 1.0' in text
+        assert 'cdi_review_tickets_total{status="completed"} 1.0' in text
+        assert 'cdi_review_verdicts_total{action="accept"' in text
+        assert "cdi_coverage_fields_total{stratum=" in text
+        assert 'cdi_aci_updates_total{updated="true"} 1.0' in text
+        assert (
+            'cdi_policy_info{bundle_version="7",model="scripted/test-model"} 1.0'
+            in text
+        )
+        assert "cdi_aci_alpha_t " in text
+        assert "cdi_review_pending 0.0" in text
+
+
+def test_metrics_count_a_failed_extraction_without_a_document(tmp_path: Path) -> None:
+    """A provider outage still appears in the error and document counters."""
+    with _app(tmp_path, client=FailingProviderClient()) as client:
+        assert _extract(client).status_code == 502
+
+        text = client.get("/metrics").text
+
+        assert 'route="/v1/extract",status="502"' in text
+        assert 'cdi_documents_total{language="es",outcome="failed"} 1.0' in text
+        assert 'cdi_schema_valid_total{valid="false"} 1.0' in text
+
+
 def test_extract_without_escalation_opens_no_ticket(tmp_path: Path) -> None:
     """A permissive calibration auto-accepts everything and opens no queue."""
     with _app(tmp_path, threshold=1.0) as client:

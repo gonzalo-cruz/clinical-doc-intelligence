@@ -3046,3 +3046,98 @@ covers the green and red paths, the threshold/coverage-slack consistency, the
 baseline release guard, the snapshot round trip, the replay lock, the MLflow
 log/read round trip and the 0/1/2 exit-code contract. The full suite passes
 (902 tests); `ruff check` and `ruff format --check` pass.
+
+**Update after review.** Two follow-ups. The fingerprint root no longer comes
+from the working directory: `ci_gate` resolves the checkout from its own
+installed path (`DEFAULT_REPO_ROOT`), and `run_gate` threads that root through
+the bootstrap path, the measurement and `--write-replay-lock`. Before this,
+running `eval gate` from a subdirectory failed with "replay input is missing"
+instead of scoring, and a lock written there would have pinned the wrong tree.
+Second, the CD wiring is now a test rather than a review habit:
+`tests/test_ci_workflow.py` parses `ci.yml` and fails if `publish-image` stops
+needing both gates, loses its main-only condition, gains a mutable tag or a
+job outside it asks for `packages: write`, so a weakened publish path is caught
+by the pull request that weighs it. Marking the two gate jobs as required
+checks is still a repository setting (the README carries the `gh api` call);
+that one step stays manual because it needs admin on the repository, not code.
+
+Both follow-ups are verified: `uv run eval gate` run from `src/` now returns
+the same verdict and fingerprint as from the root, and the bootstrap path run
+from `src/` with a stale lock still exits 2 with the stale-replay message and
+writes no baseline. `uv run pytest` passes (915 tests; 926 with the in-flight
+FO-07 tests in the working tree), `ruff check` and `ruff format --check` pass,
+and mutating `ci.yml` to drop `eval-gate-proven-red` from `needs` or to tag
+`latest` turns `tests/test_ci_workflow.py` red.
+
+## D70 — Prometheus telemetry is hand-exposed, and the dashboards read the process, not a window (FO-07)
+
+**Decided 2026-12-11.** `FO-07` adds `cdi.observe.metrics`, a private
+`Metrics` instance per app and `GET /metrics` on the serving API. Three families
+answer the questions the dashboards ask: SRE requests, latency (a histogram, so
+Prometheus computes p50/p95/p99), 5xx and replay-cache ratio; LLM calls, tokens,
+EUR, retries, schema validity and failures, copied from the FE-08 ledger; and
+the CDI contract — fields per Mondrian stratum, escalations, coverage,
+`alpha_t`/target and pending reviews. The app records the HTTP request in the
+access middleware (route template, not raw path, so a document id does not
+create a series) and records each extraction from the ledger rows that document
+appended. `/metrics` is excluded from its own request counters.
+
+**No `prometheus_client` dependency.** The exposition primitives are about 150
+lines here. Adding the client library changes `pyproject.toml` and `uv.lock`,
+which the FO-06 replay lock hashes: every frozen benchmark prediction would be
+declared stale and publishing would stop until a new benchmark release was cut.
+The text format is stable, `counter`/`gauge`/`histogram` are all this service
+needs, and the hand-written histogram is tested to stay monotonic. The module
+stays a leaf of the dependency graph: the app passes `(stratum, escalated,
+covered)` tuples, so `observe` does not import `review` or `conformal`.
+
+**Coverage is only claimed where an outcome is known.** An escalated field is
+covered once the reviewer resolves it, whatever the verdict, because the policy
+did send it to a human. An auto-accepted field enters the ratio only when an
+audit labels it, and is covered only when that label says the claim was correct.
+An unaudited accepted field is excluded rather than counted as free coverage;
+that is the same rule D67 uses to hold `alpha_t` without an audit. In the
+50-document replay only the two low-quality strata have known outcomes, because
+the benchmark calibration auto-accepts every field in the high-quality strata
+and the service opens no ticket to audit them. That is visible in the panel, not
+hidden by a fabricated review.
+
+**A batch replay has no rate window, so the panels are cumulative.** The replay
+fits between two Prometheus scrapes; the counter goes from absent to 50 without
+a zero sample, so `rate()` and `increase()` return 0 and every panel looks
+broken. Panels therefore read the cumulative counters and `histogram_quantile`
+over the raw buckets. They describe "since process start", which is the honest
+statement for a one-off replay and remains correct for a long-lived process; a
+restart is the reset boundary. The SRE latency and error panels keep the same
+labels so a future continuous-traffic dashboard can swap in a range function
+without changing the exposition.
+
+**The replay fixture is recorded output, not fabricated labels.**
+`scripts/replay_telemetry.py` selects the first 50 dev notes that have a
+prediction from the recorded `deepseek-flash` run, re-serialises each prediction
+as the provider payload the current schema expects, and writes it under the
+current cache key. Extraction, grounding and validation run again; nothing is
+hand-edited. A verdict is `accept` when the claim matches the split's ground
+truth and `reject` otherwise, and every third auto-accepted field is audited,
+which is what lets ACI move. `ops/compose.replay.yml` swaps the smoke bundle for
+a benchmark-calibrated bundle packaged with `eval bundle package --model
+deepseek/deepseek-flash`, and `CDI_CACHE_DIR_HOST` points the API at the
+prepared cache. The API stays in `CDI_DEMO_MODE=replay`: the run is offline and
+costs nothing.
+
+**Zero-click means Grafana reads files, not an API call.** The datasource was
+already provisioned in FO-05; FO-07 adds a dashboard provider and two JSON
+dashboards under `ops/grafana/`, mounted read-only by Compose. The acceptance
+check never POSTs a dashboard: it reads both by uid from Grafana, waits for
+Prometheus to scrape the batch, and compares the panel values with the replay
+(50 documents, 186 verdicts, a positive `alpha_t`, per-stratum coverage and a
+non-zero latency quantile). `tests/test_grafana_dashboards.py` checks every
+PromQL family against `DECLARED_METRICS`, so a renamed metric breaks the build
+instead of leaving an empty panel.
+
+**Verified.** `scripts/replay_telemetry.py --up --reset-prometheus` ran 50
+documents (0 failures, 25 tickets, 186 verdicts, 296 audits) and reported
+`documents=50`, `cache_hits=50`, `review_verdicts=186`, `escalation_rate≈0.088`,
+`alpha_t=0.001`, p95≈0.19 s and 0 % 5xx, while Grafana returned both
+dashboards by uid. `uv run pytest` (915 tests), `ruff check` and
+`ruff format --check` pass.

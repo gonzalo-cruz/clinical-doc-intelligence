@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from time import perf_counter
@@ -31,7 +31,7 @@ from uuid import uuid4
 
 import anyio
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from cdi.conformal.calibration import MondrianCalibration
@@ -39,6 +39,7 @@ from cdi.conformal.quality import QualityBucket
 from cdi.extract import DocumentExtraction, Language
 from cdi.extract.cache import CacheError
 from cdi.extract.llm import CompletionClient
+from cdi.observe.metrics import CONTENT_TYPE_LATEST, Metrics
 from cdi.review import (
     DecisionInput,
     ReviewedDocument,
@@ -277,6 +278,61 @@ def _service(request: Request) -> ServiceState:
     return request.app.state.cdi
 
 
+def _metrics(request: Request) -> Metrics:
+    """Return the app's Prometheus collectors."""
+    return request.app.state.metrics
+
+
+def _route_template(request: Request) -> str:
+    """Return the matched route template, or a stable label for no match."""
+    route = request.scope.get("route")
+    path = getattr(route, "path", None)
+    return path or "unmatched"
+
+
+def _record_request(
+    metrics: Metrics,
+    method: str,
+    route: str,
+    status: int,
+    duration_seconds: float,
+) -> None:
+    """Record one request, excluding scrapes so metrics do not pollute SRE."""
+    if route == "/metrics":
+        return
+    metrics.observe_request(method, route, status, duration_seconds)
+
+
+def _coverage_rows(
+    queue: ReviewQueue,
+    audits: Sequence[ReviewLabel],
+) -> list[tuple[str, bool]]:
+    """Return ``(stratum, covered)`` for every field with a known outcome.
+
+    An escalated field is covered once the reviewer resolves it, whatever the
+    verdict: the policy did send it to a human. An auto-accepted field is known
+    only when an audit labels it, and covered only when that label says the
+    claim was correct. An unaudited accepted field stays out of the ratio
+    instead of counting as free coverage.
+    """
+    audited = {
+        (label.resource_type, label.field_path, label.occurrence_index): label.correct
+        for label in audits
+    }
+    rows: list[tuple[str, bool]] = []
+    for item in queue.escalated:
+        rows.append((item.label, True))
+    for item in queue.auto_accepted:
+        instance = (
+            item.claim.resource_type,
+            item.claim.field_path,
+            item.claim.occurrence_index,
+        )
+        if instance in audited:
+            rows.append((item.label, audited[instance]))
+    return rows
+
+
 def _build_queue(
     text: str,
     extraction: DocumentExtraction,
@@ -318,6 +374,7 @@ def create_app(
         loader=source,
         client=client,
     )
+    metrics = Metrics()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -349,6 +406,7 @@ def create_app(
         lifespan=lifespan,
     )
     app.state.cdi = state
+    app.state.metrics = metrics
 
     @app.exception_handler(ServiceUnavailableError)
     async def unavailable_handler(
@@ -364,12 +422,15 @@ def create_app(
 
     @app.middleware("http")
     async def access_log(request: Request, call_next: Any) -> Any:
-        """Stamp a request id and emit one structured access line."""
+        """Stamp a request id, emit one access line and time the route."""
         request_id = request.headers.get("x-request-id", "").strip() or uuid4().hex
         started = perf_counter()
         try:
             response = await call_next(request)
         except Exception:
+            route = _route_template(request)
+            duration = perf_counter() - started
+            _record_request(metrics, request.method, route, 500, duration)
             access_logger.exception(
                 "request failed",
                 extra={
@@ -377,10 +438,19 @@ def create_app(
                     "method": request.method,
                     "path": request.url.path,
                     "status": 500,
-                    "duration_ms": round((perf_counter() - started) * 1000.0, 3),
+                    "duration_ms": round(duration * 1000.0, 3),
                 },
             )
             raise
+        duration = perf_counter() - started
+        route = _route_template(request)
+        _record_request(
+            metrics,
+            request.method,
+            route,
+            response.status_code,
+            duration,
+        )
         response.headers["X-Request-ID"] = request_id
         access_logger.info(
             "request",
@@ -389,7 +459,7 @@ def create_app(
                 "method": request.method,
                 "path": request.url.path,
                 "status": response.status_code,
-                "duration_ms": round((perf_counter() - started) * 1000.0, 3),
+                "duration_ms": round(duration * 1000.0, 3),
             },
         )
         return response
@@ -407,6 +477,15 @@ def create_app(
                 ),
             )
         ready = service.ready()
+        metrics.set_policy(
+            bundle_version=ready.bundle.version,
+            model=ready.bundle.bundle.model_id,
+            alpha=ready.aci.alpha,
+            target=ready.aci.target_alpha,
+        )
+        ledger = ready.client.ledger
+        calls_before = len(ledger.calls)
+        outcome = None
         try:
             outcome = await asyncio.wait_for(
                 anyio.to_thread.run_sync(
@@ -433,6 +512,14 @@ def create_app(
             raise HTTPException(
                 status_code=503, detail=f"replay cache is corrupt: {exc}"
             ) from exc
+        finally:
+            metrics.observe_extraction(
+                language=payload.language.value,
+                succeeded=outcome is not None and outcome.succeeded,
+                attempts=0 if outcome is None else len(outcome.attempts),
+                calls=list(ledger.calls[calls_before:]),
+                eur_per_usd=ledger.eur_per_usd,
+            )
 
         if not outcome.succeeded or outcome.extraction is None:
             rejection = _document_rejection(outcome)
@@ -444,6 +531,13 @@ def create_app(
         queue = _build_queue(payload.text, outcome.extraction, ready.calibration)
         store = service.store
         ticket = store.add(queue=queue, text=payload.text) if queue.escalated else None
+        metrics.observe_queue(
+            (item.label, item.escalated)
+            for item in queue.escalated + queue.auto_accepted
+        )
+        if ticket is not None:
+            metrics.observe_ticket("opened")
+        metrics.review_pending.set(len(store.pending()))
         record = outcome.record
         fhir = {} if record is None else record.to_fhir_dict()
         return ExtractResponse(
@@ -506,6 +600,13 @@ def create_app(
         """Resolve a ticket, persist its artifact and update ``alpha_t``."""
         service = _service(request)
         ready = service.ready()
+        metrics = _metrics(request)
+        metrics.set_policy(
+            bundle_version=ready.bundle.version,
+            model=ready.bundle.bundle.model_id,
+            alpha=ready.aci.alpha,
+            target=ready.aci.target_alpha,
+        )
         store = service.store
         try:
             ticket = store.get(payload.review_id)
@@ -542,6 +643,20 @@ def create_app(
             queue=ticket.queue,
             audits=payload.audits,
         )
+        metrics = _metrics(request)
+        metrics.observe_ticket("completed")
+        metrics.observe_review(
+            actions={
+                "accept": review.summary.accepted,
+                "edit": review.summary.edited,
+                "reject": review.summary.rejected,
+            },
+            coverage=_coverage_rows(ticket.queue, payload.audits),
+            updated=update.updated,
+            alpha=update.alpha_after,
+            target=ready.aci.target_alpha,
+            pending=len(store.pending()),
+        )
         logger.info(
             "review completed",
             extra={
@@ -561,6 +676,14 @@ def create_app(
             review=review,
             aci=update,
             bundle_version=ready.bundle.version,
+        )
+
+    @app.get("/metrics", include_in_schema=False)
+    async def prometheus_metrics(request: Request) -> Response:
+        """Serve the Prometheus text exposition for this process."""
+        return Response(
+            content=_metrics(request).render(),
+            media_type=CONTENT_TYPE_LATEST,
         )
 
     @app.get("/health/live", response_model=LivenessResponse)
@@ -589,6 +712,14 @@ def create_app(
             )
         store = service.review_store
         pending = 0 if store is None else len(store.pending())
+        metrics = _metrics(request)
+        metrics.review_pending.set(pending)
+        metrics.set_policy(
+            bundle_version=ready.bundle.version,
+            model=ready.bundle.bundle.model_id,
+            alpha=ready.aci.alpha,
+            target=ready.aci.target_alpha,
+        )
         return JSONResponse(
             status_code=200,
             content=ReadinessResponse(

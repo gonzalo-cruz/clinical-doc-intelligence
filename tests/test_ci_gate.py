@@ -5,7 +5,7 @@ refuses a regressed run before the workflow can publish an image. These tests
 drive the real release and the real conformal policy (no mocks) because the
 acceptance criterion is about the bytes CI scores, not a paraphrase of them.
 The expensive measurement is shared at module scope; the fault-injection case
-is the only second scoring pass.
+and the working-directory cases are the extra scoring passes.
 """
 
 from __future__ import annotations
@@ -19,6 +19,7 @@ from cdi.eval.ci_gate import (
     DEFAULT_BASELINE,
     DEFAULT_RELEASE_DIR,
     DEFAULT_REPLAY_LOCK,
+    DEFAULT_REPO_ROOT,
     DEFAULT_THRESHOLDS,
     REPLAY_INPUTS,
     GateBaseline,
@@ -194,6 +195,67 @@ def test_stale_replay_lock_is_rejected() -> None:
     )
     with pytest.raises(GateError, match="replay is stale"):
         measure_gate(DEFAULT_RELEASE_DIR, replay_lock=stale)
+
+
+def test_repo_root_is_the_checkout_not_the_working_directory() -> None:
+    """The committed config is resolved against the checkout."""
+    assert (DEFAULT_REPO_ROOT / "src" / "cdi").is_dir()
+    assert DEFAULT_RELEASE_DIR.is_absolute()
+    assert DEFAULT_RELEASE_DIR.is_dir()
+
+
+def test_gate_scores_the_same_from_another_directory(
+    green: GateResult, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The fingerprint follows the checkout, not the caller's cwd.
+
+    Running the gate from a subdirectory used to fingerprint that directory,
+    so a correct release failed as "stale" and a stale replay could be
+    compared against the wrong tree.
+    """
+    monkeypatch.chdir(tmp_path)
+    from_elsewhere = measure_gate(DEFAULT_RELEASE_DIR)
+    assert from_elsewhere.passed
+    assert from_elsewhere.replay_fingerprint == green.replay_fingerprint
+
+
+def test_bootstrap_from_another_directory_verifies_the_checkout(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Seeding a missing baseline still refuses to trust a wrong tree."""
+    monkeypatch.chdir(tmp_path)
+    missing = tmp_path / "missing-baseline.json"
+    result = run_gate(
+        DEFAULT_RELEASE_DIR,
+        baseline_path=missing,
+        write_baseline_to=tmp_path / "baseline.json",
+        out_dir=tmp_path / "gate",
+    )
+    assert result.passed
+    seeded = load_baseline(tmp_path / "baseline.json")
+    assert seeded.metrics == result.metrics
+    assert seeded.metrics == load_baseline(DEFAULT_BASELINE).metrics
+
+
+def test_bootstrap_still_refuses_a_stale_replay(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The freshness check is not skipped on the bootstrap path."""
+    monkeypatch.chdir(tmp_path)
+    stale = load_replay_lock(DEFAULT_REPLAY_LOCK).model_copy(
+        update={"fingerprint_sha256": "0" * 64}
+    )
+    lock_path = tmp_path / "stale.lock"
+    lock_path.write_text(json.dumps(stale.model_dump(mode="json")), encoding="utf-8")
+    with pytest.raises(GateError, match="replay is stale"):
+        run_gate(
+            DEFAULT_RELEASE_DIR,
+            baseline_path=tmp_path / "missing-baseline.json",
+            replay_lock_path=lock_path,
+            write_baseline_to=tmp_path / "baseline.json",
+            out_dir=tmp_path / "gate",
+        )
+    assert not (tmp_path / "baseline.json").exists()
 
 
 def test_fingerprint_changes_with_input_bytes(tmp_path: Path) -> None:

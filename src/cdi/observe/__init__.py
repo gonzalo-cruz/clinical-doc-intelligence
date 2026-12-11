@@ -1,1 +1,1 @@
-"""Observability: the per-call cost ledger and the per-document trace ledger."""
+"""Observability: the per-call cost ledger, the trace ledger and Prometheus."""

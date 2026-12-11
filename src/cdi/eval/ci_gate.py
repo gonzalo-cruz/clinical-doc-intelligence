@@ -72,10 +72,34 @@ from cdi.extract import HarmTier, Presence, WeightScheme, tier_for, weight_for
 
 logger = logging.getLogger("cdi.eval.ci_gate")
 
-DEFAULT_RELEASE_DIR = Path("evals/benchmark/v0.1")
-DEFAULT_THRESHOLDS = Path("evals/gate/thresholds.json")
-DEFAULT_BASELINE = Path("evals/gate/baseline.json")
-DEFAULT_REPLAY_LOCK = Path("evals/gate/replay.lock")
+
+def _find_repo_root() -> Path:
+    """Locate the checkout that holds the gate config, from this file.
+
+    The fingerprint is taken over the repository tree, so the root has to be
+    the checkout, not whatever directory the caller happened to be in. Walking
+    up from the installed module makes ``uv run eval gate`` behave the same
+    from the repository root and from ``src/``; CI runs from the root, but a
+    developer switching directories used to be scored against a fingerprint of
+    the wrong tree. Falls back to the working directory when the package is
+    installed without the checkout (the gate then fails on the missing config,
+    which is the honest outcome).
+    """
+    here = Path(__file__).resolve()
+    for candidate in here.parents:
+        if (candidate / "evals/gate").is_dir() and (candidate / "src/cdi").is_dir():
+            return candidate
+    return Path.cwd()
+
+
+# The committed inputs and the code they describe both live in the checkout, so
+# they are resolved against it once. Output keeps following the working
+# directory: reports go where the caller asked for them.
+DEFAULT_REPO_ROOT = _find_repo_root()
+DEFAULT_RELEASE_DIR = DEFAULT_REPO_ROOT / "evals/benchmark/v0.1"
+DEFAULT_THRESHOLDS = DEFAULT_REPO_ROOT / "evals/gate/thresholds.json"
+DEFAULT_BASELINE = DEFAULT_REPO_ROOT / "evals/gate/baseline.json"
+DEFAULT_REPLAY_LOCK = DEFAULT_REPO_ROOT / "evals/gate/replay.lock"
 DEFAULT_OUT_DIR = Path("data/reports/gate")
 JSON_REPORT = "gate.json"
 MARKDOWN_REPORT = "gate.md"
@@ -368,7 +392,7 @@ def write_replay_lock(
         raise GateError(str(exc)) from exc
     lock = ReplayLock(
         benchmark=release.manifest.benchmark,
-        fingerprint_sha256=compute_replay_fingerprint(root or Path.cwd()),
+        fingerprint_sha256=compute_replay_fingerprint(root or DEFAULT_REPO_ROOT),
         inputs=REPLAY_INPUTS,
     )
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -793,8 +817,9 @@ def measure_gate(
         thresholds: Gate contract; loaded from the default file when omitted.
         baseline: Metric snapshot to diff against; loaded when omitted.
         replay_lock: Expected prediction-path fingerprint; loaded when omitted.
-        repo_root: Repository root for the fingerprint. Defaults to the
-            working directory, which is the project root in CI.
+        repo_root: Checkout the fingerprint is taken over. Defaults to the
+            repository this module is installed from, so the gate does not
+            depend on the caller's working directory.
         regression_drop: Fault injection for the proven-red job. Positive
             values delete that many degraded predictions from a temporary
             copy of the run before scoring.
@@ -820,7 +845,7 @@ def measure_gate(
             f"baseline is for release {baseline.release!r}, but "
             f"{release_dir} is {release.manifest.benchmark!r}"
         )
-    fingerprint = _verify_replay(replay_lock, release, repo_root or Path.cwd())
+    fingerprint = _verify_replay(replay_lock, release, repo_root or DEFAULT_REPO_ROOT)
 
     metrics, report, conformal = _measure(release, regression_drop=regression_drop)
     checks = _checks(metrics, conformal, baseline, thresholds)
@@ -970,12 +995,17 @@ def run_gate(
     mlflow_run_id: str | None = None,
     track: bool = False,
     experiment: str = "cdi-gate",
+    repo_root: Path | None = None,
 ) -> GateResult:
     """Run, write and log the gate; return its verdict.
 
     ``mlflow_run_id`` reads the baseline metrics from that run; otherwise the
     committed snapshot is used. ``track`` logs this result back to MLflow.
+    ``repo_root`` pins the checkout the fingerprint is taken over; every path
+    that verifies the replay uses it, so a bootstrap run from another directory
+    cannot assert freshness against the wrong tree.
     """
+    root = repo_root or DEFAULT_REPO_ROOT
     thresholds = load_thresholds(thresholds_path)
     tracking_uri = tracking_uri or os.environ.get("MLFLOW_TRACKING_URI")
     if write_replay_lock_to is not None:
@@ -985,7 +1015,7 @@ def run_gate(
             write_replay_lock_to,
         )
     replay_lock = (
-        write_replay_lock(release_dir, write_replay_lock_to)
+        write_replay_lock(release_dir, write_replay_lock_to, root=root)
         if write_replay_lock_to is not None
         else load_replay_lock(replay_lock_path)
     )
@@ -1004,7 +1034,7 @@ def run_gate(
                 release = load_release(release_dir)
             except BenchmarkError as exc:
                 raise GateError(str(exc)) from exc
-            _verify_replay(replay_lock, release, Path.cwd())
+            _verify_replay(replay_lock, release, root)
             baseline = bootstrap_baseline(
                 release_dir,
                 write_baseline_to,
@@ -1016,6 +1046,7 @@ def run_gate(
         thresholds=thresholds,
         baseline=baseline,
         replay_lock=replay_lock,
+        repo_root=root,
         regression_drop=regression_drop,
     )
     json_path, markdown_path = write_gate_report(result, out_dir)
@@ -1061,6 +1092,7 @@ __all__ = [
     "DEFAULT_BASELINE",
     "DEFAULT_RELEASE_DIR",
     "DEFAULT_REPLAY_LOCK",
+    "DEFAULT_REPO_ROOT",
     "DEFAULT_THRESHOLDS",
     "REPLAY_INPUTS",
     "GateBaseline",

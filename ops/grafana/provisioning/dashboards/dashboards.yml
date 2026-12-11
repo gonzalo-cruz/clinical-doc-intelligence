@@ -1,0 +1,18 @@
+# Grafana dashboard provisioning (FO-07).
+#
+# The two CDI dashboards are files in ops/grafana/dashboards and are mounted
+# read-only by the Compose stack. Grafana scans the directory at boot, so a
+# fresh stack has both dashboards populated with no click in the UI.
+apiVersion: 1
+
+providers:
+  - name: CDI
+    orgId: 1
+    folder: CDI
+    type: file
+    disableDeletion: false
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: false

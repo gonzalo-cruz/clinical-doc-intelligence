@@ -34,7 +34,10 @@ still clears the ceiling. The tighter value wins.
 
   The flag is deliberately separate from `--write-baseline`: updating the lock
   is the "this release measured this code" assertion. A new module on the
-  prediction path must be added to `REPLAY_INPUTS` in the same change.
+  prediction path must be added to `REPLAY_INPUTS` in the same change. The
+  fingerprint is taken over the checkout the package is installed from, not
+  the caller's working directory, so the gate behaves the same from the
+  repository root and from `src/`.
 - `baseline.json` — the metric snapshot the gate diffs against. It snapshots
   the `@production` benchmark replay; `source` names the provenance and
   `mlflow_run_id` is set when it was exported from a live MLflow run.
@@ -63,10 +66,29 @@ regression can never reach GHCR.
 
 Exit codes are part of the contract: `0` green, `1` a check failed, `2` the
 gate could not run (missing config, stale replay). The proven-red step asserts
-exactly `1`, so a broken gate cannot masquerade as a proven red one. Mark both
-`eval-gate` and `eval-gate-proven-red` as required status checks in the
-repository's branch protection; the workflow only blocks the publish job, not
-the merge button.
+exactly `1`, so a broken gate cannot masquerade as a proven red one.
+
+The workflow only blocks the publish job, not the merge button: mark both
+`eval-gate` and `eval-gate-proven-red` as required status checks in branch
+protection, once, from a machine with admin on the repository:
+
+```bash
+gh api -X PUT "repos/{owner}/{repo}/branches/main/protection" --input - <<'JSON'
+{
+  "required_status_checks": {
+    "strict": true,
+    "contexts": ["eval-gate", "eval-gate-proven-red"]
+  },
+  "enforce_admins": true,
+  "required_pull_request_reviews": null,
+  "restrictions": null
+}
+JSON
+```
+
+`tests/test_ci_workflow.py` parses the workflow and fails if `publish-image`
+stops depending on both gates, loses its main-only condition, or gains a
+mutable tag, so the wiring above cannot be weakened without a red build.
 
 ## MLflow baseline
 

@@ -39,7 +39,8 @@ services:
     volumes:
       - cdi-data:/var/lib/cdi
       # Read-only replay fixture. Live mode would need a writable cache mount.
-      - ./evals/smoke/cache/llm:/var/lib/cdi/cache:ro
+      # The replay telemetry script points this at its own prepared cache.
+      - ./${CDI_CACHE_DIR_HOST:-evals/smoke/cache/llm}:/var/lib/cdi/cache:ro
     ports:
       - "127.0.0.1:${API_PORT:-8000}:8000"
     depends_on:
@@ -137,6 +138,7 @@ services:
       GF_ANALYTICS_REPORTING_ENABLED: "false"
     volumes:
       - ./ops/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./ops/grafana/dashboards:/var/lib/grafana/dashboards:ro
       - grafana-data:/var/lib/grafana
     ports:
       - "127.0.0.1:${GRAFANA_PORT:-3002}:3000"
