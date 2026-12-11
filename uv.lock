@@ -600,7 +600,9 @@ name = "clinical-doc-intelligence"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "anyio" },
     { name = "clinical-degradations" },
+    { name = "fastapi" },
     { name = "fhir-resources" },
     { name = "litellm" },
     { name = "mlflow" },
@@ -608,6 +610,7 @@ dependencies = [
     { name = "python-dotenv" },
     { name = "scikit-learn" },
     { name = "tietai-synthea" },
+    { name = "uvicorn" },
 ]
 
 [package.optional-dependencies]
@@ -617,6 +620,7 @@ tracing = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "httpx" },
     { name = "pre-commit" },
     { name = "pytest" },
     { name = "ruff" },
@@ -624,7 +628,9 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "anyio", specifier = ">=4.0,<5" },
     { name = "clinical-degradations", editable = "packages/clinical-degradations" },
+    { name = "fastapi", specifier = ">=0.115,<1" },
     { name = "fhir-resources", specifier = ">=8.3,<9" },
     { name = "langfuse", marker = "extra == 'tracing'", specifier = ">=4,<6" },
     { name = "litellm", specifier = ">=1.55,<2" },
@@ -633,11 +639,13 @@ requires-dist = [
     { name = "python-dotenv", specifier = ">=1.0" },
     { name = "scikit-learn", specifier = ">=1.6,<2" },
     { name = "tietai-synthea", specifier = "==1.5.0" },
+    { name = "uvicorn", specifier = ">=0.30,<1" },
 ]
 provides-extras = ["tracing"]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "httpx", specifier = ">=0.27,<1" },
     { name = "pre-commit", specifier = ">=3.7.0" },
     { name = "pytest", specifier = ">=8.0" },
     { name = "ruff", specifier = ">=0.8.0" },

@@ -2790,3 +2790,146 @@ uv run benchmark` to the same table. `tests/test_baseline_table.py` and
 `tests/test_benchmark_release.py` cover the slice selection, digest
 verification, stray-file rejection, missing run manifest, table and Markdown
 mismatch, and the overwrite guard.
+
+## D66 — A pipeline bundle is a registered, digest-checked artifact, and the alias is the switch (FO-03)
+
+**Decided 2026-12-11.** `FO-03` adds `cdi.observe.registry` and
+`cdi.serve.bundle`. An LLM plus a conformal policy is not one pickle, so the
+serving unit is a typed `PipelineBundle`: `model_id`, SHA-256 of the system and
+repair prompts, a content-addressed extraction-schema id, the CIE-10-ES workbook
+`terminology_sha`, the four Mondrian thresholds with their fitted field counts,
+`conformal_alpha`, and the quality-proxy version, cutoff and weights. The
+calibration run and split stay in the payload as lineage.
+
+**Why an artifact, not configuration.** Every field is already computed by an
+earlier task; restating it in a `.env` or a YAML file creates a second source
+that can disagree. The bundle joins the real artifacts, and the two derivations
+that could drift are content-addressed: the schema version hashes the JSON
+schema actually sent to the provider, and the prompt hashes cover the exact
+templates extraction sends. A schema or prompt edit therefore produces a new
+bundle identity without asking anyone to remember a version bump.
+
+**Registry mechanics.** Each bundle is logged once in its own MLflow run under
+`cdi-bundles`, then registered as the next model version whose source is
+`runs:/<run_id>/bundle`. Registration never rewrites an existing version. The
+artifact wrapper stores the bundle plus a SHA-256 over its canonical JSON; every
+load recomputes the digest and refuses a mismatch. `@candidate` marks what is
+being evaluated, `@production` what the service serves. Promotion and rollback
+are both `set_registered_model_alias`, exposed as `eval bundle promote` and
+`eval bundle rollback`.
+
+**Serving contract.** `cdi.serve.BundleLoader` resolves the alias, caches the
+result for the request path, and stamps `bundle_version` on the response body,
+overwriting any caller-supplied value. `refresh()` re-resolves the alias, so a
+rollback takes effect on the next call or process start with no code edit. The
+loader is deliberately separate from FO-04's FastAPI app: this task delivers the
+contract the service consumes, not the service itself.
+
+**Rejected alternatives.** A pickled pipeline or base-model artifact (rejected:
+it hides prompts, schema and terminology behind opaque bytes and cannot explain
+a version); a local `bundle.json` as production's source of truth (rejected:
+promotion would be a file copy with no audit trail, and rollback would mean
+editing a deployment); pinning the version in an environment variable (rejected:
+that is the code edit the acceptance forbids). The local SQLite store remains
+the offline default for tests and demos.
+
+**Verified.** `tests/test_bundle.py` registers two real MLflow versions in a
+temporary SQLite store, promotes v1, moves `@production` to v2, rolls back to
+v1, and asserts the loader's stamped `bundle_version` follows each move while
+the v1 bytes stay unchanged; it also pins the artifact digest, tamper rejection,
+the four-stratum labels and the CLI package path. End to end, a bundle packaged
+from the recorded deepseek calibration and one from the B0 calibration were
+registered as v1/v2, promoted, rolled back to v1 and read back with
+`eval bundle show`. The full suite (863 tests) and `ruff check` / `ruff format
+--check` pass.
+
+## D67 — One FastAPI process serves extraction, review and a quota-safe replay demo (FO-04)
+
+**Decided 2026-12-11.** `FO-04` adds `cdi.serve.app`, the service the project
+has been building toward: `POST /v1/extract` runs the F2 extraction and
+self-correction loop, validates the FHIR record, builds the F3-01 review queue
+and returns the active `alpha_t`; `GET /v1/review` and `GET /v1/review/{id}`
+expose the pending queue; `POST /v1/review` applies accept/edit/reject verdicts,
+writes the `review.json`/`review.md` artifact and feeds audited labels into the
+F3-05 ACI controller. `GET /health/live` and `GET /health/ready` separate
+process liveness from serving readiness. The app is a factory
+(`create_app(settings, loader, client)`) so tests inject a static bundle and a
+scripted completion client; the module-level `app` is only the uvicorn target.
+
+**Review labels need an audit to move alpha.** A reviewed field is covered by
+the reviewer and is not loss under D57; an auto-accepted field carries no label
+unless it is audited. `POST /v1/review` therefore accepts optional `audits`
+(cast as the existing `ReviewLabel`) alongside the verdicts, and computes the
+window loss with the F3-05 rule — worst stratum with at least five audits, or
+the pooled reweighted rate. A review without audits records a window, reports
+`updated: false`, and holds `alpha_t`. Inferring loss from the escalated
+verdicts alone would overstate the accepted-error rate and contradict the
+method the offline ACI report measures; inventing a label is worse than waiting
+for one.
+
+**One window is one review.** The offline replay uses 20-document windows, but
+the API has no batching layer yet; each completed review is a window. The
+per-stratum branch only fires once a stratum accumulates five audited fields,
+so early updates use the pooled fallback. A production deployment with sampled
+audits would batch windows before this matters, and the state file keeps the
+recent trace (`data/serve/aci_state.json`, last 200 windows) for the FO-07
+dashboard.
+
+**`alpha_t` is a steering signal online, not an actuator.** F3-05's mechanism
+is `alpha` falls → thresholds refit at the tighter budget → more fields
+escalate. In the service the first half is live and observable, but the policy
+decision still reads the bundle's frozen Mondrian thresholds: refitting needs
+the labelled calibration samples, which D66 deliberately keeps out of the
+bundle. A review therefore moves `alpha_t` and the FO-07 dashboard can alert
+on it, while the actual actuator is the offline refit plus a bundle promotion
+followed by a restart. Shipping per-request refits from a different source
+would make the served thresholds disagree with the bundle version stamped on
+the response, so the honest contract is to say this explicitly rather than
+imply that review volume changes online. A future bundle format that carries
+the samples can close the loop without changing this API.
+
+**Replay is a hard guarantee, not a fallback.** `CDI_DEMO_MODE=replay` builds a
+`ReplayOnlyClient` behind the existing `CachedClient`: a cache hit is served at
+zero cost, and a miss raises `ReplayMissError` and returns 503 instead of
+opening a provider connection. Live mode wraps `LiteLlmClient` in the same
+cache, so a repeated note is free but a miss is allowed. This is the mode a
+public demo runs in; its cache is seeded by a recorded eval run.
+
+**Operational surface.** Every dependency is resolved once and cached in
+`ServiceState`; readiness retries a failed bundle load or client build, so a
+transient registry or key problem recovers without a restart. A promotion is
+picked up on restart, and the persisted `alpha_t` is reset when its
+`bundle_version` no longer matches the served bundle, because a budget fitted
+against another policy must not be inherited. Requests are bounded by
+`CDI_REQUEST_TIMEOUT` (worker thread) and `CDI_LLM_TIMEOUT` (per provider call);
+a timeout is 504, a missing bundle/key or replay miss is 503, a provider outage
+is 502, a malformed or unvalidatable document is 422, an oversized document is
+413, an unknown review is 404, and an already-completed or already-persisted
+review is 409. The repair loop records a transport failure on the attempt
+itself (`Attempt.transport_failure`), so 502-vs-422 is typed rather than
+inferred from provider wording. Logs are one JSON object per line with a
+request id, method, path, status and duration; the note text is never logged.
+
+**Known limits.** Pending tickets live in one process's memory; completed
+artifacts and `alpha_t` are on disk, but a multi-worker deployment would need a
+shared queue and file locking for `aci_state.json` (last writer wins today);
+FO-05's Compose stack runs one worker. Pending tickets are unbounded and hold
+the note text, and re-extracting the same note opens a second ticket; a
+long-lived deployment needs a TTL or a `document_sha256`-keyed dedupe. The
+shared `CachedClient` counters are best-effort under concurrent extracts
+(metrics only, not correctness). The queue is re-scored from a bundle-derived
+calibration whose thresholds are exact but whose calibration counts are
+placeholders, because the bundle carries the serving inputs rather than lineage
+counts.
+
+**Verified.** `tests/test_serve.py` (22 tests) drives the ASGI app through
+httpx's `TestClient`: a note through extract to a pending ticket, accept/edit/
+reject persisted to `review.json` with an audit that lowers `alpha_t`, a
+review without audits that holds it, a permissive calibration that opens no
+ticket, 422 bodies and unparseable documents, a typed 502 provider outage, an
+oversized 413, 404/409 conflicts, a disk failure reported as 503 instead of a
+conflict, both health probes (including an unresolvable bundle and a missing
+key), a request timeout, the replay hit/miss pair without a provider client,
+the persisted `alpha_t` surviving a restart and resetting on a new bundle
+version, and the JSON formatter's top-level fields. The full suite (885 tests),
+`ruff check` and `ruff format --check` pass.

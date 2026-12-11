@@ -71,7 +71,7 @@ document (Discharge Summary, ES / EN)
   ├─ [F4 · plan]  CodiEsp OOD coding · local 7–13B vs frontier · golden run · Benchmark v1.0
   │
   ├─ [measurement plane]  uv run eval (splits, score, coding, extract, conformal, ablation, pareto, aci, review)
-  └─ [observation plane]  MLflow (FO-01 done) · local trace ledger + Langfuse (FO-02 done) · FastAPI / Prometheus / CI-CD (FO-03–12 next)
+  └─ [observation plane]  MLflow tracking + @production bundle registry (FO-01, FO-03 done) · local trace ledger + Langfuse (FO-02 done) · FastAPI serving + review API + replay demo (FO-04 done) · Prometheus / CI-CD (FO-05–12 next)
 ```
 
 ## Requirements & Installation
@@ -185,6 +185,57 @@ uv run eval review \
   --decisions decisions.json
 ```
 
+### 5. Versioned pipeline bundles (MLflow Registry)
+
+```bash
+# Package the calibration + model + prompt/schema/terminology identity into a sealed JSON
+uv run eval bundle package \
+  --calibration data/reports/conformal-llm-dev-deepseek-flash-v1-replay/conformal.json \
+  --model deepseek/deepseek-flash \
+  --out data/bundles/v1.json
+
+# Register as @candidate, promote after the eval gate, then roll back with one command
+uv run eval bundle register --bundle data/bundles/v1.json --alias candidate
+uv run eval bundle promote --version 1 --alias production
+uv run eval bundle rollback --to 1
+uv run eval bundle show --alias production
+```
+
+The service resolves `@production` through the registry and stamps
+`bundle_version` on every response, so promotion and rollback never edit code.
+
+### 6. Serving API (FO-04)
+
+```bash
+# Live mode: extract, review, health. Reads @production from the registry.
+uv run uvicorn cdi.serve.app:app --reload
+
+# Quota-safe demo: recorded responses only; a cache miss is a 503, never a call.
+CDI_DEMO_MODE=replay CDI_CACHE_DIR=data/cache/llm \
+  uv run uvicorn cdi.serve.app:app --port 8000
+```
+
+| Endpoint | Purpose |
+|---|---|
+| `POST /v1/extract` | Note → validated extraction + FHIR record + review ticket + `alpha_t` |
+| `GET /v1/review` | Pending queue (`?status=pending\|completed\|all`) |
+| `GET /v1/review/{id}` | One ticket with its escalated fields and calibration |
+| `POST /v1/review` | Accept/edit/reject verdicts → `review.json` + online ACI update |
+| `GET /health/live` | Process liveness |
+| `GET /health/ready` | Bundle, calibration, client and replay cache readiness |
+
+The app writes its own JSON access line per request (request id, method, path,
+status, duration); pass `--no-access-log` to uvicorn to avoid a second, free-text
+line. The request boundary maps failures the same way every time: malformed body
+or unvalidatable document → 422, oversized document → 413, unknown/duplicate
+review → 404/409, missing bundle or key or a replay miss → 503, provider outage
+→ 502, request timeout → 504.
+`POST /v1/review` accepts optional `audits` (reviewer labels for auto-accepted
+fields). Without an audit the review is persisted but `alpha_t` holds, because
+only an audited accepted field carries a loss signal into ACI. Online `alpha_t`
+is a steering signal, not an actuator: the served thresholds stay the bundle's
+frozen quantiles until an offline refit is promoted as a new bundle version.
+
 ## Configuration
 
 Copy `.env.example` to `.env` (loaded automatically by `uv run eval`; exported env vars take precedence):
@@ -199,12 +250,14 @@ Copy `.env.example` to `.env` (loaded automatically by `uv run eval`; exported e
 | `CDI_EUR_PER_USD` | Pinned USD→EUR rate in `costs.json` (default `0.92`) | Active |
 | `MLFLOW_TRACKING_URI` | MLflow store (default local `data/mlflow/mlflow.db`) | Active (`FO-01`) |
 | `LANGFUSE_HOST` / `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` | Optional Langfuse trace mirror (`traces.json` always writes locally) | Active (`FO-02`) |
-| `CDI_BUNDLE_ALIAS` / `CDI_DEMO_MODE` | Registry alias (`production`) and serving mode (`live`/`replay`) | Planned (`FO-03`/`FO-04`) |
+| `CDI_BUNDLE_ALIAS` | Registry alias the service resolves (default `production`) | Active (`FO-03`) |
+| `CDI_DEMO_MODE` | Serving mode: `live` calls the provider, `replay` serves the cache only | Active (`FO-04`) |
+| `CDI_REVIEW_DIR` / `CDI_STATE_DIR` | Completed review artifacts / persisted `alpha_t` (defaults `data/reviews`, `data/serve`) | Active (`FO-04`) |
 
 ## Development
 
 ```bash
-uv run pytest                  # 857 tests
+uv run pytest                  # 881 tests
 uv run ruff check .            # lint
 uv run ruff format --check .   # format check
 ```
@@ -221,7 +274,8 @@ src/cdi/
   code/        # CIE-10-ES BM25 retrieval & lexical reranker
   conformal/   # Quality proxy, heuristic & calibrated scores, Mondrian CRC, degradation diagnostic, Pareto, ablation, ACI
   review/      # Single-document human review queue (accept/edit/reject)
-  observe/     # Per-call cost/latency ledger, local trace ledger & optional Langfuse mirror
+  observe/     # Cost/trace ledgers, optional Langfuse mirror, immutable MLflow bundle registry
+  serve/       # FastAPI service, review queue API, replay fallback, online ACI state
   eval/        # Splits, ground-truth scoring, Gate 1 checks, MLflow tracking, CLI (`uv run eval`), baseline table & release evaluator
 packages/
   clinical-degradations/  # Standalone pydantic-only 7-class degradation package
@@ -229,7 +283,7 @@ evals/benchmark/         # Benchmark v0.1: frozen slice, evaluator (`uv run benc
 ops/langfuse/  # Local Langfuse 4.x Docker Compose stack
 scripts/       # generate_data.py, realism_gap.py, build_coding_index.py, gate2_cis.py, baseline_table.py, sampling_study.py
 tests/         # Unit & integration test suite (pytest)
-docs/          # Spec, evaluation design, decision log (D01–D65), realism-gap study, figures
+docs/          # Spec, evaluation design, decision log (D01–D66), realism-gap study, figures
 ```
 
 ## Documentation

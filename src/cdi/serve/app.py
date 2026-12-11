@@ -1,0 +1,637 @@
+"""Production FastAPI service for extraction and the review queue (FO-04).
+
+Four endpoints make up the serving contract:
+
+- ``POST /v1/extract`` turns one note into a validated extraction and FHIR
+  record, opens a review ticket when the conformal policy escalates a field, and
+  reports the active ``alpha_t``.
+- ``GET /v1/review`` lists the pending queue; ``GET /v1/review/{id}`` returns
+  one ticket with its escalated fields.
+- ``POST /v1/review`` applies accept/edit/reject verdicts, writes the review
+  artifact and feeds the optional audit labels into the online ACI controller.
+- ``GET /health/live`` and ``GET /health/ready`` separate process liveness from
+  the ability to serve (bundle resolved, calibration compatible, client ready).
+
+The app is built by :func:`create_app`, which takes its dependencies explicitly.
+Tests inject a static bundle and a scripted completion client, so no registry,
+provider key or network is needed. The module-level ``app`` is what
+``uvicorn cdi.serve.app:app`` serves.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from datetime import UTC, datetime
+from time import perf_counter
+from typing import Any, Literal
+from uuid import uuid4
+
+import anyio
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict, Field
+
+from cdi.conformal.calibration import MondrianCalibration
+from cdi.conformal.quality import QualityBucket
+from cdi.extract import DocumentExtraction, Language
+from cdi.extract.cache import CacheError
+from cdi.extract.llm import CompletionClient
+from cdi.review import (
+    DecisionInput,
+    ReviewedDocument,
+    ReviewError,
+    ReviewLabel,
+    ReviewQueue,
+    apply_decisions,
+    build_queue,
+)
+from cdi.serve.bundle import BundleLoader
+from cdi.serve.logging import configure_logging
+from cdi.serve.settings import ServiceSettings
+from cdi.serve.state import (
+    ACIUpdate,
+    AuditError,
+    BundleSource,
+    ReplayMissError,
+    ReviewConflictError,
+    ReviewTicket,
+    ServiceState,
+    ServiceUnavailableError,
+)
+from cdi.validate.repair import CorrectionOutcome, extract_with_correction
+
+logger = logging.getLogger("cdi.serve.api")
+access_logger = logging.getLogger("cdi.serve.access")
+
+SERVICE_NAME = "clinical-doc-intelligence"
+SERVICE_VERSION = "0.1.0"
+
+
+class ExtractRequest(BaseModel):
+    """One document submitted for extraction."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    document_id: str = Field(min_length=1, pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+    language: Language
+    text: str = Field(min_length=1, description="The discharge summary, verbatim.")
+
+
+class ReviewOfferView(BaseModel):
+    """The review outcome of one extraction, without the full queue."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    review_id: str | None = Field(
+        default=None,
+        description="Pending ticket id; ``None`` when nothing was escalated.",
+    )
+    required: bool
+    fields: int = Field(ge=0)
+    escalated: int = Field(ge=0)
+    auto_accepted: int = Field(ge=0)
+    critical_escalated: int = Field(ge=0)
+    quality_score: float = Field(ge=0.0, le=1.0)
+    quality_bucket: QualityBucket
+    review_volume: float | None = Field(default=None, ge=0.0, le=1.0)
+
+
+class ExtractResponse(BaseModel):
+    """A validated extraction, its FHIR record and the queue it opened."""
+
+    document_id: str
+    language: Language
+    bundle_version: str
+    demo_mode: str
+    alpha_t: float = Field(gt=0.0, lt=1.0)
+    target_alpha: float = Field(gt=0.0, lt=1.0)
+    extraction_attempts: int = Field(ge=1)
+    extraction: DocumentExtraction
+    fhir: dict[str, Any]
+    review: ReviewOfferView
+
+
+class ReviewTicketView(BaseModel):
+    """One queue entry as the reviewer list and detail endpoints show it."""
+
+    review_id: str
+    document_id: str
+    language: Language
+    status: Literal["pending", "completed"]
+    created_at: datetime
+    completed_at: datetime | None = None
+    fields: int = Field(ge=0)
+    escalated: int = Field(ge=0)
+    auto_accepted: int = Field(ge=0)
+    critical_escalated: int = Field(ge=0)
+    quality_score: float = Field(ge=0.0, le=1.0)
+    quality_bucket: QualityBucket
+    review_volume: float | None = Field(default=None, ge=0.0, le=1.0)
+    accepted: int | None = Field(default=None, ge=0)
+    edited: int | None = Field(default=None, ge=0)
+    rejected: int | None = Field(default=None, ge=0)
+
+
+class ReviewListResponse(BaseModel):
+    """The review queue and the budget it currently feeds."""
+
+    count: int = Field(ge=0)
+    status: str
+    bundle_version: str
+    demo_mode: str
+    alpha_t: float = Field(gt=0.0, lt=1.0)
+    tickets: tuple[ReviewTicketView, ...] = ()
+
+
+class ReviewDetailResponse(BaseModel):
+    """One ticket with its full conformal queue and, if resolved, the artifact."""
+
+    ticket: ReviewTicketView
+    queue: ReviewQueue
+    review: ReviewedDocument | None = None
+
+
+class ReviewRequest(BaseModel):
+    """Reviewer verdicts for one pending ticket.
+
+    ``decisions`` resolve the escalated fields exactly once each.
+    ``audits`` are optional labels for auto-accepted fields: the service cannot
+    observe their correctness any other way, and only an audited field carries
+    a loss signal into the online ACI update.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    review_id: str = Field(min_length=1)
+    reviewer: str = Field(min_length=1)
+    decisions: tuple[DecisionInput, ...] = ()
+    audits: tuple[ReviewLabel, ...] = ()
+
+
+class ReviewResponse(BaseModel):
+    """The persisted review and what it did to the accepted-error budget."""
+
+    review: ReviewedDocument
+    aci: ACIUpdate
+    bundle_version: str
+
+
+class LivenessResponse(BaseModel):
+    """A liveness probe: the process is up and the event loop answers."""
+
+    status: Literal["ok"]
+    service: str = SERVICE_NAME
+    version: str = SERVICE_VERSION
+
+
+class ReadinessResponse(BaseModel):
+    """A readiness probe, including the policy the service would serve."""
+
+    status: Literal["ready", "not_ready"]
+    service: str = SERVICE_NAME
+    version: str = SERVICE_VERSION
+    demo_mode: str
+    bundle_version: str | None = None
+    alpha_t: float | None = None
+    pending_reviews: int | None = None
+    error: str | None = None
+
+
+class _DocumentRejectedError(RuntimeError):
+    """The repair loop could not turn a document into a valid extraction."""
+
+    def __init__(self, detail: str, *, provider: bool) -> None:
+        super().__init__(detail)
+        self.provider = provider
+
+
+def _document_rejection(outcome: CorrectionOutcome) -> _DocumentRejectedError:
+    """Classify one failed correction outcome as a provider or document error.
+
+    The repair loop types a transport failure, so an outage is 502 and a note
+    the model could not turn into a valid record is 422; neither depends on
+    the wording of a provider message.
+    """
+    detail = outcome.failure or "no attempt produced a valid extraction"
+    return _DocumentRejectedError(detail, provider=outcome.provider_failure)
+
+
+def _extract(
+    client: CompletionClient,
+    document_id: str,
+    language: Language,
+    text: str,
+) -> CorrectionOutcome:
+    """Run the extraction and self-correction loop in a worker thread."""
+    return extract_with_correction(document_id, language, text, client=client)
+
+
+def _ticket_view(ticket: ReviewTicket) -> ReviewTicketView:
+    """Render one ticket for the queue endpoints."""
+    queue = ticket.queue
+    summary = None if ticket.review is None else ticket.review.summary
+    return ReviewTicketView(
+        review_id=ticket.review_id,
+        document_id=ticket.document_id,
+        language=ticket.language,
+        status=ticket.status,
+        created_at=ticket.created_at,
+        completed_at=None if ticket.review is None else ticket.review.completed_at,
+        fields=queue.fields,
+        escalated=len(queue.escalated),
+        auto_accepted=len(queue.auto_accepted),
+        critical_escalated=sum(
+            1 for item in queue.escalated if item.criticality.value == "critical"
+        ),
+        quality_score=queue.quality_score,
+        quality_bucket=queue.quality_bucket,
+        review_volume=queue.review_volume,
+        accepted=None if summary is None else summary.accepted,
+        edited=None if summary is None else summary.edited,
+        rejected=None if summary is None else summary.rejected,
+    )
+
+
+def _review_offer(ticket: ReviewTicket | None, queue: ReviewQueue) -> ReviewOfferView:
+    """Render the review section of an extraction response."""
+    return ReviewOfferView(
+        review_id=None if ticket is None else ticket.review_id,
+        required=bool(queue.escalated),
+        fields=queue.fields,
+        escalated=len(queue.escalated),
+        auto_accepted=len(queue.auto_accepted),
+        critical_escalated=sum(
+            1 for item in queue.escalated if item.criticality.value == "critical"
+        ),
+        quality_score=queue.quality_score,
+        quality_bucket=queue.quality_bucket,
+        review_volume=queue.review_volume,
+    )
+
+
+def _service(request: Request) -> ServiceState:
+    """Return the app's serving state."""
+    return request.app.state.cdi
+
+
+def _build_queue(
+    text: str,
+    extraction: DocumentExtraction,
+    calibration: MondrianCalibration,
+) -> ReviewQueue:
+    """Build the review queue, reporting a bad extraction as 422.
+
+    The calibration's compatibility with this code is checked when the bundle
+    is resolved, so a failure here is the document's evidence rather than a
+    deployment mismatch.
+    """
+    try:
+        return build_queue(text, extraction, calibration)
+    except ReviewError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+def create_app(
+    *,
+    settings: ServiceSettings | None = None,
+    loader: BundleSource | None = None,
+    client: CompletionClient | None = None,
+) -> FastAPI:
+    """Build the service.
+
+    Args:
+        settings: Runtime settings; defaults to the environment.
+        loader: Bundle source; defaults to the ``@production`` registry loader.
+        client: Completion client; tests inject a scripted one. When omitted,
+            the lifespan builds the live or replay client from the bundle.
+
+    Returns:
+        The FastAPI application.
+    """
+    resolved = settings or ServiceSettings()
+    source = loader or BundleLoader(alias=resolved.bundle_alias)
+    state = ServiceState(
+        settings=resolved,
+        loader=source,
+        client=client,
+    )
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        """Configure logs and warm the service, without failing liveness."""
+        configure_logging(resolved.log_level, json_output=resolved.log_json)
+        try:
+            state.ready()
+        except ServiceUnavailableError as exc:
+            logger.warning("service started not ready: %s", exc)
+        logger.info(
+            "service started",
+            extra={
+                "demo_mode": resolved.demo_mode,
+                "bundle_alias": resolved.bundle_alias,
+            },
+        )
+        try:
+            yield
+        finally:
+            logger.info("service stopped")
+
+    app = FastAPI(
+        title="Clinical document intelligence",
+        version=SERVICE_VERSION,
+        description=(
+            "Discharge summaries to validated FHIR resources with a Mondrian "
+            "conformal review policy and an online ACI budget."
+        ),
+        lifespan=lifespan,
+    )
+    app.state.cdi = state
+
+    @app.exception_handler(ServiceUnavailableError)
+    async def unavailable_handler(
+        request: Request,
+        exc: ServiceUnavailableError,
+    ) -> JSONResponse:
+        """Report dependency failures as 503, not as an unhandled 500."""
+        logger.warning(
+            "request unavailable",
+            extra={"path": request.url.path, "error": str(exc)},
+        )
+        return JSONResponse(status_code=503, content={"detail": str(exc)})
+
+    @app.middleware("http")
+    async def access_log(request: Request, call_next: Any) -> Any:
+        """Stamp a request id and emit one structured access line."""
+        request_id = request.headers.get("x-request-id", "").strip() or uuid4().hex
+        started = perf_counter()
+        try:
+            response = await call_next(request)
+        except Exception:
+            access_logger.exception(
+                "request failed",
+                extra={
+                    "request_id": request_id,
+                    "method": request.method,
+                    "path": request.url.path,
+                    "status": 500,
+                    "duration_ms": round((perf_counter() - started) * 1000.0, 3),
+                },
+            )
+            raise
+        response.headers["X-Request-ID"] = request_id
+        access_logger.info(
+            "request",
+            extra={
+                "request_id": request_id,
+                "method": request.method,
+                "path": request.url.path,
+                "status": response.status_code,
+                "duration_ms": round((perf_counter() - started) * 1000.0, 3),
+            },
+        )
+        return response
+
+    @app.post("/v1/extract", response_model=ExtractResponse)
+    async def extract(payload: ExtractRequest, request: Request) -> ExtractResponse:
+        """Extract one note, validate its FHIR record and open a review ticket."""
+        service = _service(request)
+        if len(payload.text) > resolved.max_document_chars:
+            raise HTTPException(
+                status_code=413,
+                detail=(
+                    f"document carries {len(payload.text)} characters; the limit "
+                    f"is {resolved.max_document_chars}"
+                ),
+            )
+        ready = service.ready()
+        try:
+            outcome = await asyncio.wait_for(
+                anyio.to_thread.run_sync(
+                    _extract,
+                    ready.client,
+                    payload.document_id,
+                    payload.language,
+                    payload.text,
+                    abandon_on_cancel=True,
+                ),
+                timeout=resolved.request_timeout,
+            )
+        except TimeoutError as exc:
+            raise HTTPException(
+                status_code=504,
+                detail=(
+                    f"extraction exceeded the {resolved.request_timeout:g}s "
+                    "request budget"
+                ),
+            ) from exc
+        except ReplayMissError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+        except CacheError as exc:
+            raise HTTPException(
+                status_code=503, detail=f"replay cache is corrupt: {exc}"
+            ) from exc
+
+        if not outcome.succeeded or outcome.extraction is None:
+            rejection = _document_rejection(outcome)
+            raise HTTPException(
+                status_code=502 if rejection.provider else 422,
+                detail=str(rejection),
+            )
+
+        queue = _build_queue(payload.text, outcome.extraction, ready.calibration)
+        store = service.store
+        ticket = store.add(queue=queue, text=payload.text) if queue.escalated else None
+        record = outcome.record
+        fhir = {} if record is None else record.to_fhir_dict()
+        return ExtractResponse(
+            document_id=payload.document_id,
+            language=payload.language,
+            bundle_version=ready.bundle.version,
+            demo_mode=resolved.demo_mode,
+            alpha_t=ready.aci.alpha,
+            target_alpha=ready.aci.target_alpha,
+            extraction_attempts=len(outcome.attempts),
+            extraction=outcome.extraction,
+            fhir=fhir,
+            review=_review_offer(ticket, queue),
+        )
+
+    @app.get("/v1/review", response_model=ReviewListResponse)
+    async def list_reviews(
+        request: Request,
+        status: Literal["pending", "completed", "all"] = Query(default="pending"),
+    ) -> ReviewListResponse:
+        """List review tickets, pending by default."""
+        service = _service(request)
+        ready = service.ready()
+        store = service.store
+        tickets = store.pending() if status == "pending" else store.all()
+        if status == "completed":
+            tickets = [ticket for ticket in tickets if ticket.status == "completed"]
+        return ReviewListResponse(
+            count=len(tickets),
+            status=status,
+            bundle_version=ready.bundle.version,
+            demo_mode=resolved.demo_mode,
+            alpha_t=ready.aci.alpha,
+            tickets=tuple(_ticket_view(ticket) for ticket in tickets),
+        )
+
+    @app.get("/v1/review/{review_id}", response_model=ReviewDetailResponse)
+    async def get_review(review_id: str, request: Request) -> ReviewDetailResponse:
+        """Return one ticket with its escalated fields."""
+        service = _service(request)
+        service.ready()
+        store = service.store
+        try:
+            ticket = store.get(review_id)
+        except KeyError as exc:
+            raise HTTPException(
+                status_code=404, detail=f"review {review_id!r} not found"
+            ) from exc
+        return ReviewDetailResponse(
+            ticket=_ticket_view(ticket),
+            queue=ticket.queue,
+            review=ticket.review,
+        )
+
+    @app.post("/v1/review", response_model=ReviewResponse)
+    async def submit_review(
+        payload: ReviewRequest,
+        request: Request,
+    ) -> ReviewResponse:
+        """Resolve a ticket, persist its artifact and update ``alpha_t``."""
+        service = _service(request)
+        ready = service.ready()
+        store = service.store
+        try:
+            ticket = store.get(payload.review_id)
+        except KeyError as exc:
+            raise HTTPException(
+                status_code=404, detail=f"review {payload.review_id!r} not found"
+            ) from exc
+        if ticket.status == "completed":
+            raise HTTPException(
+                status_code=409,
+                detail=f"review {payload.review_id!r} is already completed",
+            )
+
+        try:
+            ready.aci.validate_audits(ticket.queue, payload.audits)
+            review = _apply_review(ticket, payload, now=datetime.now(UTC))
+        except AuditError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        except ReviewError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+        try:
+            store.complete(ticket, review)
+        except ReviewConflictError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        except ReviewError as exc:
+            raise HTTPException(
+                status_code=503, detail=f"could not persist the review: {exc}"
+            ) from exc
+
+        update = ready.aci.observe(
+            review_id=ticket.review_id,
+            document_id=ticket.document_id,
+            queue=ticket.queue,
+            audits=payload.audits,
+        )
+        logger.info(
+            "review completed",
+            extra={
+                "review_id": ticket.review_id,
+                "document_id": ticket.document_id,
+                "escalated": review.summary.escalated,
+                "accepted": review.summary.accepted,
+                "edited": review.summary.edited,
+                "rejected": review.summary.rejected,
+                "audited": update.audited,
+                "audited_wrong": update.audited_wrong,
+                "alpha_before": update.alpha_before,
+                "alpha_after": update.alpha_after,
+            },
+        )
+        return ReviewResponse(
+            review=review,
+            aci=update,
+            bundle_version=ready.bundle.version,
+        )
+
+    @app.get("/health/live", response_model=LivenessResponse)
+    async def live() -> LivenessResponse:
+        """Report that the process is alive."""
+        return LivenessResponse(status="ok")
+
+    @app.get(
+        "/health/ready",
+        response_model=ReadinessResponse,
+        responses={503: {"model": ReadinessResponse}},
+    )
+    async def ready_probe(request: Request) -> JSONResponse:
+        """Report whether the service can serve requests right now."""
+        service = _service(request)
+        try:
+            ready = service.ready()
+        except ServiceUnavailableError as exc:
+            return JSONResponse(
+                status_code=503,
+                content=ReadinessResponse(
+                    status="not_ready",
+                    demo_mode=resolved.demo_mode,
+                    error=str(exc),
+                ).model_dump(mode="json"),
+            )
+        store = service.review_store
+        pending = 0 if store is None else len(store.pending())
+        return JSONResponse(
+            status_code=200,
+            content=ReadinessResponse(
+                status="ready",
+                demo_mode=resolved.demo_mode,
+                bundle_version=ready.bundle.version,
+                alpha_t=ready.aci.alpha,
+                pending_reviews=pending,
+            ).model_dump(mode="json"),
+        )
+
+    return app
+
+
+def _apply_review(
+    ticket: ReviewTicket,
+    payload: ReviewRequest,
+    *,
+    now: datetime,
+) -> ReviewedDocument:
+    """Apply the verdicts, translating a review contract failure to 422."""
+    return apply_decisions(
+        ticket.queue,
+        payload.decisions,
+        ticket.text,
+        reviewer=payload.reviewer,
+        review_id=ticket.review_id,
+        now=now,
+    )
+
+
+app = create_app()
+
+
+__all__ = [
+    "ExtractRequest",
+    "ExtractResponse",
+    "ReadinessResponse",
+    "ReviewDetailResponse",
+    "ReviewListResponse",
+    "ReviewRequest",
+    "ReviewResponse",
+    "ReviewTicketView",
+    "app",
+    "create_app",
+]

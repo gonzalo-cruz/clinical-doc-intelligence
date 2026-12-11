@@ -119,8 +119,10 @@ from cdi.conformal.policy import ReviewPolicySummary, summarize_review_policy
 from cdi.conformal.quality import (
     QUALITY_PROXY_VERSION,
     QualityBucket,
+    QualityProxyConfig,
     QualitySignals,
     quality_bucket,
+    quality_proxy_config,
     quality_score,
     quality_signals,
 )
@@ -171,6 +173,7 @@ __all__ = [
     "ParetoReport",
     "PolicyCurve",
     "QualityBucket",
+    "QualityProxyConfig",
     "QualitySignals",
     "ReviewPolicySummary",
     "ScoreRow",
@@ -209,6 +212,7 @@ __all__ = [
     "nonconformity_score",
     "observable_features",
     "quality_bucket",
+    "quality_proxy_config",
     "quality_score",
     "quality_signals",
     "render_markdown",

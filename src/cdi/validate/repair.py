@@ -78,11 +78,16 @@ class Attempt:
         index: 0-based call index; 0 is the un-retried extraction.
         issues: Named failures of this call, empty when it succeeded.
         elapsed_seconds: Wall-clock time of the call and its local validation.
+        transport_failure: The provider call itself failed, so no model output
+            existed to correct. Kept typed instead of inferred from the issue
+            text, because an HTTP layer has to tell an outage from a document
+            the model could not represent.
     """
 
     index: int
     issues: tuple[str, ...]
     elapsed_seconds: float
+    transport_failure: bool = False
 
     @property
     def ok(self) -> bool:
@@ -110,6 +115,16 @@ class CorrectionOutcome:
     def succeeded(self) -> bool:
         """Return whether an attempt produced a valid document."""
         return self.extraction is not None
+
+    @property
+    def provider_failure(self) -> bool:
+        """Return whether the last attempt died at the provider, not validation.
+
+        A transport failure ends the document on its first attempt
+        (:func:`extract_with_correction`), so the last attempt carries the
+        flag whenever the whole outcome is an outage.
+        """
+        return bool(self.attempts) and self.attempts[-1].transport_failure
 
     @property
     def recovered_at(self) -> int | None:
@@ -190,7 +205,14 @@ def extract_with_correction(
                 record_calls(client.ledger, calls_before)
                 if attempt_span is not None:
                     attempt_span.set_error(str(exc))
-                attempts.append(Attempt(index, (str(exc),), perf_counter() - started))
+                attempts.append(
+                    Attempt(
+                        index,
+                        (str(exc),),
+                        perf_counter() - started,
+                        transport_failure=True,
+                    )
+                )
                 break
 
             # The adapter recorded the call; the exact rows become this

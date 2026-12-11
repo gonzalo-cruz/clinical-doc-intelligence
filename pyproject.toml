@@ -5,7 +5,9 @@ description = "Clinical documents to validated FHIR resources with CIE-10-ES cod
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "anyio>=4.0,<5",
     "clinical-degradations",
+    "fastapi>=0.115,<1",
     "fhir-resources>=8.3,<9",
     "litellm>=1.55,<2",
     "mlflow>=3.18.0",
@@ -13,6 +15,7 @@ dependencies = [
     "python-dotenv>=1.0",
     "scikit-learn>=1.6,<2",
     "tietai-synthea==1.5.0",
+    "uvicorn>=0.30,<1",
 ]
 
 [tool.uv.sources]
@@ -31,6 +34,7 @@ benchmark = "cdi.eval.benchmark:evaluate_main"
 
 [dependency-groups]
 dev = [
+    "httpx>=0.27,<1",
     "pre-commit>=3.7.0",
     "pytest>=8.0",
     "ruff>=0.8.0",

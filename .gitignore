@@ -53,8 +53,14 @@ Thumbs.db
 # Generated eval reports
 data/reports/
 
+# Packaged pipeline bundles (regenerated from a calibration + manifest)
+data/bundles/
+
 # Human review artifacts (F3-03); synthetic note content stays out of git
 data/reviews/
+
+# Persisted online-ACI state (FO-04); runtime state, rebuilt from reviews
+data/serve/
 
 # Local MLflow tracking store (SQLite + artifacts); regenerate by rerunning eval
 data/mlflow/

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import sys
 from collections import defaultdict
 from collections.abc import Sequence
@@ -71,8 +72,28 @@ from cdi.extract.cache import (
     ReplayCache,
     cache_dir_from_env,
 )
-from cdi.extract.llm import CompletionClient, ExtractionError, LiteLlmClient
+from cdi.extract.llm import (
+    DEFAULT_MODEL,
+    CompletionClient,
+    ExtractionError,
+    LiteLlmClient,
+)
 from cdi.ingest import record_from_bundle
+from cdi.observe.registry import (
+    ALIASES,
+    CANDIDATE_ALIAS,
+    DEFAULT_BUNDLE_EXPERIMENT,
+    DEFAULT_MODEL_NAME,
+    PRODUCTION_ALIAS,
+    BundleError,
+    BundleRegistry,
+    build_bundle,
+    bundle_digest,
+    read_bundle,
+    read_calibration,
+    read_terminology_sha,
+    write_bundle,
+)
 from cdi.observe.trace import LangfuseSink
 from cdi.review import (
     DecisionInput,
@@ -134,12 +155,38 @@ def _add_tracking_arguments(parser: argparse.ArgumentParser) -> None:
     )
 
 
+def _add_bundle_registry_arguments(parser: argparse.ArgumentParser) -> None:
+    """Add the MLflow Registry options shared by the bundle commands."""
+    group = parser.add_argument_group("bundle registry")
+    group.add_argument(
+        "--tracking-uri",
+        default=None,
+        help=(
+            "MLflow tracking URI. Defaults to $MLFLOW_TRACKING_URI, then a "
+            "local SQLite store at data/mlflow/mlflow.db (no server needed)."
+        ),
+    )
+    group.add_argument(
+        "--model-name",
+        default=DEFAULT_MODEL_NAME,
+        help=f"Registered-model name (default {DEFAULT_MODEL_NAME}).",
+    )
+    group.add_argument(
+        "--experiment",
+        default=None,
+        help=(
+            "Experiment that owns bundle artifacts "
+            f"(default {DEFAULT_BUNDLE_EXPERIMENT})."
+        ),
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the argument parser for ``uv run eval``.
 
     Returns:
-        A parser with the ``splits``, ``extract``, ``score`` and ``coding``
-        subcommands.
+        A parser with the split, extraction, scoring, conformal, review and
+        pipeline-bundle subcommands.
     """
     parser = argparse.ArgumentParser(
         prog=PROG,
@@ -873,6 +920,172 @@ def build_parser() -> argparse.ArgumentParser:
         help="Replace an existing review.json in the output directory.",
     )
     review.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=("DEBUG", "INFO", "WARNING", "ERROR"),
+        help="Logging verbosity (default INFO).",
+    )
+
+    bundle = subparsers.add_parser(
+        "bundle",
+        help="Package, register, promote or inspect immutable pipeline bundles.",
+        description=(
+            "Turn a fitted calibration into a versioned pipeline bundle "
+            "(model, prompt and schema hashes, terminology SHA, Mondrian "
+            "thresholds, quality proxy), register it in MLflow Registry and "
+            "move the @candidate/@production aliases. Promotion and rollback "
+            "are alias moves; no code changes."
+        ),
+    )
+    bundle_subparsers = bundle.add_subparsers(dest="bundle_command")
+
+    package = bundle_subparsers.add_parser(
+        "package",
+        help="Write a sealed bundle JSON from a calibration.",
+        description=(
+            "Read a calibration or conformal report and the terminology "
+            "manifest, then write the immutable bundle payload. Hashing is "
+            "content-addressed, so the bundle names the exact bytes it pins."
+        ),
+    )
+    package.add_argument(
+        "--calibration",
+        type=Path,
+        required=True,
+        help="Calibration artifact or conformal.json report.",
+    )
+    package.add_argument(
+        "--model",
+        default=None,
+        help=(
+            "Provider model id. Defaults to $CDI_MODEL, then the extraction "
+            f"default ({DEFAULT_MODEL})."
+        ),
+    )
+    package.add_argument(
+        "--terminology-manifest",
+        type=Path,
+        default=Path("data/external/cie10es/manifest.json"),
+        help=(
+            "CIE-10-ES artifact manifest whose workbook SHA-256 is pinned "
+            "(default data/external/cie10es/manifest.json)."
+        ),
+    )
+    package.add_argument(
+        "--out",
+        type=Path,
+        default=Path("data/bundles/pipeline-bundle.json"),
+        help="Bundle JSON path (default data/bundles/pipeline-bundle.json).",
+    )
+    package.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=("DEBUG", "INFO", "WARNING", "ERROR"),
+        help="Logging verbosity (default INFO).",
+    )
+
+    register = bundle_subparsers.add_parser(
+        "register",
+        help="Register a bundle file as a new immutable model version.",
+        description=(
+            "Log the bundle artifact in a new MLflow run and register that run "
+            "as the next model version. The file is verified before upload."
+        ),
+    )
+    register.add_argument(
+        "--bundle",
+        type=Path,
+        default=Path("data/bundles/pipeline-bundle.json"),
+        help="Bundle JSON written by `bundle package`.",
+    )
+    register.add_argument(
+        "--alias",
+        choices=ALIASES,
+        default=CANDIDATE_ALIAS,
+        help=(
+            "Alias to move to the new version. Register as @candidate by "
+            "default; promote to @production after the eval gate."
+        ),
+    )
+    _add_bundle_registry_arguments(register)
+    register.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=("DEBUG", "INFO", "WARNING", "ERROR"),
+        help="Logging verbosity (default INFO).",
+    )
+
+    promote = bundle_subparsers.add_parser(
+        "promote",
+        help="Point an alias at one registered version.",
+        description=(
+            "Move @candidate or @production to a chosen version. Promotion "
+            "and rollback are the same alias move."
+        ),
+    )
+    promote.add_argument(
+        "--version",
+        required=True,
+        help="Registered-model version to serve.",
+    )
+    promote.add_argument(
+        "--alias",
+        choices=ALIASES,
+        default=PRODUCTION_ALIAS,
+        help="Alias to move (default production).",
+    )
+    _add_bundle_registry_arguments(promote)
+    promote.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=("DEBUG", "INFO", "WARNING", "ERROR"),
+        help="Logging verbosity (default INFO).",
+    )
+
+    rollback = bundle_subparsers.add_parser(
+        "rollback",
+        help="Restore @production to an earlier version.",
+        description=(
+            "Move @production back to a known-good version. Equivalent to "
+            "`bundle promote --alias production`; named separately because "
+            "the ops runbook calls for one command."
+        ),
+    )
+    rollback.add_argument(
+        "--to",
+        required=True,
+        help="Registered-model version to restore.",
+    )
+    rollback.add_argument(
+        "--alias",
+        choices=ALIASES,
+        default=PRODUCTION_ALIAS,
+        help="Alias to move (default production).",
+    )
+    _add_bundle_registry_arguments(rollback)
+    rollback.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=("DEBUG", "INFO", "WARNING", "ERROR"),
+        help="Logging verbosity (default INFO).",
+    )
+
+    show = bundle_subparsers.add_parser(
+        "show",
+        help="Print the bundle an alias currently resolves to.",
+        description=(
+            "Resolve the alias through MLflow Registry, verify the artifact "
+            "digest and print the active bundle with its bundle_version."
+        ),
+    )
+    show.add_argument(
+        "--alias",
+        choices=ALIASES,
+        default=PRODUCTION_ALIAS,
+        help="Alias to resolve (default production).",
+    )
+    _add_bundle_registry_arguments(show)
+    show.add_argument(
         "--log-level",
         default="INFO",
         choices=("DEBUG", "INFO", "WARNING", "ERROR"),
@@ -1878,6 +2091,110 @@ def _run_review(args: argparse.Namespace) -> int:
     return 0
 
 
+def _run_bundle(args: argparse.Namespace) -> int:
+    """Dispatch the pipeline-bundle subcommands."""
+    logging.basicConfig(level=args.log_level, format="%(message)s")
+    if args.bundle_command == "package":
+        return _bundle_package(args)
+    if args.bundle_command == "register":
+        return _bundle_register(args)
+    if args.bundle_command == "promote":
+        return _bundle_promote(args, args.version)
+    if args.bundle_command == "rollback":
+        return _bundle_promote(args, args.to)
+    if args.bundle_command == "show":
+        return _bundle_show(args)
+    logger.error(
+        "choose a bundle subcommand: package, register, promote, rollback or show"
+    )
+    return 2
+
+
+def _bundle_registry(args: argparse.Namespace) -> BundleRegistry:
+    """Build the registry from the command's store options."""
+    return BundleRegistry(
+        tracking_uri=args.tracking_uri,
+        model_name=args.model_name,
+        experiment=args.experiment or DEFAULT_BUNDLE_EXPERIMENT,
+    )
+
+
+def _bundle_package(args: argparse.Namespace) -> int:
+    """Write a sealed bundle from a calibration and the terminology manifest."""
+    try:
+        calibration = read_calibration(args.calibration)
+        terminology_sha = read_terminology_sha(args.terminology_manifest)
+        model_id = args.model or os.environ.get("CDI_MODEL") or DEFAULT_MODEL
+        bundle = build_bundle(
+            calibration,
+            model_id=model_id,
+            terminology_sha=terminology_sha,
+        )
+        path = write_bundle(bundle, args.out)
+    except BundleError as exc:
+        logger.error("%s", exc)
+        return 1
+    logger.info("wrote %s", path)
+    logger.info(
+        "model %s · schema %s · terminology %s · bundle sha256 %s",
+        bundle.model_id,
+        bundle.schema_version,
+        bundle.terminology_sha,
+        bundle_digest(bundle),
+    )
+    return 0
+
+
+def _bundle_register(args: argparse.Namespace) -> int:
+    """Register a bundle file as the next immutable model version."""
+    try:
+        artifact = read_bundle(args.bundle)
+        registry = _bundle_registry(args)
+        loaded = registry.register(artifact.bundle, alias=args.alias)
+    except BundleError as exc:
+        logger.error("%s", exc)
+        return 1
+    logger.info(
+        "registered %s v%s (sha256 %s) from %s",
+        registry.model_name,
+        loaded.version,
+        loaded.bundle_sha256,
+        args.bundle,
+    )
+    logger.info("alias @%s now points at v%s", loaded.alias, loaded.version)
+    return 0
+
+
+def _bundle_promote(args: argparse.Namespace, version: str) -> int:
+    """Move an alias to one version; promotion and rollback share this path."""
+    try:
+        registry = _bundle_registry(args)
+        moved = registry.promote(version, alias=args.alias)
+    except BundleError as exc:
+        logger.error("%s", exc)
+        return 1
+    logger.info("@%s -> %s v%s", args.alias, registry.model_name, moved)
+    return 0
+
+
+def _bundle_show(args: argparse.Namespace) -> int:
+    """Print the bundle an alias resolves to and its registry version."""
+    try:
+        loaded = _bundle_registry(args).load(args.alias)
+    except BundleError as exc:
+        logger.error("%s", exc)
+        return 1
+    payload = {
+        "alias": loaded.alias,
+        "bundle_version": loaded.bundle_version,
+        "bundle_sha256": loaded.bundle_sha256,
+        "source": loaded.source,
+        "bundle": loaded.bundle.model_dump(mode="json"),
+    }
+    print(json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False))
+    return 0
+
+
 def _collect_decisions(
     queue: ReviewQueue,
     text: str,
@@ -2116,5 +2433,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _run_coding(parsed)
     if parsed.command == "review":
         return _run_review(parsed)
+    if parsed.command == "bundle":
+        return _run_bundle(parsed)
     parser.print_help()
     return 0

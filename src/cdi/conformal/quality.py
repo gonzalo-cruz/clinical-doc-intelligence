@@ -53,6 +53,42 @@ _EXPECTED_KINDS = frozenset(
     }
 )
 
+
+@dataclass(frozen=True, slots=True)
+class QualityProxyConfig:
+    """The frozen parameters the quality score is computed from.
+
+    A pipeline bundle records these values so a served policy can say which
+    proxy produced its Mondrian buckets. The values live beside the formula;
+    reading them here instead of restating them in the bundle keeps the two
+    from drifting.
+
+    Attributes:
+        version: Stable proxy name, e.g. ``structure-damage-v1``.
+        structural_weight: Weight of the segmentation score.
+        cleanliness_weight: Weight of the damage-free share.
+        duplicate_section_penalty: Penalty per repeated clinical section.
+        damage_scale: Damage rate that counts as fully damaged.
+    """
+
+    version: str
+    structural_weight: float
+    cleanliness_weight: float
+    duplicate_section_penalty: float
+    damage_scale: float
+
+
+def quality_proxy_config() -> QualityProxyConfig:
+    """Return the version and weights behind :func:`quality_score`."""
+    return QualityProxyConfig(
+        version=QUALITY_PROXY_VERSION,
+        structural_weight=_STRUCTURAL_WEIGHT,
+        cleanliness_weight=_CLEANLINESS_WEIGHT,
+        duplicate_section_penalty=_DUPLICATE_SECTION_PENALTY,
+        damage_scale=_DAMAGE_SCALE,
+    )
+
+
 # Mojibake prefixes and the replacement/control characters degradation leaves
 # behind. Accented Spanish letters are legitimate and deliberately absent.
 # U+FFFD is counted by ``_C1_CONTROLS``' companion check, not by this pattern,

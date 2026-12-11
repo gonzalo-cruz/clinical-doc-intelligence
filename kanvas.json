@@ -1484,27 +1484,49 @@
     {
       "id": "FO-03",
       "title": "Versioned pipeline bundle and MLflow Registry",
-      "state": "proposed",
+      "state": "done",
       "group": "FO",
       "deps": ["GT-03"],
       "at": "2026-11-27T16:58:27Z",
       "by": "antigravity",
-      "desc": "Budget 4 h. Package and register immutable pipeline bundles (model ID, prompt hashes, schema version, terminology SHA, Mondrian quantiles, quality-proxy config) in MLflow Registry with @candidate/@production aliases. Acceptance: service loads active bundle by alias, stamps bundle_version on responses, and rolls back v2 -> v1 with zero code edits."
+      "desc": "Budget 4 h. Package and register immutable pipeline bundles (model ID, prompt hashes, schema version, terminology SHA, Mondrian quantiles, quality-proxy config) in MLflow Registry with @candidate/@production aliases. Acceptance: service loads active bundle by alias, stamps bundle_version on responses, and rolls back v2 -> v1 with zero code edits.",
+      "notes": [
+        {
+          "at": "2026-12-11T11:01:22Z",
+          "by": "DeepSeek Volume",
+          "text": "Added cdi.observe.registry: a typed PipelineBundle (model_id, SHA-256 of system/repair prompts, content-addressed extraction-schema id, CIE-10-ES workbook SHA, per-stratum Mondrian thresholds, conformal alpha, quality-proxy version/threshold/weights, calibration lineage) sealed by a canonical-JSON digest and registered as immutable MLflow model versions with @candidate/@production aliases. Added cdi.serve.BundleLoader (alias from CDI_BUNDLE_ALIAS or production, cached load/refresh, stamps bundle_version and overwrites any caller value). Added eval bundle package/register/promote/rollback/show with a shared local SQLite default. Made the quality-proxy weights readable via quality_proxy_config() and the repair prompt a stable template so prompt hashes are meaningful. Docs: D66 + README usage. Verified: uv run pytest (863 passed), ruff check/format clean, and a real end-to-end run against a temp SQLite store: packaged v1 (deepseek calibration) and v2 (B0 calibration), registered both, promoted v1, moved production to v2, rolled back to v1, and BundleLoader stamped bundle_version 1 with model deepseek/deepseek-flash; version bytes unchanged across alias moves. No commits."
+        }
+      ],
+      "started": {
+        "at": "2026-12-11T10:46:22Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "FO-04",
       "title": "Production FastAPI service, review queue API and demo fallback",
-      "state": "proposed",
+      "state": "done",
       "group": "FO",
       "deps": ["FO-03"],
       "at": "2026-11-27T16:58:27Z",
       "by": "antigravity",
-      "desc": "Budget 5 h (replaces F3-10). Serve POST /v1/extract, GET/POST /v1/review queue endpoints feeding online ACI alpha_t updates, /health/live, /health/ready, timeouts, structured JSON logging, and CDI_DEMO_MODE=replay fallback for quota-safe demos. Acceptance: httpx integration tests pass across extract, review -> ACI update, health probes, 422 errors, and offline demo mode."
+      "desc": "Budget 5 h (replaces F3-10). Serve POST /v1/extract, GET/POST /v1/review queue endpoints feeding online ACI alpha_t updates, /health/live, /health/ready, timeouts, structured JSON logging, and CDI_DEMO_MODE=replay fallback for quota-safe demos. Acceptance: httpx integration tests pass across extract, review -> ACI update, health probes, 422 errors, and offline demo mode.",
+      "notes": [
+        {
+          "at": "2026-12-11T11:32:27Z",
+          "by": "DeepSeek Volume",
+          "text": "Added cdi.serve (app/build/app.py, state.py, settings.py, logging.py): POST /v1/extract with self-correction + FHIR validation, review ticket and alpha_t; GET /v1/review + GET /v1/review/{id}; POST /v1/review persisting review.json/md and feeding audited labels into online ACI; /health/live + /health/ready; request/LLM timeouts; JSON access logs; CDI_DEMO_MODE=replay via ReplayOnlyClient behind the replay cache (miss -> 503, no provider call). Typed Attempt.transport_failure makes 502 (provider outage) vs 422 (document) unambiguous. Documented D67 including that online alpha_t is a steering signal (thresholds stay bundle-frozen until offline refit + promotion), single-worker limits, and error mapping. Tests: 22 new httpx/TestClient tests (extract, review->ACI, health, 422/413/404/409/502/503/504, replay hit/miss, ACI persistence/reset, JSON formatter); full suite 885 passed; ruff check + format --check clean."
+        }
+      ],
+      "started": {
+        "at": "2026-12-11T11:07:18Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "FO-05",
       "title": "Hardened Docker image and full local Compose MLOps stack",
-      "state": "proposed",
+      "state": "todo",
       "group": "FO",
       "deps": ["FO-04"],
       "at": "2026-11-27T16:58:27Z",
@@ -1689,6 +1711,16 @@
         "at": "2026-12-09T21:25:05Z",
         "by": "Worker Tier 1"
       }
+    },
+    {
+      "id": "FR-13",
+      "title": "Public release cleanup: publication README, LICENSE, remove internal scaffolding",
+      "state": "proposed",
+      "group": "FR",
+      "deps": ["GT-04", "GT-05"],
+      "at": "2026-12-10T17:04:31Z",
+      "by": "gemini",
+      "desc": "Prepare the repository for public/recruiter presentation while keeping full offline reproducibility intact.\n\nWhat to do:\n- Rewrite README.md into a crisp, publication-grade front page (problem, architecture, hero figure, headline tables, live demo link, minimal quickstart, citation) with no internal sprint/Kanvas jargon.\n- Add an explicit LICENSE file (e.g. MIT or Apache-2.0, human choice).\n- Remove internal agent/planning scaffolding from the public repo: kanvas.json, .agents/, .claude/, AGENTS.md, .cursorignore, and internal planning docs (master plan, progress checklist, networking, personal notes), keeping only essential technical docs (architecture, evaluation design, model card/risk register, realism-gap report, ops runbook).\n- Verify a clean clone runs `uv sync && uv run pytest && uv run benchmark` cleanly with zero broken links or missing files.\n\nDone when:\n- Repo is recruiter- and publication-ready, LICENSE is in place, no internal agent/board artifacts remain, and all tests + offline benchmark reproduction pass from a fresh checkout.\n\nworker:tier1"
     }
   ]
 }

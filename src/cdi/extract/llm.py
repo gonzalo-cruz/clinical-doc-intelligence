@@ -35,6 +35,7 @@ also meters every call — tokens, USD, EUR and milliseconds — on its
 from __future__ import annotations
 
 import difflib
+import hashlib
 import json
 import math
 import os
@@ -523,6 +524,36 @@ def build_messages(text: str, language: Language) -> list[dict[str, str]]:
 # the list is truncated.
 MAX_FEEDBACK_ISSUES = 20
 
+# The stable part of the repair prompt. FO-03 hashes it together with the
+# system prompt, so a prompt edit changes the bundle's identity.
+REPAIR_FEEDBACK_TEMPLATE = (
+    "The previous response failed these checks:\n"
+    "{issues}\n\n"
+    "Return the complete corrected JSON object for the same document "
+    "and schema. Fix every issue above and keep the fields that already "
+    "passed. Evidence must still be quoted character for character from "
+    "the note. Return only the JSON object."
+)
+
+
+def prompt_hashes() -> dict[str, str]:
+    """Return SHA-256 hashes of the prompt texts extraction sends.
+
+    The repair hash covers the stable instruction, not the per-document issue
+    list, so two runs with different failures still share a prompt identity.
+
+    Returns:
+        ``"system"`` and ``"repair"`` mapped to lowercase hex digests.
+    """
+    templates = {
+        "system": SYSTEM_PROMPT,
+        "repair": REPAIR_FEEDBACK_TEMPLATE,
+    }
+    return {
+        name: hashlib.sha256(text.encode("utf-8")).hexdigest()
+        for name, text in templates.items()
+    }
+
 
 def build_repair_messages(
     text: str,
@@ -551,14 +582,7 @@ def build_repair_messages(
     omitted = len(issues) - len(listed)
     if omitted > 0:
         listed.append(f"- ... and {omitted} more issue(s); fix all of them")
-    feedback = (
-        "The previous response failed these checks:\n"
-        + "\n".join(listed)
-        + "\n\nReturn the complete corrected JSON object for the same document "
-        "and schema. Fix every issue above and keep the fields that already "
-        "passed. Evidence must still be quoted character for character from "
-        "the note. Return only the JSON object."
-    )
+    feedback = REPAIR_FEEDBACK_TEMPLATE.format(issues="\n".join(listed))
     return [
         *build_messages(text, language),
         {"role": "assistant", "content": previous_response},
@@ -964,6 +988,7 @@ __all__ = [
     "DEFAULT_MODEL",
     "MAX_FEEDBACK_ISSUES",
     "PROMPT_VERSION",
+    "REPAIR_FEEDBACK_TEMPLATE",
     "SCHEMA_NAME",
     "CompletionClient",
     "ExtractionError",
@@ -976,5 +1001,6 @@ __all__ = [
     "extract_document",
     "extraction_json_schema",
     "parse_payload",
+    "prompt_hashes",
     "resolve_evidence",
 ]
