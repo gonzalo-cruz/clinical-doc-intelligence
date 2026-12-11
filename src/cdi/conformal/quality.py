@@ -115,6 +115,9 @@ class QualitySignals:
         cleanliness: ``1`` minus the scaled damage rate, in ``[0, 1]``.
         duplicate_sections: Clinical sections that appeared more than once.
         score: The weighted score in ``[0, 1]``; higher means cleaner.
+        section_drop: Expected section kinds the note no longer contains, in
+            ``[0, 5]``. The drift monitor watches it directly instead of
+            re-deriving it from the rounded structural share.
     """
 
     segmentation_ok: bool
@@ -122,6 +125,7 @@ class QualitySignals:
     cleanliness: float
     duplicate_sections: int
     score: float
+    section_drop: int
 
 
 def _damage_rate(text: str) -> float:
@@ -149,9 +153,12 @@ def quality_signals(text: str, language: Language) -> QualitySignals:
         segmented = segment_document(text, language)
     except SegmentationError:
         structural = 0.0
+        missing = len(_EXPECTED_KINDS)
     else:
         kinds = frozenset(section.kind for section in segmented.sections)
-        structural = len(kinds & _EXPECTED_KINDS) / len(_EXPECTED_KINDS)
+        found = kinds & _EXPECTED_KINDS
+        structural = len(found) / len(_EXPECTED_KINDS)
+        missing = len(_EXPECTED_KINDS) - len(found)
         duplicate_sections = sum(
             1 for kind in CLINICAL_SECTION_KINDS if len(segmented.all(kind)) > 1
         )
@@ -168,6 +175,7 @@ def quality_signals(text: str, language: Language) -> QualitySignals:
         cleanliness=cleanliness,
         duplicate_sections=duplicate_sections,
         score=max(0.0, min(1.0, score)),
+        section_drop=missing,
     )
 
 

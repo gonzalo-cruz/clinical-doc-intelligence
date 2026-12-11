@@ -35,10 +35,11 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from cdi.conformal.calibration import MondrianCalibration
-from cdi.conformal.quality import QualityBucket
+from cdi.conformal.quality import QualityBucket, quality_signals
 from cdi.extract import DocumentExtraction, Language
 from cdi.extract.cache import CacheError
 from cdi.extract.llm import CompletionClient
+from cdi.observe.drift import observable_features
 from cdi.observe.metrics import CONTENT_TYPE_LATEST, Metrics
 from cdi.review import (
     DecisionInput,
@@ -547,6 +548,19 @@ def create_app(
         metrics.observe_queue(
             (item.label, item.escalated)
             for item in queue.escalated + queue.auto_accepted
+        )
+        # The queue measures the same signals internally but does not expose
+        # the structural components; measure them once here for the drift
+        # window. Segmentation is pure CPU, so this is not a provider call.
+        signals = quality_signals(payload.text, payload.language)
+        metrics.observe_inference(
+            observable_features(
+                text=payload.text,
+                language=payload.language.value,
+                quality_score=signals.score,
+                section_drop=signals.section_drop,
+                quality_threshold=ready.calibration.quality_threshold,
+            )
         )
         if ticket is not None:
             metrics.observe_ticket("opened")

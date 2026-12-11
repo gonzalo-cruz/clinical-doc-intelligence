@@ -1,10 +1,13 @@
 # Local Prometheus config (FO-05).
 #
 # FO-07 exposes /metrics on the API and provisions the Grafana dashboards;
-# the alert rules that prove themselves red arrive with FO-08.
+# FO-08 adds the alert rules that prove themselves red under shift injection.
 global:
   scrape_interval: 15s
   evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/alerts.yml
 
 scrape_configs:
   - job_name: prometheus

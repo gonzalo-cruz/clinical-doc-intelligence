@@ -439,6 +439,8 @@ def test_metrics_expose_sre_llm_and_contract_signals(tmp_path: Path) -> None:
         )
         assert "cdi_aci_alpha_t " in text
         assert "cdi_review_pending 0.0" in text
+        assert "cdi_drift_observations 1.0" in text
+        assert "cdi_drift_reference_documents 600.0" in text
 
 
 def test_health_probes_do_not_enter_the_sre_metrics(tmp_path: Path) -> None:

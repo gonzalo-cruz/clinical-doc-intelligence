@@ -3172,3 +3172,90 @@ dashboards by uid. `uv run pytest` (915 tests), `ruff check` and
 `/health/*` or `/metrics` series in the request counters, p99 0.75 s. The
 fixture rebuilds byte-identically (`--refresh-fixture` twice, same SHA-256).
 `uv run pytest` (933 tests), `ruff check` and `ruff format --check` pass.
+
+## D71 — Drift is measured against a committed calibration sample, and the alert file is proven by a small PromQL evaluator (FO-08)
+
+**Decided 2026-12-11.** `FO-08` adds `cdi.observe.drift`: five observable
+inference features (`quality_score`, `low_bucket`, `token_length`,
+`section_drop`, `es_share`), their two-sample KS distance and PSI against the
+calibration split, a 200-note rolling window, and four gauges
+(`cdi_drift_ks{feature}`, `cdi_drift_psi{feature}`, `cdi_drift_observations`,
+`cdi_drift_reference_documents`). The request path appends one feature vector
+(`Metrics.observe_inference`); the sort happens on scrape (`render`), so a
+request pays one deque append, not five sorts. `QualitySignals` gained
+`section_drop`, because re-deriving it from the rounded `structural` share
+would have been a second, subtly different definition.
+
+**The reference is package data, not the live corpus.** The API image carries
+no corpus and CI has no `data/splits`, so
+`src/cdi/observe/drift_reference.json` stores the per-feature samples of the
+600 degraded calibration notes, plus the corpus digest, proxy version and
+bucket cutoff. `scripts/build_drift_reference.py` rebuilds it, and a stale
+`quality_proxy`/digest is then visible in the file rather than silent. The
+reference is the **degraded** variant on purpose: that is the serving regime
+the corpus models and the replay demo serves, so mixing clean notes in would
+make every nominal replay look like drift. The acceptance traffic is a
+separate, held-out artifact: `evals/monitoring/traffic.json` is 20 ES + 20 EN
+degraded notes sampled from the **dev** split, so the nominal sample is not the
+reference resampled. The FO-07 replay, by contrast, is English-only (its 50
+fixture ids sort before every ES note), so on that demo the `es_share` gauge
+legitimately reports a 0.5 KS: the served mix is not the calibration mix, and
+saying so is the monitor doing its job. The acceptance sample is
+language-balanced for that reason.
+
+**KS alerts; PSI is a dashboard trend.** At a 50-note window the null PSI with
+five bins is around 0.08 and its tail reaches the conventional 0.25 without any
+shift, while the two-sample KS 95 % critical value against 600 notes is about
+0.18. The `QualityProxyDrift` rule therefore fires on `cdi_drift_ks > 0.25`
+and the file carries no PSI condition; the gauge is still exported because the
+metric is the one readers expect and it tracks large shifts cleanly once the
+window fills. `tests/test_prometheus_alerts.py` asserts the drift rule does not
+reference PSI, so the reasoning is enforced rather than remembered.
+
+**Four rules, one file, thresholds tied to existing contracts.**
+`ops/prometheus/alerts.yml` declares `CoverageBreach` (per-stratum coverage
+below `1 − alpha − 0.05`, Gate 3's line), `QualityProxyDrift` (KS above 0.25),
+`ReviewVolumeSpike` (stratum escalation ratio above 0.5 or more than 25 pending
+tickets) and `HighErrorOrLatency` (5xx ratio above 5 % or p95 above 2 s).
+`prometheus.yml` loads the file and Compose mounts it read-only. The alerts are
+what Gate O proves.
+
+**The proof runs offline, with no Prometheus binary.** Adding a Python PromQL
+library would change `pyproject.toml`/`uv.lock` and invalidate the FO-06 replay
+lock (the same reason D70 avoided `prometheus_client`), and CI has no
+Prometheus. `tests/promql_lite.py` implements exactly the subset the file
+uses — instant/range selectors, `sum`/`max` with `by`, `rate`,
+`histogram_quantile`, arithmetic, comparisons, `and`/`or` — and raises on
+anything else. The acceptance test drives the real `Metrics` API for 14
+simulated minutes, parses the rendered exposition and evaluates the committed
+rules: nominal traffic keeps all four inactive; the same notes with lost section
+headings, mojibake, truncation, a 70 % escalation rate, 50 % coverage, 30
+pending tickets and 20 % 5xx reach `firing`. The measured nominal maximum KS is
+0.14 and the shifted quality KS is 0.83, so the 0.25 line has margin on both
+sides. A separate test makes `es_share` drift by sending English-only traffic,
+which proves the language-mix feature is not decorative.
+
+**Alternatives considered.**
+- Alert on PSI because it is the familiar credit-risk statistic — rejected at
+  this window size, where its null distribution overlaps the threshold.
+- Export histograms and let PromQL reconstruct KS — impossible; the statistic
+  needs the reference sample, not just the window.
+- Run `promtool` in a container in CI — no Docker in the test job and a slow,
+  flaky dependency for four expressions.
+- Build the reference at service start from the calibration split — the image
+  has no corpus and the dashboard would be empty until a volume was mounted.
+
+**Revisit.** Rebuild the reference when the corpus seed, calibration split or
+quality threshold changes (the file records all three). If the serving window
+grows to thousands of notes, PSI can join the alert with a separate threshold;
+if the rule file learns a construct outside the subset, extend
+`tests/promql_lite.py` in the same change.
+
+**Verified.** `uv run pytest` (the full suite, including the 24 new FO-08
+tests), `uv run ruff check .` and `uv run ruff format --check .` pass; the FO-06
+eval gate still passes (`schema 93.75 %`, worst stratum `87.41 %`, weighted
+miss `11.98 %`). Prometheus v3.6.0's own `promtool check rules` reports
+`SUCCESS: 4 rules found`, and `promtool check config` accepts `prometheus.yml`
+with the mounted rule file. The committed reference is 600 degraded calibration
+notes and the traffic fixture 40 notes; the nominal history leaves all four
+alerts inactive and the shifted history turns all four to `firing`.

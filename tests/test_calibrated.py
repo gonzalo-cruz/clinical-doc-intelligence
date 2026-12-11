@@ -46,6 +46,7 @@ def _signals(score: float = 0.9, duplicates: int = 0) -> QualitySignals:
         cleanliness=1.0,
         duplicate_sections=duplicates,
         score=score,
+        section_drop=0,
     )
 
 

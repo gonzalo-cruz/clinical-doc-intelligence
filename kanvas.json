@@ -1598,7 +1598,7 @@
     {
       "id": "FO-07",
       "title": "Prometheus telemetry and Grafana dashboards as code",
-      "state": "review",
+      "state": "done",
       "group": "FO",
       "deps": ["FO-05"],
       "at": "2026-11-27T16:58:27Z",
@@ -1639,12 +1639,28 @@
     {
       "id": "FO-08",
       "title": "Quality-proxy drift monitor and proven Prometheus alerts",
-      "state": "proposed",
+      "state": "review",
       "group": "FO",
       "deps": ["FO-07"],
       "at": "2026-11-27T16:58:27Z",
       "by": "antigravity",
-      "desc": "Budget 4 h. Compute rolling KS/PSI drift gauges on observable inference features (quality proxy score, bucket share, token length, section drop, ES/EN ratio) against calibration reference, plus Alertmanager rules for CoverageBreach, ReviewVolumeSpike, QualityProxyDrift, and HighErrorOrLatency. Acceptance: automated shift-injection test proves alerts stay quiet on nominal traffic and reach FIRING under injected shift."
+      "desc": "Budget 4 h. Compute rolling KS/PSI drift gauges on observable inference features (quality proxy score, bucket share, token length, section drop, ES/EN ratio) against calibration reference, plus Alertmanager rules for CoverageBreach, ReviewVolumeSpike, QualityProxyDrift, and HighErrorOrLatency. Acceptance: automated shift-injection test proves alerts stay quiet on nominal traffic and reach FIRING under injected shift.",
+      "notes": [
+        {
+          "at": "2026-12-11T18:34:44Z",
+          "by": "DeepSeek Volume",
+          "text": "Added cdi.observe.drift (KS/PSI on quality_score, low_bucket, token_length, section_drop, es_share against a committed 600-note degraded calibration reference), wired per-request feature observation into Metrics/app and exposed cdi_drift_{ks,psi,observations,reference_documents}; added ops/prometheus/alerts.yml with CoverageBreach, QualityProxyDrift, ReviewVolumeSpike, HighErrorOrLatency, loaded it in prometheus.yml and mounted it in Compose; added drift panels to the contract dashboard; documented D71. Acceptance is tests/test_prometheus_alerts.py: a 14-minute nominal replay of the balanced dev traffic fixture leaves all four alerts inactive, and the same notes after injected shift (dropped headings, mojibake, truncation, 70% escalation, 50% coverage, 30 pending, 20% 5xx) drive all four to FIRING; a small PromQL evaluator (tests/promql_lite.py) is pinned by unit tests. Verified: uv run pytest (957 passed, 24 new), ruff check/format, uv run eval gate still PASS, promtool check rules/config SUCCESS with Prometheus v3.6.0. Rebuilt reference/traffic are byte-identical on rerun. Note: the FO-07 replay is EN-only, so its es_share gauge correctly shows a 0.5 KS against the bilingual calibration reference."
+        },
+        {
+          "at": "2026-12-11T18:44:48Z",
+          "by": "Reviewer",
+          "text": "Reviewed the uncommitted working tree in full (git status + git diff HEAD; read drift.py, promql_lite.py, both new test files, alerts.yml, build_drift_reference.py and the metrics/app/quality diffs end to end). Verified on this machine: uv run pytest 957 passed, ruff check and ruff format --check clean. Acceptance holds: the shift-injection test drives the real Metrics exposition through the committed ops/prometheus/alerts.yml both ways (14-min nominal replay all four inactive, same notes with injected degradation/queue/5xx all four firing), and the es_share English-only test proves the language feature is live. KS implementation is the exact two-sample statistic with correct tie handling (pinned by unit tests); the warmed-up window withdraws the series instead of publishing zeros, so a cold gauge cannot claim no-drift. Reference is committed package data validated by a frozen Pydantic model carrying format version, corpus digest, proxy version and bucket cutoff; hatchling packages the whole src/cdi dir so the .json ships in the wheel. CoverageBreach 0.85 is Gate 3's line (1-alpha-0.05 at alpha=0.1) and every alert references declared families (test-enforced). No extraction logic changed (quality.py change is additive), so the eval gate is not logically at risk; worker's reported PASS numbers accepted. Concurrency is safe as deployed: /v1/extract and /metrics are both async on one event loop, so the deque iteration during render cannot race observe_inference. No secrets, fixtures are synthetic, Compose mount read-only. promtool v3.6.0 claims are recorded in D71 but not reproducible on this machine (no binary); the rule-file tests cover structure and wiring.\n\nNon-blocking: (1) D71 and alerts.yml state the null KS 95% critical value at a 50-note window vs 600-note reference as 'about 0.18'; the standard two-sample approximation 1.358*sqrt((n+m)/nm) gives ~0.20, and with five features evaluated every scrape nominal crossings of 0.20 are likelier than the comment implies - the real protection is the 0.25 line plus for: 5m, which the measured 0.14 nominal / 0.83 shifted margin still supports, but the stated rationale should be corrected next time the file is touched. (2) tests/promql_lite.py imports yaml, which is only a transitive dep (via mlflow/litellm/pre-commit), not declared in the dev group - add pyyaml to dependency-groups.dev to make it intentional. (3) app.py runs quality_signals a second time per request because the queue does not expose its structural components (the comment says so); a future queue return of the signals would halve the per-request segmentation CPU. (4) The working tree also carries unrelated kanvas.json edits from the earlier FO-07 cycle and the Azure pivot (FO-07 review->done, FO-09/FO-11 desc rewrites with human/gemini notes) - not FO-08 scope creep, but the commit will mix them unless split. No defects found; scope matches FO-08."
+        }
+      ],
+      "started": {
+        "at": "2026-12-11T18:11:24Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "FO-09",
@@ -1654,12 +1670,17 @@
       "deps": ["FO-06"],
       "at": "2026-11-27T16:58:27Z",
       "by": "antigravity",
-      "desc": "Budget 4 h. Deploy GHCR image to free/low-cost PaaS (Render or Fly.io) with platform-managed secrets, /health/ready probe, preloaded visibly degraded ES/EN demo notes, and CDI_DEMO_MODE=replay switch. Acceptance: public HTTPS URL passes scripts/smoke_deploy.py end to end (extract -> spans -> flagged review -> ACI update) and URL is documented in README.md.",
+      "desc": "Budget 4 h. Deploy the GHCR image to Azure Container Apps (Azure for Students, scale-to-zero min_replicas=0 for EUR 0/mo idle, managed HTTPS, /health/ready probe, platform-managed env/secrets, preloaded visibly degraded ES/EN demo notes, and CDI_DEMO_MODE=replay switch). Skip Render/Fly.io. Acceptance: public Azure Container Apps HTTPS URL passes scripts/smoke_deploy.py end to end (extract -> spans -> flagged review -> ACI update) and URL is documented in README.md.",
       "notes": [
         {
           "at": "2026-12-11T17:13:58Z",
           "by": "human",
           "text": "needs to be free, im not paying for that"
+        },
+        {
+          "at": "2026-12-11T17:53:22Z",
+          "by": "gemini",
+          "text": "Note: URJC Entra ID blocks local Azure CLI login (AADSTS50105), but portal.azure.com works. Prepare scripts/smoke_deploy.py + exact Azure Portal / Cloud Shell commands (or Bicep/ARM/CLI snippet for Cloud Shell), then ask the human for the live https://*.azurecontainerapps.io URL to run the end-to-end smoke test against."
         }
       ]
     },
@@ -1681,7 +1702,19 @@
       "deps": ["FO-09", "FO-10"],
       "at": "2026-11-27T16:58:27Z",
       "by": "antigravity",
-      "desc": "Budget 6 h (absorbs Terraform module from 00-master-plan.md). Modular infra/terraform/ provisioning Azure Container Apps (scale-to-zero, <5 EUR/mo idle), secrets wiring, and Log Analytics workspace. Acceptance: terraform fmt -check and terraform validate pass in CI; clean terraform plan recorded (plus one apply -> smoke -> destroy cycle if Azure Student credit is active)."
+      "desc": "Budget 6 h (absorbs Terraform module from 00-master-plan.md). Modular infra/terraform/ provisioning Azure Container Apps (scale-to-zero min_replicas=0, EUR 0/mo idle), GHCR image + secrets wiring, and Log Analytics workspace, aligned with the FO-09 Azure Container Apps deployment. Acceptance: terraform fmt -check and terraform validate pass in CI; clean terraform plan recorded plus one real apply -> smoke -> destroy cycle (in an isolated test resource group or importing the FO-09 app) using the active Azure for Students subscription.",
+      "notes": [
+        {
+          "at": "2026-12-11T17:38:04Z",
+          "by": "human",
+          "text": "i can get the azure student credits i think"
+        },
+        {
+          "at": "2026-12-11T17:53:22Z",
+          "by": "gemini",
+          "text": "Note: URJC Entra ID blocks local Azure CLI login (AADSTS50105), but portal.azure.com / Cloud Shell works. Verify terraform fmt -check and terraform validate locally and in CI; provide the exact Cloud Shell commands for the human to run plan/apply/destroy if desired."
+        }
+      ]
     },
     {
       "id": "FO-12",

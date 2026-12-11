@@ -1,7 +1,7 @@
 """Prometheus telemetry for the serving layer (FO-07).
 
 The service is the one process that sees every signal a dashboard needs, so it
-owns the exposition instead of making Prometheus reconstruct it from logs. Three
+owns the exposition instead of making Prometheus reconstruct it from logs. Four
 families live here, each with one question:
 
 - **SRE** — request rate, latency (a histogram, so p50/p95/p99 are computed by
@@ -14,6 +14,11 @@ families live here, each with one question:
   by the reviewer; an auto-accepted field is covered only when an audit labels
   it correct. Only fields with a known outcome enter the coverage ratio, so an
   unaudited accepted field cannot be counted as free coverage.
+- **Drift** — KS distance and PSI between the rolling inference window and the
+  calibration reference, per observable feature (FO-08). This is the signal
+  that moves before human labels arrive. The statistics are computed in
+  :mod:`cdi.observe.drift`; this module only owns the gauges, so a scrape sees
+  a fresh window without paying for the sort on the request path.
 
 The primitives are the two dozen lines of exposition this service needs, not a
 client library. ``prometheus_client`` would be a new runtime dependency, and the
@@ -32,6 +37,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 
 from cdi.observe.cost import CallUsage
+from cdi.observe.drift import DriftMonitor, InferenceFeatures, load_drift_reference
 
 # The content type every Prometheus scrape expects.
 CONTENT_TYPE_LATEST = "text/plain; version=0.0.4; charset=utf-8"
@@ -78,6 +84,10 @@ DECLARED_METRICS = (
     "cdi_aci_updates_total",
     "cdi_review_pending",
     "cdi_policy_info",
+    "cdi_drift_ks",
+    "cdi_drift_psi",
+    "cdi_drift_observations",
+    "cdi_drift_reference_documents",
 )
 
 LabelKey = tuple[str, ...]
@@ -282,6 +292,11 @@ class Metrics:
     aci_updates: _Metric = field(init=False, repr=False)
     review_pending: _Metric = field(init=False, repr=False)
     policy_info: _Metric = field(init=False, repr=False)
+    drift_ks: _Metric = field(init=False, repr=False)
+    drift_psi: _Metric = field(init=False, repr=False)
+    drift_observations: _Metric = field(init=False, repr=False)
+    drift_reference_documents: _Metric = field(init=False, repr=False)
+    drift_monitor: DriftMonitor = field(init=False, repr=False)
 
     def __post_init__(self) -> None:
         """Create every family."""
@@ -386,6 +401,26 @@ class Metrics:
             "Serving bundle identity; exactly one series is active.",
             ("bundle_version", "model"),
         )
+        self.drift_ks = _gauge(
+            "cdi_drift_ks",
+            "Kolmogorov-Smirnov distance from the calibration reference by feature.",
+            ("feature",),
+        )
+        self.drift_psi = _gauge(
+            "cdi_drift_psi",
+            "Population stability index against the calibration reference by feature.",
+            ("feature",),
+        )
+        self.drift_observations = _gauge(
+            "cdi_drift_observations",
+            "Inference notes currently inside the rolling drift window.",
+        )
+        self.drift_reference_documents = _gauge(
+            "cdi_drift_reference_documents",
+            "Calibration notes behind the committed drift reference.",
+        )
+        self.drift_monitor = DriftMonitor(load_drift_reference())
+        self.drift_reference_documents.set(self.drift_monitor.reference.documents)
 
     def observe_request(
         self,
@@ -510,6 +545,35 @@ class Metrics:
         """Count a ticket transition, ``opened`` or ``completed``."""
         self.review_tickets.labels(status=status).inc()
 
+    def observe_inference(self, features: InferenceFeatures) -> None:
+        """Record one request's observable features for drift monitoring.
+
+        The statistics are not computed here: a scrape calls
+        :meth:`render`, which refreshes the gauges only when the window
+        changed. A request therefore pays one deque append, not five sorts.
+
+        Args:
+            features: The feature vector the request produced.
+        """
+        self.drift_monitor.observe(features)
+
+    def _refresh_drift(self) -> None:
+        """Publish the drift gauges for the current window.
+
+        A window that has not warmed up withdraws the series rather than
+        publishing a zero: an absent series cannot fire an alert, while a zero
+        would claim "no drift" on evidence that does not exist.
+        """
+        self.drift_observations.set(self.drift_monitor.observations)
+        statistics = self.drift_monitor.statistics()
+        if not statistics:
+            self.drift_ks.clear()
+            self.drift_psi.clear()
+            return
+        for feature, row in statistics.items():
+            self.drift_ks.labels(feature=feature).set(row.ks)
+            self.drift_psi.labels(feature=feature).set(row.psi)
+
     def set_policy(
         self,
         *,
@@ -526,6 +590,7 @@ class Metrics:
 
     def render(self) -> bytes:
         """Return the Prometheus text exposition of every family."""
+        self._refresh_drift()
         lines: list[str] = []
         for metric in (
             self.http_requests,
@@ -549,6 +614,10 @@ class Metrics:
             self.aci_updates,
             self.review_pending,
             self.policy_info,
+            self.drift_ks,
+            self.drift_psi,
+            self.drift_observations,
+            self.drift_reference_documents,
         ):
             metric.render(lines)
         return ("\n".join(lines) + "\n").encode("utf-8")

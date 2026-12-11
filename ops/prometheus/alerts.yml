@@ -1,0 +1,104 @@
+# Alerting rules for the CDI serving contract (FO-08).
+#
+# Four alerts, each with the question it answers. They are the rules Gate O
+# proves: the shift-injection test in tests/test_prometheus_alerts.py evaluates
+# this file against nominal and shifted traffic and requires silence in the
+# first case and FIRING in the second.
+#
+# Thresholds:
+# - coverage below 1 − alpha − 0.05 (0.85 at alpha=0.1) is Gate 3's failure
+#   line, not an arbitrary cutoff.
+# - a review escalation ratio above 0.5 means most fields need a human, which
+#   is the policy no longer containing cost.
+# - drift is a KS distance of 0.25: the two-sample 95 % critical value at a
+#   50-note window against a 600-note reference is about 0.18, so 0.25 leaves
+#   a margin against false positives while a degraded corpus measures 0.4-0.8.
+# - 5 % 5xx and a 2 s p95 are the service-level objectives the SRE dashboard
+#   already draws.
+#
+# `for` is short but non-zero because a single scrape is not a shift: the
+# statements must hold across several evaluations before a page.
+#
+# These are Prometheus alerting rules. Alertmanager consumes the severity and
+# component labels; its route tree lives with the ops runbook (FO-12), so the
+# alerts are provable here without inventing a notification channel.
+
+groups:
+  - name: cdi-contract
+    rules:
+      - alert: CoverageBreach
+        expr: |
+          sum by (stratum) (rate(cdi_coverage_fields_covered_total[10m]))
+            /
+          sum by (stratum) (rate(cdi_coverage_fields_total[10m]))
+            < 0.85
+        for: 5m
+        labels:
+          severity: page
+          component: contract
+        annotations:
+          summary: "Coverage below the gate line in stratum {{ $labels.stratum }}"
+          description: >-
+            Rolling per-stratum coverage is {{ $value | humanizePercentage }},
+            under the 1 − alpha − 0.05 contract. The conformal thresholds no
+            longer hold for this traffic; check QualityProxyDrift and the
+            bundle in use before trusting auto-accepted fields.
+
+      - alert: QualityProxyDrift
+        expr: |
+          cdi_drift_ks{feature=~"quality_score|low_bucket|section_drop|token_length|es_share"}
+            > 0.25
+        for: 5m
+        labels:
+          severity: page
+          component: drift
+        annotations:
+          summary: "Observable {{ $labels.feature }} drifted from calibration"
+          description: >-
+            The rolling window's {{ $labels.feature }} KS distance is
+            {{ $value }}, above the 0.25 threshold. The input no longer looks
+            like the calibration split, so the coverage guarantee is being
+            applied outside its calibration population.
+
+      - alert: ReviewVolumeSpike
+        expr: |
+          sum by (stratum) (rate(cdi_review_escalated_fields_total[10m]))
+            /
+          sum by (stratum) (rate(cdi_review_fields_total[10m]))
+            > 0.5
+          or
+          cdi_review_pending > 25
+        for: 5m
+        labels:
+          severity: warn
+          component: review
+        annotations:
+          summary: "Review volume exceeds the escalation budget"
+          description: >-
+            Either a stratum is escalating more than half its fields or more
+            than 25 tickets are waiting. The reviewer is the only thing keeping
+            the coverage guarantee, and the queue is not keeping up.
+
+  - name: cdi-sre
+    rules:
+      - alert: HighErrorOrLatency
+        expr: |
+          sum(rate(cdi_http_requests_total{status=~"5.."}[5m]))
+            /
+          sum(rate(cdi_http_requests_total[5m]))
+            > 0.05
+          or
+          histogram_quantile(
+            0.95,
+            sum by (le) (rate(cdi_http_request_duration_seconds_bucket[5m]))
+          ) > 2
+        for: 2m
+        labels:
+          severity: page
+          component: sre
+        annotations:
+          summary: "5xx rate or p95 latency is over the SLO"
+          description: >-
+            More than 5 % of requests fail, or the p95 request takes over two
+            seconds. Check the provider status and the replay/production client
+            before the queue backs up further.
