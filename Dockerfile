@@ -31,12 +31,14 @@ FROM python:3.11.14-slim-bookworm AS runtime
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    PATH="/app/.venv/bin:$PATH"
+    PATH="/app/.venv/bin:$PATH" \
+    HOME=/tmp
 
 # One unprivileged identity for the process; runtime state lives in a volume.
+# The Container App entrypoint writes the bundle registry under /var/lib/cdi.
 RUN groupadd --gid 10001 cdi \
     && useradd --uid 10001 --gid cdi --no-create-home --shell /usr/sbin/nologin cdi \
-    && mkdir -p /var/lib/cdi \
+    && mkdir -p /var/lib/cdi/mlflow /var/lib/cdi/state /var/lib/cdi/reviews \
     && chown -R cdi:cdi /var/lib/cdi
 
 WORKDIR /app
@@ -47,6 +49,10 @@ COPY --from=builder /app/src /app/src
 # resolves .pth entries to paths that do not exist in the runtime stage.
 COPY --from=builder /app/packages /app/packages
 COPY pyproject.toml ./
+# Self-contained deploy demo: the bundle and the two degraded notes' replay
+# cache are part of the image, so Azure needs no MLflow server or corpus mount.
+COPY evals/deploy ./evals/deploy
+COPY scripts/ensure_demo_bundle.py scripts/start_deploy.py ./scripts/
 
 USER cdi
 

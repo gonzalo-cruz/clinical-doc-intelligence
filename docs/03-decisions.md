@@ -3276,3 +3276,47 @@ found`, and `promtool check config` accepts `prometheus.yml` with the mounted
 rule file. The committed reference is 600 degraded calibration notes and the
 traffic fixture 40 notes; the nominal history leaves all four alerts inactive
 and the shifted history turns all four to `firing`.
+
+## D72 — The public demo is a scale-to-zero Azure Container App, and the image seeds its own registry (FO-09)
+
+**Decided 2026-12-12.** `FO-09` ships on **Azure Container Apps** (Azure for
+Students, consumption plan, `minReplicas: 0`), not Render or Fly.io. The
+constraint that decides it is cost: the Container Apps monthly free grant plus a
+zero idle replica is EUR 0/month, while the original D31 targets either need a
+paid instance or a sleeping workaround.
+
+**One image, one process.** The public app is the same GHCR image Compose runs,
+with a deploy-only wrapper. `scripts/start_deploy.py` registers the committed
+bundle in a container-local SQLite MLflow store and then execs uvicorn. D66
+still holds — the alias is the switch and the bundle is digest-checked — but the
+demo does not need a second MLflow container, a corpus mount or a provider key.
+The image carries `evals/deploy/`: one visibly degraded Spanish and one English
+note, their recorded predictions, the replay cache and a copy of the
+benchmark-calibrated bundle. `scripts/prepare_deploy_fixture.py` regenerates
+those files from the local dev split and recorded run; the committed output is
+what makes a fresh clone and the Container App work offline.
+
+**Replay is the deployment mode.** `CDI_DEMO_MODE=replay` is set in the manifest,
+so a cache miss is a 503 and never a paid call. The calibrated bundle
+auto-accepts high-quality strata and escalates low-quality ones, which is why
+the smoke can prove both the review queue and an ACI update instead of an
+all-escalate smoke policy. State (`reviews`, `alpha_t`, the local registry) is
+ephemeral across scale-to-zero; that is acceptable for a demo and explicitly not
+the durable store that `FO-11` can add with Azure Files or a database.
+
+**Deployment path.** The university Entra tenant blocks local `az login`
+(`AADSTS50105`), but `portal.azure.com`/Cloud Shell authenticate. `FO-09`
+therefore ships `infra/azure/containerapp.yaml` (external managed HTTPS on 8000,
+readiness/liveness probes, `minReplicas: 0`, GHCR token as a Container Apps
+secret) and `infra/azure/deploy.sh`, which creates the environment with
+`--logs-destination none` to avoid Log Analytics charges. `FO-11` replaces the
+script with Terraform against the same manifest contract.
+
+**Alternatives considered.**
+- Render/Fly.io as D31 originally said — rejected on cost and idle behavior.
+- Running MLflow as a second Container App — rejected: an extra always-on
+  service for a demo whose registry never changes.
+- A file-path bundle fallback in `BundleLoader` — rejected: it would weaken the
+  D66 registry contract for every deployment, not just the demo.
+- Log Analytics by default — rejected: the free grant does not cover ingestion
+  for a portfolio demo that only needs `kubectl`-style logs for a few minutes.

@@ -1,0 +1,75 @@
+name: "${APP_NAME}"
+location: "${LOCATION}"
+type: Microsoft.App/containerApps
+properties:
+  managedEnvironmentId: "${ENVIRONMENT_ID}"
+  configuration:
+    activeRevisionsMode: Single
+    ingress:
+      external: true
+      targetPort: 8000
+      transport: auto
+      allowInsecure: false
+      traffic:
+        - latestRevision: true
+          weight: 100
+    secrets:
+      # The GHCR package can stay private; the token lives in Container Apps,
+      # never in this file or the image.
+      - name: ghcr-token
+        value: "${GHCR_TOKEN}"
+    registries:
+      - server: ghcr.io
+        username: "${GHCR_USER}"
+        passwordSecretRef: ghcr-token
+  template:
+    containers:
+      - name: cdi-api
+        image: "${IMAGE}"
+        resources:
+          cpu: 0.25
+          memory: 0.5Gi
+        command:
+          - python
+          - /app/scripts/start_deploy.py
+        env:
+          - name: CDI_DEMO_MODE
+            value: replay
+          - name: CDI_DEPLOY_BUNDLE
+            value: /app/evals/deploy/bundle.json
+          - name: CDI_BUNDLE_ALIAS
+            value: production
+          - name: CDI_CACHE_DIR
+            value: /app/evals/deploy/cache/llm
+          - name: MLFLOW_TRACKING_URI
+            value: sqlite:////var/lib/cdi/mlflow/mlflow.db
+          - name: CDI_STATE_DIR
+            value: /var/lib/cdi/state
+          - name: CDI_REVIEW_DIR
+            value: /var/lib/cdi/reviews
+          - name: CDI_LOG_JSON
+            value: "1"
+        probes:
+          # Readiness, not liveness: a cold revision that cannot resolve the
+          # bundle or replay cache must not receive traffic.
+          - type: readiness
+            httpGet:
+              path: /health/ready
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          - type: liveness
+            httpGet:
+              path: /health/live
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+    scale:
+      # Scale to zero when idle: the monthly Container Apps free grant covers
+      # the demo, and there is no idle replica to pay for.
+      minReplicas: 0
+      maxReplicas: 1

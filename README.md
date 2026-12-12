@@ -342,6 +342,47 @@ it just sent (50 documents, 186 verdicts, per-stratum coverage, `alpha_t`).
 `ops/compose.replay.yml` is the override that swaps the smoke bundle and cache
 for the replay fixtures.
 
+### 10. Live public demo on Azure Container Apps (FO-09)
+
+The image published to GHCR runs on a free, scale-to-zero Azure Container Apps
+environment. No MLflow server is deployed: `scripts/start_deploy.py` seeds the
+committed deploy bundle into a container-local SQLite registry, then starts the
+same FastAPI app Compose runs.
+
+**Live demo:** _pending first deploy — the origin is added here by
+`infra/azure/deploy.sh`._
+
+The deploy files and the image contents must be on `main` first: commit them,
+wait for the `publish-image` job, then run this in Azure Cloud Shell.
+
+```bash
+# Deploy from Azure Cloud Shell (the university tenant blocks local az login).
+git clone https://github.com/gonzalo-cruz/clinical-doc-intelligence.git
+cd clinical-doc-intelligence
+export IMAGE="ghcr.io/gonzalo-cruz/clinical-doc-intelligence:$(git rev-parse HEAD)"
+read -rp "GitHub user: " GHCR_USER
+read -rsp "GitHub PAT with read:packages: " GHCR_TOKEN; echo
+export GHCR_USER GHCR_TOKEN
+bash infra/azure/deploy.sh
+
+# Verify the public origin end to end: extract -> evidence spans -> flagged
+# review -> accepted verdicts + audited fields -> ACI update.
+read -rp "Public https origin: " CDI_DEPLOY_URL
+export CDI_DEPLOY_URL
+uv run python scripts/smoke_deploy.py
+```
+
+The app runs `CDI_DEMO_MODE=replay` with the two visibly degraded notes in
+`evals/deploy/notes/` (ES `syn-es-75fd98466ed5040b`, EN
+`syn-en-0bd7893c26e1ca8a`). The calibrated bundle auto-accepts most fields and
+escalates the low-quality ones, so the public URL exercises both the review
+queue and `alpha_t` without a provider key. Readiness (`/health/ready`) gates
+traffic, liveness is `/health/live`, and `minReplicas: 0` keeps an idle demo at
+EUR 0/month on the Container Apps free grant (`--logs-destination none`, no
+Log Analytics workspace). State is ephemeral across scale-to-zero; the deploy
+is a demo, not a durable review store. Full commands and the Portal fallback are
+in [`infra/azure/README.md`](infra/azure/README.md).
+
 ## Configuration
 
 Copy `.env.example` to `.env` (loaded automatically by `uv run eval`; exported env vars take precedence):
@@ -391,13 +432,14 @@ packages/
 evals/benchmark/         # Benchmark v0.1: frozen slice, evaluator (`uv run benchmark`), release manifest
 evals/smoke/   # Degraded note + replay cache + demo bundle for the Compose smoke test
 evals/replay/  # Benchmark-calibrated replay bundle and committed 50-note fixture (FO-07)
+evals/deploy/  # Two degraded ES/EN notes, replay cache and bundle shipped in the image (FO-09)
 ops/prometheus/  # Local scrape config (alerts are FO-08)
 ops/grafana/     # Provisioned Prometheus data source and CDI dashboards (FO-07)
 ops/compose.replay.yml  # Replay override for the FO-07 dashboard run
 ops/langfuse/  # Local Langfuse 4.x Docker Compose stack (optional tracing profile)
-scripts/       # generate_data.py, realism_gap.py, build_coding_index.py, gate2_cis.py, baseline_table.py, sampling_study.py, smoke_compose.py, replay_telemetry.py
+scripts/       # generate_data.py, realism_gap.py, build_coding_index.py, gate2_cis.py, baseline_table.py, sampling_study.py, smoke_compose.py, smoke_deploy.py, start_deploy.py, prepare_deploy_fixture.py, replay_telemetry.py
 tests/         # Unit & integration test suite (pytest)
-docs/          # Spec, evaluation design, decision log (D01–D70), realism-gap study, figures
+docs/          # Spec, evaluation design, decision log (D01–D72), realism-gap study, figures
 ```
 
 ## Documentation

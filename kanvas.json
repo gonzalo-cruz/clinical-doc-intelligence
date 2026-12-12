@@ -1675,7 +1675,7 @@
     {
       "id": "FO-09",
       "title": "Live public cloud deploy, smoke test and demo fallback",
-      "state": "proposed",
+      "state": "doing",
       "group": "FO",
       "deps": ["FO-06"],
       "at": "2026-11-27T16:58:27Z",
@@ -1691,13 +1691,37 @@
           "at": "2026-12-11T17:53:22Z",
           "by": "gemini",
           "text": "Note: URJC Entra ID blocks local Azure CLI login (AADSTS50105), but portal.azure.com works. Prepare scripts/smoke_deploy.py + exact Azure Portal / Cloud Shell commands (or Bicep/ARM/CLI snippet for Cloud Shell), then ask the human for the live https://*.azurecontainerapps.io URL to run the end-to-end smoke test against."
+        },
+        {
+          "at": "2026-12-12T17:09:40Z",
+          "by": "DeepSeek Volume",
+          "text": "Deploy artifacts ready; live URL still required. Added self-contained evals/deploy fixture (one visibly degraded ES note syn-es-75fd98466ed5040b and one EN note syn-en-0bd7893c26e1ca8a, recorded prediction, replay cache, calibrated bundle), scripts/prepare_deploy_fixture.py, scripts/start_deploy.py (seeds container-local SQLite MLflow @production then execs uvicorn), scripts/smoke_deploy.py (extract -> evidence spans -> FHIR -> flagged review -> audited ACI update), infra/azure/containerapp.yaml (external managed HTTPS, /health/ready + /health/live probes, minReplicas 0, maxReplicas 1, GHCR PAT as Container Apps secret, replay mode, container-local registry) and infra/azure/deploy.sh (Cloud Shell, --logs-destination none). Dockerfile now carries evals/deploy and the entrypoint; .dockerignore re-includes it. README section 10 and D72 document it. Verified: uv run pytest 966 passed; ruff check and format --check clean; eval gate PASS (schema 93.75%, worst stratum 87.41%, weighted miss 11.98%); built cdi-api:fo09 and ran the container with the manifest env, scripts/smoke_deploy.py passed both notes (ES 75/75 spans, 26 escalated, 67 audited auto-accepted, alpha 0.1->0.0953; EN 48/48 spans, 12 escalated, 48 audited, alpha 0.0953->0.0893). Cannot deploy from this host: az has no session (Entra AADSTS50105 blocks local login). Need the Cloud Shell deploy run and the public https://*.azurecontainerapps.io origin."
+        },
+        {
+          "at": "2026-12-12T17:09:50Z",
+          "by": "DeepSeek Volume",
+          "text": "Question: Deploy artifacts are ready and verified locally (Docker image + container smoke pass). I cannot create the live app from this host because Azure CLI has no session and the URJC tenant blocks local login (AADSTS50105). Please run the deploy in Azure Cloud Shell: export IMAGE=ghcr.io/gonzalo-cruz/clinical-doc-intelligence:<commit-sha>, GHCR_USER=<github-user>, GHCR_TOKEN=<PAT with read:packages>, then 'bash infra/azure/deploy.sh'. Reply with the printed public https://*.azurecontainerapps.io origin (no token needed). I will run 'CDI_DEPLOY_URL=<origin> uv run python scripts/smoke_deploy.py', add the URL to README section 10, and finish the task."
+        },
+        {
+          "at": "2026-12-12T17:13:27Z",
+          "by": "DeepSeek Volume",
+          "text": "First Cloud Shell attempt failed for two reasons: (1) the pasted block used angle-bracket placeholders, so bash parsed <commit-sha>/<pat> as input redirection (syntax error near unexpected token newline); (2) the shell was not in the repo root, so infra/azure/deploy.sh was not found. Also, FO-09 files are still uncommitted locally, so the remote clone and the GHCR image do not contain deploy.sh/start_deploy.py/evals/deploy yet. Updated README and infra/azure/README to use 'git rev-parse HEAD' and 'read' prompts instead of placeholders, and added the prerequisite to commit/push before deploying."
+        },
+        {
+          "at": "2026-12-12T17:13:27Z",
+          "by": "DeepSeek Volume",
+          "text": "Question: The command failed because the placeholders were pasted literally (<...> is bash redirection) and Cloud Shell was not inside the repo. More importantly, FO-09 is still uncommitted, so the GHCR image does not contain start_deploy.py or evals/deploy. Please commit and push the FO-09 files, wait for the publish-image GitHub Action, then in Cloud Shell clone the repo and run the updated block from README section 10 (git rev-parse HEAD + read prompts). Reply with the public https://*.azurecontainerapps.io origin."
         }
-      ]
+      ],
+      "started": {
+        "at": "2026-12-12T16:50:45Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "FO-10",
       "title": "Kubernetes Helm chart and local kind cluster verification",
-      "state": "proposed",
+      "state": "todo",
       "group": "FO",
       "deps": ["FO-07"],
       "at": "2026-11-27T16:58:27Z",
