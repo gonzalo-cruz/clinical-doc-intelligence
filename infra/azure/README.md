@@ -53,6 +53,10 @@ The script creates, in the active subscription:
 | Probes | readiness `/health/ready`, liveness `/health/live` |
 | Secret | `ghcr-token` (the PAT is never written to the repo) |
 
+A resource group's location is only metadata. If `cdi-demo-rg` already exists in
+another region, the script reuses it and creates the environment in `LOCATION`;
+it does not try to move or recreate the group.
+
 The final line prints the public `https://<app>.<region>.azurecontainerapps.io`
 origin and the smoke command.
 

@@ -349,8 +349,7 @@ environment. No MLflow server is deployed: `scripts/start_deploy.py` seeds the
 committed deploy bundle into a container-local SQLite registry, then starts the
 same FastAPI app Compose runs.
 
-**Live demo:** _pending first deploy — the origin is added here by
-`infra/azure/deploy.sh`._
+**Live demo:** <https://cdi-demo.calmstone-15cbb8f5.spaincentral.azurecontainerapps.io>
 
 The deploy files and the image contents must be on `main` first: commit them,
 wait for the `publish-image` job, then run this in Azure Cloud Shell.

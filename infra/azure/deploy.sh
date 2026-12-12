@@ -51,10 +51,18 @@ command -v envsubst >/dev/null || {
 
 az extension add --name containerapp --upgrade --only-show-errors
 
-az group create \
+if az group show \
   --name "${RESOURCE_GROUP}" \
-  --location "${LOCATION}" \
-  --only-show-errors >/dev/null
+  --only-show-errors >/dev/null 2>&1; then
+  # A resource group's location is metadata; resources can live in another
+  # allowed region. Re-running with a different LOCATION must not fail here.
+  :
+else
+  az group create \
+    --name "${RESOURCE_GROUP}" \
+    --location "${LOCATION}" \
+    --only-show-errors >/dev/null
+fi
 
 if ! az containerapp env show \
   --name "${ENVIRONMENT}" \

@@ -1675,7 +1675,7 @@
     {
       "id": "FO-09",
       "title": "Live public cloud deploy, smoke test and demo fallback",
-      "state": "doing",
+      "state": "review",
       "group": "FO",
       "deps": ["FO-06"],
       "at": "2026-11-27T16:58:27Z",
@@ -1711,6 +1711,16 @@
           "at": "2026-12-12T17:13:27Z",
           "by": "DeepSeek Volume",
           "text": "Question: The command failed because the placeholders were pasted literally (<...> is bash redirection) and Cloud Shell was not inside the repo. More importantly, FO-09 is still uncommitted, so the GHCR image does not contain start_deploy.py or evals/deploy. Please commit and push the FO-09 files, wait for the publish-image GitHub Action, then in Cloud Shell clone the repo and run the updated block from README section 10 (git rev-parse HEAD + read prompts). Reply with the public https://*.azurecontainerapps.io origin."
+        },
+        {
+          "at": "2026-12-12T17:46:06Z",
+          "by": "DeepSeek Volume",
+          "text": "Human deployed in spaincentral. Live URL: https://cdi-demo.calmstone-15cbb8f5.spaincentral.azurecontainerapps.io. Ran scripts/smoke_deploy.py against it: readiness ready (demo_mode replay, bundle v1); ES syn-es-75fd98466ed5040b 75/75 evidence spans, 24 FHIR resources, 26 escalated, 12 auto-accepted audited, alpha 0.1->0.09533; EN syn-en-0bd7893c26e1ca8a 48/48 spans, 17 FHIR resources, 12 escalated, 48 audited, alpha 0.09533->0.08933. README section 10 now documents the URL."
+        },
+        {
+          "at": "2026-12-12T17:46:14Z",
+          "by": "DeepSeek Volume",
+          "text": "FO-09 acceptance met: live Azure Container Apps URL https://cdi-demo.calmstone-15cbb8f5.spaincentral.azurecontainerapps.io passes scripts/smoke_deploy.py end to end and is documented in README.md section 10. The app runs the GHCR image in CDI_DEMO_MODE=replay, scale-to-zero (minReplicas 0), managed HTTPS, /health/ready + /health/live probes, and a container-local SQLite registry seeded by scripts/start_deploy.py. Both preloaded degraded notes passed: ES 75/75 evidence spans, 24 FHIR resources, 26 escalated fields, alpha 0.1->0.09533; EN 48/48 spans, 17 FHIR resources, 12 escalated fields, alpha 0.09533->0.08933. Verified: live smoke green, full pytest 966 passed, targeted deploy tests 8 passed, ruff check/format clean, eval gate PASS (schema 93.75%, worst stratum 87.41%, weighted miss 11.98%). Working tree also has uncommitted follow-ups from the live deploy: deploy.sh now reuses an existing resource group instead of failing on a location mismatch, supports a public GHCR package when GHCR_TOKEN is empty, and README/infra docs record the URL and both fixes."
         }
       ],
       "started": {
