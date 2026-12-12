@@ -41,7 +41,10 @@ This needs no Azure subscription and no credentials. It runs:
    the workspace really creates nothing.
 
 The `terraform-validate` job in `.github/workflows/ci.yml` runs the same steps
-and gates the image publish. A separate `terraform-plan` job is **off by
+and gates the image publish. The mocked plan tests run against the module
+defaults: `TF_VAR_*` exported for `--apply` (the image, GHCR credentials) are
+scrubbed for the test step, so a private package cannot flip the public-package
+assertion. A separate `terraform-plan` job is **off by
 default**: set the repository variable `TF_PLAN_ENABLED=true` and configure
 GitHub OIDC federation to an Azure app (`AZURE_CLIENT_ID`,
 `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`) to plan against the real

@@ -49,3 +49,10 @@ def test_apply_exports_the_subscription_the_provider_requires() -> None:
     script = VERIFY.read_text(encoding="utf-8")
     expected = 'export ARM_SUBSCRIPTION_ID="$(az account show --query id -o tsv)"'
     assert expected in script
+
+
+def test_offline_checks_ignore_the_apply_credentials() -> None:
+    """TF_VAR_* exported for --apply must not reach the mocked plan tests."""
+    script = VERIFY.read_text(encoding="utf-8")
+    assert 'for name in "${!TF_VAR_@}"' in script
+    assert '( unset_tf_vars; terraform -chdir="${TF_DIR}" test' in script

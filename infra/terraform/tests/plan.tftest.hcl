@@ -5,6 +5,15 @@
 
 mock_provider "azurerm" {}
 
+# Ambient TF_VAR_* variables from the caller's shell (an --apply run exports
+# TF_VAR_ghcr_* for a private package) leak into runs that do not set them, so
+# pin the ones that change the plan. The assertions must describe the config,
+# not the shell.
+variables {
+  ghcr_username = ""
+  ghcr_token    = ""
+}
+
 run "root_plan_uses_the_demo_contract" {
   command = plan
 

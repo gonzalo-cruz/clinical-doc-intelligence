@@ -56,7 +56,16 @@ echo "==> terraform validate"
 terraform -chdir="${TF_DIR}" validate -no-color
 
 echo "==> terraform test (mocked provider, plan only)"
-terraform -chdir="${TF_DIR}" test -no-color
+# `terraform test` also reads TF_VAR_* from the caller's shell. An --apply run
+# exports the image and, for a private package, the GHCR credentials; scrubbing
+# them keeps the mocked plan on the defaults the assertions describe.
+unset_tf_vars() {
+  local name
+  for name in "${!TF_VAR_@}"; do
+    unset "${name}"
+  done
+}
+( unset_tf_vars; terraform -chdir="${TF_DIR}" test -no-color )
 
 if [ "${MODE}" != "apply" ] && [ "${MODE}" != "--apply" ]; then
   echo

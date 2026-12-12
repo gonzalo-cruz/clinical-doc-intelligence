@@ -3401,7 +3401,10 @@ posture without editing code.
 `terraform validate` and `terraform test` run on every push. The tests use
 Terraform's `mock_provider`, so five plan-only runs assert the values that
 matter — scale-to-zero, probe paths, image propagation, GHCR secret wiring, the
-ingestion cap — without credentials. A real `plan` job exists but is disabled by
+ingestion cap — without credentials. The file pins `ghcr_*` and `verify.sh`
+scrubs `TF_VAR_*` for the test step: `terraform test` otherwise reads the
+caller's shell, so the GHCR credentials an `--apply` run needs for a private
+package would plan a registry block and fail the public-package assertion. A real `plan` job exists but is disabled by
 default (`TF_PLAN_ENABLED`); it needs GitHub OIDC federation to an Azure app.
 Acceptance for the real cycle is `infra/terraform/verify.sh --apply`: it applies
 into `cdi-tf-verify-rg` (refusing `cdi-demo-rg`), smokes the public origin, and
