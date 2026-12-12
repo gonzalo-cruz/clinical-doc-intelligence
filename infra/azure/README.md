@@ -19,14 +19,18 @@ The university tenant blocks local `az login` (`AADSTS50105`), but
 1. Commit and push the FO-09 files to `main`, then wait for the
    **publish-image** job in GitHub Actions. The image tag is the pushed commit
    SHA, so `git rev-parse HEAD` in Cloud Shell names the same image.
-2. Create a fine-grained GitHub PAT with **read:packages** (the GHCR package can
-   stay private).
+2. Optional, private package only: create a fine-grained GitHub PAT with
+   **read:packages**. For a public package, skip the PAT entirely:
+   GitHub → **Packages** → the image package → **Package settings** →
+   **Change visibility** → **Public**. `deploy.sh` strips the registry block
+   when `GHCR_TOKEN` is empty and Azure pulls anonymously.
 3. In Cloud Shell, clone the repo and run:
 
 ```bash
 git clone https://github.com/gonzalo-cruz/clinical-doc-intelligence.git
 cd clinical-doc-intelligence
 export IMAGE="ghcr.io/gonzalo-cruz/clinical-doc-intelligence:$(git rev-parse HEAD)"
+# Private package only:
 read -rp "GitHub user: " GHCR_USER
 read -rsp "GitHub PAT with read:packages: " GHCR_TOKEN; echo
 export GHCR_USER GHCR_TOKEN

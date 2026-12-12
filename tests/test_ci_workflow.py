@@ -52,12 +52,13 @@ def _uses(job: dict[str, Any], action: str) -> dict[str, Any]:
     return matches[0]
 
 
-def test_the_four_jobs_are_wired(jobs: dict[str, Any]) -> None:
-    """Lint, the green gate, the proven-red gate, and the publish job."""
+def test_the_jobs_are_wired(jobs: dict[str, Any]) -> None:
+    """Lint, both gates, the chart contract, and the publish job."""
     assert set(jobs) == {
         "lint-and-test",
         "eval-gate",
         "eval-gate-proven-red",
+        "helm-validate",
         "publish-image",
     }
 
@@ -83,10 +84,23 @@ def test_the_red_job_injects_a_regression_and_demands_exit_one(
     assert '"$status" -ne 1' in command
 
 
-def test_publishing_waits_for_both_gates(jobs: dict[str, Any]) -> None:
-    """The CD job can never start on a failed or unproven gate."""
+def test_publishing_waits_for_both_gates_and_the_chart(jobs: dict[str, Any]) -> None:
+    """The CD job can never start on a failed or unproven gate or a bad chart."""
     publish = jobs["publish-image"]
-    assert set(publish["needs"]) == {"eval-gate", "eval-gate-proven-red"}
+    assert set(publish["needs"]) == {
+        "eval-gate",
+        "eval-gate-proven-red",
+        "helm-validate",
+    }
+
+
+def test_the_helm_job_lints_and_validates_the_chart(jobs: dict[str, Any]) -> None:
+    """The chart gate is executable, and it renders the optional objects."""
+    command = _commands(jobs["helm-validate"])
+    assert "helm lint infra/helm/cdi --strict" in command
+    assert "kubeconform -strict" in command
+    assert "autoscaling.enabled=true" in command
+    assert "serviceMonitor.enabled=true" in command
 
 
 def test_publishing_only_happens_on_main_pushes(jobs: dict[str, Any]) -> None:

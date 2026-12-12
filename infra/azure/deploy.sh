@@ -8,14 +8,17 @@
 #
 # Required environment:
 #   IMAGE       ghcr.io/<owner>/<repo>:<commit-sha> from the CI publish job
-#   GHCR_USER   GitHub user that owns the package
-#   GHCR_TOKEN  fine-grained PAT with read:packages (stored as an app secret)
 #
 # Optional environment:
+#   GHCR_USER   GitHub user that owns the package (required for a private package)
+#   GHCR_TOKEN  fine-grained PAT with read:packages, stored as an app secret
 #   RESOURCE_GROUP (default cdi-demo-rg)
 #   LOCATION       (default westeurope)
 #   ENVIRONMENT    (default cdi-demo-env)
 #   APP_NAME       (default cdi-demo)
+#
+# If GHCR_TOKEN is empty, the script assumes the GHCR package is public and
+# strips the registry credentials, so Azure pulls anonymously.
 #
 # The script is idempotent: re-running it updates the existing app in place.
 
@@ -25,8 +28,12 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TEMPLATE="${SCRIPT_DIR}/containerapp.yaml"
 
 : "${IMAGE:?set IMAGE=ghcr.io/<owner>/<repo>:<commit-sha>}"
-: "${GHCR_USER:?set GHCR_USER to the GitHub user that owns the GHCR package}"
-: "${GHCR_TOKEN:?set GHCR_TOKEN to a PAT with read:packages}"
+GHCR_USER="${GHCR_USER:-}"
+GHCR_TOKEN="${GHCR_TOKEN:-}"
+if [ -n "${GHCR_TOKEN}" ] && [ -z "${GHCR_USER}" ]; then
+  echo "GHCR_USER is required when GHCR_TOKEN is set" >&2
+  exit 1
+fi
 
 RESOURCE_GROUP="${RESOURCE_GROUP:-cdi-demo-rg}"
 LOCATION="${LOCATION:-westeurope}"
@@ -74,9 +81,19 @@ ENVIRONMENT_ID="$(
 export APP_NAME LOCATION ENVIRONMENT_ID IMAGE GHCR_USER GHCR_TOKEN
 RENDERED="$(mktemp)"
 trap 'rm -f "${RENDERED}"' EXIT
-envsubst \
-  '${APP_NAME} ${LOCATION} ${ENVIRONMENT_ID} ${IMAGE} ${GHCR_USER} ${GHCR_TOKEN}' \
-  < "${TEMPLATE}" > "${RENDERED}"
+if [ -n "${GHCR_TOKEN}" ]; then
+  envsubst \
+    '${APP_NAME} ${LOCATION} ${ENVIRONMENT_ID} ${IMAGE} ${GHCR_USER} ${GHCR_TOKEN}' \
+    < "${TEMPLATE}" > "${RENDERED}"
+else
+  # Public package: drop the secret and registry block so Azure pulls without
+  # credentials. The marker comments make the public/private switch one sed.
+  envsubst \
+    '${APP_NAME} ${LOCATION} ${ENVIRONMENT_ID} ${IMAGE} ${GHCR_USER} ${GHCR_TOKEN}' \
+    < "${TEMPLATE}" \
+    | sed '/^    # registry-start$/,/^    # registry-end$/d' > "${RENDERED}"
+  echo "GHCR_TOKEN is empty; assuming the package is public and pulling anonymously."
+fi
 
 if az containerapp show \
   --name "${APP_NAME}" \

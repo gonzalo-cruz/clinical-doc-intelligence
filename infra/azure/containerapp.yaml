@@ -13,15 +13,15 @@ properties:
       traffic:
         - latestRevision: true
           weight: 100
+    # registry-start
     secrets:
-      # The GHCR package can stay private; the token lives in Container Apps,
-      # never in this file or the image.
       - name: ghcr-token
         value: "${GHCR_TOKEN}"
     registries:
       - server: ghcr.io
         username: "${GHCR_USER}"
         passwordSecretRef: ghcr-token
+    # registry-end
   template:
     containers:
       - name: cdi-api

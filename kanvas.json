@@ -1721,12 +1721,28 @@
     {
       "id": "FO-10",
       "title": "Kubernetes Helm chart and local kind cluster verification",
-      "state": "todo",
+      "state": "review",
       "group": "FO",
       "deps": ["FO-07"],
       "at": "2026-11-27T16:58:27Z",
       "by": "antigravity",
-      "desc": "Budget 6 h (absorbs K8s module from 00-master-plan.md). Author infra/helm/cdi/ with Deployment, probes, resource limits, ConfigMap/Secret templates, HPA, ServiceMonitor, and Ingress. Acceptance: helm lint and kubeconform pass in CI; local kind deployment serves /health/ready and /metrics and passes helm upgrade + helm rollback."
+      "desc": "Budget 6 h (absorbs K8s module from 00-master-plan.md). Author infra/helm/cdi/ with Deployment, probes, resource limits, ConfigMap/Secret templates, HPA, ServiceMonitor, and Ingress. Acceptance: helm lint and kubeconform pass in CI; local kind deployment serves /health/ready and /metrics and passes helm upgrade + helm rollback.",
+      "notes": [
+        {
+          "at": "2026-12-12T17:14:50Z",
+          "by": "DeepSeek Volume",
+          "text": "Plan: read existing infra (Dockerfile, compose, ops/, GH Actions), scaffold infra/helm/cdi chart with deployment/Service/ConfigMap/Secret/HPA/ServiceMonitor/Ingress, add values for kind, wire helm lint + kubeconform into CI, verify upgrade/rollback if kind available."
+        },
+        {
+          "at": "2026-12-12T17:25:08Z",
+          "by": "DeepSeek Volume",
+          "text": "The chart is ready: `infra/helm/cdi/` deploys the same image Compose and Azure run, with startup/liveness/readiness probes, CPU/memory limits, ConfigMap plus optional Secret, ServiceAccount, Service, HPA, ServiceMonitor and Ingress. `infra/kind/verify.sh` reproduces the acceptance run. The API stays non-root with a read-only root filesystem and emptyDir state. One replica by default because review tickets and `alpha_t` are in process memory (D67); the HPA ships disabled and CI renders it enabled so the template is validated. A new `helm-validate` CI job lints the chart and kubeconforms both the default and full-feature renders, and image publishing now waits for it. D73 records the choices.\n\nVerified locally:\n- `helm lint --strict` on both value sets, and kubeconform: 12/12 rendered resources valid.\n- kind: `/health/ready` reports ready and `/metrics` exposes the `cdi_*` families through the Service and through the nginx Ingress at `cdi.localhost`.\n- `helm upgrade` to revision 2 (DEBUG logging), then `helm rollback` to revision 1: ConfigMap back to INFO and both endpoints still ready.\n- `uv run pytest`: 967 passed; `ruff check` and `ruff format --check` clean.\n\nCheck: the chart README and values, and whether HPA-off plus ephemeral state is the right v1 trade-off. The `cdi` kind cluster is still running for inspection; remove it with `kind delete cluster --name cdi`."
+        }
+      ],
+      "started": {
+        "at": "2026-12-12T17:14:50Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "FO-11",

@@ -94,10 +94,49 @@ jobs:
           path: data/reports/gate-red
           if-no-files-found: ignore
 
+  # Helm chart contract (FO-10): lint the chart and validate every rendered
+  # resource, including the optional HPA, Ingress, Secret and ServiceMonitor,
+  # against Kubernetes schemas. The kind run is local because it needs Docker.
+  helm-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.16.4
+      - name: Install kubeconform
+        run: |
+          curl -fsSL -o /tmp/kubeconform.tar.gz \
+            https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz
+          tar -xzf /tmp/kubeconform.tar.gz -C /tmp kubeconform
+          sudo install /tmp/kubeconform /usr/local/bin/kubeconform
+          kubeconform -v
+      - name: Lint the chart
+        run: |
+          helm lint infra/helm/cdi --strict
+          helm lint infra/helm/cdi --strict \
+            -f infra/helm/cdi/values-kind.yaml \
+            --set autoscaling.enabled=true \
+            --set serviceMonitor.enabled=true
+      - name: Render and validate every resource
+        run: |
+          helm template cdi infra/helm/cdi --namespace cdi > /tmp/cdi-default.yaml
+          helm template cdi infra/helm/cdi --namespace cdi \
+            -f infra/helm/cdi/values-kind.yaml \
+            --set autoscaling.enabled=true \
+            --set serviceMonitor.enabled=true \
+            --set secrets.create=true \
+            > /tmp/cdi-full.yaml
+          kubeconform -strict -summary \
+            -kubernetes-version 1.31.2 \
+            -schema-location default \
+            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+            /tmp/cdi-default.yaml /tmp/cdi-full.yaml
+
   publish-image:
     # CD: green main only. Pull requests stop before this job.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [eval-gate, eval-gate-proven-red]
+    needs: [eval-gate, eval-gate-proven-red, helm-validate]
     runs-on: ubuntu-latest
     permissions:
       contents: read

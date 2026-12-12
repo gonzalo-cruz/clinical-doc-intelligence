@@ -1,0 +1,25 @@
+# Local verification cluster for the CDI Helm chart (FO-10).
+#
+# One control-plane node is enough: the API runs a single replica because
+# pending review tickets live in process memory (D67). Ports 80/443 are mapped
+# to 18080/18443 so an ingress controller can be reached from the host without
+# colliding with a local web server; the ingress-ready label is what the kind
+# flavour of ingress-nginx expects.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: cdi
+nodes:
+  - role: control-plane
+    kubeadmConfigPatches:
+      - |
+        kind: InitConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            node-labels: "ingress-ready=true"
+    extraPortMappings:
+      - containerPort: 80
+        hostPort: 18080
+        protocol: TCP
+      - containerPort: 443
+        hostPort: 18443
+        protocol: TCP

@@ -360,6 +360,7 @@ wait for the `publish-image` job, then run this in Azure Cloud Shell.
 git clone https://github.com/gonzalo-cruz/clinical-doc-intelligence.git
 cd clinical-doc-intelligence
 export IMAGE="ghcr.io/gonzalo-cruz/clinical-doc-intelligence:$(git rev-parse HEAD)"
+# Private package only: a PAT with read:packages. Public package: skip these.
 read -rp "GitHub user: " GHCR_USER
 read -rsp "GitHub PAT with read:packages: " GHCR_TOKEN; echo
 export GHCR_USER GHCR_TOKEN
@@ -382,6 +383,38 @@ EUR 0/month on the Container Apps free grant (`--logs-destination none`, no
 Log Analytics workspace). State is ephemeral across scale-to-zero; the deploy
 is a demo, not a durable review store. Full commands and the Portal fallback are
 in [`infra/azure/README.md`](infra/azure/README.md).
+
+### 11. Kubernetes Helm chart on kind (FO-10)
+
+`infra/helm/cdi/` deploys the same image Container Apps runs, with readiness
+(`/health/ready`) and liveness (`/health/live`) probes, resource requests and
+limits, a ConfigMap for the `CDI_*` settings, an optional provider Secret, an
+HPA, a Prometheus Operator `ServiceMonitor` and a `networking.k8s.io/v1`
+Ingress. The container is non-root (uid 10001), runs with a read-only root
+filesystem and writes only to two `emptyDir` mounts (`/tmp` and `/var/lib/cdi`).
+
+```bash
+# Local acceptance: build the image, create/reuse kind, install, upgrade,
+# roll back, and check readiness, metrics and the Ingress.
+infra/kind/verify.sh
+
+# Or by hand, reusing a loaded image:
+kind create cluster --name cdi --config infra/kind/kind-config.yaml
+kind load docker-image cdi-api:kind --name cdi
+helm upgrade --install cdi infra/helm/cdi -n cdi --create-namespace \
+  -f infra/helm/cdi/values-kind.yaml --wait
+kubectl -n cdi port-forward svc/cdi 8000:8000
+curl -fsS http://127.0.0.1:8000/health/ready
+```
+
+The chart runs one replica on purpose: pending review tickets and `alpha_t` live
+in process memory (D67), so horizontal scaling would split both. The HPA
+template ships disabled for that reason, and `serviceMonitor.enabled` needs the
+Prometheus Operator CRDs. CI lints the chart and validates both the default and
+the full-feature render with `kubeconform` against Kubernetes 1.31 schemas plus
+the CRDs catalog; the kind run is local because it needs Docker. Values and
+upgrade/rollback details are in
+[`infra/helm/cdi/README.md`](infra/helm/cdi/README.md).
 
 ## Configuration
 
@@ -437,6 +470,9 @@ ops/prometheus/  # Local scrape config (alerts are FO-08)
 ops/grafana/     # Provisioned Prometheus data source and CDI dashboards (FO-07)
 ops/compose.replay.yml  # Replay override for the FO-07 dashboard run
 ops/langfuse/  # Local Langfuse 4.x Docker Compose stack (optional tracing profile)
+infra/helm/cdi/  # Helm chart: Deployment, probes, limits, ConfigMap/Secret, HPA, ServiceMonitor, Ingress (FO-10)
+infra/kind/      # kind cluster config and the local chart verification script (FO-10)
+infra/azure/     # Azure Container Apps deploy script and manifest (FO-09)
 scripts/       # generate_data.py, realism_gap.py, build_coding_index.py, gate2_cis.py, baseline_table.py, sampling_study.py, smoke_compose.py, smoke_deploy.py, start_deploy.py, prepare_deploy_fixture.py, replay_telemetry.py
 tests/         # Unit & integration test suite (pytest)
 docs/          # Spec, evaluation design, decision log (D01–D72), realism-gap study, figures
@@ -449,7 +485,7 @@ docs/          # Spec, evaluation design, decision log (D01–D72), realism-gap 
 | [docs/01-project-spec.md](docs/01-project-spec.md) | Architecture, scope (v3), and the four pillars |
 | [docs/08-evaluation-design.md](docs/08-evaluation-design.md) | Splits, statistical power, matching rules, and metrics contract |
 | [docs/10-realism-gap.md](docs/10-realism-gap.md) | Pre- and post-fix synthetic vs CodiEsp surface comparison |
-| [docs/03-decisions.md](docs/03-decisions.md) | Architecture and methodology decision log (`D01`–`D70`) |
+| [docs/03-decisions.md](docs/03-decisions.md) | Architecture and methodology decision log (`D01`–`D73`) |
 | [docs/00-master-plan.md](docs/00-master-plan.md) | Roadmap, phases, and milestones |
 | [docs/04-progress.md](docs/04-progress.md) | Phase-by-phase checklist |
 | [evals/benchmark/README.md](evals/benchmark/README.md) | Benchmark v0.1 release: what it contains and how to run the table |

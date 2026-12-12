@@ -3320,3 +3320,56 @@ script with Terraform against the same manifest contract.
   D66 registry contract for every deployment, not just the demo.
 - Log Analytics by default — rejected: the free grant does not cover ingestion
   for a portfolio demo that only needs `kubectl`-style logs for a few minutes.
+
+## D73 — Helm ships the same single-writer service, and the HPA stays off until state is shared (FO-10)
+
+**Decided 2026-12-12.** `FO-10` adds `infra/helm/cdi/`, a Kubernetes chart for
+the image `FO-05`/`FO-09` already build and run. It is not a second deployment
+path with its own configuration: the ConfigMap carries the same `CDI_*`
+contract, the command stays `scripts/start_deploy.py` so the committed bundle is
+seeded exactly as on Azure, and replay remains the default mode. Compose, the
+Container App and Kubernetes therefore serve the same bundle and replay cache.
+
+**One replica is a correctness constraint.** Pending review tickets and the
+online ACI state live in process memory (D67). A Deployment that scaled to two
+pods would split the queue and `alpha_t`, so the chart defaults to
+`replicaCount: 1` and ships the HPA disabled. Enabling the template without
+moving that state to a shared store would be MLOps theatre: the manifest would
+look elastic while the product broke. The template is still rendered and
+validated in CI with `autoscaling.enabled=true` so it does not rot, and the
+values file says what must change first.
+
+**Hardening without a PVC.** The pod runs as uid 10001 with a read-only root
+filesystem, drops all capabilities, uses `RuntimeDefault` seccomp and mounts
+only `/tmp` and `/var/lib/cdi` as `emptyDir`. The SQLite registry, reviews and
+`alpha_t` are therefore ephemeral, matching the Azure demo: a rollback or pod
+restart reseeds the bundle and loses review state. A `StatefulSet` and PVC were
+rejected for v1 because the review store is not durable on any other target
+either; making Kubernetes the only durable one would misrepresent the product.
+
+**Optional objects need their operators.** `ServiceMonitor` requires the
+Prometheus Operator CRDs and the HPA needs metrics-server, so both are off by
+default. CI renders the full set (Secret, HPA, `ServiceMonitor`, Ingress) and
+validates it with `kubeconform` against the Kubernetes 1.31 schemas plus the
+CRDs catalog; the local kind run exercises the default objects, the probes, the
+Ingress and upgrade/rollback.
+
+**kind is a local gate, not a CI gate.** The kind verification needs Docker,
+pulls a node image and bootstraps a cluster; that is minutes of setup on every
+pull request for a check a developer runs once locally with the same script.
+CI runs `helm lint --strict` and `kubeconform` on every push and pull request;
+`infra/kind/verify.sh` runs the executable acceptance locally: build the image,
+load it into kind, wait for readiness, scrape `/metrics`, upgrade the log level,
+roll back to revision 1 and assert the ConfigMap reverted. The kind config maps
+host ports 18080/18443 so a local web server on 8080 does not break the run.
+
+**Alternatives considered.**
+- A second manifest tree per environment — rejected: values files already do
+  that, and duplicated manifests drift.
+- HPA enabled with `maxReplicas: 2` "to show it works" — rejected: it would
+  split the in-memory review queue (D67) in exactly the demo that must not fail.
+- A PVC for `reviews`/`alpha_t` — rejected for v1: it makes one target durable
+  and the others not, which hides the actual product limitation.
+- kind in GitHub Actions — rejected: Docker-in-Docker cluster setup and node
+  image pulls add minutes and flakiness to every PR for a check that a developer
+  can run once locally with the same script.

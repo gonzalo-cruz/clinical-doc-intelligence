@@ -1,0 +1,155 @@
+# Default values for the CDI chart (FO-10).
+#
+# The defaults describe the demo service: one replica in replay mode, the same
+# bundle and cache the Azure Container App ships, and no provider keys. Override
+# `image.repository`/`image.tag` for a registry image, or use values-kind.yaml
+# for a locally built image loaded into kind.
+
+# One replica is a correctness constraint, not a cost choice: pending review
+# tickets live in process memory (D67), so a second pod would split the queue.
+replicaCount: 1
+
+image:
+  repository: ghcr.io/gonzalo-cruz/clinical-doc-intelligence
+  # Empty means Chart.appVersion. CI publishes immutable commit-SHA tags, so a
+  # deploy passes --set image.tag="$GITHUB_SHA".
+  tag: ""
+  digest: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  # Defaults to the fullname when empty.
+  name: ""
+  annotations: {}
+  # The API does not call the Kubernetes API.
+  automountServiceAccountToken: false
+
+podAnnotations: {}
+podLabels: {}
+
+deploymentStrategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxUnavailable: 0
+    maxSurge: 1
+
+terminationGracePeriodSeconds: 30
+
+# The container entrypoint seeds @production into a container-local SQLite
+# registry before uvicorn starts (scripts/start_deploy.py, FO-09). Do not replace
+# it with a bare `uvicorn` command: the bundle would not resolve.
+command:
+  - python
+  - /app/scripts/start_deploy.py
+
+# Runtime configuration rendered into the ConfigMap and injected with envFrom.
+config:
+  demoMode: replay
+  bundleAlias: production
+  deployBundle: /app/evals/deploy/bundle.json
+  cacheDir: /app/evals/deploy/cache/llm
+  trackingUri: sqlite:////var/lib/cdi/mlflow/mlflow.db
+  stateDir: /var/lib/cdi/state
+  reviewDir: /var/lib/cdi/reviews
+  logLevel: INFO
+  logJson: true
+  requestTimeout: 90
+  llmTimeout: 45
+  maxDocumentChars: 200000
+  # Extra environment variables, as a list of {name, value} pairs.
+  extraEnv: []
+
+# Provider keys are only needed by `config.demoMode: live`. Replay needs none.
+# Never commit real values: pass --set-string or point existingSecret at a Secret
+# managed outside the chart.
+secrets:
+  create: false
+  # When set, the Deployment reads this Secret instead of the chart-managed one.
+  existingSecret: ""
+  providerKeys:
+    GEMINI_API_KEY: ""
+    GROQ_API_KEY: ""
+
+service:
+  type: ClusterIP
+  port: 8000
+  annotations: {}
+
+# Writable scratch for the unprivileged runtime user. The image root filesystem
+# is read-only; reviews, alpha_t and the seeded SQLite registry live in
+# /var/lib/cdi. State is ephemeral by design, matching the Azure demo.
+volumes:
+  data:
+    sizeLimit: 1Gi
+  tmp:
+    sizeLimit: 64Mi
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: "1"
+    memory: 1Gi
+
+probes:
+  startup:
+    failureThreshold: 30
+    periodSeconds: 2
+  liveness:
+    periodSeconds: 30
+    timeoutSeconds: 5
+    failureThreshold: 3
+  readiness:
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 6
+
+# Disabled by default because scaling this service horizontally splits the
+# in-memory review queue (D67). Enable only after moving ticket state to a
+# shared store; the template is validated with `autoscaling.enabled=true` in CI.
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 2
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: null
+  behavior: {}
+
+# Requires the Prometheus Operator CRDs (kube-prometheus-stack or
+# prometheus-operator). Label it with whatever selector your Prometheus
+# instance uses, for example release: kube-prometheus-stack.
+serviceMonitor:
+  enabled: false
+  interval: 15s
+  scrapeTimeout: 10s
+  labels: {}
+  relabelings: []
+  metricRelabelings: []
+
+ingress:
+  enabled: false
+  className: nginx
+  annotations: {}
+  hosts:
+    - host: cdi.localhost
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+topologySpreadConstraints: []
+
+# Spread replicas across nodes when replicaCount > 1. Useless on the
+# single-node kind cluster and irrelevant while the queue is in process memory.
+podAntiAffinity:
+  enabled: false

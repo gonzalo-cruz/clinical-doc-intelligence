@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "cdi.fullname" . }}
+  labels:
+    {{- include "cdi.labels" . | nindent 4 }}
+data:
+  CDI_DEMO_MODE: {{ .Values.config.demoMode | quote }}
+  CDI_BUNDLE_ALIAS: {{ .Values.config.bundleAlias | quote }}
+  CDI_DEPLOY_BUNDLE: {{ .Values.config.deployBundle | quote }}
+  CDI_CACHE_DIR: {{ .Values.config.cacheDir | quote }}
+  MLFLOW_TRACKING_URI: {{ .Values.config.trackingUri | quote }}
+  CDI_STATE_DIR: {{ .Values.config.stateDir | quote }}
+  CDI_REVIEW_DIR: {{ .Values.config.reviewDir | quote }}
+  CDI_LOG_LEVEL: {{ .Values.config.logLevel | quote }}
+  CDI_LOG_JSON: {{ .Values.config.logJson | quote }}
+  CDI_REQUEST_TIMEOUT: {{ .Values.config.requestTimeout | quote }}
+  CDI_LLM_TIMEOUT: {{ .Values.config.llmTimeout | quote }}
+  CDI_MAX_DOCUMENT_CHARS: {{ .Values.config.maxDocumentChars | quote }}

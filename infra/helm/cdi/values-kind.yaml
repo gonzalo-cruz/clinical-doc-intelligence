@@ -1,0 +1,48 @@
+# kind overrides for local verification (FO-10).
+#
+# Build the image first, then load it into the cluster:
+#
+#   docker build --target runtime -t cdi-api:kind .
+#   kind load docker-image cdi-api:kind --name cdi
+#   helm upgrade --install cdi infra/helm/cdi -n cdi --create-namespace \
+#     -f infra/helm/cdi/values-kind.yaml --wait
+#
+# `infra/kind/verify.sh` runs all of it, plus the readiness, metrics,
+# upgrade and rollback checks.
+
+image:
+  repository: cdi-api
+  tag: kind
+  # The image is loaded into the node; pulling from a registry would fail.
+  pullPolicy: IfNotPresent
+
+# The cluster is local and disposable: keep the footprint small.
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 768Mi
+
+# ingress-nginx is installed by infra/kind/verify.sh. Host header is
+# `cdi.localhost`; kind maps host port 18080 to the controller's port 80.
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+  hosts:
+    - host: cdi.localhost
+      paths:
+        - path: /
+          pathType: Prefix
+
+# kind does not ship the Prometheus Operator CRDs, so a ServiceMonitor cannot
+# be applied there. CI renders and kubeconform-validates this object instead.
+serviceMonitor:
+  enabled: false
+
+# D67: the review queue is in process memory. Enable this only with shared state.
+autoscaling:
+  enabled: false
