@@ -4,6 +4,10 @@ Both paths deploy the same image and runtime; the environment variables are the
 part that silently breaks a deploy when they drift. Terraform cannot read the
 YAML at plan time, so the two files are compared here instead of trusted to stay
 in sync by hand.
+
+The apply script gets the same treatment: azurerm 4.x ignores the Azure CLI's
+own subscription, so a missing export only shows up as a hard failure on the
+first real plan — in Cloud Shell, minutes into the acceptance cycle.
 """
 
 from __future__ import annotations
@@ -17,6 +21,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "infra/azure/containerapp.yaml"
 TERRAFORM = ROOT / "infra/terraform/main.tf"
+VERIFY = ROOT / "infra/terraform/verify.sh"
 
 
 def _manifest_environment() -> dict[str, str]:
@@ -37,3 +42,10 @@ def _terraform_environment() -> dict[str, str]:
 def test_terraform_carries_the_same_runtime_environment() -> None:
     """A new CDI_* variable must land in both deployment paths."""
     assert _terraform_environment() == _manifest_environment()
+
+
+def test_apply_exports_the_subscription_the_provider_requires() -> None:
+    """The apply script sets the subscription azurerm 4.x no longer infers."""
+    script = VERIFY.read_text(encoding="utf-8")
+    expected = 'export ARM_SUBSCRIPTION_ID="$(az account show --query id -o tsv)"'
+    assert expected in script

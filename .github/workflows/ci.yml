@@ -156,9 +156,11 @@ jobs:
   # Optional real plan. Off by default: enable with the repository variable
   # TF_PLAN_ENABLED=true and GitHub OIDC federation to an Azure app
   # (secrets AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID). The plan
-  # targets an isolated RG name and never applies anything.
+  # targets an isolated RG name and never applies anything. Pull requests are
+  # skipped: fork PRs cannot read the AZURE_* secrets, so the job would only
+  # show red.
   terraform-plan:
-    if: vars.TF_PLAN_ENABLED == 'true'
+    if: vars.TF_PLAN_ENABLED == 'true' && github.event_name != 'pull_request'
     needs: terraform-validate
     runs-on: ubuntu-latest
     permissions:
@@ -178,6 +180,13 @@ jobs:
       - name: Init without a backend
         run: terraform -chdir=infra/terraform init -backend=false -input=false
       - name: Plan the isolated test resource group
+        # azure/login only signs the CLI in; Terraform reads the ARM_* variables
+        # and azurerm 4.x needs an explicit subscription, so pass them here.
+        env:
+          ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          ARM_USE_OIDC: "true"
         run: |
           terraform -chdir=infra/terraform plan \
             -input=false -no-color \

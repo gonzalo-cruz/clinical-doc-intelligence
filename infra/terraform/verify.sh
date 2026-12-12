@@ -29,7 +29,8 @@ TF_DIR="${SCRIPT_DIR}"
 MODE="${1:-check}"
 
 usage() {
-  sed -n '2,26p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+  sed -n '2,/^$/p' "${BASH_SOURCE[0]}" |
+    sed -e 's/^# \{0,1\}//' -e '${/^$/d;}'
   exit 2
 }
 
@@ -79,6 +80,11 @@ az account show >/dev/null 2>&1 || {
   echo "az is not logged in; run 'az login' (or use https://shell.azure.com)" >&2
   exit 1
 }
+
+# azurerm 4.x requires the subscription even when it authenticates through the
+# Azure CLI session, so take it from the account `az` already knows about.
+export ARM_SUBSCRIPTION_ID="$(az account show --query id -o tsv)"
+: "${ARM_SUBSCRIPTION_ID:?no subscription in the az session}"
 
 : "${TF_VAR_image:?set TF_VAR_image to the immutable GHCR image CI published}"
 TEST_RG="${TF_VAR_resource_group_name:-cdi-tf-verify-rg}"

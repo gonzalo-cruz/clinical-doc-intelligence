@@ -3407,6 +3407,16 @@ Acceptance for the real cycle is `infra/terraform/verify.sh --apply`: it applies
 into `cdi-tf-verify-rg` (refusing `cdi-demo-rg`), smokes the public origin, and
 destroys from an `EXIT` trap.
 
+**The subscription is explicit, not inferred.** azurerm 4.x stopped reading the
+subscription from an Azure CLI session, so every real plan needs
+`ARM_SUBSCRIPTION_ID`. `verify.sh --apply` exports it from `az account show`
+before the first plan, and the optional CI plan job passes the same three
+`ARM_*` variables to the Terraform step (with `ARM_USE_OIDC`) instead of relying
+on `azure/login` to leave them behind. The job also skips pull requests: fork
+PRs cannot read the `AZURE_*` secrets, so a plan there would only turn the check
+red without proving anything. A test asserts both wirings, because the failure
+only appears on the first real plan.
+
 **State is local by default.** The demo is disposable and the test cycle
 destroys it, so a remote backend would add setup without changing the outcome.
 The README documents an encrypted `azurerm` backend for a shared deployment and

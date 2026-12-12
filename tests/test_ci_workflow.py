@@ -112,6 +112,21 @@ def test_the_terraform_job_formats_validates_and_plans(jobs: dict[str, Any]) -> 
     assert "cdi-tf-plan-rg" in _commands(plan)
 
 
+def test_the_optional_plan_skips_pull_requests_and_feeds_terraform_itself(
+    jobs: dict[str, Any],
+) -> None:
+    """The azurerm provider needs ARM_SUBSCRIPTION_ID; fork PRs cannot read secrets."""
+    plan = jobs["terraform-plan"]
+    assert "pull_request" in str(plan["if"])
+
+    step = next(s for s in _steps(plan) if "terraform plan" in str(s.get("run", "")))
+    env = step["env"]
+    assert env["ARM_CLIENT_ID"] == "${{ secrets.AZURE_CLIENT_ID }}"
+    assert env["ARM_TENANT_ID"] == "${{ secrets.AZURE_TENANT_ID }}"
+    assert env["ARM_SUBSCRIPTION_ID"] == "${{ secrets.AZURE_SUBSCRIPTION_ID }}"
+    assert env["ARM_USE_OIDC"] == "true"
+
+
 def test_the_helm_job_lints_and_validates_the_chart(jobs: dict[str, Any]) -> None:
     """The chart gate is executable, and it renders the optional objects."""
     command = _commands(jobs["helm-validate"])

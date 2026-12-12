@@ -45,7 +45,8 @@ and gates the image publish. A separate `terraform-plan` job is **off by
 default**: set the repository variable `TF_PLAN_ENABLED=true` and configure
 GitHub OIDC federation to an Azure app (`AZURE_CLIENT_ID`,
 `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`) to plan against the real
-subscription on every run. It never applies.
+subscription on pushes to `main`. It never applies, and it skips pull requests
+because fork PRs cannot read those secrets.
 
 ## Real apply → smoke → destroy
 
@@ -61,6 +62,8 @@ infra/terraform/verify.sh --apply
 
 - it refuses `cdi-demo-rg`, so it cannot touch the live `FO-09` demo;
 - it uses `cdi-tf-verify-rg` by default and creates it;
+- it exports `ARM_SUBSCRIPTION_ID` from the signed-in `az` account (azurerm 4.x
+  needs it even with Azure CLI auth);
 - it applies, waits for the public origin, runs `scripts/smoke_deploy.py`
   against it, and destroys the group from an `EXIT` trap (a failed smoke still
   cleans up). The plan is written to `infra/terraform/cdi.tfplan` (gitignored)
@@ -78,6 +81,7 @@ export PATH="$HOME/.local/bin:$PATH"
 To inspect the plan before applying:
 
 ```bash
+export ARM_SUBSCRIPTION_ID="$(az account show --query id -o tsv)"
 terraform -chdir=infra/terraform init
 terraform -chdir=infra/terraform plan \
   -var "image=${TF_VAR_image}" \
