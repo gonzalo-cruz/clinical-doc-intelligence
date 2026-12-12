@@ -133,10 +133,65 @@ jobs:
             -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
             /tmp/cdi-default.yaml /tmp/cdi-full.yaml
 
+  # Terraform contract (FO-11): format, validate and plan-only tests with a
+  # mocked AzureRM provider. No subscription or credentials are needed here;
+  # the real apply -> smoke -> destroy cycle is `infra/terraform/verify.sh --apply`
+  # in Cloud Shell (the university tenant blocks local `az login`).
+  terraform-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.10.5
+      - name: Format check
+        run: terraform fmt -check -recursive infra/terraform
+      - name: Init without a backend
+        run: terraform -chdir=infra/terraform init -backend=false -input=false
+      - name: Validate
+        run: terraform -chdir=infra/terraform validate -no-color
+      - name: Plan-only contract tests (mocked provider)
+        run: terraform -chdir=infra/terraform test -no-color
+
+  # Optional real plan. Off by default: enable with the repository variable
+  # TF_PLAN_ENABLED=true and GitHub OIDC federation to an Azure app
+  # (secrets AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID). The plan
+  # targets an isolated RG name and never applies anything.
+  terraform-plan:
+    if: vars.TF_PLAN_ENABLED == 'true'
+    needs: terraform-validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.10.5
+          terraform_wrapper: false
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Init without a backend
+        run: terraform -chdir=infra/terraform init -backend=false -input=false
+      - name: Plan the isolated test resource group
+        run: |
+          terraform -chdir=infra/terraform plan \
+            -input=false -no-color \
+            -var "image=ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}" \
+            -var "resource_group_name=cdi-tf-plan-rg" \
+            -var "create_resource_group=true" \
+            -out=/tmp/cdi.tfplan
+          terraform -chdir=infra/terraform show -no-color /tmp/cdi.tfplan \
+            >> "$GITHUB_STEP_SUMMARY"
+
   publish-image:
     # CD: green main only. Pull requests stop before this job.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [eval-gate, eval-gate-proven-red, helm-validate]
+    needs: [eval-gate, eval-gate-proven-red, helm-validate, terraform-validate]
     runs-on: ubuntu-latest
     permissions:
       contents: read

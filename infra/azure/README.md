@@ -85,7 +85,15 @@ idle demo costs EUR 0/month; a smoke run consumes a few vCPU-seconds.
 
 State is ephemeral by design: scaling to zero can discard reviews and the
 container-local `alpha_t`. Use the image's restart path for a demo, not as a
-durable review store. Persistent Azure Files or a database is `FO-11` work.
+durable review store. Persistent Azure Files or a database remains future work.
+
+## Terraform path
+
+`infra/terraform/` provisions the same app and environment (plus a capped Log
+Analytics workspace) with `min_replicas = 0`. Use it when you want the
+declarative path; this script remains the no-Terraform fallback. See
+`infra/terraform/README.md` for the offline checks and the guarded
+`verify.sh --apply` cycle in an isolated test resource group.
 
 ## Portal fallback
 

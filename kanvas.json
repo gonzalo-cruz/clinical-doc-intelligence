@@ -1757,7 +1757,7 @@
     {
       "id": "FO-11",
       "title": "Terraform IaC for Azure Container Apps and CI validate/plan",
-      "state": "todo",
+      "state": "review",
       "group": "FO",
       "deps": ["FO-09", "FO-10"],
       "at": "2026-11-27T16:58:27Z",
@@ -1773,8 +1773,17 @@
           "at": "2026-12-11T17:53:22Z",
           "by": "gemini",
           "text": "Note: URJC Entra ID blocks local Azure CLI login (AADSTS50105), but portal.azure.com / Cloud Shell works. Verify terraform fmt -check and terraform validate locally and in CI; provide the exact Cloud Shell commands for the human to run plan/apply/destroy if desired."
+        },
+        {
+          "at": "2026-12-12T18:14:37Z",
+          "by": "DeepSeek Volume",
+          "text": "Terraform IaC for the Azure demo is in place; the only unverified piece is the real Azure cycle, because this machine cannot authenticate.\n\nWhat changed:\n- `infra/terraform/`: root module + two local modules. Creates/reuses the resource group, a Log Analytics workspace (30-day retention, 0.1 GB/day cap), the Container Apps environment, and the Container App (external HTTPS on 8000, readiness/liveness probes, `min_replicas = 0`, `max_replicas = 1`, same `CDI_*` contract as `infra/azure/containerapp.yaml`). GHCR credentials are optional: a public package pulls anonymously, a private one wires the PAT as the `ghcr-token` secret.\n- `infra/terraform/verify.sh`: offline checks by default; `--apply` plans, applies into an isolated test RG (`cdi-tf-verify-rg`, refuses `cdi-demo-rg`), smokes the public URL, and destroys from an EXIT trap.\n- CI: new `terraform-validate` job (fmt, init, validate, five mocked-provider plan tests) now gates image publishing. The real `terraform-plan` job is opt-in via `TF_PLAN_ENABLED=true` + GitHub OIDC.\n- `tests/test_terraform_contract.py` keeps the Terraform `CDI_*` environment identical to the FO-09 manifest; D74 records the choices; both READMEs are updated.\n\nVerified locally:\n- `terraform fmt -check -recursive` passes; `terraform validate` passes (Terraform 1.10.5, azurerm 4.81.0).\n- `terraform test` 5/5 pass: scale-to-zero, probe paths, image propagation, GHCR secret/registry wiring, Log Analytics cap, and workspace-disabled behavior.\n- `uv run pytest` 969 passed; `ruff check` and `ruff format --check` pass; CI workflow YAML parses.\n\nWhat you need to check / run:\n- The real `plan -> apply -> smoke -> destroy` cycle was NOT run: local `az login` is blocked (`AADSTS50105`). In Azure Cloud Shell, from the repo root: `export TF_VAR_image=\"ghcr.io/gonzalo-cruz/clinical-doc-intelligence:$(git rev-parse HEAD)\"` then `infra/terraform/verify.sh --apply`. It needs `uv` for the smoke; the README has the one-line install. The plan is saved to `infra/terraform/cdi.tfplan` and applied as-is; the test RG is destroyed afterwards unless `CDI_TF_KEEP=1`.\n- If you want a real plan in CI, enable `TF_PLAN_ENABLED=true` and wire the three AZURE_* OIDC secrets.\n- Decide whether the default Log Analytics workspace (0.1 GB/day cap) is the posture you want for the demo, or set `enable_log_analytics=false` to match FO-09's stream-only logs."
         }
-      ]
+      ],
+      "started": {
+        "at": "2026-12-12T17:57:02Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "FO-12",

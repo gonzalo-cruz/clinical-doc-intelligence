@@ -67,3 +67,12 @@ data/serve/
 
 # Local MLflow tracking store (SQLite + artifacts); regenerate by rerunning eval
 data/mlflow/
+
+# Terraform (FO-11): state and plans stay local; the provider lock is committed
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+infra/terraform/*.tfvars
+!infra/terraform/*.tfvars.example
+crash.log

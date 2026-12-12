@@ -53,12 +53,14 @@ def _uses(job: dict[str, Any], action: str) -> dict[str, Any]:
 
 
 def test_the_jobs_are_wired(jobs: dict[str, Any]) -> None:
-    """Lint, both gates, the chart contract, and the publish job."""
+    """Lint, both gates, the chart and Terraform contracts, and the publish job."""
     assert set(jobs) == {
         "lint-and-test",
         "eval-gate",
         "eval-gate-proven-red",
         "helm-validate",
+        "terraform-validate",
+        "terraform-plan",
         "publish-image",
     }
 
@@ -84,14 +86,30 @@ def test_the_red_job_injects_a_regression_and_demands_exit_one(
     assert '"$status" -ne 1' in command
 
 
-def test_publishing_waits_for_both_gates_and_the_chart(jobs: dict[str, Any]) -> None:
-    """The CD job can never start on a failed or unproven gate or a bad chart."""
+def test_publishing_waits_for_every_contract(jobs: dict[str, Any]) -> None:
+    """The CD job can never start on a failed or unproven gate, chart or config."""
     publish = jobs["publish-image"]
     assert set(publish["needs"]) == {
         "eval-gate",
         "eval-gate-proven-red",
         "helm-validate",
+        "terraform-validate",
     }
+
+
+def test_the_terraform_job_formats_validates_and_plans(jobs: dict[str, Any]) -> None:
+    """Terraform is checked without credentials; the real plan stays optional."""
+    command = _commands(jobs["terraform-validate"])
+    assert "terraform fmt -check" in command
+    assert "terraform validate" in command
+    assert "terraform test" in command
+    assert "env" not in jobs["terraform-validate"]
+
+    plan = jobs["terraform-plan"]
+    assert "vars.TF_PLAN_ENABLED" in str(plan["if"])
+    assert plan["needs"] == "terraform-validate"
+    assert "terraform plan" in _commands(plan)
+    assert "cdi-tf-plan-rg" in _commands(plan)
 
 
 def test_the_helm_job_lints_and_validates_the_chart(jobs: dict[str, Any]) -> None:
@@ -124,12 +142,17 @@ def test_the_image_tag_is_the_commit_sha_and_nothing_mutable(
 def test_write_permission_is_scoped_to_the_publish_job(
     workflow: dict[str, Any], jobs: dict[str, Any]
 ) -> None:
-    """Only the registry push needs packages: write."""
+    """Only the registry push needs packages: write; only OIDC needs id-token."""
     assert workflow["permissions"] == {"contents": "read"}
     for name, job in jobs.items():
         permissions = job.get("permissions", {})
         if name == "publish-image":
             assert permissions["packages"] == "write"
             assert permissions["contents"] == "read"
-        else:
-            assert "write" not in permissions.values()
+            continue
+        assert "packages" not in permissions
+        for scope, level in permissions.items():
+            if level == "write":
+                # Azure federated credentials are exchanged for a short-lived
+                # token; no repository or package permission is widened.
+                assert (name, scope) == ("terraform-plan", "id-token")

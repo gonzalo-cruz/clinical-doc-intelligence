@@ -3373,3 +3373,58 @@ host ports 18080/18443 so a local web server on 8080 does not break the run.
 - kind in GitHub Actions — rejected: Docker-in-Docker cluster setup and node
   image pulls add minutes and flakiness to every PR for a check that a developer
   can run once locally with the same script.
+
+## D74 — Terraform mirrors the Container App manifest, and CI plans it with a mocked provider (FO-11)
+
+**Decided 2026-12-12.** `infra/terraform/` provisions the `FO-09` demo as two
+small modules — the environment (Log Analytics workspace + Container Apps
+environment) and the app (image, GHCR secret/registry, probes, ingress, scale) —
+composed by a root module that can create or reuse the resource group. It is not
+a second deployment contract: the image, port, probe paths, CPU/memory and
+`CDI_*` variables match `infra/azure/containerapp.yaml`, so the script path and
+the Terraform path cannot drift without a visible diff.
+
+**Scale-to-zero stays the cost guarantee.** `min_replicas = 0` and
+`max_replicas = 1` are defaults, not per-environment overrides. The second
+replica remains off because the review queue and online ACI live in process
+memory (D67); the same constraint that keeps the Helm HPA disabled (D73) keeps
+the Container App at one revision.
+
+**Log Analytics is on, but capped.** `FO-09` used `--logs-destination none` to
+avoid ingestion charges; `FO-11` asks for a workspace, so the module creates one
+with 30-day retention and a **0.1 GB/day cap** (~3 GB/month, inside the Azure
+Monitor free grant). The workspace has no fixed monthly fee, so an idle demo is
+still EUR 0/month; `enable_log_analytics = false` restores the stream-only
+posture without editing code.
+
+**CI verifies the plan without a subscription.** `terraform fmt -check`,
+`terraform validate` and `terraform test` run on every push. The tests use
+Terraform's `mock_provider`, so five plan-only runs assert the values that
+matter — scale-to-zero, probe paths, image propagation, GHCR secret wiring, the
+ingestion cap — without credentials. A real `plan` job exists but is disabled by
+default (`TF_PLAN_ENABLED`); it needs GitHub OIDC federation to an Azure app.
+Acceptance for the real cycle is `infra/terraform/verify.sh --apply`: it applies
+into `cdi-tf-verify-rg` (refusing `cdi-demo-rg`), smokes the public origin, and
+destroys from an `EXIT` trap.
+
+**State is local by default.** The demo is disposable and the test cycle
+destroys it, so a remote backend would add setup without changing the outcome.
+The README documents an encrypted `azurerm` backend for a shared deployment and
+warns that the GHCR PAT lands in state when the package is private. Durable
+review state (Azure Files or a database) is still out of scope: `FO-11` buys
+provisioning parity, not a shared review store.
+
+**Alternatives considered.**
+- Port `deploy.sh` to Terraform line by line and delete the script — rejected:
+  Cloud Shell is the only working auth path, and the script is a useful
+  no-Terraform fallback.
+- Log Analytics off in Terraform too — rejected: `FO-11` explicitly asks for a
+  workspace, and the daily cap addresses the cost objection that removed it
+  from `FO-09`.
+- A real plan in CI with stored service-principal secrets — rejected for now:
+  long-lived cloud credentials in a student repo for a check that `validate` +
+  mocked plan already covers; OIDC is the documented upgrade.
+- Test only through `terraform validate` — rejected: validation accepts a
+  Container App with `min_replicas = 1`, so it cannot prove the scale-to-zero
+  or secret-wiring acceptance values; the mocked plan can.
+

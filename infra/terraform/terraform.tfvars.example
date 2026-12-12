@@ -1,0 +1,11 @@
+# Copy to terraform.tfvars (gitignored) or pass the same values with -var.
+# The tag must be the commit SHA that CI published: `git rev-parse HEAD`.
+image = "ghcr.io/gonzalo-cruz/clinical-doc-intelligence:0000000"
+
+# Isolated test group: create it, then destroy it after the smoke.
+resource_group_name   = "cdi-tf-verify-rg"
+create_resource_group = true
+
+# Private GHCR package only. Leave empty for a public package (anonymous pull).
+# ghcr_username = "gonzalo-cruz"
+# ghcr_token    = "github_pat_..."
