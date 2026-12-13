@@ -47,15 +47,17 @@ import math
 import random
 import re
 from collections.abc import Mapping, Sequence
+from contextlib import suppress
 from dataclasses import dataclass
 from typing import Final
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import OneHotEncoder
 
 from cdi.conformal.calibration import CalibrationSample
 from cdi.conformal.evaluation import ScoredField, scored_fields
+from cdi.conformal.quality import QualityBucket, QualitySignals
 from cdi.conformal.scores import MondrianStratum
 from cdi.eval.harness import SplitGroundTruth
 from cdi.eval.predictions import Variant
@@ -187,33 +189,45 @@ def _flag(value: bool) -> str:
     return "true" if value else "false"
 
 
-def observable_features(row: ScoredField) -> dict[str, str]:
-    """Return the observable feature vector of one scored field.
+def field_observable_features(
+    claim: ExtractedField | None,
+    *,
+    instance: FieldInstance | None = None,
+    text: str,
+    signals: QualitySignals,
+    quality: QualityBucket,
+    failed: bool = False,
+) -> dict[str, str]:
+    """Return the observable feature vector of one field at inference or eval.
 
-    Every value is a string bucket, so the one-hot encoder needs no numeric
-    scaling and the fitted artifact is reproducible. Nothing here reads a
-    label: the field key and presence come from the claim or the instance, and
-    the rest from the note text and the evidence span.
+    Every value is a string bucket so the one-hot encoder needs no numeric
+    scaling and offline/online scoring share one feature implementation.
 
     Args:
-        row: One evaluator field, with its variant text and quality signals.
+        claim: Extracted claim, or ``None`` when the extractor abstained.
+        instance: Explicit field identity when ``claim`` is ``None`` or
+            paired with a ground-truth label.
+        text: Verbatim clinical note text.
+        signals: Measured structure-damage quality signals of the note.
+        quality: Observable quality bucket of the note.
+        failed: Whether document-level extraction failed.
 
     Returns:
         A mapping from each name in :data:`FEATURES` to its bucket.
     """
-    claim = row.claim
-    instance = row.label.instance if row.label is not None else _claim_instance(claim)
-    field = f"{instance.resource_type.value}.{instance.field_path}"
+    resolved_instance = instance if instance is not None else _claim_instance(claim)
+    field = f"{resolved_instance.resource_type.value}.{resolved_instance.field_path}"
     presence = Presence.ABSENT.value if claim is None else claim.presence.value
     printed = (
-        value_form_for(instance.resource_type, instance.field_path) is ValueForm.PRINTED
+        value_form_for(resolved_instance.resource_type, resolved_instance.field_path)
+        is ValueForm.PRINTED
     )
     features = {
         "field": field,
         "presence": presence,
-        "quality": row.stratum.quality.value,
-        "duplicates": _bucket(min(row.signals.duplicate_sections, 2)),
-        "failed": _flag(row.failed),
+        "quality": quality.value,
+        "duplicates": _bucket(min(signals.duplicate_sections, 2)),
+        "failed": _flag(failed),
         "printed": _flag(printed),
     }
     if claim is None or claim.value is None:
@@ -240,8 +254,8 @@ def observable_features(row: ScoredField) -> dict[str, str]:
         return features
 
     features["conflict"] = _flag(claim.conflict_present)
-    text = claim.evidence.text if claim.evidence is not None else None
-    words = _WORD.findall(text or "")
+    evidence_text = claim.evidence.text if claim.evidence is not None else None
+    words = _WORD.findall(evidence_text or "")
     features["digit_words"] = _bucket(
         sum(
             1
@@ -251,8 +265,8 @@ def observable_features(row: ScoredField) -> dict[str, str]:
         )
     )
     features["value_digits"] = _flag(any(char.isdigit() for char in claim.value))
-    features["mojibake"] = _flag(bool(_MOJIBAKE.search(text or "")))
-    nonspace = [char for char in (text or "") if not char.isspace()]
+    features["mojibake"] = _flag(bool(_MOJIBAKE.search(evidence_text or "")))
+    nonspace = [char for char in (evidence_text or "") if not char.isspace()]
     non_ascii = (
         sum(1 for char in nonspace if ord(char) > 127) / len(nonspace)
         if nonspace
@@ -261,33 +275,35 @@ def observable_features(row: ScoredField) -> dict[str, str]:
     features["nonascii"] = (
         "none" if non_ascii == 0 else ("some" if non_ascii < 0.01 else "many")
     )
-    letters = [char for char in (text or "") if char.isalpha()]
+    letters = [char for char in (evidence_text or "") if char.isalpha()]
     upper = (
         sum(1 for char in letters if char.isupper()) / len(letters) if letters else 0.0
     )
     features["casing"] = "low" if upper < 0.2 else ("mixed" if upper < 0.6 else "upper")
     if printed:
         value = _normalise(claim.value)
-        distance = _levenshtein(value, _normalise(text or "")) / max(len(value), 1)
+        distance = _levenshtein(value, _normalise(evidence_text or "")) / max(
+            len(value), 1
+        )
         features["edit"] = (
             "exact"
-            if value in _normalise(text or "")
+            if value in _normalise(evidence_text or "")
             else ("close" if distance <= 0.35 else "far")
         )
     else:
         features["edit"] = "na"
-    negation, uncertainty, conflict = _cue_state(text)
+    negation, uncertainty, conflict = _cue_state(evidence_text)
     features["negcue"] = _flag(negation)
     features["unccue"] = _flag(uncertainty)
     features["confcue"] = _flag(conflict)
-    separators = sum((text or "").count(mark) for mark in "|;.")
+    separators = sum((evidence_text or "").count(mark) for mark in "|;.")
     features["clauses"] = _bucket(min(separators, 3))
     if claim.evidence is None:
         features["midword"] = "na"
         features["span_len"] = "na"
     else:
         features["midword"] = _flag(
-            _is_midword(row.text, claim.evidence.start, claim.evidence.end)
+            _is_midword(text, claim.evidence.start, claim.evidence.end)
         )
         length = len(claim.evidence.text)
         features["span_len"] = (
@@ -300,6 +316,28 @@ def observable_features(row: ScoredField) -> dict[str, str]:
             else "huge"
         )
     return features
+
+
+def observable_features(row: ScoredField) -> dict[str, str]:
+    """Return the observable feature vector of one scored field.
+
+    Args:
+        row: One evaluator field, with its variant text and quality signals.
+
+    Returns:
+        A mapping from each name in :data:`FEATURES` to its bucket.
+    """
+    instance = (
+        row.label.instance if row.label is not None else _claim_instance(row.claim)
+    )
+    return field_observable_features(
+        row.claim,
+        instance=instance,
+        text=row.text,
+        signals=row.signals,
+        quality=row.stratum.quality,
+        failed=row.failed,
+    )
 
 
 def _claim_instance(claim: ExtractedField | None) -> FieldInstance:
@@ -627,6 +665,101 @@ def fit_calibrated_from_run(
     return score, calibration_samples(rows, oof_scores)
 
 
+def _sigmoid(logit: float) -> float:
+    """Return a numerically stable logistic sigmoid probability."""
+    if logit >= 0.0:
+        return 1.0 / (1.0 + math.exp(-logit))
+    exp_val = math.exp(logit)
+    return exp_val / (1.0 + exp_val)
+
+
+class LogisticFoldWeights(BaseModel):
+    """One fold's L2 logistic regression intercept and one-hot weights."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    intercept: float
+    coefficients: tuple[float, ...] = Field(min_length=1)
+
+
+class CalibratedScoreWeights(BaseModel):
+    """Pure-JSON, zero-pickle portable representation of a fitted CalibratedScore."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    artifact: CalibratedScoreArtifact
+    categories: tuple[tuple[str, ...], ...] = Field(min_length=1)
+    folds: tuple[LogisticFoldWeights, ...] = Field(min_length=2)
+
+    @model_validator(mode="after")
+    def _check_dimensions(self) -> CalibratedScoreWeights:
+        """Verify categories align with feature names and every fold vector."""
+        if len(self.categories) != len(self.artifact.features):
+            raise ValueError("categories count must match artifact.features count")
+        width = sum(len(cats) for cats in self.categories)
+        for index, fold in enumerate(self.folds):
+            if len(fold.coefficients) != width:
+                raise ValueError(
+                    f"fold {index} has {len(fold.coefficients)} weights, "
+                    f"expected {width}"
+                )
+        return self
+
+    def score_features(self, features: Mapping[str, str]) -> float:
+        """Return the fold-averaged error probability for one feature mapping."""
+        active_indices: list[int] = []
+        offset = 0
+        for name, cats in zip(self.artifact.features, self.categories, strict=True):
+            value = features.get(name)
+            if value is not None:
+                with suppress(ValueError):
+                    active_indices.append(offset + cats.index(value))
+            offset += len(cats)
+
+        total = 0.0
+        for fold in self.folds:
+            logit = fold.intercept + sum(
+                fold.coefficients[idx] for idx in active_indices
+            )
+            total += _sigmoid(logit)
+        return max(0.0, min(1.0, total / len(self.folds)))
+
+    def score_field(
+        self,
+        claim: ExtractedField,
+        text: str,
+        signals: QualitySignals,
+        quality: QualityBucket,
+    ) -> float:
+        """Score one extracted field at inference time without ground truth."""
+        features = field_observable_features(
+            claim,
+            text=text,
+            signals=signals,
+            quality=quality,
+        )
+        return self.score_features(features)
+
+
+def export_calibrated_weights(score: CalibratedScore) -> CalibratedScoreWeights:
+    """Export a fitted :class:`CalibratedScore` into pure JSON-safe weights."""
+    categories = tuple(
+        tuple(str(cat) for cat in cats.tolist()) for cats in score.encoder.categories_
+    )
+    folds = tuple(
+        LogisticFoldWeights(
+            intercept=float(model.intercept_[0]),
+            coefficients=tuple(float(w) for w in model.coef_[0].tolist()),
+        )
+        for model in score.folds
+    )
+    return CalibratedScoreWeights(
+        artifact=score.artifact,
+        categories=categories,
+        folds=folds,
+    )
+
+
 __all__ = [
     "CALIBRATED_SCORE_VERSION",
     "DEFAULT_FOLDS",
@@ -638,9 +771,13 @@ __all__ = [
     "FEATURES",
     "CalibratedScore",
     "CalibratedScoreArtifact",
+    "CalibratedScoreWeights",
+    "LogisticFoldWeights",
     "ScoreRow",
     "calibration_samples",
     "collect_score_rows",
+    "export_calibrated_weights",
+    "field_observable_features",
     "fit_calibrated_from_run",
     "fit_calibrated_score",
     "fold_assignment",

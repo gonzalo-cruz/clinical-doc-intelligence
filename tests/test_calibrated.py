@@ -13,7 +13,9 @@ import pytest
 from cdi.conformal.calibrated import (
     DEFAULT_FOLD_SEED,
     FEATURES,
+    CalibratedScoreWeights,
     ScoreRow,
+    export_calibrated_weights,
     fit_calibrated_score,
     fold_assignment,
     observable_features,
@@ -371,3 +373,36 @@ def test_fabricated_claim_gets_its_instance_from_the_claim() -> None:
 
     assert features["field"] == "Condition.code"
     assert features["presence"] == "present"
+
+
+def test_exported_json_weights_match_sklearn_fold_average() -> None:
+    """Pure-JSON calibrated weights match sklearn predict_proba to 1e-12."""
+    rows = [
+        _score_row(f"patient-{index:02d}", correct=index % 2 == 0)
+        for index in range(20)
+    ]
+    fitted, _ = fit_calibrated_score(rows, folds=4, seed=DEFAULT_FOLD_SEED)
+
+    weights = export_calibrated_weights(fitted)
+    round_tripped = CalibratedScoreWeights.model_validate_json(
+        weights.model_dump_json()
+    )
+
+    sklearn_scores = fitted.score(rows)
+    json_scores = tuple(round_tripped.score_features(row.features) for row in rows)
+    assert json_scores == pytest.approx(sklearn_scores, abs=1e-12)
+
+    unknown = {**rows[0].features, "field": "Condition.unknown_future_path"}
+    unknown_row = ScoreRow(
+        patient_id=rows[0].patient_id,
+        document_id=rows[0].document_id,
+        instance=rows[0].instance,
+        variant=rows[0].variant,
+        stratum=rows[0].stratum,
+        correct=rows[0].correct,
+        features=unknown,
+        score=rows[0].score,
+    )
+    assert round_tripped.score_features(unknown) == pytest.approx(
+        fitted.score([unknown_row])[0], abs=1e-12
+    )

@@ -29,6 +29,8 @@ LLM_TIMEOUT_ENV = "CDI_LLM_TIMEOUT"
 MAX_DOCUMENT_CHARS_ENV = "CDI_MAX_DOCUMENT_CHARS"
 LOG_LEVEL_ENV = "CDI_LOG_LEVEL"
 LOG_JSON_ENV = "CDI_LOG_JSON"
+POLICIES_PATH_ENV = "CDI_POLICIES_PATH"
+REAL_FIXTURE_ENV = "CDI_REAL_FIXTURE"
 
 DEFAULT_REVIEW_DIR = Path("data/reviews")
 DEFAULT_STATE_DIR = Path("data/serve")
@@ -45,6 +47,12 @@ def _path_from_env(name: str, default: Path) -> Path:
     """Return a path from the environment, treating a blank value as unset."""
     raw = os.environ.get(name, "").strip()
     return Path(raw) if raw else default
+
+
+def _optional_path_from_env(name: str) -> Path | None:
+    """Return an optional path from the environment, or ``None`` if unset."""
+    raw = os.environ.get(name, "").strip()
+    return Path(raw) if raw else None
 
 
 def _float_from_env(name: str, default: float) -> float:
@@ -125,6 +133,10 @@ class ServiceSettings:
         max_document_chars: Largest document the endpoint accepts.
         log_level: Logger level for the ``cdi.serve`` logger.
         log_json: Emit one JSON object per line instead of free text.
+        policies_path: Optional path to ``policies.json`` carrying calibrated
+            scorer weights and variant calibrations (``CDI_POLICIES_PATH``).
+        real_fixture_path: Optional path to a local gitignored real-data
+            (CodiEsp) fixture manifest (``CDI_REAL_FIXTURE``).
     """
 
     demo_mode: DemoMode = field(default_factory=demo_mode_from_env)
@@ -157,6 +169,12 @@ class ServiceSettings:
     log_json: bool = field(
         default_factory=lambda: _bool_from_env(LOG_JSON_ENV, default=True)
     )
+    policies_path: Path | None = field(
+        default_factory=lambda: _optional_path_from_env(POLICIES_PATH_ENV)
+    )
+    real_fixture_path: Path | None = field(
+        default_factory=lambda: _optional_path_from_env(REAL_FIXTURE_ENV)
+    )
 
     @property
     def replay(self) -> bool:
@@ -176,6 +194,8 @@ __all__ = [
     "LOG_JSON_ENV",
     "LOG_LEVEL_ENV",
     "MAX_DOCUMENT_CHARS_ENV",
+    "POLICIES_PATH_ENV",
+    "REAL_FIXTURE_ENV",
     "REQUEST_TIMEOUT_ENV",
     "REVIEW_DIR_ENV",
     "STATE_DIR_ENV",

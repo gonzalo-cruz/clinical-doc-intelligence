@@ -3571,3 +3571,107 @@ round trip. Full suite and ruff pass.
 localiser with real spans and make the number end-to-end. A stemmed or
 synonym-expanded localiser is the first upgrade if evidencing stays under
 ~70 %; an embedding retriever is the answer if recall@20 becomes the ceiling.
+
+## D77 — End-to-end LLM + OOD Mondrian CRC + ACI on CodiEsp (FR-14)
+
+**Decided 2026-12-13.** `FR-14` adds `cdi.eval.codiesp_extract`,
+`cdi.eval.codiesp_llm`, and `uv run eval codiesp-llm`, running the real LLM +
+verbatim grounding + CIE-10-ES coding + zero-shot synthetic Mondrian CRC +
+online ACI pipeline on all 250 CodiEsp dev case reports without refitting any
+synthetic calibration parameter on CodiEsp.
+
+**Why diagnosis-only extraction instead of the 4-resource Patient validator.**
+CodiEsp notes are Spanish journal case reports annotated with document-level
+CIE-10 diagnosis codes only (no Synthea headings, no `Patient`/`MedicationRequest`/
+`AllergyIntolerance` gold). Running the Synthea 4-resource validator would fail
+every document for a missing `Patient` header. `cdi.eval.codiesp_extract` keeps
+the same `LiteLlmClient`, `ReplayCache`, `CallLedger`, `TraceRecorder`
+(reconciled against `costs.json`), flat `ProviderPayload` JSON contract, and
+mandatory verbatim evidence-span grounding, scoped to `Condition.code` only. It
+also lives in `cdi.eval` rather than `cdi.extract` so the `FO-06` frozen
+Synthea prediction-path lock (`evals/gate/replay.lock`) remains intact.
+
+**Real Spanish prose negation cues.** Synthea's `cues.py` only covers four
+synthetic Spanish cues (`niega`, `sin`, `no presenta`, `no constatar`). Real
+case reports use `No antecedentes de…`, `negativo/a`, `ausencia de`, `se
+descarta`, etc. `resolve_diagnosis_evidence` extends clause-level negation
+grounding to real Spanish prose negation markers while still rejecting any
+negated claim whose clause lacks a negation cue.
+
+**What broke zero-shot and what held (honest OOD findings):**
+1. **Extraction & grounding (`deepseek/deepseek-flash --reasoning off`):**
+   `223/250` (`89.2 %`) schema-valid (`205/250` attempt 0, `18` recovered by
+   retry, `27` failed — all `27` caught by mandatory verbatim span grounding on
+   paraphrased/normalised terms). Cost **EUR 0.1645** (`326` calls, `679,418`
+   tokens); `--replay-only` hits `326/326` cache entries (`0` live calls,
+   **EUR 0.0000**) with byte-identical extractions.
+2. **End-to-end coding (no oracle localiser):** `2,796` present mentions yield
+   `20.0 %` exact document-level micro-F1 (`21.7 %` P / `18.6 %` R; `20.9 %`
+   micro-F1 on ES2026-covered gold; `23.9 %` micro-F1 with 3-char block
+   credit), `11.2 pp` below FR-02's `29.8 %` oracle-mention recall bound.
+3. **Where synthetic calibration breaks zero-shot:** `structure-damage-v1`
+   classifies `250/250 (100 %)` CodiEsp notes as `low` quality (`0/250`
+   segmented, `section_drop = 5.0/5`), firing `FO-08` `QualityProxyDrift` on
+   all 5 features (`KS = 0.428–0.652 > 0.25`). Worse, `F3-08`
+   `calibrated-lr-v1` drops from `0.921` synthetic OOF AUC to **`0.458`** OOD
+   AUC because CodiEsp text is clean UTF-8 prose with verbatim spans (no OCR
+   or mojibake), whereas OOD errors come from downstream lexical coding
+   mismatch (`20.2 %` raw accuracy). At `alpha = 0.10` (`low/critical` threshold
+   `0.7359`), frozen CRC auto-accepts `98.6 %` (`1.4 %` review) and collapses
+   to **`21.4 %` exact coverage** (`79.8 %` accepted-error risk). Tightening to
+   `F3-14`'s decoupled `alpha_crit = 0.0075` (`0.0294`) recovers **`99.9 %`
+   coverage** by escalating `99.9 %` (`2,793/2,796`) of mentions.
+4. **Online ACI adapts and catches the shift:** At `10 %` audit rate
+   (`gamma = 0.02`, `window = 20`), ACI detects the `61–90 %` accepted-error
+   loss in windows 1–7, drives `alpha_t` from `0.100` down to `0.0125`
+   (exact), and recovers second-half long-run coverage to **`92.2 %` (`pass`)**
+   within the single 250-case stream (and `99.9 %` over 5 epochs).
+
+**Verified.** `uv run pytest tests/test_codiesp_llm.py tests/test_ci_gate.py`,
+full `pytest`, `ruff check`, `ruff format --check`, live 250-case CodiEsp dev
+run, and offline `--replay-only` byte-identity check all pass.
+
+**Revisit.** Adding coding-aware features (BM25 score margin, IDF coverage,
+rank gap) to `calibrated-lr-v1` — or replacing lexical coding with a Spanish
+clinical embedding retriever — is the direct fix for the `0.458` OOD scorer AUC
+before deploying conformal abstention on unannotated external prose.
+
+## D78 — The local baseline is 7B at 4-bit AWQ behind vLLM, with an explicit schema dialect (FR-03)
+
+**Decided 2026-12-13.** FR-03 fixes the self-hosted baseline for FR-04/FR-05:
+`Qwen/Qwen2.5-7B-Instruct-AWQ` (4-bit AWQ, group size 128, ~4.5 GB on disk)
+served by vLLM's OpenAI-compatible endpoint on Colab Pro, consumed through the
+existing `LiteLlmClient` with the `hosted_vllm/` prefix. One document from the
+committed replay fixture is the setup check; FR-04 runs the dev split with the
+frozen prompt and schema.
+
+**Why 7B AWQ.** 7B is inside the task's 7–13B band and fits a 16 GB T4 after KV
+cache; 13–14B at 4-bit uses 8–9 GB for weights alone and leaves no room on that
+card. AWQ is GPU-oriented and vLLM serves it natively. llama.cpp/GGUF was
+rejected for the baseline because vLLM is the serving path the project
+documents and the local run must share the frontier run's OpenAI-compatible
+contract. Qwen2.5-7B-Instruct is Apache-2.0, strong in Spanish and supports
+strict JSON output.
+
+**Schema dialect.** `extraction_json_schema()` uses OpenAPI's `nullable: true`
+because Gemini accepts it. vLLM's guided decoder targets JSON Schema draft-07
+and ignores that keyword, which would make every nullable field a required
+string and forbid `null`. `PortableSchemaClient` wraps the existing
+`LiteLlmClient` and sends `portable_json_schema()`: the same paths, enums and
+required list with `type: ["string", "null"]`. The wrapper is in
+`cdi.eval.local_model`, not `cdi.extract`, because the FO-06 replay lock hashes
+the extraction package; the frontier path and the frozen benchmark are
+untouched.
+
+**Measurement.** `scripts/local_model_setup.py` runs one document through
+`extract_document` and records GPU, total and peak VRAM, quantization, context,
+load seconds, tokens, output tokens/s and vLLM's `/metrics` decode rate. A
+warm-up call is excluded so grammar compilation is not charged to the measured
+call. Peak VRAM is a pool ceiling at `--gpu-memory-utilization 0.90`, not a
+minimum: the doc reports the weights-on-disk size and the server's KV-cache log
+lines beside it. Colab is not on-premise; the report says *self-hostable on
+commodity hardware* and names the card.
+
+**Revisit.** If the 7B cannot hold the schema or the error budget at any review
+volume, that is the result FR-05 reports. A 13–14B at 4-bit on L4/A100 is the
+next point on the curve, not a replacement chosen after seeing the numbers.

@@ -21,7 +21,6 @@ provider key or network is needed. The module-level ``app`` is what
 from __future__ import annotations
 
 import asyncio
-import json
 import logging
 import os
 from collections.abc import AsyncIterator, Sequence
@@ -37,16 +36,10 @@ from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from cdi.conformal.calibration import MondrianCalibration
 from cdi.conformal.quality import QualityBucket, QualitySignals
 from cdi.extract import DocumentExtraction, Language
-from cdi.extract.cache import CacheError, ReplayCache, cache_key
-from cdi.extract.llm import (
-    SCHEMA_NAME,
-    CompletionClient,
-    build_messages,
-    extraction_json_schema,
-)
+from cdi.extract.cache import CacheError
+from cdi.extract.llm import CompletionClient
 from cdi.observe.drift import observable_features
 from cdi.observe.metrics import CONTENT_TYPE_LATEST, Metrics
 from cdi.review import (
@@ -57,7 +50,6 @@ from cdi.review import (
     ReviewLabel,
     ReviewQueue,
     apply_decisions,
-    build_queue_with_signals,
 )
 from cdi.serve.bundle import BundleLoader
 from cdi.serve.logging import configure_logging
@@ -72,7 +64,24 @@ from cdi.serve.state import (
     ServiceState,
     ServiceUnavailableError,
 )
-from cdi.validate.repair import CorrectionOutcome, extract_with_correction
+from cdi.serve.variants import (
+    DEFAULT_DEMO_MODEL_ID,
+    DemoNotesResponse,
+    DemoNoteView,
+    ExtractionMode,
+    PipelineVariantId,
+    PolicyPack,
+    ResolvedVariant,
+    VariantsResponse,
+    VariantView,
+    build_variant_queue,
+    list_variants,
+    load_demo_notes,
+    load_policy_pack,
+    resolve_variant,
+    run_variant_extraction,
+)
+from cdi.validate.repair import CorrectionOutcome
 
 logger = logging.getLogger("cdi.serve.api")
 access_logger = logging.getLogger("cdi.serve.access")
@@ -82,10 +91,6 @@ SERVICE_VERSION = "0.1.0"
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 INDEX_HTML = STATIC_DIR / "index.html"
 DEPLOY_FIXTURE_ENV = "CDI_DEPLOY_FIXTURE"
-REPO_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_DEPLOY_FIXTURE = REPO_ROOT / "evals" / "deploy" / "fixture.json"
-DEFAULT_SMOKE_NOTE = REPO_ROOT / "evals" / "smoke" / "degraded_note_es.txt"
-DEFAULT_DEMO_MODEL_ID = "deepseek/deepseek-flash"
 
 # Routes that are not workload: a scrape or a probe must not enter the SRE
 # counters or the latency histogram, because the quantiles aggregate across
@@ -100,7 +105,21 @@ class ExtractRequest(BaseModel):
 
     document_id: str = Field(min_length=1, pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
     language: Language
-    text: str = Field(min_length=1, description="The discharge summary, verbatim.")
+    text: str = Field(min_length=1, description="The clinical note, verbatim.")
+    variant: PipelineVariantId | None = Field(
+        default=None,
+        description=(
+            "Optional pipeline variant override. When omitted, serves the "
+            "active @production bundle policy unchanged."
+        ),
+    )
+    extraction_mode: ExtractionMode = Field(
+        default="full",
+        description=(
+            "``full`` runs 4-resource FHIR validation; ``diagnosis_only`` "
+            "extracts grounded Condition claims for real prose (CodiEsp)."
+        ),
+    )
 
 
 class ReviewOfferView(BaseModel):
@@ -129,6 +148,9 @@ class ExtractResponse(BaseModel):
     language: Language
     bundle_version: str
     demo_mode: str
+    variant: str = "bundle-default"
+    scorer: str = "heuristic-v1"
+    extraction_mode: ExtractionMode = "full"
     alpha_t: float = Field(gt=0.0, lt=1.0)
     target_alpha: float = Field(gt=0.0, lt=1.0)
     extraction_attempts: int = Field(ge=1)
@@ -136,27 +158,6 @@ class ExtractResponse(BaseModel):
     fhir: dict[str, Any]
     review: ReviewOfferView
     items: tuple[ReviewItem, ...] = ()
-
-
-class DemoNoteView(BaseModel):
-    """One preloaded degraded clinical note for the interactive demo."""
-
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
-    document_id: str
-    language: Language
-    label: str
-    text: str
-    cached: bool = True
-
-
-class DemoNotesResponse(BaseModel):
-    """Preloaded degraded ES/EN demo fixtures and active serving mode."""
-
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
-    demo_mode: str
-    notes: tuple[DemoNoteView, ...] = ()
 
 
 class ReviewTicketView(BaseModel):
@@ -269,9 +270,21 @@ def _extract(
     document_id: str,
     language: Language,
     text: str,
+    *,
+    resolved_variant: ResolvedVariant,
+    extraction_mode: ExtractionMode,
+    settings: ServiceSettings,
 ) -> CorrectionOutcome:
-    """Run the extraction and self-correction loop in a worker thread."""
-    return extract_with_correction(document_id, language, text, client=client)
+    """Run the selected extractor variant in a worker thread."""
+    return run_variant_extraction(
+        resolved_variant=resolved_variant,
+        extraction_mode=extraction_mode,
+        document_id=document_id,
+        language=language,
+        text=text,
+        client=client,
+        settings=settings,
+    )
 
 
 def _ticket_view(ticket: ReviewTicket) -> ReviewTicketView:
@@ -380,117 +393,23 @@ def _coverage_rows(
 def _build_queue(
     text: str,
     extraction: DocumentExtraction,
-    calibration: MondrianCalibration,
+    resolved_variant: ResolvedVariant,
 ) -> tuple[ReviewQueue, QualitySignals]:
-    """Build the review queue and the signals it measured, reporting 422.
-
-    The calibration's compatibility with this code is checked when the bundle
-    is resolved, so a failure here is the document's evidence rather than a
-    deployment mismatch.
-    """
+    """Build the review queue and the signals it measured, reporting 422."""
     try:
-        return build_queue_with_signals(text, extraction, calibration)
+        return build_variant_queue(
+            resolved_variant=resolved_variant,
+            text=text,
+            extraction=extraction,
+        )
     except ReviewError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
-def _resolve_deploy_fixture() -> Path | None:
-    """Locate the committed deploy fixture JSON if present."""
-    override = os.environ.get(DEPLOY_FIXTURE_ENV, "").strip()
-    candidates = [
-        Path(override) if override else DEFAULT_DEPLOY_FIXTURE,
-        Path.cwd() / "evals" / "deploy" / "fixture.json",
-    ]
-    for path in candidates:
-        if path.is_file():
-            return path
-    return None
-
-
-def _is_replay_cached(
-    settings: ServiceSettings,
-    *,
-    model_id: str,
-    text: str,
-    language: Language,
-) -> bool:
-    """Return whether a note hits the configured replay cache (always True in live)."""
-    if not settings.replay:
-        return True
-    key = cache_key(
-        model=model_id,
-        messages=build_messages(text, language),
-        response_schema=extraction_json_schema(),
-        schema_name=SCHEMA_NAME,
-        temperature=0.0,
-    )
-    return ReplayCache(directory=settings.cache_dir).path_for(key).is_file()
-
-
-def _demo_notes(
-    settings: ServiceSettings,
-    *,
-    model_id: str,
-) -> tuple[DemoNoteView, ...]:
-    """Return preloaded degraded ES/EN demo notes with cache availability."""
-    fixture_path = _resolve_deploy_fixture()
-    notes: list[DemoNoteView] = []
-    labels = {
-        Language.ES: "ES · Degraded Discharge",
-        Language.EN: "EN · Degraded Discharge",
-    }
-    if fixture_path is not None:
-        payload = json.loads(fixture_path.read_text(encoding="utf-8"))
-        effective_model = model_id or str(
-            payload.get("model_id", DEFAULT_DEMO_MODEL_ID)
-        )
-        for doc in payload.get("documents", ()):
-            language = Language(doc["language"])
-            text = str(doc["text"])
-            notes.append(
-                DemoNoteView(
-                    document_id=str(doc["document_id"]),
-                    language=language,
-                    label=labels.get(language, language.value.upper()),
-                    text=text,
-                    cached=_is_replay_cached(
-                        settings,
-                        model_id=effective_model,
-                        text=text,
-                        language=language,
-                    ),
-                )
-            )
-    else:
-        effective_model = model_id or DEFAULT_DEMO_MODEL_ID
-
-    if settings.replay and not any(note.cached for note in notes):
-        smoke_candidates = [
-            DEFAULT_SMOKE_NOTE,
-            Path.cwd() / "evals" / "smoke" / "degraded_note_es.txt",
-        ]
-        for smoke_path in smoke_candidates:
-            if not smoke_path.is_file():
-                continue
-            smoke_text = smoke_path.read_text(encoding="utf-8")
-            if _is_replay_cached(
-                settings,
-                model_id=effective_model,
-                text=smoke_text,
-                language=Language.ES,
-            ):
-                notes.insert(
-                    0,
-                    DemoNoteView(
-                        document_id="smoke-degraded-note",
-                        language=Language.ES,
-                        label="ES · Compose Smoke",
-                        text=smoke_text,
-                        cached=True,
-                    ),
-                )
-            break
-    return tuple(notes)
+def _deploy_fixture_override() -> Path | None:
+    """Return an explicit ``CDI_DEPLOY_FIXTURE`` path when set."""
+    raw = os.environ.get(DEPLOY_FIXTURE_ENV, "").strip()
+    return Path(raw) if raw else None
 
 
 def create_app(
@@ -550,6 +469,15 @@ def create_app(
     )
     app.state.cdi = state
     app.state.metrics = metrics
+    app.state.policies_loaded = False
+    app.state.policies = None
+
+    def _policies() -> PolicyPack | None:
+        """Lazily load and cache the calibrated demo policy pack once."""
+        if not app.state.policies_loaded:
+            app.state.policies = load_policy_pack(resolved.policies_path)
+            app.state.policies_loaded = True
+        return app.state.policies
 
     @app.exception_handler(ServiceUnavailableError)
     async def unavailable_handler(
@@ -620,6 +548,12 @@ def create_app(
                 ),
             )
         ready = service.ready()
+        policies = _policies() if payload.variant is not None else None
+        resolved_variant = resolve_variant(
+            payload.variant,
+            bundle_calibration=ready.calibration,
+            policies=policies,
+        )
         metrics.set_policy(
             bundle_version=ready.bundle.version,
             model=ready.bundle.bundle.model_id,
@@ -632,11 +566,15 @@ def create_app(
         try:
             outcome = await asyncio.wait_for(
                 anyio.to_thread.run_sync(
-                    _extract,
-                    ready.client,
-                    payload.document_id,
-                    payload.language,
-                    payload.text,
+                    lambda: _extract(
+                        ready.client,
+                        payload.document_id,
+                        payload.language,
+                        payload.text,
+                        resolved_variant=resolved_variant,
+                        extraction_mode=payload.extraction_mode,
+                        settings=resolved,
+                    ),
                     abandon_on_cancel=True,
                 ),
                 timeout=resolved.request_timeout,
@@ -680,7 +618,7 @@ def create_app(
             )
 
         queue, signals = _build_queue(
-            payload.text, outcome.extraction, ready.calibration
+            payload.text, outcome.extraction, resolved_variant
         )
         store = service.store
         ticket = store.add(queue=queue, text=payload.text) if queue.escalated else None
@@ -696,7 +634,7 @@ def create_app(
                 language=payload.language.value,
                 quality_score=signals.score,
                 section_drop=signals.section_drop,
-                quality_threshold=ready.calibration.quality_threshold,
+                quality_threshold=resolved_variant.calibration.quality_threshold,
             )
         )
         if ticket is not None:
@@ -709,6 +647,9 @@ def create_app(
             language=payload.language,
             bundle_version=ready.bundle.version,
             demo_mode=resolved.demo_mode,
+            variant=resolved_variant.variant_id,
+            scorer=resolved_variant.scorer_name,
+            extraction_mode=payload.extraction_mode,
             alpha_t=ready.aci.alpha,
             target_alpha=ready.aci.target_alpha,
             extraction_attempts=len(outcome.attempts),
@@ -725,16 +666,22 @@ def create_app(
             raise HTTPException(status_code=404, detail="demo UI not found")
         return FileResponse(INDEX_HTML, media_type="text/html; charset=utf-8")
 
+    @app.get("/v1/variants", response_model=VariantsResponse)
+    async def get_variants() -> VariantsResponse:
+        """Return all selectable extraction and conformal routing variants."""
+        return list_variants(_policies())
+
     @app.get("/v1/demo-notes", response_model=DemoNotesResponse)
     async def list_demo_notes(request: Request) -> DemoNotesResponse:
-        """Return preloaded degraded ES/EN discharge notes for the demo UI."""
+        """Return preloaded synthetic and mounted real discharge notes."""
         service = _service(request)
         model_id = DEFAULT_DEMO_MODEL_ID
         with suppress(ServiceUnavailableError):
             model_id = service.ready().bundle.bundle.model_id
-        return DemoNotesResponse(
-            demo_mode=resolved.demo_mode,
-            notes=_demo_notes(resolved, model_id=model_id),
+        return load_demo_notes(
+            resolved,
+            model_id=model_id,
+            deploy_fixture_override=_deploy_fixture_override(),
         )
 
     @app.get("/v1/review", response_model=ReviewListResponse)
@@ -948,6 +895,8 @@ __all__ = [
     "ReviewRequest",
     "ReviewResponse",
     "ReviewTicketView",
+    "VariantView",
+    "VariantsResponse",
     "app",
     "create_app",
 ]

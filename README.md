@@ -416,6 +416,25 @@ the CRDs catalog; the kind run is local because it needs Docker. Values and
 upgrade/rollback details are in
 [`infra/helm/cdi/README.md`](infra/helm/cdi/README.md).
 
+### 12. Self-hosted model baseline (FR-03)
+
+A 7B open model at 4-bit AWQ served by vLLM, measured on one document with the
+same prompt and schema as the frontier run:
+
+```bash
+HOSTED_VLLM_API_BASE=http://127.0.0.1:8000/v1 HOSTED_VLLM_API_KEY=local \
+uv run python scripts/local_model_setup.py \
+    --model hosted_vllm/qwen2.5-7b-instruct-awq \
+    --quant "awq-4bit (group 128)" --context 8192 \
+    --gpu-memory-utilization 0.90
+```
+
+The Colab notebook is `notebooks/fr03_local_model_colab.ipynb`. It prints GPU,
+VRAM, quantization, load time and tokens/s as JSON. `docs/14-local-model.md`
+explains the model choice, the JSON Schema dialect guided decoders need, and
+why peak VRAM is a pool ceiling. FR-04 reuses the same wrapper for the split
+run.
+
 ## Configuration
 
 Copy `.env.example` to `.env` (loaded automatically by `uv run eval`; exported env vars take precedence):
@@ -473,9 +492,10 @@ ops/langfuse/  # Local Langfuse 4.x Docker Compose stack (optional tracing profi
 infra/helm/cdi/  # Helm chart: Deployment, probes, limits, ConfigMap/Secret, HPA, ServiceMonitor, Ingress (FO-10)
 infra/kind/      # kind cluster config and the local chart verification script (FO-10)
 infra/azure/     # Azure Container Apps deploy script and manifest (FO-09)
-scripts/       # generate_data.py, realism_gap.py, build_coding_index.py, gate2_cis.py, baseline_table.py, sampling_study.py, smoke_compose.py, smoke_deploy.py, start_deploy.py, prepare_deploy_fixture.py, replay_telemetry.py
+scripts/       # generate_data.py, realism_gap.py, build_coding_index.py, gate2_cis.py, baseline_table.py, sampling_study.py, smoke_compose.py, smoke_deploy.py, start_deploy.py, prepare_deploy_fixture.py, replay_telemetry.py, local_model_setup.py
+notebooks/     # Colab notebook for the self-hosted model measurement (FR-03)
 tests/         # Unit & integration test suite (pytest)
-docs/          # Spec, evaluation design, decision log (D01–D76), realism-gap study, figures
+docs/          # Spec, evaluation design, decision log (D01–D78), realism-gap study, figures
 ```
 
 ## Documentation
@@ -486,7 +506,8 @@ docs/          # Spec, evaluation design, decision log (D01–D76), realism-gap 
 | [docs/08-evaluation-design.md](docs/08-evaluation-design.md) | Splits, statistical power, matching rules, and metrics contract |
 | [docs/10-realism-gap.md](docs/10-realism-gap.md) | Pre- and post-fix synthetic vs CodiEsp surface comparison |
 | [docs/13-codesp-ood.md](docs/13-codesp-ood.md) | CodiEsp out-of-distribution coding: coverage, evidencing, top-1/top-5, synthetic delta |
-| [docs/03-decisions.md](docs/03-decisions.md) | Architecture and methodology decision log (`D01`–`D76`) |
+| [docs/14-local-model.md](docs/14-local-model.md) | Self-hosted 7B baseline: model, quantization, VRAM and tokens/s measurement |
+| [docs/03-decisions.md](docs/03-decisions.md) | Architecture and methodology decision log (`D01`–`D78`) |
 | [docs/00-master-plan.md](docs/00-master-plan.md) | Roadmap, phases, and milestones |
 | [docs/04-progress.md](docs/04-progress.md) | Phase-by-phase checklist |
 | [evals/benchmark/README.md](evals/benchmark/README.md) | Benchmark v0.1 release: what it contains and how to run the table |

@@ -777,15 +777,16 @@ def test_demo_index_serves_static_workbench_html(tmp_path: Path) -> None:
     html = response.text
     assert "Clinical Document Intelligence" in html
     assert "Synthetic data only" in html
+    assert "/v1/variants" in html
     assert "/v1/demo-notes" in html
     assert "/v1/extract" in html
     assert "/v1/review" in html
 
 
-def test_demo_notes_returns_preloaded_es_and_en_replay_fixtures(
+def test_demo_notes_returns_preloaded_degraded_and_clean_replay_fixtures(
     tmp_path: Path,
 ) -> None:
-    """GET /v1/demo-notes surfaces the committed degraded ES/EN deploy notes."""
+    """GET /v1/demo-notes surfaces degraded + clean ES/EN synthetic fixtures."""
     deploy_cache = (
         Path(__file__).resolve().parents[1] / "evals" / "deploy" / "cache" / "llm"
     )
@@ -800,8 +801,15 @@ def test_demo_notes_returns_preloaded_es_and_en_replay_fixtures(
     assert response.status_code == 200, response.text
     body = response.json()
     assert body["demo_mode"] == "replay"
+    assert body["real_available"] is False
     notes = body["notes"]
-    assert [note["language"] for note in notes] == ["es", "en"]
+    assert [(n["language"], n["split_variant"]) for n in notes] == [
+        ("es", "degraded"),
+        ("en", "degraded"),
+        ("es", "clean"),
+        ("en", "clean"),
+    ]
+    assert all(note["domain"] == "synthetic" for note in notes)
     assert all(note["cached"] is True for note in notes)
     assert all(note["text"].strip() for note in notes)
 
@@ -825,6 +833,168 @@ def test_demo_notes_falls_back_to_smoke_note_when_only_smoke_cache_present(
     notes = response.json()["notes"]
     assert notes[0]["document_id"] == "smoke-degraded-note"
     assert notes[0]["cached"] is True
+
+
+def test_variants_endpoint_lists_all_seven_with_decoupled_calibrated_default(
+    tmp_path: Path,
+) -> None:
+    """GET /v1/variants advertises all 7 variants and defaults to the best policy."""
+    with _app(tmp_path) as client:
+        response = client.get("/v1/variants")
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["default_variant"] == "calibrated-mondrian-decoupled"
+    assert body["calibrated_auc"] > 0.90
+    ids = [row["id"] for row in body["variants"]]
+    assert ids == [
+        "calibrated-mondrian-decoupled",
+        "calibrated-mondrian",
+        "calibrated-global",
+        "heuristic-mondrian",
+        "b2-raw",
+        "b1-zeroshot",
+        "b0-regex",
+    ]
+    assert all(row["available"] is True for row in body["variants"])
+
+
+@pytest.mark.parametrize(
+    ("variant", "expected_scorer", "expect_zero_escalations"),
+    [
+        ("calibrated-mondrian-decoupled", "calibrated-lr-v1", False),
+        ("calibrated-mondrian", "calibrated-lr-v1", False),
+        ("calibrated-global", "calibrated-lr-v1", False),
+        ("heuristic-mondrian", "heuristic-v1", False),
+        ("b2-raw", "heuristic-v1", True),
+        ("b1-zeroshot", "heuristic-v1", True),
+    ],
+)
+def test_extract_supports_all_llm_variants(
+    tmp_path: Path,
+    variant: str,
+    expected_scorer: str,
+    expect_zero_escalations: bool,
+) -> None:
+    """Every LLM + conformal variant runs through POST /v1/extract cleanly."""
+    with _app(tmp_path) as client:
+        response = client.post(
+            "/v1/extract",
+            json={
+                "document_id": "syn-es-000123",
+                "language": "es",
+                "text": TEXT,
+                "variant": variant,
+            },
+        )
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["variant"] == variant
+    assert body["scorer"] == expected_scorer
+    assert len(body["items"]) == body["review"]["fields"]
+    if expect_zero_escalations:
+        assert body["review"]["escalated"] == 0
+        assert body["review"]["review_id"] is None
+
+
+def test_b0_regex_variant_runs_without_calling_the_llm_client(tmp_path: Path) -> None:
+    """B0 extracts deterministically with zero provider/cache calls."""
+    scripted = ScriptedClient()
+    with _app(tmp_path, client=scripted) as client:
+        response = client.post(
+            "/v1/extract",
+            json={
+                "document_id": "syn-es-b0",
+                "language": "es",
+                "text": TEXT,
+                "variant": "b0-regex",
+            },
+        )
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["variant"] == "b0-regex"
+    assert body["extraction"]["fields"]
+    assert scripted.calls == 0
+
+
+def test_real_codiesp_fixture_loads_and_extracts_in_diagnosis_only_mode(
+    tmp_path: Path,
+) -> None:
+    """A mounted local CodiEsp manifest surfaces real prose and runs OOD conformal."""
+    real_text = (
+        "Varón de 64 años con antecedente de hipertensión arterial que acude por "
+        "neumonía adquirida en la comunidad."
+    )
+    span_text = "neumonía adquirida en la comunidad"
+    span_start = real_text.index(span_text)
+    real_fixture = tmp_path / "codiesp_fixture.json"
+    real_fixture.write_text(
+        json.dumps(
+            {
+                "format": 1,
+                "documents": [
+                    {
+                        "document_id": "S0004-06142005000900014-1",
+                        "language": "es",
+                        "label": "CodiEsp · S0004-0614",
+                        "extraction_mode": "diagnosis_only",
+                        "text": real_text,
+                        "gold_codes": ["J18.9", "I10"],
+                        "prediction": {
+                            "document_id": "S0004-06142005000900014-1",
+                            "language": "es",
+                            "fields": [
+                                {
+                                    "resource_type": "Condition",
+                                    "field_path": "code",
+                                    "occurrence_index": 0,
+                                    "presence": "present",
+                                    "value": span_text,
+                                    "evidence": {
+                                        "text": span_text,
+                                        "start": span_start,
+                                        "end": span_start + len(span_text),
+                                    },
+                                }
+                            ],
+                        },
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    with _app(tmp_path, real_fixture_path=real_fixture) as client:
+        notes_resp = client.get("/v1/demo-notes")
+        assert notes_resp.status_code == 200
+        notes_body = notes_resp.json()
+        assert notes_body["real_available"] is True
+        real_notes = [n for n in notes_body["notes"] if n["domain"] == "real"]
+        assert len(real_notes) == 1
+        assert real_notes[0]["extraction_mode"] == "diagnosis_only"
+        assert real_notes[0]["gold_codes"] == ["J18.9", "I10"]
+
+        ext_resp = client.post(
+            "/v1/extract",
+            json={
+                "document_id": "S0004-06142005000900014-1",
+                "language": "es",
+                "text": real_text,
+                "variant": "calibrated-mondrian-decoupled",
+                "extraction_mode": "diagnosis_only",
+            },
+        )
+        assert ext_resp.status_code == 200, ext_resp.text
+        ext_body = ext_resp.json()
+        assert ext_body["extraction_mode"] == "diagnosis_only"
+        assert ext_body["variant"] == "calibrated-mondrian-decoupled"
+        assert ext_body["scorer"] == "calibrated-lr-v1"
+        assert ext_body["fhir"] == {}
+        assert len(ext_body["items"]) == 1
+        assert ext_body["items"][0]["claim"]["resource_type"] == "Condition"
 
 
 def test_extract_response_includes_per_field_items_when_all_auto_accepted(

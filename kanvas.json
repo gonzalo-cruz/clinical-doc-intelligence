@@ -29,6 +29,10 @@
     {
       "id": "FO",
       "name": "FO · Production & MLOps"
+    },
+    {
+      "id": "V2",
+      "name": "V2 · Real-Text & Hybrid Coding"
     }
   ],
   "tasks": [
@@ -1202,17 +1206,58 @@
     {
       "id": "FR-03",
       "title": "Local model setup: 7-13B quantized on Colab Pro",
-      "state": "proposed",
+      "state": "done",
       "group": "FR",
       "deps": ["FR-02"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 6 h. Acceptance: model loads and runs one document; VRAM, quant and tokens/s recorded."
+      "desc": "Budget 6 h. Acceptance: model loads and runs one document; VRAM, quant and tokens/s recorded.",
+      "notes": [
+        {
+          "at": "2026-12-13T15:13:41Z",
+          "by": "DeepSeek Volume",
+          "text": "Environment audit before starting. This host has no CUDA GPU (no nvidia-smi, no torch CUDA) and the agent has no Colab access (no browser session, no Google credentials, no gcloud/kaggle CLI). The local AMD RX 5600 XT (8,573 MB VRAM) exists but /dev/dri/renderD128 is root:render and this user is not in render/video, so Vulkan/ROCm cannot open it without sudo. FR-03's acceptance needs a real 7-13B quantized run with VRAM, quant and tokens/s, so I am asking which hardware the numbers should come from before downloading a model and building the run."
+        },
+        {
+          "at": "2026-12-13T15:13:41Z",
+          "by": "DeepSeek Volume",
+          "text": "Question: How should FR-03 record the model numbers? (1) I write the Colab notebook + in-repo measurement harness and you run it on Colab Pro, then paste the printed JSON: matches the planned hardware, but blocks on you. (2) I run a 7B Q4_K_M on this box's CPU with llama.cpp: autonomous and real tokens/s, but VRAM is N/A (no accessible GPU) and it is slow. (3) You run sudo usermod -aG render,video gonzalo and log back in, then I run the 7B Q4 on the local 8 GB AMD card via Vulkan and record real VRAM/tokens-s. (4) Both 1 and 2. Reply with a number."
+        },
+        {
+          "at": "2026-12-13T15:14:46Z",
+          "by": "DeepSeek Volume",
+          "text": "Decision: the human will run the Colab notebook. Plan: build a Colab-ready notebook plus an in-repo measurement path for one document with the same prompts/schema, verify it locally against a stub server, then hand the notebook over; the human pastes the printed JSON and the numbers get recorded in docs before finish."
+        },
+        {
+          "at": "2026-12-13T15:33:14Z",
+          "by": "DeepSeek Volume",
+          "text": "FR-03 harness is ready; waiting on the Colab run for the numbers.\n\nBuilt: notebooks/fr03_local_model_colab.ipynb (GPU check, bundle unpack, vLLM install/start with load timing, one-document run, JSON assembly), scripts/local_model_setup.py, src/cdi/eval/local_model.py (PortableSchemaClient + nvidia-smi VRAM sampler + report), docs/14-local-model.md, D78, tests/test_local_model.py (includes a stub OpenAI server integration test).\n\nVerified: uv run pytest -q -> 1061 passed; ruff check and ruff format --check clean; the FO-06 replay lock is still green because the nullable->type-union conversion lives in cdi/eval and src/cdi/extract is untouched. The Colab bundle is built at /tmp/opencode/cdi-fr03.zip (911 KB).\n\nNext: open the notebook in Colab, upload the zip, run all cells, paste the final JSON. Then fill the results table in docs/14 and finish."
+        },
+        {
+          "at": "2026-12-13T15:35:54Z",
+          "by": "DeepSeek Volume",
+          "text": "Question: A100 40 GB removes the 16 GB T4 constraint, so a larger local model fits. Which one should FR-03 record? (a) Qwen2.5-14B-Instruct-AWQ, ~9 GB weights, same family and official AWQ, strongest option but 1B over the task's nominal 7-13B band; (b) Mistral-Nemo-Instruct-12B-AWQ, strictly in-band, 128k context, but a community AWQ quant; (c) keep Qwen2.5-7B-AWQ, the planned model, which is the only one that still fits a 16 GB commodity card. Reply a, b or c."
+        },
+        {
+          "at": "2026-12-13T15:36:46Z",
+          "by": "DeepSeek Volume",
+          "text": "Decision: keep Qwen2.5-7B-Instruct-AWQ at 4-bit even though the Colab runtime is an A100 40 GB. The 7B stays inside the 7-13B band and remains the model that fits a 16 GB commodity card; the A100 only changes tokens/s, load time and the VRAM pool, all of which the report records. No harness change needed. Waiting for the notebook JSON to fill docs/14 and finish."
+        },
+        {
+          "at": "2026-12-13T16:06:25Z",
+          "by": "DeepSeek Volume",
+          "text": "FR-03 is ready for review: the self-hosted 7B loads and runs one document through the real prompt and schema on a Colab T4.\n\nMeasured (one English fixture note, batch 1, 2026-12-13):\n- Tesla T4, 15,360 MiB, driver 580.82.07; vLLM 0.35.0; Qwen2.5-7B-Instruct-AWQ, 4-bit AWQ group 128.\n- Weights 5.28 GiB in vLLM's log (5.58 GB on disk); load 176.2 s end to end (24.3 s weight load).\n- 0.90 pool: peak 12,683 MiB; KV cache 6.54 GiB / 112,640 tokens.\n- 1,246 prompt + 3,530 completion tokens in 105.0 s -> 33.6 output tok/s (45.5 total). The vLLM /metrics gauge was unreachable, so the server-side rate is null.\n- Extraction valid=false: the call completed and the JSON parsed, but mandatory verbatim grounding rejected field 12 (Condition.code) because the model's quote is not in the note. That is a model result for FR-04, not a setup failure; the guard did its job.\n\nBuilt: notebooks/fr03_local_model_colab.ipynb (also usable on A100), scripts/local_model_setup.py, src/cdi/eval/local_model.py (PortableSchemaClient, nvidia-smi VRAM sampler, JSON report), docs/14-local-model.md with the results table, D78, tests/test_local_model.py including a stub OpenAI server integration test. The nullable->type-union conversion lives in cdi/eval because the FO-06 replay lock hashes src/cdi/extract; that package and the frozen benchmark are untouched.\n\nVerified: uv run pytest -q -> 1061 passed; ruff check and ruff format --check clean; the CI replay-lock/gate tests are green.\n\nCheck: docs/14 table against the pasted JSON, and whether a T4 (Colab allocated a T4, not the requested A100) plus a grounding-rejected first document are acceptable for FR-03. FR-04 owns the failure rate across the dev split and the retry recovery."
+        }
+      ],
+      "started": {
+        "at": "2026-12-13T15:10:32Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "FR-04",
       "title": "Local run: same documents and prompts as the frontier run",
-      "state": "proposed",
+      "state": "todo",
       "group": "FR",
       "deps": ["FR-03"],
       "at": "2026-11-25T12:18:18Z",
@@ -1222,7 +1267,7 @@
     {
       "id": "FR-05",
       "title": "Local vs frontier: comparison and report",
-      "state": "proposed",
+      "state": "todo",
       "group": "FR",
       "deps": ["FR-04"],
       "at": "2026-11-25T12:18:18Z",
@@ -2027,12 +2072,133 @@
     {
       "id": "FR-14",
       "title": "End-to-end LLM + Mondrian CRC + ACI OOD benchmark on CodiEsp dev",
-      "state": "todo",
+      "state": "done",
       "group": "FR",
       "deps": ["FR-02"],
       "at": "2026-12-13T13:07:17Z",
       "by": "gemini",
-      "desc": "Run the actual LLM-powered pipeline (extraction -> verbatim evidence spans -> CIE-10-ES coding -> frozen synthetic Mondrian CRC & decoupled alpha -> online ACI) end to end on real Spanish clinical prose (CodiEsp dev, 250 case reports), accounting for CodiEsp's structural differences honestly.\n\nStructure & scope caveats to handle cleanly:\n- CodiEsp notes are free-text Spanish case reports with document-level CIE-10 diagnosis codes only (no Synthea section headers, no Patient/Medication/Allergy gold). Do NOT force Synthea's 4-resource Patient FHIR validator on CodiEsp.\n- Add a clean diagnosis-only extraction mode (same LiteLLM adapter, replay cache, cost/trace ledger, JSON schema, and mandatory verbatim evidence-span grounding for Condition.code display terms; skips Patient/Medication/Allergy assembly).\n- Run `deepseek/deepseek-flash --reasoning off --workers 24 --max-tokens 8192` on the 250 CodiEsp dev cases (~EUR 0.40-0.60, cached in `data/cache/llm`, replayable at EUR 0). Verify offline replay (0 live calls, byte-identical).\n\nWhat to measure & report (append to docs/13-codesp-ood.md + new decision in docs/03-decisions.md + `uv run eval codiesp-llm`):\n1. **LLM extraction & grounding on real prose:** schema-valid rate, cost (EUR), latency, extracted mentions/doc, and verbatim evidence-span groundedness / unsupported-claim rate.\n2. **End-to-end CIE-10-ES coding (no oracle localiser):** pipe extracted present diagnosis mentions through the existing BM25 retriever + lexical reranker (`cdi.code`). Report document-level precision, recall, F1 (micro + macro) — both exact and hierarchy-aware (1.0 exact, 0.5 ancestor/3-char block) — on all gold codes and on ES2026-covered gold codes, side by side with FR-02's oracle-mention bound (29.8% end-to-end).\n3. **Zero-shot OOD Mondrian CRC & decoupled alpha transfer (zero refitting on CodiEsp):**\n   - Score every extracted CodiEsp diagnosis mention with the frozen synthetic `structure-damage-v1` quality proxy and `F3-08` calibrated logistic scorer (report bucket distribution + KS/PSI drift vs synthetic calibration — expect high drift because prose lacks Synthea headings).\n   - Apply the frozen synthetic Mondrian CRC thresholds at `alpha = 0.10` AND decoupled `alpha_crit = 0.0075` (`F3-14`) to measure true OOD coverage, review volume, and accepted-error risk (both exact and hierarchy-aware correctness).\n4. **Online ACI under real OOD shift:** run the `F3-05` ACI loop (10% audit rate) across the 250-case CodiEsp stream to measure whether ACI detects the OOD drop and adapts `alpha_t` to recover coverage.\n\nDone when:\n- Offline replay is byte-identical (0 live calls), unit tests cover diagnosis-only extraction + CodiEsp LLM scoring + OOD conformal/ACI wiring, `pytest` and `ruff` pass, and all honest OOD findings (including where synthetic calibration breaks on real prose) are recorded in `docs/13-codesp-ood.md` and `docs/03-decisions.md`.\n\nworker:tier2"
+      "desc": "Run the actual LLM-powered pipeline (extraction -> verbatim evidence spans -> CIE-10-ES coding -> frozen synthetic Mondrian CRC & decoupled alpha -> online ACI) end to end on real Spanish clinical prose (CodiEsp dev, 250 case reports), accounting for CodiEsp's structural differences honestly.\n\nStructure & scope caveats to handle cleanly:\n- CodiEsp notes are free-text Spanish case reports with document-level CIE-10 diagnosis codes only (no Synthea section headers, no Patient/Medication/Allergy gold). Do NOT force Synthea's 4-resource Patient FHIR validator on CodiEsp.\n- Add a clean diagnosis-only extraction mode (same LiteLLM adapter, replay cache, cost/trace ledger, JSON schema, and mandatory verbatim evidence-span grounding for Condition.code display terms; skips Patient/Medication/Allergy assembly).\n- Run `deepseek/deepseek-flash --reasoning off --workers 24 --max-tokens 8192` on the 250 CodiEsp dev cases (~EUR 0.40-0.60, cached in `data/cache/llm`, replayable at EUR 0). Verify offline replay (0 live calls, byte-identical).\n\nWhat to measure & report (append to docs/13-codesp-ood.md + new decision in docs/03-decisions.md + `uv run eval codiesp-llm`):\n1. **LLM extraction & grounding on real prose:** schema-valid rate, cost (EUR), latency, extracted mentions/doc, and verbatim evidence-span groundedness / unsupported-claim rate.\n2. **End-to-end CIE-10-ES coding (no oracle localiser):** pipe extracted present diagnosis mentions through the existing BM25 retriever + lexical reranker (`cdi.code`). Report document-level precision, recall, F1 (micro + macro) — both exact and hierarchy-aware (1.0 exact, 0.5 ancestor/3-char block) — on all gold codes and on ES2026-covered gold codes, side by side with FR-02's oracle-mention bound (29.8% end-to-end).\n3. **Zero-shot OOD Mondrian CRC & decoupled alpha transfer (zero refitting on CodiEsp):**\n   - Score every extracted CodiEsp diagnosis mention with the frozen synthetic `structure-damage-v1` quality proxy and `F3-08` calibrated logistic scorer (report bucket distribution + KS/PSI drift vs synthetic calibration — expect high drift because prose lacks Synthea headings).\n   - Apply the frozen synthetic Mondrian CRC thresholds at `alpha = 0.10` AND decoupled `alpha_crit = 0.0075` (`F3-14`) to measure true OOD coverage, review volume, and accepted-error risk (both exact and hierarchy-aware correctness).\n4. **Online ACI under real OOD shift:** run the `F3-05` ACI loop (10% audit rate) across the 250-case CodiEsp stream to measure whether ACI detects the OOD drop and adapts `alpha_t` to recover coverage.\n\nDone when:\n- Offline replay is byte-identical (0 live calls), unit tests cover diagnosis-only extraction + CodiEsp LLM scoring + OOD conformal/ACI wiring, `pytest` and `ruff` pass, and all honest OOD findings (including where synthetic calibration breaks on real prose) are recorded in `docs/13-codesp-ood.md` and `docs/03-decisions.md`.\n\nworker:tier2",
+      "notes": [
+        {
+          "at": "2026-12-13T14:49:18Z",
+          "by": "Worker Tier 2",
+          "text": "Completed FR-14 end-to-end CodiEsp dev LLM + OOD CRC + ACI benchmark"
+        },
+        {
+          "at": "2026-12-13T14:49:18Z",
+          "by": "Worker Tier 2",
+          "text": "End-to-end CodiEsp dev LLM + CIE-10-ES coding + OOD Mondrian CRC + online ACI benchmark (`uv run eval codiesp-llm`).\n\nWhat changed:\n- Added diagnosis-only extraction mode (`src/cdi/eval/codiesp_extract.py`) using `LiteLlmClient`, `ReplayCache`, `CallLedger`, `TraceRecorder`, and verbatim evidence-span grounding (with Spanish prose negation cues), skipping Synthea's 4-resource Patient validator and keeping `evals/gate/replay.lock` untouched.\n- Added end-to-end coding, zero-shot OOD Mondrian CRC + drift, and online ACI evaluation (`src/cdi/eval/codiesp_llm.py`) plus `uv run eval codiesp-llm` (`src/cdi/eval/cli.py`).\n- Added unit/offline integration tests (`tests/test_codiesp_llm.py`) and recorded all honest OOD findings in `docs/13-codesp-ood.md` and `docs/03-decisions.md` (D77).\n\nVerified:\n- `deepseek/deepseek-flash` (`--reasoning off --workers 24 --max-tokens 8192`) on 250 CodiEsp dev cases: 223/250 (89.2%) schema-valid, EUR 0.1645 (326 calls, 679,418 tokens), 100.0% enforced verbatim groundedness (3,378/3,378; 1.3% pre-repair attempt-0 unsupported).\n- `--replay-only`: 326 cache hits, 0 live calls, EUR 0.0000, byte-identical extractions and metrics.\n- Coding (no oracle localiser): 20.0% exact / 20.7% ancestor / 23.9% 3-char micro-F1 on all gold (20.9% exact on ES2026-covered) vs FR-02 29.8% oracle bound.\n- OOD CRC & drift: 250/250 (100%) in low bucket, all 5 drift gauges FIRING (`KS = 0.428-0.652`), `calibrated-lr-v1` OOD AUC drops to 0.458 (21.4% exact coverage at `alpha=0.10`); decoupled `alpha_crit=0.0075` reaches 99.9% coverage at 99.9% review.\n- Online ACI (`alpha=0.10`, 10% audit): drives `alpha_t` `0.100 -> 0.0125`, recovering second-half coverage to 92.2% (exact, 1 epoch) and 99.9% (5 epochs).\n- `uv run pytest -q`: 1048 passed; `ruff check` & `ruff format --check` clean on touched files."
+        },
+        {
+          "at": "2026-12-13T14:52:55Z",
+          "by": "Reviewer",
+          "text": "Verified end-to-end: uv run pytest -q = 1048 passed; ruff check + ruff format --check clean. Cross-checked every headline number in docs/13-codesp-ood.md / D77 against the on-disk artifacts (data/reports/codiesp-llm-dev{,-replay}): 223/250 valid, EUR 0.1645, 20.0%/20.9% exact micro-F1, OOD AUC 0.921->0.458, coverage 21.4%@alpha=0.10 vs 99.9%@alpha_crit, ACI alpha 0.100->0.0125 with 92.2% long-run — all match, and the replay report is substance-identical with 0 live calls. Calibration is genuinely frozen (fit only on synthetic calibration split/predictions; nothing refit on CodiEsp). Exact-first greedy + bipartite half-credit matching in _max_half_credit_matching is correct (1.0 >= 0.5+0.5). Committed new files are synthetic-only (clean_fixture.json syn-* docs; the 2 new evals/deploy/cache/llm entries are LLM replies to synthetic notes). OOD findings are reported honestly, including the scorer collapse.\n\nDefects / gaps:\n1. data/demo/ is NOT in .gitignore, yet DEFAULT_REAL_FIXTURE = data/demo/codiesp_fixture.json is the documented default home for real CodiEsp prose (D27: never committed). Every other real-data path (data/external/, data/cache/) is ignored; an accidental 'git add data/' would stage real clinical text. Add the ignore entry (or default under data/external/) before anyone populates it.\n2. Nothing in the repo writes data/demo/codiesp_fixture.json — the UI hint says 'run FR-14 locally to populate' but there is no exporter; the format is only documented implicitly via the test_serve.py fixture. Ship a small exporter from data/runs/codiesp-dev-* extractions or document the schema.\n3. Scope creep: roughly half the diff by line count is demo-workbench work not on this card — src/cdi/serve/variants.py (7-variant routing), policies.json + scripts/export_demo_policies.py, clean_fixture.json + cache entries, review/queue.py scorer plumb-through, app.py refactor, index.html domain/variant UI, calibrated.py pure-JSON weight export. Coherent and tested, but uncarded; record it (separate task or a line in D77) so the board reflects what shipped.\n4. Minor: run_diagnosis_extraction force-marks every ledger row cache_hit=True under --replay-only, including ReplayOnlyClient error rows — a partial-miss replay run would still report cache_hit_calls == calls / EUR 0 in costs.json (failures do surface loudly via validity/corrections, so cosmetic only).\n5. Minor: lookup_precomputed_real_prediction re-reads and re-parses the real fixture JSON on every extract request; fine for a demo, but it is disk IO + parse in the request path."
+        }
+      ],
+      "started": {
+        "at": "2026-12-13T14:49:18Z",
+        "by": "Worker Tier 2"
+      }
+    },
+    {
+      "id": "V2-01",
+      "title": "Hybrid dense+BM25 CIE-10-ES retrieval, contextual reranker and 2020-2026 crosswalk",
+      "state": "proposed",
+      "group": "V2",
+      "deps": ["GT-04", "FR-14"],
+      "at": "2026-12-13T14:55:28Z",
+      "by": "gemini",
+      "desc": "Post-v1. Attack the FR-14 lexical coding wall (20.0% exact F1 on CodiEsp dev): add hybrid BM25 + multilingual/biomedical dense retrieval (e.g. bge-m3 or clinical SapBERT) over the 74k CIE-10-ES table, add a contextual top-20 candidate reranker (cross-encoder or batched LLM rerank using the surrounding sentence), and add a CIE-10-ES 2020<->2026 retired-code crosswalk (recovering the 8.1% vintage gap). Acceptance: measured CodiEsp dev end-to-end F1 gain reported with paired document bootstrap CIs over the FR-14 20.0% baseline.\n\nworker:tier1 (DeepSeek Volume)"
+    },
+    {
+      "id": "V2-02",
+      "title": "Mention-level partial grounding and template-free quality proxy",
+      "state": "proposed",
+      "group": "V2",
+      "deps": ["GT-04", "FR-14"],
+      "at": "2026-12-13T14:55:28Z",
+      "by": "gemini",
+      "desc": "Post-v1. Fix two structural bottlenecks exposed by FR-14 on real prose: (1) escalate/drop individual ungrounded mentions instead of rejecting an entire document (recovering the 27/250 failed CodiEsp docs while keeping 100% verbatim groundedness on accepted mentions); (2) replace Synthea's 5-header structure-damage-v1 proxy (which scored 100% of CodiEsp notes at 0.200) with a template-free OCR/character-noise/perplexity quality proxy. Acceptance: unit tests + re-measured CodiEsp dev validity and quality-bucket spread.\n\nworker:tier1 (DeepSeek Volume)"
+    },
+    {
+      "id": "V2-03",
+      "title": "Domain-agnostic calibrated scorer (coder margin, semantic alignment, logprobs)",
+      "state": "proposed",
+      "group": "V2",
+      "deps": ["V2-01", "V2-02"],
+      "at": "2026-12-13T14:55:28Z",
+      "by": "gemini",
+      "desc": "Post-v1. Fix the FR-14 OOD scorer collapse (AUC 0.921 synthetic -> 0.458 CodiEsp) by replacing formatting-only cues with domain-agnostic uncertainty features: top1-top2 retrieval/reranker margin, top-k candidate entropy, mention-to-description embedding cosine similarity, and LLM logprobs or N=2-3 self-consistency on critical fields. Fit out-of-fold with patient-grouped CV and report both synthetic and zero-shot CodiEsp OOD AUC/Brier.\n\nworker:tier1 (DeepSeek Volume)"
+    },
+    {
+      "id": "V2-04",
+      "title": "OOD recalibration loop (CodiEsp train), per-stratum ACI and reviewer-error bound",
+      "state": "proposed",
+      "group": "V2",
+      "deps": ["V2-03"],
+      "at": "2026-12-13T14:55:28Z",
+      "by": "gemini",
+      "desc": "Post-v1. Close the production OOD recovery loop: (1) trigger-driven refit of the calibrated scorer + Mondrian CRC thresholds on 100-200 labelled CodiEsp train notes (strictly disjoint from dev/test) promoted via MLflow Registry, turning 99.9% fail-safe review into selective automation on real prose; (2) independent per-stratum alpha_{t,g} in ACI so a drifting stratum does not over-review healthy strata; (3) incorporate empirical reviewer error rate e_r into the coverage bound. Acceptance: CodiEsp dev Pareto curve + per-stratum coverage verified offline.\n\nworker:tier1 (DeepSeek Volume)"
+    },
+    {
+      "id": "V2-05",
+      "title": "Persistent review queue and ACI state (SQLite/Postgres, multi-replica HPA)",
+      "state": "proposed",
+      "group": "V2",
+      "deps": ["GT-04"],
+      "at": "2026-12-13T14:57:58Z",
+      "by": "gemini",
+      "desc": "Post-v1. Move pending review tickets and ACI alpha_t state out of process memory (D67/D73) into a persistent transactional store (SQLite/Postgres) so pending reviews survive Azure Container Apps scale-to-zero restarts and Helm/K8s can run replicas > 1 with HPA enabled. Acceptance: multi-worker restart/concurrency integration tests pass and Helm chart enables HPA cleanly.\n\nworker:tier1 (DeepSeek Volume)"
+    },
+    {
+      "id": "V2-06",
+      "title": "API auth, rate limiting and daily EUR spend circuit breaker for live mode",
+      "state": "proposed",
+      "group": "V2",
+      "deps": ["GT-04"],
+      "at": "2026-12-13T14:57:58Z",
+      "by": "gemini",
+      "desc": "Post-v1. Harden FastAPI for safe CDI_DEMO_MODE=live exposure: API-key auth middleware on /v1/extract and /v1/review, per-client rate limiting (429), and a hard daily EUR spend circuit breaker backed by the FE-08 cost ledger that trips cleanly to 503/replay when hit. Acceptance: httpx tests cover 401/403/429 and spend-cap trip without leaking secrets.\n\nworker:tier1 (DeepSeek Volume)"
+    },
+    {
+      "id": "V2-07",
+      "title": "Wire hybrid CIE-10-ES coder and SpanKind.CODE into live /v1/extract",
+      "state": "proposed",
+      "group": "V2",
+      "deps": ["V2-01"],
+      "at": "2026-12-13T14:57:58Z",
+      "by": "gemini",
+      "desc": "Post-v1. Wire V2-01's hybrid CIE-10-ES coder into POST /v1/extract (returning ranked CIE-10-ES codes beside extracted Condition mentions) and attach the reserved SpanKind.CODE span (FO-02/D49) so traces.json and Langfuse show the complete segment -> extract -> validate -> retry -> code hierarchy. Acceptance: live/replay API tests and trace reconciliation pass.\n\nworker:tier1 (DeepSeek Volume)"
+    },
+    {
+      "id": "V2-08",
+      "title": "Spanish AEMPS/CIMA medication lexicon and prose-paragraph renderer",
+      "state": "proposed",
+      "group": "V2",
+      "deps": ["GT-04"],
+      "at": "2026-12-13T14:57:58Z",
+      "by": "gemini",
+      "desc": "Post-v1. Narrow the docs/10-realism-gap.md synthetic-vs-CodiEsp gap without PHI: map Synthea US English drug strings to Spanish AEMPS/CIMA generic names and add a seeded free-prose paragraph rendering mode alongside bullet templates. Acceptance: realism-gap rerun measures reduced bullet-line ratio and US drug-name density while keeping Gate 1 >= 10 pp.\n\nworker:tier1 (DeepSeek Volume)"
+    },
+    {
+      "id": "V2-09",
+      "title": "PDF and scanned-image OCR ingestion front-end",
+      "state": "proposed",
+      "group": "V2",
+      "deps": ["V2-02"],
+      "at": "2026-12-13T14:57:58Z",
+      "by": "gemini",
+      "desc": "Post-v1. Add an optional PDF/image ingestion stage in cdi.ingest (e.g. pypdf/Docling/Tesseract) plus POST /v1/extract/file so the pipeline accepts synthetic scanned discharge-summary PDFs directly, feeding OCR confidence into V2-02's template-free quality proxy. Acceptance: offline synthetic PDF fixture runs end to end through extract -> review -> FHIR.\n\nworker:tier1 (DeepSeek Volume)"
+    },
+    {
+      "id": "V2-10",
+      "title": "V2 vs V1 head-to-head benchmark (synthetic dev + CodiEsp dev)",
+      "state": "proposed",
+      "group": "V2",
+      "deps": ["V2-04", "V2-07", "V2-08", "V2-09"],
+      "at": "2026-12-13T14:59:33Z",
+      "by": "gemini",
+      "desc": "Post-v1. Run a controlled head-to-head V2 vs V1 comparison on the exact same documents (synthetic dev 400 docs + CodiEsp dev 250 real Spanish case reports) using paired document bootstrap 95% CIs, reusing cached V1 baselines and recording V2 into the replay cache.\n\nWhat to compare (V1 vs V2):\n- CodiEsp dev end-to-end CIE-10-ES F1 (exact & hierarchy-aware) vs V1's 20.0% / 23.9% baseline.\n- CodiEsp OOD calibrated scorer AUC & Brier vs V1's 0.458 / 0.639 collapse.\n- CodiEsp dev Pareto curve & review volume at <=2% critical miss / alpha=0.10 (selective automation vs V1's 99.9% fail-safe / 21.4% static collapse).\n- Synthetic dev (clean + degraded + prose) Macro F1, critical miss, per-stratum coverage, and cost/latency per document.\n\nDone when:\n- Reproducible report + updated Pareto figure written, paired bootstrap deltas recorded in docs/03-decisions.md and docs/13-codesp-ood.md, and pytest + ruff pass.\n\nworker:tier1 (DeepSeek Volume)"
     }
   ]
 }

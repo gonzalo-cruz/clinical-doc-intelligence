@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Callable
 from pathlib import Path
 
 from pydantic import ValidationError
@@ -23,6 +24,7 @@ from cdi.conformal.calibration import (
 )
 from cdi.conformal.quality import (
     QUALITY_PROXY_VERSION,
+    QualityBucket,
     QualitySignals,
     quality_bucket,
     quality_signals,
@@ -33,8 +35,10 @@ from cdi.conformal.scores import (
     stratum_for_field,
 )
 from cdi.eval.scoring import index_prediction
-from cdi.extract import DocumentExtraction, tier_for
+from cdi.extract import DocumentExtraction, ExtractedField, tier_for
 from cdi.review.models import ReviewError, ReviewItem, ReviewQueue
+
+FieldScorer = Callable[[ExtractedField, str, QualitySignals, QualityBucket], float]
 
 
 def load_document(path: Path) -> str:
@@ -135,6 +139,9 @@ def build_queue_with_signals(
     text: str,
     extraction: DocumentExtraction,
     calibration: MondrianCalibration,
+    *,
+    scorer: FieldScorer | None = None,
+    score_version: str | None = None,
 ) -> tuple[ReviewQueue, QualitySignals]:
     """Build the queue and return the quality signals it was scored from.
 
@@ -146,6 +153,9 @@ def build_queue_with_signals(
         text: The note the extraction was produced from.
         extraction: The extracted fields, including their evidence spans.
         calibration: The fitted Mondrian artifact.
+        scorer: Optional inference-time scorer matching ``calibration.score_version``;
+            defaults to ``heuristic-v1``.
+        score_version: Expected ``score_version`` when ``scorer`` is provided.
 
     Returns:
         The queue and the measured :class:`QualitySignals`.
@@ -155,7 +165,10 @@ def build_queue_with_signals(
             ``text``, or the calibration was fitted with another quality proxy
             or score version.
     """
-    _check_calibration_versions(calibration)
+    expected_version = (
+        SCORE_VERSION if scorer is None else (score_version or SCORE_VERSION)
+    )
+    _check_calibration_versions(calibration, expected_score_version=expected_version)
     try:
         index_prediction(extraction, text)
     except ValueError as exc:
@@ -171,7 +184,11 @@ def build_queue_with_signals(
     accepted: list[ReviewItem] = []
     for field in extraction.fields:
         stratum = stratum_for_field(field.resource_type, field.field_path, bucket)
-        score = nonconformity_score(field, quality=quality)
+        score = (
+            nonconformity_score(field, quality=quality)
+            if scorer is None
+            else scorer(field, text, signals, bucket)
+        )
         threshold = threshold_for(calibration, stratum)
         item = ReviewItem(
             claim=field,
@@ -210,7 +227,11 @@ def _item_order(item: ReviewItem) -> tuple[float, float, str, str, int]:
     )
 
 
-def _check_calibration_versions(calibration: MondrianCalibration) -> None:
+def _check_calibration_versions(
+    calibration: MondrianCalibration,
+    *,
+    expected_score_version: str = SCORE_VERSION,
+) -> None:
     """Refuse thresholds fitted against another score or quality proxy.
 
     The calibration's thresholds are only meaningful for the implementation
@@ -222,10 +243,10 @@ def _check_calibration_versions(calibration: MondrianCalibration) -> None:
             f"calibration quality proxy {calibration.quality_proxy!r} does not "
             f"match the current {QUALITY_PROXY_VERSION!r}; refit the calibration"
         )
-    if calibration.score_version != SCORE_VERSION:
+    if calibration.score_version != expected_score_version:
         raise ReviewError(
             f"calibration score version {calibration.score_version!r} does not "
-            f"match the current {SCORE_VERSION!r}; refit the calibration"
+            f"match the current {expected_score_version!r}; refit the calibration"
         )
 
 

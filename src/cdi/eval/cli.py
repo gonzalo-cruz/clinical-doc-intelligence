@@ -79,6 +79,22 @@ from cdi.eval.codiesp import (
 from cdi.eval.codiesp import (
     DEFAULT_CHECKSUM_FILE as CODIESP_CHECKSUM_FILE,
 )
+from cdi.eval.codiesp_extract import (
+    ReplayOnlyClient as CodiEspReplayOnlyClient,
+)
+from cdi.eval.codiesp_extract import (
+    default_codesp_run_id,
+    load_diagnosis_run,
+    run_diagnosis_extraction,
+)
+from cdi.eval.codiesp_llm import (
+    DEFAULT_DECOUPLED_ALPHA,
+    evaluate_codiesp_llm,
+    write_codesp_llm_report,
+)
+from cdi.eval.codiesp_llm import (
+    render_markdown as render_codesp_llm_markdown,
+)
 from cdi.eval.coding import build_coding_cases, evaluate_coding, render_coding_report
 from cdi.eval.copy_code import check_copy_code
 from cdi.eval.extraction import TRACES_FILE, default_run_id, write_llm_run
@@ -606,6 +622,183 @@ def build_parser() -> argparse.ArgumentParser:
         help="Write the numeric result to this JSON path (optional).",
     )
     codiesp.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=("DEBUG", "INFO", "WARNING", "ERROR"),
+        help="Logging verbosity (default INFO).",
+    )
+
+    codiesp_llm = subparsers.add_parser(
+        "codiesp-llm",
+        help="Run end-to-end LLM + coding + OOD Mondrian CRC + ACI on CodiEsp.",
+        description=(
+            "Extract diagnosis-only Condition.code mentions with verbatim "
+            "evidence spans on CodiEsp, code present mentions via CIE-10-ES "
+            "retrieval + reranking, apply frozen synthetic Mondrian CRC & "
+            "decoupled alpha zero-shot, and run online ACI under OOD shift."
+        ),
+    )
+    codiesp_llm.add_argument(
+        "--split",
+        default=CodiEspSplit.DEV.value,
+        choices=[split.value for split in CODIESP_SPLIT_ORDER],
+        help="CodiEsp split to evaluate (default dev).",
+    )
+    codiesp_llm.add_argument(
+        "--archive",
+        type=Path,
+        default=CODIESP_ARCHIVE,
+        help=f"Downloaded codiesp.zip (default {CODIESP_ARCHIVE}).",
+    )
+    codiesp_llm.add_argument(
+        "--checksum-file",
+        type=Path,
+        default=CODIESP_CHECKSUM_FILE,
+        help=f"Committed provenance record (default {CODIESP_CHECKSUM_FILE}).",
+    )
+    codiesp_llm.add_argument(
+        "--index",
+        type=Path,
+        default=DEFAULT_INDEX_PATH,
+        help=f"Coding index artifact (default {DEFAULT_INDEX_PATH}).",
+    )
+    codiesp_llm.add_argument(
+        "--pool",
+        type=int,
+        default=RERANK_POOL,
+        help=f"Candidate depth for BM25 retrieval (default {RERANK_POOL}).",
+    )
+    codiesp_llm.add_argument(
+        "--model",
+        default=None,
+        help="LiteLLM model id (defaults to $CDI_MODEL, then gemini/gemini-2.5-flash).",
+    )
+    codiesp_llm.add_argument(
+        "--reasoning",
+        choices=("off", "low", "high", "max"),
+        default=None,
+        help="Reasoning effort for models that expose it.",
+    )
+    codiesp_llm.add_argument(
+        "--max-tokens",
+        type=int,
+        default=None,
+        help="Optional output token cap per provider call.",
+    )
+    codiesp_llm.add_argument(
+        "--max-retries",
+        type=int,
+        default=DEFAULT_MAX_RETRIES,
+        help=f"Correction attempts after call 0 (default {DEFAULT_MAX_RETRIES}).",
+    )
+    codiesp_llm.add_argument(
+        "--workers",
+        type=int,
+        default=1,
+        help="Concurrent extraction threads (default 1).",
+    )
+    codiesp_llm.add_argument(
+        "--limit",
+        type=int,
+        default=None,
+        help="Optional max cases for a smoke test.",
+    )
+    codiesp_llm.add_argument(
+        "--cache-dir",
+        type=Path,
+        default=None,
+        help="Replay cache directory (default $CDI_CACHE_DIR or data/cache/llm).",
+    )
+    codiesp_llm.add_argument(
+        "--no-cache",
+        action="store_true",
+        help="Bypass the replay cache (always call the live provider).",
+    )
+    codiesp_llm.add_argument(
+        "--replay-only",
+        action="store_true",
+        help="Refuse live provider calls; fail loudly on any replay cache miss.",
+    )
+    codiesp_llm.add_argument(
+        "--from-run",
+        type=Path,
+        default=None,
+        help="Score an already-written CodiEsp diagnosis run directory offline.",
+    )
+    codiesp_llm.add_argument(
+        "--run-dir",
+        type=Path,
+        default=None,
+        help="Output directory for extraction artifacts (default data/runs/<run-id>).",
+    )
+    codiesp_llm.add_argument(
+        "--run-id",
+        default=None,
+        help="Run id written to manifest and report.",
+    )
+    codiesp_llm.add_argument(
+        "--force",
+        action="store_true",
+        help="Allow overwriting an existing --run-dir.",
+    )
+    codiesp_llm.add_argument(
+        "--calibration-split-dir",
+        type=Path,
+        default=Path("data/splits/calibration"),
+        help="Frozen synthetic calibration split (default data/splits/calibration).",
+    )
+    codiesp_llm.add_argument(
+        "--calibration-predictions",
+        type=Path,
+        default=Path("data/runs/llm-calibration-deepseek-flash-v1"),
+        help=(
+            "Frozen synthetic calibration predictions "
+            "(default data/runs/llm-calibration-deepseek-flash-v1)."
+        ),
+    )
+    codiesp_llm.add_argument(
+        "--alpha",
+        type=float,
+        default=DEFAULT_ALPHA,
+        help=f"Mondrian CRC / ACI target error budget (default {DEFAULT_ALPHA}).",
+    )
+    codiesp_llm.add_argument(
+        "--decoupled-alpha",
+        type=float,
+        default=DEFAULT_DECOUPLED_ALPHA,
+        help=f"Decoupled critical alpha from F3-14 (default {DEFAULT_DECOUPLED_ALPHA}).",
+    )
+    codiesp_llm.add_argument(
+        "--gamma",
+        type=float,
+        default=DEFAULT_GAMMA,
+        help=f"ACI step size (default {DEFAULT_GAMMA}).",
+    )
+    codiesp_llm.add_argument(
+        "--audit-rate",
+        type=float,
+        default=DEFAULT_AUDIT_RATE,
+        help=f"ACI audit rate on auto-accepted claims (default {DEFAULT_AUDIT_RATE}).",
+    )
+    codiesp_llm.add_argument(
+        "--window",
+        type=int,
+        default=DEFAULT_WINDOW_DOCUMENTS,
+        help=f"ACI documents per update (default {DEFAULT_WINDOW_DOCUMENTS}).",
+    )
+    codiesp_llm.add_argument(
+        "--seed",
+        type=int,
+        default=DEFAULT_SEED,
+        help=f"ACI audit RNG seed (default {DEFAULT_SEED}).",
+    )
+    codiesp_llm.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="Report output directory (default data/reports/codiesp-llm-<split>).",
+    )
+    codiesp_llm.add_argument(
         "--log-level",
         default="INFO",
         choices=("DEBUG", "INFO", "WARNING", "ERROR"),
@@ -2366,6 +2559,157 @@ def _run_codesp(args: argparse.Namespace) -> int:
     return 0
 
 
+def _run_codesp_llm(args: argparse.Namespace) -> int:
+    """Run end-to-end LLM extraction, coding, OOD CRC and ACI on CodiEsp."""
+    logging.basicConfig(level=args.log_level, format="%(message)s")
+    if args.pool < CODIESP_TOP_K:
+        logger.error("--pool must be at least %d", CODIESP_TOP_K)
+        return 2
+    if args.limit is not None and args.limit < 1:
+        logger.error("--limit must be positive")
+        return 2
+    if args.from_run is not None and args.replay_only:
+        logger.error("pass either --from-run or --replay-only, not both")
+        return 2
+    if args.replay_only and args.no_cache:
+        logger.error("--replay-only cannot be combined with --no-cache")
+        return 2
+
+    try:
+        index = CodeIndex(load_artifact(args.index))
+        corpus = load_codiesp_corpus(
+            args.archive,
+            args.checksum_file,
+            splits=(args.split,),
+        )
+    except (TerminologyError, CodiEspError) as exc:
+        logger.error("%s", exc)
+        return 1
+
+    cases = corpus.for_split(args.split)
+    if args.limit is not None:
+        cases = cases[: args.limit]
+
+    resolved_model = args.model or os.environ.get("CDI_MODEL") or DEFAULT_MODEL
+    run_id = args.run_id or default_codesp_run_id(args.split, resolved_model)
+    total_wall_seconds: float | None = None
+
+    if args.from_run is not None:
+        try:
+            manifest_path = args.from_run / "manifest.json"
+            if manifest_path.is_file():
+                manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+                run_id = args.run_id or manifest.get("run_id", run_id)
+                resolved_model = (
+                    args.model
+                    or manifest.get("metadata", {}).get("model")
+                    or resolved_model
+                )
+            corr_path = args.from_run / "corrections.json"
+            if corr_path.is_file():
+                corr = json.loads(corr_path.read_text(encoding="utf-8"))
+                total_wall_seconds = corr.get("cost", {}).get("elapsed_seconds")
+            extractions, grounding, costs_payload = load_diagnosis_run(
+                args.from_run, cases
+            )
+        except (OSError, ValueError) as exc:
+            logger.error("could not load run %s: %s", args.from_run, exc)
+            return 1
+    else:
+        try:
+            if args.replay_only:
+                inner: CompletionClient = CodiEspReplayOnlyClient(
+                    model=resolved_model,
+                    reasoning=args.reasoning,
+                )
+            else:
+                inner = LiteLlmClient(
+                    model=resolved_model,
+                    max_tokens=args.max_tokens,
+                    reasoning=args.reasoning,
+                )
+            cache: CachedClient | None = None
+            client: CompletionClient = inner
+            if not args.no_cache:
+                cache = CachedClient(
+                    inner,
+                    ReplayCache(args.cache_dir or cache_dir_from_env()),
+                )
+                client = cache
+        except (ExtractionError, ValueError) as exc:
+            logger.error("%s", exc)
+            return 1
+
+        run_dir = (
+            args.run_dir if args.run_dir is not None else Path("data/runs") / run_id
+        )
+        sink = None if args.replay_only else LangfuseSink.from_env()
+        try:
+            result = run_diagnosis_extraction(
+                cases,
+                client,
+                run_id=run_id,
+                split=args.split,
+                run_dir=run_dir,
+                max_retries=args.max_retries,
+                workers=args.workers,
+                cache_hit=args.replay_only,
+                sink=sink,
+                force=args.force,
+            )
+        except (CacheError, ExtractionError, ValueError, OSError) as exc:
+            logger.error("CodiEsp diagnosis extraction failed: %s", exc)
+            return 1
+        extractions = result.extractions
+        grounding = result.grounding
+        costs_payload = result.costs_payload
+        total_wall_seconds = result.corrections.elapsed_seconds
+        if cache is not None:
+            logger.info(
+                "replay cache: %d hit(s), %d live call(s) at %s",
+                cache.hits,
+                cache.misses,
+                cache.cache.directory,
+            )
+
+    try:
+        report = evaluate_codiesp_llm(
+            corpus,
+            args.split,
+            extractions,
+            grounding,
+            costs_payload,
+            index,
+            run_id=run_id,
+            model=resolved_model,
+            calibration_split_dir=args.calibration_split_dir,
+            calibration_predictions=args.calibration_predictions,
+            pool_size=args.pool,
+            alpha=args.alpha,
+            decoupled_alpha=args.decoupled_alpha,
+            gamma=args.gamma,
+            audit_rate=args.audit_rate,
+            window_documents=args.window,
+            seed=args.seed,
+            total_wall_seconds=total_wall_seconds,
+            include_oracle=args.limit is None,
+            cases=cases,
+        )
+        out_dir = (
+            args.out
+            if args.out is not None
+            else Path("data/reports") / f"codiesp-llm-{args.split}"
+        )
+        json_path, md_path = write_codesp_llm_report(report, out_dir)
+    except (ConformalError, HarnessError, PredictionError, ValueError, OSError) as exc:
+        logger.error("CodiEsp OOD evaluation failed: %s", exc)
+        return 1
+
+    print(render_codesp_llm_markdown(report))
+    logger.info("wrote %s and %s", json_path, md_path)
+    return 0
+
+
 def _run_review(args: argparse.Namespace) -> int:
     """Build a review queue, collect verdicts and write the review artifacts."""
     logging.basicConfig(level=args.log_level, format="%(message)s")
@@ -2764,6 +3108,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _run_coding(parsed)
     if parsed.command == "codiesp":
         return _run_codesp(parsed)
+    if parsed.command == "codiesp-llm":
+        return _run_codesp_llm(parsed)
     if parsed.command == "review":
         return _run_review(parsed)
     if parsed.command == "bundle":

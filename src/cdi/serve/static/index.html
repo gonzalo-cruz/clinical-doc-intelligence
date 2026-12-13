@@ -464,7 +464,60 @@
       background: var(--surface-subtle);
     }
 
-    .composer:not(.collapsed) .composer-head {
+    .composer-controls-row {
+      padding: 8px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .variant-picker-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .variant-select {
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--surface-subtle);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius);
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+    .variant-select:focus {
+      outline: 2px solid var(--accent-border);
+      border-color: var(--accent);
+    }
+
+    .variant-meta-line {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+    }
+
+    .real-notice {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--warn-soft);
+      color: var(--warn);
+      font-size: 12.5px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .composer:not(.collapsed) .composer-controls-row {
       border-bottom: 1px solid var(--border);
     }
 
@@ -1242,8 +1295,12 @@
       <div class="composer-head">
         <div class="composer-title-group">
           <span class="section-kicker">Interactive Workbench</span>
+          <div class="tabs" id="domain-tabs" role="tablist" aria-label="Corpus domain">
+            <button type="button" class="tab-btn active" data-domain="synthetic" id="domain-synthetic" role="tab">Synthetic</button>
+            <button type="button" class="tab-btn" data-domain="real" id="domain-real" role="tab">Real &middot; CodiEsp</button>
+          </div>
           <div class="fixture-bar" id="fixture-bar">
-            <span class="hint-text">Loading demo fixtures&hellip;</span>
+            <span class="hint-text">Loading fixtures&hellip;</span>
           </div>
         </div>
         <div style="display:flex; align-items:center; gap:8px;">
@@ -1251,6 +1308,23 @@
           <button type="button" class="btn btn-sm" id="toggle-composer-btn">Edit / paste synthetic note</button>
         </div>
       </div>
+
+      <div class="composer-controls-row">
+        <div class="variant-picker-group">
+          <label class="field-inline" for="variant-select">
+            <span class="section-kicker">Pipeline Variant</span>
+          </label>
+          <select class="variant-select" id="variant-select" aria-label="Pipeline variant"></select>
+          <span class="variant-meta-line" id="variant-meta-line">Loading variants&hellip;</span>
+        </div>
+        <span class="hint-text mono" id="mode-pill">full 4-resource FHIR</span>
+      </div>
+
+      <div class="real-notice hidden" id="real-notice">
+        <span id="real-notice-text"></span>
+        <button type="button" class="btn btn-sm" id="back-to-synthetic-btn">Switch back to Synthetic</button>
+      </div>
+
       <div class="composer-body">
         <div class="composer-meta">
           <label class="field-inline">
@@ -1261,16 +1335,23 @@
             </select>
           </label>
           <label class="field-inline">
+            <span>Mode</span>
+            <select class="select" id="input-mode">
+              <option value="full">Full FHIR (4 resources)</option>
+              <option value="diagnosis_only">Diagnosis-only (Real CodiEsp prose)</option>
+            </select>
+          </label>
+          <label class="field-inline">
             <span>Document ID</span>
             <input class="input mono" id="input-doc-id" type="text" value="demo-synthetic-01" style="width: 230px;" />
           </label>
           <span class="hint-text mono" id="char-count">0 chars</span>
           <span class="hint-text" id="replay-hint"></span>
         </div>
-        <textarea class="textarea" id="input-text" placeholder="Load a preloaded degraded ES/EN discharge summary above, or paste a synthetic clinical note (no PHI)..."></textarea>
+        <textarea class="textarea" id="input-text" placeholder="Load a preloaded discharge summary above, or paste a synthetic clinical note (no PHI)..."></textarea>
         <div class="composer-foot">
           <span class="hint-text">
-            Synthetic notes only &mdash; no PHI. Switching preloaded ES/EN fixtures runs extraction automatically.
+            Synthetic notes only for manual paste &mdash; no PHI. <span class="mono">B0 Regex</span> runs offline on any text without an LLM cache entry.
           </span>
           <button type="button" class="btn btn-primary" id="extract-btn">Run Extraction</button>
         </div>
@@ -1279,7 +1360,10 @@
 
     <div class="banner banner-error hidden" id="error-banner" role="alert">
       <span id="error-message"></span>
-      <button type="button" class="btn btn-sm" id="dismiss-error-btn">Dismiss</button>
+      <div style="display:flex; gap:6px; flex-shrink:0;">
+        <button type="button" class="btn btn-sm hidden" id="fallback-best-btn">Switch to Best Variant</button>
+        <button type="button" class="btn btn-sm" id="dismiss-error-btn">Dismiss</button>
+      </div>
     </div>
 
     <div class="loading-state" id="loading-state">
@@ -1380,7 +1464,13 @@
 
       const state = {
         demoNotes: [],
+        realAvailable: false,
+        realHint: "",
+        activeDomain: "synthetic", // synthetic | real
         activeFixtureId: null,
+        variants: [],
+        defaultVariant: "calibrated-mondrian-decoupled",
+        activeVariant: "calibrated-mondrian-decoupled",
         demoMode: "live",
         bundleVersion: null,
         alphaT: null,
@@ -1388,6 +1478,8 @@
         pendingReviews: 0,
 
         noteText: "",
+        extractionMode: "full", // full | diagnosis_only
+        activeGoldCodes: [],
         extractionResp: null,
         items: [],
         filter: "escalated", // escalated | all | auto
@@ -1426,13 +1518,15 @@
         return typeof val === "number" ? val.toFixed(3) : "—";
       }
 
-      function showError(msg) {
+      function showError(msg, { offerBestFallback = false } = {}) {
         el("error-message").textContent = msg;
+        el("fallback-best-btn").classList.toggle("hidden", !offerBestFallback);
         el("error-banner").classList.remove("hidden");
       }
 
       function clearError() {
         el("error-banner").classList.add("hidden");
+        el("fallback-best-btn").classList.add("hidden");
         el("error-message").textContent = "";
       }
 
@@ -1485,6 +1579,44 @@
         }
       }
 
+      async function loadVariants() {
+        const select = el("variant-select");
+        try {
+          const res = await fetch("/v1/variants");
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          state.variants = data.variants || [];
+          state.defaultVariant = data.default_variant || "calibrated-mondrian-decoupled";
+          state.activeVariant = state.defaultVariant;
+          renderVariantPicker();
+        } catch (err) {
+          select.innerHTML = `<option value="heuristic-mondrian">Heuristic Mondrian (fallback)</option>`;
+          el("variant-meta-line").textContent = `Could not load variants (${err.message})`;
+        }
+      }
+
+      function activeVariantMeta() {
+        return state.variants.find((v) => v.id === state.activeVariant) || null;
+      }
+
+      function renderVariantPicker() {
+        const select = el("variant-select");
+        select.innerHTML = "";
+        state.variants.forEach((v) => {
+          const opt = document.createElement("option");
+          opt.value = v.id;
+          opt.textContent = v.available ? v.label : `${v.label} (unavailable)`;
+          opt.disabled = !v.available;
+          opt.selected = v.id === state.activeVariant;
+          select.appendChild(opt);
+        });
+        select.disabled = state.extracting;
+        const meta = activeVariantMeta();
+        if (meta) {
+          el("variant-meta-line").textContent = `${meta.extractor} · ${meta.scorer} · ${meta.headline}`;
+        }
+      }
+
       async function loadDemoNotes() {
         const bar = el("fixture-bar");
         try {
@@ -1492,7 +1624,10 @@
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
           state.demoNotes = data.notes || [];
+          state.realAvailable = Boolean(data.real_available);
+          state.realHint = data.real_hint || "";
           state.demoMode = data.demo_mode || state.demoMode;
+          renderDomainTabs();
           renderFixtureButtons();
           return state.demoNotes;
         } catch (err) {
@@ -1501,14 +1636,39 @@
         }
       }
 
+      function renderDomainTabs() {
+        const synCount = state.demoNotes.filter((n) => (n.domain || "synthetic") === "synthetic").length;
+        const realCount = state.demoNotes.filter((n) => n.domain === "real").length;
+        el("domain-synthetic").textContent = `Synthetic (${synCount})`;
+        el("domain-real").textContent = realCount > 0
+          ? `Real · CodiEsp (${realCount})`
+          : "Real · CodiEsp (local)";
+        document.querySelectorAll("#domain-tabs .tab-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.domain === state.activeDomain);
+        });
+      }
+
       function renderFixtureButtons() {
         const bar = el("fixture-bar");
-        if (!state.demoNotes.length) {
-          bar.innerHTML = `<span class="hint-text">No preloaded fixtures found</span>`;
+        const notice = el("real-notice");
+        const domainNotes = state.demoNotes.filter(
+          (n) => (n.domain || "synthetic") === state.activeDomain
+        );
+
+        if (state.activeDomain === "real" && !domainNotes.length) {
+          bar.innerHTML = `<span class="hint-text">No real CodiEsp cache mounted</span>`;
+          el("real-notice-text").textContent = state.realHint || "Run FR-14 locally to populate data/demo/codiesp_fixture.json.";
+          notice.classList.remove("hidden");
+          return;
+        }
+
+        notice.classList.add("hidden");
+        if (!domainNotes.length) {
+          bar.innerHTML = `<span class="hint-text">No fixtures found</span>`;
           return;
         }
         bar.innerHTML = "";
-        state.demoNotes.forEach((note) => {
+        domainNotes.forEach((note) => {
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "btn btn-sm btn-fixture" + (state.activeFixtureId === note.document_id ? " active" : "");
@@ -1517,7 +1677,7 @@
           btn.textContent = `${note.label}${cacheSuffix}`;
           btn.disabled = state.extracting;
           if (!note.cached) {
-            btn.title = "This note is not in the currently mounted replay cache.";
+            btn.title = "Not in the currently mounted replay cache (B0 Regex still works offline).";
           }
           btn.addEventListener("click", () => selectFixture(note, { autoExtract: true }));
           bar.appendChild(btn);
@@ -1526,11 +1686,17 @@
 
       function selectFixture(note, { autoExtract = false } = {}) {
         clearError();
+        state.activeDomain = note.domain || "synthetic";
         state.activeFixtureId = note.document_id;
+        state.extractionMode = note.extraction_mode || "full";
+        state.activeGoldCodes = Array.isArray(note.gold_codes) ? note.gold_codes : [];
         el("input-language").value = note.language;
+        el("input-mode").value = state.extractionMode;
         el("input-doc-id").value = note.document_id;
         el("input-text").value = note.text;
+        updateModePill();
         updateCharCount();
+        renderDomainTabs();
         renderFixtureButtons();
         if (autoExtract) {
           runExtraction();
@@ -1538,6 +1704,13 @@
           el("composer").classList.remove("collapsed");
           updateComposerToggleLabel();
         }
+      }
+
+      function updateModePill() {
+        const mode = el("input-mode").value;
+        el("mode-pill").textContent = mode === "diagnosis_only"
+          ? "diagnosis-only · OOD real prose"
+          : "full 4-resource FHIR R4";
       }
 
       function updateComposerToggleLabel() {
@@ -1578,28 +1751,45 @@
         clearError();
         const text = el("input-text").value;
         const language = el("input-language").value;
+        const extractionMode = el("input-mode").value || "full";
         const docId = el("input-doc-id").value.trim() || "demo-synthetic-01";
         if (!text.trim()) {
-          showError("Enter or load a synthetic clinical discharge note before running extraction.");
+          showError("Enter or load a clinical note before running extraction.");
           return;
         }
 
         state.extracting = true;
+        state.extractionMode = extractionMode;
+        updateModePill();
         renderFixtureButtons();
+        renderVariantPicker();
         const btn = el("extract-btn");
         btn.disabled = true;
         btn.textContent = "Extracting…";
-        el("composer-status-hint").textContent = "extracting…";
+        el("composer-status-hint").textContent = `running ${state.activeVariant}…`;
 
         try {
           const res = await fetch("/v1/extract", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ document_id: docId, language, text }),
+            body: JSON.stringify({
+              document_id: docId,
+              language,
+              text,
+              variant: state.activeVariant,
+              extraction_mode: extractionMode,
+            }),
           });
           const data = await res.json().catch(() => ({}));
           if (!res.ok) {
-            throw new Error(data.detail || `Extraction failed (HTTP ${res.status})`);
+            const detail = data.detail || `Extraction failed (HTTP ${res.status})`;
+            if (res.status === 422 && state.activeVariant === "b1-zeroshot") {
+              throw Object.assign(
+                new Error(`B1 Zero-Shot (no repair) failed validation: ${detail}`),
+                { offerBestFallback: true }
+              );
+            }
+            throw new Error(detail);
           }
 
           let items = Array.isArray(data.items) ? data.items : [];
@@ -1639,15 +1829,14 @@
           renderAll();
         } catch (err) {
           el("loading-state").classList.add("hidden");
-          el("composer").classList.remove("collapsed");
-          updateComposerToggleLabel();
-          showError(err.message);
+          showError(err.message, { offerBestFallback: Boolean(err.offerBestFallback) });
         } finally {
           state.extracting = false;
           btn.disabled = false;
           btn.textContent = "Run Extraction";
           el("composer-status-hint").textContent = "";
           renderFixtureButtons();
+          renderVariantPicker();
         }
       }
 
@@ -1683,10 +1872,12 @@
         const bucket = (rev.quality_bucket || "low").toUpperCase();
         const bucketClass = bucket === "HIGH" ? "bucket-high" : "bucket-low";
         el("m-quality").innerHTML = `${escapeHtml(formatScore(rev.quality_score))} <span class="bucket-tag ${bucketClass}">${escapeHtml(bucket)}</span>`;
-        el("m-quality-sub").textContent = `bundle v${resp.bundle_version} · ${resp.demo_mode}`;
+        const meta = activeVariantMeta();
+        el("m-quality-sub").textContent = `${meta ? meta.short_label : resp.variant} · ${resp.scorer}`;
 
         el("m-fields").textContent = String(rev.fields);
-        el("m-attempts").textContent = `${resp.extraction_attempts} extraction attempt${resp.extraction_attempts === 1 ? "" : "s"}`;
+        const modeTag = resp.extraction_mode === "diagnosis_only" ? "diagnosis-only" : "4-resource FHIR";
+        el("m-attempts").textContent = `${resp.extraction_attempts} attempt${resp.extraction_attempts === 1 ? "" : "s"} · ${modeTag}`;
 
         const pct = rev.fields > 0 ? Math.round((rev.auto_accepted / rev.fields) * 100) : 0;
         el("m-auto").textContent = String(rev.auto_accepted);
@@ -1835,11 +2026,15 @@
         return state.items;
       }
 
+      function activeResourceOrder() {
+        return state.extractionMode === "diagnosis_only" ? ["Condition"] : RESOURCE_ORDER;
+      }
+
       function renderResourceNav() {
         const nav = el("resource-nav");
         const items = visibleItems();
         nav.innerHTML = "";
-        RESOURCE_ORDER.forEach((rtype) => {
+        activeResourceOrder().forEach((rtype) => {
           const count = items.filter((i) => i.claim.resource_type === rtype).length;
           const a = document.createElement("a");
           a.href = `#group-${rtype}`;
@@ -1855,6 +2050,12 @@
           });
           nav.appendChild(a);
         });
+        if (state.extractionMode === "diagnosis_only" && state.activeGoldCodes.length) {
+          const gold = document.createElement("span");
+          gold.className = "hint-text mono";
+          gold.textContent = `Gold CIE-10: ${state.activeGoldCodes.slice(0, 5).join(", ")}${state.activeGoldCodes.length > 5 ? "…" : ""}`;
+          nav.appendChild(gold);
+        }
       }
 
       function scoreBarHtml(score, threshold, escalated) {
@@ -1888,7 +2089,7 @@
 
         container.innerHTML = "";
 
-        RESOURCE_ORDER.forEach((rtype) => {
+        activeResourceOrder().forEach((rtype) => {
           const groupItems = sortedGroupItems(items, rtype);
           if (state.filter === "escalated" && groupItems.length === 0) {
             return; // Keep the focused Review tab free of empty groups
@@ -2328,8 +2529,45 @@
 
       // Wire events
       el("input-text").addEventListener("input", updateCharCount);
+      el("input-mode").addEventListener("change", updateModePill);
       el("extract-btn").addEventListener("click", runExtraction);
       el("dismiss-error-btn").addEventListener("click", clearError);
+      el("fallback-best-btn").addEventListener("click", () => {
+        state.activeVariant = state.defaultVariant;
+        renderVariantPicker();
+        runExtraction();
+      });
+      el("variant-select").addEventListener("change", (e) => {
+        state.activeVariant = e.target.value;
+        renderVariantPicker();
+        if (el("input-text").value.trim()) {
+          runExtraction();
+        }
+      });
+      document.querySelectorAll("#domain-tabs .tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.activeDomain = btn.dataset.domain;
+          renderDomainTabs();
+          renderFixtureButtons();
+          const firstInDomain = state.demoNotes.find(
+            (n) => (n.domain || "synthetic") === state.activeDomain && n.cached
+          ) || state.demoNotes.find((n) => (n.domain || "synthetic") === state.activeDomain);
+          if (firstInDomain) {
+            selectFixture(firstInDomain, { autoExtract: true });
+          }
+        });
+      });
+      el("back-to-synthetic-btn").addEventListener("click", () => {
+        state.activeDomain = "synthetic";
+        renderDomainTabs();
+        renderFixtureButtons();
+        const firstSyn = state.demoNotes.find(
+          (n) => (n.domain || "synthetic") === "synthetic" && n.cached
+        );
+        if (firstSyn && firstSyn.document_id !== state.activeFixtureId) {
+          selectFixture(firstSyn, { autoExtract: true });
+        }
+      });
       el("toggle-composer-btn").addEventListener("click", () => {
         el("composer").classList.toggle("collapsed");
         updateComposerToggleLabel();
@@ -2369,11 +2607,18 @@
       el("submit-review-btn").addEventListener("click", submitReview);
       el("note-canvas").addEventListener("mouseup", captureNoteSelection);
 
-      // Boot: load health + fixtures, then auto-extract the first cached note so the workbench is live on arrival
+      // Boot: load health, variants, and fixtures, then auto-extract the first cached synthetic note under the best variant
       async function boot() {
         updateCharCount();
-        const [isReady, notes] = await Promise.all([loadHealth(), loadDemoNotes()]);
-        const initial = notes.find((n) => n.cached) || notes[0];
+        const [isReady, notes] = await Promise.all([
+          loadHealth(),
+          loadDemoNotes(),
+          loadVariants(),
+        ]);
+        const initial =
+          notes.find((n) => (n.domain || "synthetic") === "synthetic" && n.cached) ||
+          notes.find((n) => n.cached) ||
+          notes[0];
         if (initial && isReady) {
           selectFixture(initial, { autoExtract: true });
         } else if (initial) {
