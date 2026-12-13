@@ -765,3 +765,79 @@ def test_json_formatter_keeps_request_fields_at_the_top_level() -> None:
     assert payload["request_id"] == "abc123"
     assert payload["status"] == 422
     assert payload["timestamp"]
+
+
+def test_demo_index_serves_static_workbench_html(tmp_path: Path) -> None:
+    """GET / serves the self-contained interactive demo UI without 404."""
+    with _app(tmp_path) as client:
+        response = client.get("/")
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/html")
+    html = response.text
+    assert "Clinical Document Intelligence" in html
+    assert "Synthetic data only" in html
+    assert "/v1/demo-notes" in html
+    assert "/v1/extract" in html
+    assert "/v1/review" in html
+
+
+def test_demo_notes_returns_preloaded_es_and_en_replay_fixtures(
+    tmp_path: Path,
+) -> None:
+    """GET /v1/demo-notes surfaces the committed degraded ES/EN deploy notes."""
+    deploy_cache = (
+        Path(__file__).resolve().parents[1] / "evals" / "deploy" / "cache" / "llm"
+    )
+    with _app(
+        tmp_path,
+        demo_mode="replay",
+        cache_dir=deploy_cache,
+        model_id="deepseek/deepseek-flash",
+    ) as client:
+        response = client.get("/v1/demo-notes")
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["demo_mode"] == "replay"
+    notes = body["notes"]
+    assert [note["language"] for note in notes] == ["es", "en"]
+    assert all(note["cached"] is True for note in notes)
+    assert all(note["text"].strip() for note in notes)
+
+
+def test_demo_notes_falls_back_to_smoke_note_when_only_smoke_cache_present(
+    tmp_path: Path,
+) -> None:
+    """Default Compose mounts only the smoke cache, so it should appear as cached."""
+    smoke_cache = (
+        Path(__file__).resolve().parents[1] / "evals" / "smoke" / "cache" / "llm"
+    )
+    with _app(
+        tmp_path,
+        demo_mode="replay",
+        cache_dir=smoke_cache,
+        model_id="deepseek/deepseek-flash",
+    ) as client:
+        response = client.get("/v1/demo-notes")
+
+    assert response.status_code == 200, response.text
+    notes = response.json()["notes"]
+    assert notes[0]["document_id"] == "smoke-degraded-note"
+    assert notes[0]["cached"] is True
+
+
+def test_extract_response_includes_per_field_items_when_all_auto_accepted(
+    tmp_path: Path,
+) -> None:
+    """Even with zero escalations, POST /v1/extract carries per-field items."""
+    with _app(tmp_path, threshold=1.0) as client:
+        body = _extract(client).json()
+
+    assert body["review"]["review_id"] is None
+    assert len(body["items"]) == body["review"]["fields"]
+    assert all(item["escalated"] is False for item in body["items"])
+    assert all(
+        "score" in item and "quality" in item and "criticality" in item
+        for item in body["items"]
+    )

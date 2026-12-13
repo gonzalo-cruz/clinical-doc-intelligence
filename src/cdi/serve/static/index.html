@@ -1,0 +1,2393 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Clinical Document Intelligence — Conformal Review Workbench</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230F5D57'/%3E%3Cpath d='M14 7h4v7h7v4h-7v7h-4v-7H7v-4h7V7z' fill='%23F6F4EF'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F6F4EF;
+      --surface: #FFFFFF;
+      --surface-muted: #EFECE5;
+      --surface-subtle: #FAF9F5;
+      --ink: #14191F;
+      --ink-secondary: #43505C;
+      --ink-muted: #6A7682;
+      --border: #DDD7CB;
+      --border-strong: #C2B9AA;
+
+      --accent: #0F5D57;
+      --accent-hover: #0B4A45;
+      --accent-soft: #E6F2F0;
+      --accent-border: #A8D3CE;
+
+      --ok: #166534;
+      --ok-soft: #ECF6F0;
+      --ok-border: #B5DCC3;
+
+      --warn: #9A4E0B;
+      --warn-soft: #FEF5E8;
+      --warn-border: #EFC993;
+
+      --crit: #9F1D24;
+      --crit-soft: #FDEEEF;
+      --crit-border: #EBB8BC;
+
+      --absent: #5E6C7A;
+
+      --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      --radius: 3px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .alpha {
+      font-family: var(--font-sans);
+      font-style: normal;
+      text-transform: none;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+    .alpha sub {
+      font-size: 0.72em;
+      line-height: 0;
+      vertical-align: -0.2em;
+      margin-left: 0.02em;
+    }
+
+    /* Masthead */
+    .masthead {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 28px;
+      min-height: 50px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      padding: 9px 0;
+    }
+
+    .wordmark {
+      font-family: var(--font-serif);
+      font-size: 17.5px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 12.5px;
+    }
+
+    .nav-links a {
+      color: var(--ink-secondary);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      padding-bottom: 1px;
+    }
+    .nav-links a:hover {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .telemetry-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 0;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .status-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .status-divider {
+      width: 1px;
+      height: 14px;
+      background: var(--border);
+    }
+
+    .phi-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--warn);
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-border);
+      padding: 2px 7px;
+      border-radius: var(--radius);
+    }
+
+    .alpha-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: var(--radius);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .alpha-pill.updated {
+      animation: pulseAlpha 1.6s ease-out;
+    }
+
+    @keyframes pulseAlpha {
+      0% { background: #B8E2DC; border-color: var(--accent); }
+      100% { background: var(--accent-soft); border-color: var(--accent-border); }
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ink-muted);
+      display: inline-block;
+    }
+    .dot.ready { background: var(--ok); }
+    .dot.not-ready { background: var(--crit); }
+
+    /* Editorial Landing / Monograph Header */
+    .landing {
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #FAF8F4 0%, var(--bg) 100%);
+    }
+
+    .landing-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 36px 28px 28px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.88fr);
+      gap: 44px;
+      align-items: start;
+    }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(28px, 3vw, 40px);
+      font-weight: 500;
+      line-height: 1.12;
+      letter-spacing: -0.022em;
+      color: var(--ink);
+      margin: 0 0 14px;
+      max-width: 24ch;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .hero-lede {
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+      margin: 0 0 20px;
+      max-width: 64ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Contract Ledger (Right Column of Landing) */
+    .contract-ledger {
+      border-top: 2px solid var(--ink);
+      padding-top: 12px;
+    }
+
+    .ledger-title {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+
+    .ledger-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .ledger-label {
+      color: var(--ink-secondary);
+    }
+
+    .ledger-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: var(--ink);
+      text-align: right;
+    }
+
+    .ledger-val-muted {
+      font-weight: 400;
+      color: var(--ink-muted);
+      font-size: 12px;
+    }
+
+    .ledger-note {
+      margin: 9px 0 0;
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    /* 4-Stage Pipeline Strip */
+    .pipeline-strip {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+    }
+
+    .stage-col {
+      padding: 0 18px 0 0;
+      margin-right: 18px;
+      border-right: 1px solid var(--border);
+    }
+    .stage-col:last-child {
+      padding-right: 0;
+      margin-right: 0;
+      border-right: none;
+    }
+
+    .stage-num {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .stage-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 0 0 4px;
+    }
+
+    .stage-desc {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    /* Workbench Container */
+    .shell {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 24px 28px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      appearance: none;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-muted);
+      border-color: var(--ink-muted);
+    }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--ink-secondary);
+      padding: 5px 8px;
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-muted);
+      border-color: transparent;
+      color: var(--ink);
+    }
+
+    .btn-sm {
+      font-size: 12px;
+      padding: 4px 10px;
+    }
+
+    .btn-fixture {
+      font-weight: 500;
+      border-color: var(--border-strong);
+    }
+    .btn-fixture.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .input, .select, .textarea {
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 4px 8px;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      outline: 2px solid var(--accent-border);
+      border-color: var(--accent);
+    }
+
+    /* Workbench Control Bar */
+    .composer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .composer-head {
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-subtle);
+    }
+
+    .composer:not(.collapsed) .composer-head {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .composer-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .fixture-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .composer-body {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .composer.collapsed .composer-body {
+      display: none;
+    }
+
+    .composer-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .field-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .textarea {
+      width: 100%;
+      min-height: 144px;
+      resize: vertical;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      padding: 10px 12px;
+      background: var(--surface-subtle);
+    }
+
+    .composer-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .hint-text {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Alert Banner */
+    .banner {
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .banner-error {
+      background: var(--crit-soft);
+      border-color: var(--crit-border);
+      color: var(--crit);
+    }
+
+    /* Metrics Strip */
+    .metrics-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .metric-cell {
+      padding: 11px 16px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .metric-cell:last-child { border-right: none; }
+
+    .metric-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .metric-value {
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .metric-sub {
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .bucket-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 1px 5px;
+      border-radius: 2px;
+    }
+    .bucket-low {
+      color: var(--warn);
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-border);
+    }
+    .bucket-high {
+      color: var(--ok);
+      background: var(--ok-soft);
+      border: 1px solid var(--ok-border);
+    }
+
+    /* Split Pane */
+    .split-pane {
+      display: grid;
+      grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.14fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .pane {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      min-height: 520px;
+      height: calc(100vh - 190px);
+      max-height: 700px;
+    }
+
+    .pane-head {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .tabs {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 4px 10px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+
+    .tab-btn + .tab-btn {
+      border-left: 1px solid var(--border);
+    }
+
+    .tab-btn.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .pane-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      flex: 1 1 auto;
+    }
+
+    /* Left Pane Note Rendering */
+    .span-status {
+      padding: 7px 14px;
+      border-bottom: 1px solid var(--border);
+      background: #FDFCF9;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .note-canvas {
+      font-family: var(--font-mono);
+      font-size: 12.6px;
+      line-height: 1.72;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .note-span-idle {
+      border-bottom: 1px dotted #9BA6B2;
+      cursor: pointer;
+    }
+    .note-span-idle:hover {
+      background: #EFECE5;
+    }
+
+    mark.evidence-active {
+      background: #FDE5AE;
+      color: #14191F;
+      padding: 1px 2px;
+      border-radius: 2px;
+      box-shadow: inset 0 -2px 0 #B45309;
+    }
+
+    mark.evidence-active.is-auto {
+      background: #D4ECE7;
+      box-shadow: inset 0 -2px 0 var(--accent);
+    }
+
+    .fhir-json {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    /* Right Pane Resource Nav & Hairline Ledger */
+    .filter-row {
+      padding: 6px 14px;
+      border-bottom: 1px solid var(--border);
+      background: #FDFCF9;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .resource-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .resource-jump {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      padding: 1px 0;
+    }
+    .resource-jump:hover {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .resource-jump.zero {
+      color: var(--ink-muted);
+      opacity: 0.65;
+    }
+
+    .fields-body {
+      padding: 0;
+      overflow-y: auto;
+      flex: 1 1 auto;
+    }
+
+    .resource-group-header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: var(--surface-muted);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .resource-group:first-child .resource-group-header {
+      border-top: none;
+    }
+
+    .resource-empty {
+      padding: 9px 14px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-style: italic;
+    }
+
+    /* Hairline Field Row (stripped of pill-box clutter) */
+    .field-row {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      transition: background-color 0.1s ease;
+      cursor: pointer;
+    }
+
+    .field-row:hover {
+      background: #FAF8F3;
+    }
+
+    .field-row.selected {
+      background: #F2F7F6;
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    .field-row.is-escalated {
+      box-shadow: inset 3px 0 0 #D97706;
+    }
+    .field-row.is-escalated.selected {
+      background: #FFFBF2;
+      box-shadow: inset 3px 0 0 #B45309;
+    }
+
+    .field-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .field-id {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .field-path {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .field-tier {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+    .field-tier.critical {
+      color: var(--crit);
+      font-weight: 500;
+    }
+
+    .status-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      padding: 1px 6px;
+      border-radius: 2px;
+      white-space: nowrap;
+    }
+
+    .tag-review {
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-border);
+      color: var(--warn);
+    }
+    .tag-auto {
+      background: var(--ok-soft);
+      border: 1px solid var(--ok-border);
+      color: var(--ok);
+    }
+    .tag-edited {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+    }
+    .tag-rejected {
+      background: var(--crit-soft);
+      border: 1px solid var(--crit-border);
+      color: var(--crit);
+    }
+
+    .field-value {
+      margin-top: 3px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .field-value.absent {
+      color: var(--ink-muted);
+      font-style: italic;
+      font-weight: 400;
+    }
+
+    .field-meta {
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+    }
+
+    .meta-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .meta-sep {
+      color: var(--border-strong);
+    }
+
+    .presence-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .presence-dot::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .presence-present { color: var(--accent); }
+    .presence-present::before { background: var(--accent); }
+    .presence-negated { color: var(--crit); }
+    .presence-negated::before { background: var(--crit); }
+    .presence-absent { color: var(--absent); }
+    .presence-absent::before { background: transparent; border: 1.5px solid var(--absent); }
+
+    /* Inline Conformal Score vs Threshold Bar */
+    .score-viz {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      color: var(--ink-secondary);
+    }
+
+    .score-track {
+      position: relative;
+      display: inline-block;
+      width: 68px;
+      height: 5px;
+      background: #E5DFD3;
+      border-radius: 2px;
+      overflow: visible;
+      flex-shrink: 0;
+    }
+
+    .score-fill {
+      display: block;
+      height: 100%;
+      border-radius: 2px;
+      background: var(--accent);
+    }
+    .score-fill.over {
+      background: #D97706;
+    }
+
+    .score-tick {
+      position: absolute;
+      top: -2.5px;
+      bottom: -2.5px;
+      width: 1.5px;
+      background: var(--ink);
+      pointer-events: none;
+    }
+
+    /* Inline Review & Audit Controls */
+    .review-controls {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .audit-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .seg-group {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 3px 9px;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+    .seg-btn-xs {
+      padding: 2px 7px;
+      font-size: 11px;
+    }
+
+    .seg-btn + .seg-btn {
+      border-left: 1px solid var(--border);
+    }
+
+    .seg-btn:hover { background: var(--surface-muted); }
+    .seg-btn.active-accept { background: var(--ok); color: #FFFFFF; font-weight: 600; }
+    .seg-btn.active-edit { background: var(--accent); color: #FFFFFF; font-weight: 600; }
+    .seg-btn.active-reject,
+    .seg-btn.active-wrong { background: var(--crit); color: #FFFFFF; font-weight: 600; }
+
+    .edit-drawer {
+      margin-top: 8px;
+      padding: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 7px 10px;
+      align-items: center;
+    }
+
+    .edit-drawer label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    .edit-evidence-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .edit-evidence-row .input { flex: 1; }
+
+    /* Compact Review Footer */
+    .review-footer {
+      padding: 9px 14px;
+      border-top: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .review-footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .review-footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .aci-result-box {
+      padding: 9px 14px;
+      border-top: 1px solid var(--ok-border);
+      background: var(--ok-soft);
+      color: var(--ok);
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .loading-state {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 20px;
+      text-align: center;
+      color: var(--ink-secondary);
+      font-size: 13px;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 1100px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 24px; }
+      .pipeline-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+      .stage-col { border-right: none; margin-right: 0; padding-right: 0; }
+    }
+
+    @media (max-width: 1023px) {
+      .masthead, .landing-inner, .shell { padding-left: 16px; padding-right: 16px; }
+      .split-pane { grid-template-columns: 1fr; }
+      .pane { height: auto; max-height: none; min-height: 360px; }
+      .metrics-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .metric-cell { border-bottom: 1px solid var(--border); }
+      .metric-cell:nth-child(2n) { border-right: none; }
+      .metric-cell:last-child { grid-column: span 2; border-bottom: none; border-right: none; }
+      .status-divider { display: none; }
+    }
+
+    @media (max-width: 600px) {
+      .pipeline-strip { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="nav-left">
+      <a href="#overview" class="wordmark">Clinical Document Intelligence</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#overview">Overview</a>
+        <a href="#workbench">Workbench</a>
+        <a href="/docs" target="_blank" rel="noopener">API Docs</a>
+      </nav>
+    </div>
+    <div class="telemetry-strip">
+      <span class="phi-tag" title="Synthetic Synthea corpus only. Never submit real patient data.">Synthetic data only &mdash; no PHI</span>
+      <span class="status-divider"></span>
+      <span class="status-item mono" id="pill-health"><span class="dot" id="health-dot"></span><span id="health-label">checking&hellip;</span></span>
+      <span class="status-divider"></span>
+      <span class="status-item mono" id="pill-bundle">bundle &mdash;</span>
+      <span class="alpha-pill mono" id="pill-alpha" title="Online Adaptive Conformal Inference budget"><span class="alpha">&alpha;<sub>t</sub></span> &mdash;</span>
+      <span class="status-item mono" id="pill-pending">pending 0</span>
+    </div>
+  </header>
+
+  <section class="landing" id="overview">
+    <div class="landing-inner">
+      <div class="hero-grid">
+        <div>
+          <div class="kicker">Clinical NLP &middot; Mondrian Conformal Risk Control &middot; ES / EN</div>
+          <h1 class="hero-title">Validated FHIR R4 from degraded clinical notes, with <em>per-stratum</em> coverage guarantees.</h1>
+          <p class="hero-lede">
+            Unstructured Spanish and English discharge summaries are extracted into four FHIR R4 resources with mandatory verbatim evidence spans, then gated by <strong>Mondrian Conformal Risk Control</strong> across four observable strata (<span class="mono">high/low quality &times; critical/non-critical</span>). Reliable fields clear automatically; uncertain claims escalate to a human reviewer whose spot-audits steer the online <strong>Adaptive Conformal Inference (<span class="alpha">&alpha;<sub>t</sub></span>)</strong> budget.
+          </p>
+          <div class="hero-actions">
+            <a href="#workbench" class="btn btn-primary">Inspect Live Workbench &darr;</a>
+            <a href="/docs" class="btn" target="_blank" rel="noopener">OpenAPI Reference</a>
+            <span class="hint-text">Preloaded ES/EN notes run in deterministic replay mode (&euro;0/doc).</span>
+          </div>
+        </div>
+
+        <aside class="contract-ledger" aria-label="Dev-set evaluation summary">
+          <div class="ledger-title">Dev-Set Contract &middot; 37,724 Fields (Clean + Degraded)</div>
+          <div class="ledger-row">
+            <span class="ledger-label">Degraded extraction (B2 + repair)</span>
+            <span class="ledger-val">79.9% Macro F1 <span class="ledger-val-muted">(99.8% clean)</span></span>
+          </div>
+          <div class="ledger-row">
+            <span class="ledger-label">Calibrated nonconformity score</span>
+            <span class="ledger-val">0.921 OOF AUC <span class="ledger-val-muted">(Brier 0.044)</span></span>
+          </div>
+          <div class="ledger-row">
+            <span class="ledger-label">Mondrian CRC (<span class="alpha">&alpha;</span> = 0.10)</span>
+            <span class="ledger-val">5.2% review <span class="ledger-val-muted">&middot; 88.7&ndash;93.9% cov.</span></span>
+          </div>
+          <div class="ledger-row">
+            <span class="ledger-label">Decoupled critical budget</span>
+            <span class="ledger-val">1.46% crit. miss <span class="ledger-val-muted">(vs 36.1% raw)</span></span>
+          </div>
+          <p class="ledger-note">
+            Stratification is load-bearing: removing Mondrian collapses <span class="mono">low/critical</span> coverage to 67.8% even with the 0.921-AUC score.
+          </p>
+        </aside>
+      </div>
+
+      <div class="pipeline-strip">
+        <div class="stage-col">
+          <div class="stage-num">01 / Extract &amp; Ground</div>
+          <h2 class="stage-name">Verbatim Evidence &amp; FHIR Repair</h2>
+          <p class="stage-desc">Every stated claim cites exact <span class="mono">[start:end]</span> source offsets across <span class="mono">Patient</span>, <span class="mono">Condition</span>, <span class="mono">MedicationRequest</span>, and <span class="mono">AllergyIntolerance</span>.</p>
+        </div>
+        <div class="stage-col">
+          <div class="stage-num">02 / Score &amp; Stratify</div>
+          <h2 class="stage-name">Observable Quality Proxy</h2>
+          <p class="stage-desc">Document structure and OCR/mojibake noise assign each field to one of four observable strata before comparing against its calibrated cutoff <span class="mono">&tau;</span>.</p>
+        </div>
+        <div class="stage-col">
+          <div class="stage-num">03 / Escalate or Clear</div>
+          <h2 class="stage-name">Selective Review Queue</h2>
+          <p class="stage-desc">Claims scoring above their stratum threshold <span class="mono">&tau;</span> route to <span class="mono">REVIEW</span>; low-risk fields auto-accept without reviewer workload.</p>
+        </div>
+        <div class="stage-col">
+          <div class="stage-num">04 / Audit &amp; Adapt <span class="alpha">&alpha;<sub>t</sub></span></div>
+          <h2 class="stage-name">Human Verdicts &amp; Online ACI</h2>
+          <p class="stage-desc">Reviewers accept, edit, or reject escalated fields. Spot-audits on auto-accepted fields feed the online <span class="alpha">&alpha;<sub>t</sub></span> steering budget.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="shell" id="workbench">
+    <section class="composer collapsed" id="composer">
+      <div class="composer-head">
+        <div class="composer-title-group">
+          <span class="section-kicker">Interactive Workbench</span>
+          <div class="fixture-bar" id="fixture-bar">
+            <span class="hint-text">Loading demo fixtures&hellip;</span>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="hint-text mono" id="composer-status-hint"></span>
+          <button type="button" class="btn btn-sm" id="toggle-composer-btn">Edit / paste synthetic note</button>
+        </div>
+      </div>
+      <div class="composer-body">
+        <div class="composer-meta">
+          <label class="field-inline">
+            <span>Language</span>
+            <select class="select" id="input-language">
+              <option value="es">ES (Spanish)</option>
+              <option value="en">EN (English)</option>
+            </select>
+          </label>
+          <label class="field-inline">
+            <span>Document ID</span>
+            <input class="input mono" id="input-doc-id" type="text" value="demo-synthetic-01" style="width: 230px;" />
+          </label>
+          <span class="hint-text mono" id="char-count">0 chars</span>
+          <span class="hint-text" id="replay-hint"></span>
+        </div>
+        <textarea class="textarea" id="input-text" placeholder="Load a preloaded degraded ES/EN discharge summary above, or paste a synthetic clinical note (no PHI)..."></textarea>
+        <div class="composer-foot">
+          <span class="hint-text">
+            Synthetic notes only &mdash; no PHI. Switching preloaded ES/EN fixtures runs extraction automatically.
+          </span>
+          <button type="button" class="btn btn-primary" id="extract-btn">Run Extraction</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="banner banner-error hidden" id="error-banner" role="alert">
+      <span id="error-message"></span>
+      <button type="button" class="btn btn-sm" id="dismiss-error-btn">Dismiss</button>
+    </div>
+
+    <div class="loading-state" id="loading-state">
+      Loading preloaded degraded discharge summary and running conformal extraction&hellip;
+    </div>
+
+    <section class="metrics-strip hidden" id="metrics-strip">
+      <div class="metric-cell">
+        <span class="metric-label">Quality Proxy</span>
+        <div class="metric-value mono" id="m-quality">&mdash;</div>
+        <span class="metric-sub" id="m-quality-sub">structure-damage proxy</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">Extracted Fields</span>
+        <div class="metric-value mono" id="m-fields">&mdash;</div>
+        <span class="metric-sub" id="m-attempts">&mdash;</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">Auto-Accepted</span>
+        <div class="metric-value mono" id="m-auto">&mdash;</div>
+        <span class="metric-sub" id="m-auto-share">&mdash;</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">Review Queue</span>
+        <div class="metric-value mono" id="m-escalated">&mdash;</div>
+        <span class="metric-sub" id="m-critical">&mdash;</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">Active <span class="alpha">&alpha;<sub>t</sub></span> &amp; Status</span>
+        <div class="metric-value mono" id="m-alpha">&mdash;</div>
+        <span class="metric-sub" id="m-status">&mdash;</span>
+      </div>
+    </section>
+
+    <section class="split-pane hidden" id="split-pane">
+      <!-- Left: Annotated Source Note / FHIR JSON -->
+      <article class="pane">
+        <div class="pane-head">
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab-btn active" id="tab-note" role="tab">Annotated Source Note</button>
+            <button type="button" class="tab-btn" id="tab-fhir" role="tab">FHIR R4 Record</button>
+          </div>
+          <span class="hint-text mono" id="note-meta-label">&mdash;</span>
+        </div>
+        <div class="span-status" id="span-status">
+          <span id="span-status-text">Hover or click any extracted field to inspect its verbatim evidence span.</span>
+          <button type="button" class="btn btn-ghost btn-sm hidden" id="clear-select-btn">Clear lock</button>
+        </div>
+        <div class="pane-body" id="left-note-view">
+          <pre class="note-canvas" id="note-canvas"></pre>
+        </div>
+        <div class="pane-body hidden" id="left-fhir-view">
+          <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
+            <button type="button" class="btn btn-sm" id="copy-fhir-btn">Copy JSON</button>
+          </div>
+          <pre class="fhir-json" id="fhir-json"></pre>
+        </div>
+      </article>
+
+      <!-- Right: Grouped FHIR Fields + Inline Review -->
+      <article class="pane">
+        <div class="pane-head">
+          <span class="section-kicker">Extracted FHIR Fields</span>
+          <div class="tabs" id="filter-tabs">
+            <button type="button" class="tab-btn active" data-filter="escalated" id="filter-escalated">Review</button>
+            <button type="button" class="tab-btn" data-filter="all" id="filter-all">All</button>
+            <button type="button" class="tab-btn" data-filter="auto" id="filter-auto">Auto-Accepted</button>
+          </div>
+        </div>
+        <div class="filter-row">
+          <div class="resource-nav" id="resource-nav"></div>
+          <span class="hint-text">Bar shows score vs <span class="mono">&tau;</span></span>
+        </div>
+        <div class="fields-body" id="fields-body"></div>
+
+        <div class="review-footer hidden" id="review-footer">
+          <div class="review-footer-bar">
+            <span class="hint-text mono" id="verdict-progress">0 / 0 verdicts &middot; 0 audits</span>
+            <div class="review-footer-actions">
+              <button type="button" class="btn btn-sm" id="accept-remaining-btn">Accept remaining</button>
+              <input class="input mono" id="reviewer-name" type="text" value="clinical-reviewer" aria-label="Reviewer handle" style="width:140px;" />
+              <button type="button" class="btn btn-primary btn-sm" id="submit-review-btn">Submit &amp; Update <span class="alpha">&alpha;<sub>t</sub></span></button>
+            </div>
+          </div>
+          <span class="hint-text" id="audit-hint"></span>
+        </div>
+
+        <div class="aci-result-box hidden" id="aci-result-box"></div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const RESOURCE_ORDER = ["Patient", "Condition", "MedicationRequest", "AllergyIntolerance"];
+
+      const state = {
+        demoNotes: [],
+        activeFixtureId: null,
+        demoMode: "live",
+        bundleVersion: null,
+        alphaT: null,
+        targetAlpha: null,
+        pendingReviews: 0,
+
+        noteText: "",
+        extractionResp: null,
+        items: [],
+        filter: "escalated", // escalated | all | auto
+        hoveredKey: null,
+        selectedKey: null,
+        activeLeftTab: "note",
+
+        decisions: new Map(),
+        openEditKeys: new Set(),
+        audits: new Map(),
+        reviewCompleted: null,
+        noteSelection: null,
+        extracting: false,
+      };
+
+      const el = (id) => document.getElementById(id);
+
+      function fieldKey(claim) {
+        return `${claim.resource_type}::${claim.field_path}::${claim.occurrence_index}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatAlpha(val) {
+        return typeof val === "number" ? val.toFixed(4) : "—";
+      }
+
+      function formatScore(val) {
+        return typeof val === "number" ? val.toFixed(3) : "—";
+      }
+
+      function showError(msg) {
+        el("error-message").textContent = msg;
+        el("error-banner").classList.remove("hidden");
+      }
+
+      function clearError() {
+        el("error-banner").classList.add("hidden");
+        el("error-message").textContent = "";
+      }
+
+      function updateCharCount() {
+        const text = el("input-text").value;
+        el("char-count").textContent = `${text.length.toLocaleString()} chars`;
+      }
+
+      function updateMasthead() {
+        el("pill-bundle").textContent = state.bundleVersion ? `bundle v${state.bundleVersion}` : "bundle —";
+        const alphaEl = el("pill-alpha");
+        const targetPart = state.targetAlpha != null ? ` / ${state.targetAlpha.toFixed(2)}` : "";
+        alphaEl.innerHTML = `<span class="alpha">&alpha;<sub>t</sub></span> ${escapeHtml(formatAlpha(state.alphaT))}${escapeHtml(targetPart)}`;
+        el("pill-pending").textContent = `pending ${state.pendingReviews}`;
+      }
+
+      function pulseAlpha() {
+        const alphaEl = el("pill-alpha");
+        alphaEl.classList.remove("updated");
+        void alphaEl.offsetWidth;
+        alphaEl.classList.add("updated");
+      }
+
+      async function loadHealth() {
+        try {
+          const res = await fetch("/health/ready");
+          const data = await res.json();
+          const dot = el("health-dot");
+          const lbl = el("health-label");
+          state.demoMode = data.demo_mode || "live";
+          if (res.ok && data.status === "ready") {
+            dot.className = "dot ready";
+            lbl.textContent = `${state.demoMode} · ready`;
+            state.bundleVersion = data.bundle_version;
+            state.alphaT = data.alpha_t;
+            state.pendingReviews = data.pending_reviews ?? 0;
+          } else {
+            dot.className = "dot not-ready";
+            lbl.textContent = `${state.demoMode} · not ready`;
+          }
+          if (state.demoMode === "replay") {
+            el("replay-hint").textContent = "Replay mode (€0/doc): preloaded fixtures serve from local cache; unrecorded edits return 503.";
+          }
+          updateMasthead();
+          return res.ok && data.status === "ready";
+        } catch (_) {
+          el("health-dot").className = "dot not-ready";
+          el("health-label").textContent = "unreachable";
+          return false;
+        }
+      }
+
+      async function loadDemoNotes() {
+        const bar = el("fixture-bar");
+        try {
+          const res = await fetch("/v1/demo-notes");
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          state.demoNotes = data.notes || [];
+          state.demoMode = data.demo_mode || state.demoMode;
+          renderFixtureButtons();
+          return state.demoNotes;
+        } catch (err) {
+          bar.innerHTML = `<span class="hint-text">Could not load preloaded fixtures (${escapeHtml(err.message)})</span>`;
+          return [];
+        }
+      }
+
+      function renderFixtureButtons() {
+        const bar = el("fixture-bar");
+        if (!state.demoNotes.length) {
+          bar.innerHTML = `<span class="hint-text">No preloaded fixtures found</span>`;
+          return;
+        }
+        bar.innerHTML = "";
+        state.demoNotes.forEach((note) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn btn-sm btn-fixture" + (state.activeFixtureId === note.document_id ? " active" : "");
+          btn.dataset.docId = note.document_id;
+          const cacheSuffix = note.cached ? "" : " (uncached)";
+          btn.textContent = `${note.label}${cacheSuffix}`;
+          btn.disabled = state.extracting;
+          if (!note.cached) {
+            btn.title = "This note is not in the currently mounted replay cache.";
+          }
+          btn.addEventListener("click", () => selectFixture(note, { autoExtract: true }));
+          bar.appendChild(btn);
+        });
+      }
+
+      function selectFixture(note, { autoExtract = false } = {}) {
+        clearError();
+        state.activeFixtureId = note.document_id;
+        el("input-language").value = note.language;
+        el("input-doc-id").value = note.document_id;
+        el("input-text").value = note.text;
+        updateCharCount();
+        renderFixtureButtons();
+        if (autoExtract) {
+          runExtraction();
+        } else {
+          el("composer").classList.remove("collapsed");
+          updateComposerToggleLabel();
+        }
+      }
+
+      function updateComposerToggleLabel() {
+        const collapsed = el("composer").classList.contains("collapsed");
+        el("toggle-composer-btn").textContent = collapsed ? "Edit / paste synthetic note" : "Hide note editor";
+      }
+
+      function sortedGroupItems(items, rtype) {
+        return items
+          .filter((i) => i.claim.resource_type === rtype)
+          .slice()
+          .sort((a, b) => {
+            if (a.escalated !== b.escalated) return a.escalated ? -1 : 1;
+            if (a.escalated && a.criticality !== b.criticality) {
+              return a.criticality === "critical" ? -1 : 1;
+            }
+            if (a.escalated && b.score !== a.score) return b.score - a.score;
+            return (
+              a.claim.occurrence_index - b.claim.occurrence_index ||
+              a.claim.field_path.localeCompare(b.claim.field_path)
+            );
+          });
+      }
+
+      function pickInitialSelectedKey(items) {
+        for (const rtype of RESOURCE_ORDER) {
+          const hit = sortedGroupItems(items, rtype).find((i) => i.escalated && i.claim.evidence);
+          if (hit) return fieldKey(hit.claim);
+        }
+        for (const rtype of RESOURCE_ORDER) {
+          const hit = sortedGroupItems(items, rtype).find((i) => i.claim.evidence);
+          if (hit) return fieldKey(hit.claim);
+        }
+        return null;
+      }
+
+      async function runExtraction() {
+        clearError();
+        const text = el("input-text").value;
+        const language = el("input-language").value;
+        const docId = el("input-doc-id").value.trim() || "demo-synthetic-01";
+        if (!text.trim()) {
+          showError("Enter or load a synthetic clinical discharge note before running extraction.");
+          return;
+        }
+
+        state.extracting = true;
+        renderFixtureButtons();
+        const btn = el("extract-btn");
+        btn.disabled = true;
+        btn.textContent = "Extracting…";
+        el("composer-status-hint").textContent = "extracting…";
+
+        try {
+          const res = await fetch("/v1/extract", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ document_id: docId, language, text }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(data.detail || `Extraction failed (HTTP ${res.status})`);
+          }
+
+          let items = Array.isArray(data.items) ? data.items : [];
+          if (!items.length && data.review && data.review.review_id) {
+            const qRes = await fetch(`/v1/review/${encodeURIComponent(data.review.review_id)}`);
+            if (qRes.ok) {
+              const qData = await qRes.json();
+              items = [...(qData.queue?.escalated || []), ...(qData.queue?.auto_accepted || [])];
+            }
+          }
+
+          const hasEscalated = items.some((i) => i.escalated);
+          state.noteText = text;
+          state.extractionResp = data;
+          state.items = items;
+          state.filter = hasEscalated ? "escalated" : "all";
+          state.hoveredKey = null;
+          state.selectedKey = pickInitialSelectedKey(items);
+          state.decisions = new Map();
+          state.openEditKeys = new Set();
+          state.audits = new Map();
+          state.reviewCompleted = null;
+          state.bundleVersion = data.bundle_version;
+          state.alphaT = data.alpha_t;
+          state.targetAlpha = data.target_alpha;
+
+          if (data.review && data.review.required) {
+            await refreshPendingCount();
+          }
+
+          el("loading-state").classList.add("hidden");
+          el("metrics-strip").classList.remove("hidden");
+          el("split-pane").classList.remove("hidden");
+          el("composer").classList.add("collapsed");
+          updateComposerToggleLabel();
+
+          renderAll();
+        } catch (err) {
+          el("loading-state").classList.add("hidden");
+          el("composer").classList.remove("collapsed");
+          updateComposerToggleLabel();
+          showError(err.message);
+        } finally {
+          state.extracting = false;
+          btn.disabled = false;
+          btn.textContent = "Run Extraction";
+          el("composer-status-hint").textContent = "";
+          renderFixtureButtons();
+        }
+      }
+
+      async function refreshPendingCount() {
+        try {
+          const res = await fetch("/health/ready");
+          if (res.ok) {
+            const data = await res.json();
+            state.pendingReviews = data.pending_reviews ?? state.pendingReviews;
+            state.alphaT = data.alpha_t ?? state.alphaT;
+            updateMasthead();
+          }
+        } catch (_) {
+          /* non-fatal */
+        }
+      }
+
+      function renderAll() {
+        updateMasthead();
+        renderMetrics();
+        renderNotePane();
+        renderFhirPane();
+        renderFilterTabs();
+        renderResourceNav();
+        renderFields();
+        renderReviewFooter();
+      }
+
+      function renderMetrics() {
+        const resp = state.extractionResp;
+        if (!resp) return;
+        const rev = resp.review;
+        const bucket = (rev.quality_bucket || "low").toUpperCase();
+        const bucketClass = bucket === "HIGH" ? "bucket-high" : "bucket-low";
+        el("m-quality").innerHTML = `${escapeHtml(formatScore(rev.quality_score))} <span class="bucket-tag ${bucketClass}">${escapeHtml(bucket)}</span>`;
+        el("m-quality-sub").textContent = `bundle v${resp.bundle_version} · ${resp.demo_mode}`;
+
+        el("m-fields").textContent = String(rev.fields);
+        el("m-attempts").textContent = `${resp.extraction_attempts} extraction attempt${resp.extraction_attempts === 1 ? "" : "s"}`;
+
+        const pct = rev.fields > 0 ? Math.round((rev.auto_accepted / rev.fields) * 100) : 0;
+        el("m-auto").textContent = String(rev.auto_accepted);
+        el("m-auto-share").textContent = `${pct}% cleared automatically`;
+
+        el("m-escalated").textContent = String(rev.escalated);
+        el("m-critical").textContent = `${rev.critical_escalated} critical escalated`;
+
+        el("m-alpha").textContent = formatAlpha(state.alphaT);
+        if (state.reviewCompleted) {
+          el("m-status").textContent = `${rev.review_id} · COMPLETED`;
+        } else if (rev.review_id) {
+          el("m-status").textContent = `${rev.review_id} · PENDING`;
+        } else {
+          el("m-status").textContent = "no escalation required";
+        }
+      }
+
+      function activeItem() {
+        const key = state.hoveredKey || state.selectedKey;
+        if (!key) return null;
+        return state.items.find((it) => fieldKey(it.claim) === key) || null;
+      }
+
+      function renderNotePane() {
+        const resp = state.extractionResp;
+        if (!resp) return;
+        el("note-meta-label").textContent = `${resp.document_id} · ${resp.language.toUpperCase()} · ${state.noteText.length.toLocaleString()} chars`;
+
+        const canvas = el("note-canvas");
+        const active = activeItem();
+        const text = state.noteText;
+
+        if (active && active.claim.evidence) {
+          const ev = active.claim.evidence;
+          const start = Math.max(0, Math.min(ev.start, text.length));
+          const end = Math.max(start, Math.min(ev.end, text.length));
+          const cls = active.escalated ? "evidence-active" : "evidence-active is-auto";
+          canvas.innerHTML =
+            escapeHtml(text.slice(0, start)) +
+            `<mark class="${cls}" id="active-evidence-mark">${escapeHtml(text.slice(start, end))}</mark>` +
+            escapeHtml(text.slice(end));
+
+          el("span-status-text").innerHTML =
+            `Evidence <span class="mono">[${start}:${end}]</span> &middot; <span class="mono">${escapeHtml(active.claim.resource_type)}.${escapeHtml(active.claim.field_path)}[${active.claim.occurrence_index}]</span>`;
+          el("clear-select-btn").classList.toggle("hidden", !state.selectedKey);
+
+          if (state.selectedKey && !state.hoveredKey) {
+            const mark = el("active-evidence-mark");
+            const container = el("left-note-view");
+            if (mark && container) {
+              const markRect = mark.getBoundingClientRect();
+              const contRect = container.getBoundingClientRect();
+              const offset = markRect.top - contRect.top + container.scrollTop;
+              container.scrollTop = Math.max(0, offset - contRect.height * 0.42);
+            }
+          }
+          return;
+        }
+
+        if (active && !active.claim.evidence) {
+          el("span-status-text").innerHTML =
+            `No verbatim span (<span class="mono">absent</span>) &middot; <span class="mono">${escapeHtml(active.claim.resource_type)}.${escapeHtml(active.claim.field_path)}[${active.claim.occurrence_index}]</span>`;
+          el("clear-select-btn").classList.toggle("hidden", !state.selectedKey);
+          canvas.textContent = text;
+          return;
+        }
+
+        el("span-status-text").textContent = "Hover or click any extracted field on the right to highlight its verbatim evidence span.";
+        el("clear-select-btn").classList.add("hidden", !state.selectedKey);
+
+        const spans = state.items
+          .filter((it) => it.claim.evidence && it.claim.evidence.end > it.claim.evidence.start)
+          .map((it) => ({
+            start: it.claim.evidence.start,
+            end: it.claim.evidence.end,
+            key: fieldKey(it.claim),
+          }))
+          .sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
+
+        const nonOverlapping = [];
+        let cursor = 0;
+        for (const sp of spans) {
+          if (sp.start >= cursor && sp.end <= text.length) {
+            nonOverlapping.push(sp);
+            cursor = sp.end;
+          }
+        }
+
+        if (!nonOverlapping.length) {
+          canvas.textContent = text;
+          return;
+        }
+
+        let html = "";
+        let pos = 0;
+        for (const sp of nonOverlapping) {
+          if (sp.start > pos) html += escapeHtml(text.slice(pos, sp.start));
+          html += `<span class="note-span-idle" data-key="${escapeHtml(sp.key)}">${escapeHtml(text.slice(sp.start, sp.end))}</span>`;
+          pos = sp.end;
+        }
+        if (pos < text.length) html += escapeHtml(text.slice(pos));
+        canvas.innerHTML = html;
+
+        canvas.querySelectorAll(".note-span-idle").forEach((node) => {
+          node.addEventListener("click", () => {
+            const key = node.getAttribute("data-key");
+            if (!key) return;
+            const clickedItem = state.items.find((i) => fieldKey(i.claim) === key);
+            if (clickedItem && state.filter === "escalated" && !clickedItem.escalated) {
+              state.filter = "all";
+              renderFilterTabs();
+              renderResourceNav();
+            }
+            state.selectedKey = key;
+            state.hoveredKey = null;
+            renderNotePane();
+            renderFields();
+            const card = document.querySelector(`.field-row[data-key="${CSS.escape(key)}"]`);
+            if (card) card.scrollIntoView({ block: "nearest" });
+          });
+        });
+      }
+
+      function renderFhirPane() {
+        if (!state.extractionResp) return;
+        el("fhir-json").textContent = JSON.stringify(state.extractionResp.fhir, null, 2);
+      }
+
+      function renderFilterTabs() {
+        const total = state.items.length;
+        const esc = state.items.filter((i) => i.escalated).length;
+        const auto = total - esc;
+        el("filter-escalated").textContent = `Review (${esc})`;
+        el("filter-all").textContent = `All (${total})`;
+        el("filter-auto").textContent = `Auto-Accepted (${auto})`;
+
+        document.querySelectorAll("#filter-tabs .tab-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.filter === state.filter);
+        });
+      }
+
+      function visibleItems() {
+        if (state.filter === "escalated") return state.items.filter((i) => i.escalated);
+        if (state.filter === "auto") return state.items.filter((i) => !i.escalated);
+        return state.items;
+      }
+
+      function renderResourceNav() {
+        const nav = el("resource-nav");
+        const items = visibleItems();
+        nav.innerHTML = "";
+        RESOURCE_ORDER.forEach((rtype) => {
+          const count = items.filter((i) => i.claim.resource_type === rtype).length;
+          const a = document.createElement("a");
+          a.href = `#group-${rtype}`;
+          a.className = "resource-jump" + (count === 0 ? " zero" : "");
+          a.textContent = `${rtype} (${count})`;
+          a.addEventListener("click", (e) => {
+            e.preventDefault();
+            const target = el(`group-${rtype}`);
+            const body = el("fields-body");
+            if (target && body) {
+              body.scrollTop = target.offsetTop;
+            }
+          });
+          nav.appendChild(a);
+        });
+      }
+
+      function scoreBarHtml(score, threshold, escalated) {
+        const fillPct = Math.max(2, Math.min(100, Math.round(score * 100)));
+        const tickHtml = threshold != null
+          ? `<span class="score-tick" style="left:${Math.max(0, Math.min(100, Math.round(threshold * 100)))}%" title="Stratum threshold τ = ${formatScore(threshold)}"></span>`
+          : "";
+        const thrText = threshold == null ? "τ ∞" : `τ ${formatScore(threshold)}`;
+        return `
+          <span class="score-viz" title="Nonconformity score ${formatScore(score)} vs stratum threshold ${thrText}">
+            <span class="score-track">
+              <span class="score-fill${escalated ? " over" : ""}" style="width:${fillPct}%"></span>
+              ${tickHtml}
+            </span>
+            <span>${escapeHtml(formatScore(score))} / ${escapeHtml(thrText)}</span>
+          </span>
+        `;
+      }
+
+      function renderFields() {
+        const container = el("fields-body");
+        const prevScrollTop = container.scrollTop;
+        const items = visibleItems();
+        const isPending = Boolean(state.extractionResp?.review?.review_id) && !state.reviewCompleted;
+        const completedMap = new Map();
+        if (state.reviewCompleted?.review?.escalated) {
+          state.reviewCompleted.review.escalated.forEach((revItem) => {
+            completedMap.set(fieldKey(revItem.claim), revItem);
+          });
+        }
+
+        container.innerHTML = "";
+
+        RESOURCE_ORDER.forEach((rtype) => {
+          const groupItems = sortedGroupItems(items, rtype);
+          if (state.filter === "escalated" && groupItems.length === 0) {
+            return; // Keep the focused Review tab free of empty groups
+          }
+
+          const groupEl = document.createElement("div");
+          groupEl.className = "resource-group";
+          groupEl.id = `group-${rtype}`;
+
+          const escCount = groupItems.filter((i) => i.escalated).length;
+          const headerEl = document.createElement("div");
+          headerEl.className = "resource-group-header";
+          headerEl.innerHTML = `<span>${escapeHtml(rtype)}</span><span>${escCount} review / ${groupItems.length} fields</span>`;
+          groupEl.appendChild(headerEl);
+
+          if (!groupItems.length) {
+            const empty = document.createElement("div");
+            empty.className = "resource-empty";
+            empty.textContent = `No ${rtype} fields in this view.`;
+            groupEl.appendChild(empty);
+            container.appendChild(groupEl);
+            return;
+          }
+
+          groupItems.forEach((item) => {
+            const claim = item.claim;
+            const key = fieldKey(claim);
+            const isSelected = state.selectedKey === key;
+            const stratum = `${item.quality} / ${item.criticality}`;
+            const verdict = state.decisions.get(key) || null;
+            const completedItem = completedMap.get(key);
+
+            const row = document.createElement("div");
+            row.className = "field-row" + (item.escalated ? " is-escalated" : "") + (isSelected ? " selected" : "");
+            row.dataset.key = key;
+
+            let routeTagHtml = item.escalated
+              ? `<span class="status-tag tag-review">REVIEW</span>`
+              : `<span class="status-tag tag-auto">AUTO-ACCEPTED</span>`;
+            if (completedItem) {
+              const spec = {
+                accept: ["tag-auto", "ACCEPTED"],
+                edit: ["tag-edited", "EDITED"],
+                reject: ["tag-rejected", "REJECTED"],
+              }[completedItem.action] || ["tag-auto", completedItem.action.toUpperCase()];
+              routeTagHtml = `<span class="status-tag ${spec[0]}">${escapeHtml(spec[1])}</span>`;
+            }
+
+            const occTag = claim.occurrence_index > 0 || rtype !== "Patient" ? `[${claim.occurrence_index}]` : "";
+            const spanText = claim.evidence ? `[${claim.evidence.start}:${claim.evidence.end}]` : "no span";
+            const displayVal = completedItem?.corrected
+              ? `${completedItem.corrected.value ?? "— (absent)"} (edited)`
+              : (claim.value ?? "— (absent)");
+            const valClass = (completedItem?.corrected ? completedItem.corrected.value : claim.value)
+              ? "field-value"
+              : "field-value absent";
+
+            const auditHtml = (!item.escalated && isPending)
+              ? (() => {
+                  const auditVal = state.audits.get(key);
+                  return `
+                    <div class="audit-inline">
+                      <span>Audit</span>
+                      <div class="seg-group">
+                        <button type="button" class="seg-btn seg-btn-xs ${auditVal === true ? "active-accept" : ""}" data-audit="true">Correct</button>
+                        <button type="button" class="seg-btn seg-btn-xs ${auditVal === false ? "active-wrong" : ""}" data-audit="false">Wrong</button>
+                      </div>
+                    </div>
+                  `;
+                })()
+              : "";
+
+            row.innerHTML = `
+              <div class="field-top">
+                <div class="field-id">
+                  <span class="field-path">${escapeHtml(claim.field_path)}${escapeHtml(occTag)}</span>
+                  <span class="field-tier${item.criticality === "critical" ? " critical" : ""}">${escapeHtml(item.tier)}</span>
+                </div>
+                ${routeTagHtml}
+              </div>
+              <div class="${valClass}">${escapeHtml(displayVal)}</div>
+              <div class="field-meta">
+                <div class="meta-left">
+                  <span class="presence-dot presence-${escapeHtml(claim.presence)}">${escapeHtml(claim.presence)}</span>
+                  <span class="meta-sep">&middot;</span>
+                  <span class="mono">${escapeHtml(stratum)}</span>
+                  <span class="meta-sep">&middot;</span>
+                  <span class="mono">${escapeHtml(spanText)}</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                  ${scoreBarHtml(item.score, item.threshold, item.escalated)}
+                  ${auditHtml}
+                </div>
+              </div>
+            `;
+
+            if (!item.escalated && isPending) {
+              row.querySelectorAll("button[data-audit]").forEach((b) => {
+                b.addEventListener("click", () => {
+                  const val = b.dataset.audit === "true";
+                  if (state.audits.get(key) === val) {
+                    state.audits.delete(key);
+                  } else {
+                    state.audits.set(key, val);
+                  }
+                  renderFields();
+                  renderReviewFooter();
+                });
+              });
+            }
+
+            row.addEventListener("mouseenter", () => {
+              state.hoveredKey = key;
+              renderNotePane();
+            });
+            row.addEventListener("mouseleave", () => {
+              if (state.hoveredKey === key) {
+                state.hoveredKey = null;
+                renderNotePane();
+              }
+            });
+            row.addEventListener("click", (e) => {
+              if (e.target.closest("button, input, select, label")) return;
+              state.selectedKey = state.selectedKey === key ? null : key;
+              state.hoveredKey = null;
+              if (state.activeLeftTab !== "note") {
+                state.activeLeftTab = "note";
+                syncLeftTabs();
+              }
+              renderNotePane();
+              renderFields();
+            });
+
+            if (item.escalated && isPending) {
+              const ctrl = document.createElement("div");
+              ctrl.className = "review-controls";
+              ctrl.innerHTML = `
+                <span class="hint-text">Reviewer verdict</span>
+                <div class="seg-group">
+                  <button type="button" class="seg-btn ${verdict?.action === "accept" ? "active-accept" : ""}" data-act="accept">Accept</button>
+                  <button type="button" class="seg-btn ${verdict?.action === "edit" ? "active-edit" : ""}" data-act="edit">Edit</button>
+                  <button type="button" class="seg-btn ${verdict?.action === "reject" ? "active-reject" : ""}" data-act="reject">Reject</button>
+                </div>
+              `;
+              ctrl.querySelectorAll(".seg-btn").forEach((b) => {
+                b.addEventListener("click", () => {
+                  const act = b.dataset.act;
+                  if (act === "edit") {
+                    const prev = state.decisions.get(key);
+                    state.decisions.set(key, {
+                      action: "edit",
+                      presence: prev?.presence || claim.presence,
+                      value: prev?.value !== undefined ? prev.value : (claim.value || ""),
+                      evidenceText: prev?.evidenceText !== undefined ? prev.evidenceText : (claim.evidence?.text || ""),
+                      evidenceObj: prev?.evidenceObj || claim.evidence || null,
+                      note: prev?.note || "",
+                    });
+                    state.openEditKeys.add(key);
+                  } else {
+                    state.decisions.set(key, { action: act, note: "" });
+                    state.openEditKeys.delete(key);
+                  }
+                  renderFields();
+                  renderReviewFooter();
+                });
+              });
+              row.appendChild(ctrl);
+
+              if (verdict?.action === "edit" && state.openEditKeys.has(key)) {
+                row.appendChild(buildEditDrawer(item, verdict, key));
+              }
+            }
+
+            groupEl.appendChild(row);
+          });
+
+          container.appendChild(groupEl);
+        });
+        container.scrollTop = prevScrollTop;
+      }
+
+      function buildEditDrawer(item, verdict, key) {
+        const drawer = document.createElement("div");
+        drawer.className = "edit-drawer";
+
+        const isAbsent = verdict.presence === "absent";
+        drawer.innerHTML = `
+          <label>Presence</label>
+          <select class="select" data-role="presence">
+            <option value="present" ${verdict.presence === "present" ? "selected" : ""}>present</option>
+            <option value="negated" ${verdict.presence === "negated" ? "selected" : ""}>negated</option>
+            <option value="absent" ${verdict.presence === "absent" ? "selected" : ""}>absent</option>
+          </select>
+          <label>Value</label>
+          <input class="input" type="text" data-role="value" value="${escapeHtml(verdict.value || "")}" ${isAbsent ? "disabled" : ""} placeholder="Canonical value" />
+          <label>Evidence</label>
+          <div class="edit-evidence-row">
+            <input class="input mono" type="text" data-role="evidence" value="${escapeHtml(verdict.evidenceText || "")}" ${isAbsent ? "disabled" : ""} placeholder="Verbatim source quote" />
+            <button type="button" class="btn btn-sm" data-role="use-selection" title="Capture highlighted selection from the clinical note" ${isAbsent ? "disabled" : ""}>Use selection</button>
+          </div>
+          <label>Note</label>
+          <input class="input" type="text" data-role="note" value="${escapeHtml(verdict.note || "")}" placeholder="Optional reviewer comment" />
+        `;
+
+        const presSel = drawer.querySelector('[data-role="presence"]');
+        const valInput = drawer.querySelector('[data-role="value"]');
+        const evInput = drawer.querySelector('[data-role="evidence"]');
+        const selBtn = drawer.querySelector('[data-role="use-selection"]');
+        const noteInput = drawer.querySelector('[data-role="note"]');
+
+        presSel.addEventListener("change", () => {
+          verdict.presence = presSel.value;
+          const nowAbsent = verdict.presence === "absent";
+          valInput.disabled = nowAbsent;
+          evInput.disabled = nowAbsent;
+          selBtn.disabled = nowAbsent;
+          if (nowAbsent) {
+            verdict.value = "";
+            verdict.evidenceText = "";
+            verdict.evidenceObj = null;
+            valInput.value = "";
+            evInput.value = "";
+          }
+        });
+
+        valInput.addEventListener("input", () => { verdict.value = valInput.value; });
+        evInput.addEventListener("input", () => {
+          verdict.evidenceText = evInput.value;
+          verdict.evidenceObj = null;
+        });
+        selBtn.addEventListener("click", () => {
+          if (!state.noteSelection) {
+            showError("Select a verbatim span inside the Annotated Source Note pane first, then click 'Use selection'.");
+            return;
+          }
+          clearError();
+          verdict.evidenceText = state.noteSelection.text;
+          verdict.evidenceObj = state.noteSelection;
+          evInput.value = state.noteSelection.text;
+        });
+        noteInput.addEventListener("input", () => { verdict.note = noteInput.value; });
+
+        return drawer;
+      }
+
+      function renderReviewFooter() {
+        const footer = el("review-footer");
+        const resultBox = el("aci-result-box");
+        const rev = state.extractionResp?.review;
+
+        if (!rev || !rev.review_id) {
+          footer.classList.add("hidden");
+          resultBox.classList.add("hidden");
+          return;
+        }
+
+        if (state.reviewCompleted) {
+          footer.classList.add("hidden");
+          const aci = state.reviewCompleted.aci;
+          const sum = state.reviewCompleted.review.summary;
+          const delta = aci.alpha_after - aci.alpha_before;
+          const deltaHtml = aci.updated
+            ? `<span class="alpha">&alpha;<sub>t</sub></span> updated: ${escapeHtml(formatAlpha(aci.alpha_before))} &rarr; ${escapeHtml(formatAlpha(aci.alpha_after))} (${delta >= 0 ? "+" : ""}${delta.toFixed(4)}; loss ${aci.observed_loss?.toFixed(3) ?? "—"} on ${escapeHtml(aci.observed_stratum ?? "pooled")})`
+            : `<span class="alpha">&alpha;<sub>t</sub></span> held at ${escapeHtml(formatAlpha(aci.alpha_after))} (0 auto-accepted fields audited)`;
+
+          resultBox.innerHTML = `
+            <strong>Review ${escapeHtml(state.reviewCompleted.review.review_id)} completed by ${escapeHtml(state.reviewCompleted.review.reviewer)}</strong>
+            <span class="mono">Verdicts: ${sum.accepted} accepted &middot; ${sum.edited} edited &middot; ${sum.rejected} rejected &middot; Audits: ${aci.audited} (${aci.audited_wrong} wrong)</span>
+            <span class="mono">${deltaHtml}</span>
+          `;
+          resultBox.classList.remove("hidden");
+          return;
+        }
+
+        resultBox.classList.add("hidden");
+        footer.classList.remove("hidden");
+
+        const escalated = state.items.filter((i) => i.escalated);
+        const decided = escalated.filter((i) => state.decisions.has(fieldKey(i.claim))).length;
+        const audited = state.audits.size;
+        el("verdict-progress").textContent = `${decided}/${escalated.length} verdicts · ${audited} audits`;
+        el("submit-review-btn").disabled = decided !== escalated.length;
+        el("accept-remaining-btn").disabled = decided === escalated.length;
+
+        const hint = el("audit-hint");
+        if (audited === 0) {
+          hint.innerHTML = `Optional: open <strong>Auto-Accepted</strong> to spot-audit &ge;1 field (Correct/Wrong) and steer <span class="alpha">&alpha;<sub>t</sub></span>; unaudited reviews hold <span class="alpha">&alpha;<sub>t</sub></span>.`;
+        } else {
+          hint.innerHTML = `${audited} auto-accepted field${audited === 1 ? "" : "s"} audited &mdash; <span class="alpha">&alpha;<sub>t</sub></span> will update on submit.`;
+        }
+      }
+
+      function acceptRemainingEscalated() {
+        state.items.filter((i) => i.escalated).forEach((item) => {
+          const key = fieldKey(item.claim);
+          if (!state.decisions.has(key)) {
+            state.decisions.set(key, { action: "accept", note: "accepted in workbench" });
+          }
+        });
+        renderFields();
+        renderReviewFooter();
+      }
+
+      function resolveEditEvidence(verdict) {
+        if (verdict.presence === "absent") return null;
+        if (
+          verdict.evidenceObj &&
+          state.noteText.slice(verdict.evidenceObj.start, verdict.evidenceObj.end) === verdict.evidenceObj.text
+        ) {
+          return verdict.evidenceObj;
+        }
+        const quote = (verdict.evidenceText || "").trim();
+        if (!quote) return null;
+        const firstIdx = state.noteText.indexOf(quote);
+        if (firstIdx >= 0 && state.noteText.indexOf(quote, firstIdx + 1) === -1) {
+          return { text: quote, start: firstIdx, end: firstIdx + quote.length };
+        }
+        return quote;
+      }
+
+      async function submitReview() {
+        clearError();
+        const rev = state.extractionResp?.review;
+        if (!rev?.review_id) return;
+
+        const reviewer = el("reviewer-name").value.trim() || "clinical-reviewer";
+        const escalated = state.items.filter((i) => i.escalated);
+        const decisions = [];
+
+        for (const item of escalated) {
+          const key = fieldKey(item.claim);
+          const v = state.decisions.get(key);
+          if (!v) {
+            showError(`Missing verdict for ${item.claim.resource_type}.${item.claim.field_path}[${item.claim.occurrence_index}].`);
+            return;
+          }
+          const payload = {
+            resource_type: item.claim.resource_type,
+            field_path: item.claim.field_path,
+            occurrence_index: item.claim.occurrence_index,
+            action: v.action,
+            note: v.note ? v.note.trim() : null,
+          };
+          if (v.action === "edit") {
+            payload.presence = v.presence;
+            if (v.presence !== "absent") {
+              const trimmedVal = (v.value || "").trim();
+              if (!trimmedVal) {
+                showError(`Edit for ${item.claim.field_path} requires a non-empty value.`);
+                return;
+              }
+              const ev = resolveEditEvidence(v);
+              if (!ev) {
+                showError(`Edit for ${item.claim.field_path} requires a verbatim evidence quote from the note.`);
+                return;
+              }
+              payload.value = trimmedVal;
+              payload.evidence = ev;
+            }
+          }
+          decisions.push(payload);
+        }
+
+        const audits = [];
+        state.items.filter((i) => !i.escalated).forEach((item) => {
+          const key = fieldKey(item.claim);
+          if (state.audits.has(key)) {
+            audits.push({
+              resource_type: item.claim.resource_type,
+              field_path: item.claim.field_path,
+              occurrence_index: item.claim.occurrence_index,
+              correct: state.audits.get(key),
+            });
+          }
+        });
+
+        const btn = el("submit-review-btn");
+        btn.disabled = true;
+        btn.textContent = "Submitting…";
+        try {
+          const res = await fetch("/v1/review", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              review_id: rev.review_id,
+              reviewer,
+              decisions,
+              audits,
+            }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(data.detail || `Review submission failed (HTTP ${res.status})`);
+          }
+          state.reviewCompleted = data;
+          state.alphaT = data.aci.alpha_after;
+          state.openEditKeys.clear();
+          await refreshPendingCount();
+          renderAll();
+          if (data.aci.updated) {
+            pulseAlpha();
+          }
+        } catch (err) {
+          showError(err.message);
+        } finally {
+          btn.innerHTML = `Submit &amp; Update <span class="alpha">&alpha;<sub>t</sub></span>`;
+          renderReviewFooter();
+        }
+      }
+
+      function syncLeftTabs() {
+        const isNote = state.activeLeftTab === "note";
+        el("tab-note").classList.toggle("active", isNote);
+        el("tab-fhir").classList.toggle("active", !isNote);
+        el("left-note-view").classList.toggle("hidden", !isNote);
+        el("span-status").classList.toggle("hidden", !isNote);
+        el("left-fhir-view").classList.toggle("hidden", isNote);
+      }
+
+      function captureNoteSelection() {
+        const canvas = el("note-canvas");
+        const sel = window.getSelection();
+        if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+        const range = sel.getRangeAt(0);
+        if (!canvas.contains(range.commonAncestorContainer)) return;
+
+        const preRange = range.cloneRange();
+        preRange.selectNodeContents(canvas);
+        preRange.setEnd(range.startContainer, range.startOffset);
+        const start = preRange.toString().length;
+        const text = range.toString();
+        const end = start + text.length;
+        if (text && state.noteText.slice(start, end) === text) {
+          state.noteSelection = { text, start, end };
+        }
+      }
+
+      // Wire events
+      el("input-text").addEventListener("input", updateCharCount);
+      el("extract-btn").addEventListener("click", runExtraction);
+      el("dismiss-error-btn").addEventListener("click", clearError);
+      el("toggle-composer-btn").addEventListener("click", () => {
+        el("composer").classList.toggle("collapsed");
+        updateComposerToggleLabel();
+      });
+      el("clear-select-btn").addEventListener("click", () => {
+        state.selectedKey = null;
+        renderNotePane();
+        renderFields();
+      });
+      el("tab-note").addEventListener("click", () => {
+        state.activeLeftTab = "note";
+        syncLeftTabs();
+      });
+      el("tab-fhir").addEventListener("click", () => {
+        state.activeLeftTab = "fhir";
+        syncLeftTabs();
+      });
+      el("copy-fhir-btn").addEventListener("click", async () => {
+        if (!state.extractionResp) return;
+        try {
+          await navigator.clipboard.writeText(JSON.stringify(state.extractionResp.fhir, null, 2));
+          el("copy-fhir-btn").textContent = "Copied";
+          setTimeout(() => { el("copy-fhir-btn").textContent = "Copy JSON"; }, 1200);
+        } catch (_) {
+          /* clipboard unavailable */
+        }
+      });
+      document.querySelectorAll("#filter-tabs .tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.filter = btn.dataset.filter;
+          renderFilterTabs();
+          renderResourceNav();
+          renderFields();
+        });
+      });
+      el("accept-remaining-btn").addEventListener("click", acceptRemainingEscalated);
+      el("submit-review-btn").addEventListener("click", submitReview);
+      el("note-canvas").addEventListener("mouseup", captureNoteSelection);
+
+      // Boot: load health + fixtures, then auto-extract the first cached note so the workbench is live on arrival
+      async function boot() {
+        updateCharCount();
+        const [isReady, notes] = await Promise.all([loadHealth(), loadDemoNotes()]);
+        const initial = notes.find((n) => n.cached) || notes[0];
+        if (initial && isReady) {
+          selectFixture(initial, { autoExtract: true });
+        } else if (initial) {
+          selectFixture(initial, { autoExtract: false });
+          el("loading-state").classList.add("hidden");
+        } else {
+          el("loading-state").classList.add("hidden");
+          el("composer").classList.remove("collapsed");
+          updateComposerToggleLabel();
+        }
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>

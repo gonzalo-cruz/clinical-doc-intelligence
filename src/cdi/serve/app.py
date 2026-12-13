@@ -21,30 +21,39 @@ provider key or network is needed. The module-level ``app`` is what
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
+import os
 from collections.abc import AsyncIterator, Sequence
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from datetime import UTC, datetime
+from pathlib import Path
 from time import perf_counter
 from typing import Any, Literal
 from uuid import uuid4
 
 import anyio
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from cdi.conformal.calibration import MondrianCalibration
 from cdi.conformal.quality import QualityBucket, QualitySignals
 from cdi.extract import DocumentExtraction, Language
-from cdi.extract.cache import CacheError
-from cdi.extract.llm import CompletionClient
+from cdi.extract.cache import CacheError, ReplayCache, cache_key
+from cdi.extract.llm import (
+    SCHEMA_NAME,
+    CompletionClient,
+    build_messages,
+    extraction_json_schema,
+)
 from cdi.observe.drift import observable_features
 from cdi.observe.metrics import CONTENT_TYPE_LATEST, Metrics
 from cdi.review import (
     DecisionInput,
     ReviewedDocument,
     ReviewError,
+    ReviewItem,
     ReviewLabel,
     ReviewQueue,
     apply_decisions,
@@ -70,6 +79,13 @@ access_logger = logging.getLogger("cdi.serve.access")
 
 SERVICE_NAME = "clinical-doc-intelligence"
 SERVICE_VERSION = "0.1.0"
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+INDEX_HTML = STATIC_DIR / "index.html"
+DEPLOY_FIXTURE_ENV = "CDI_DEPLOY_FIXTURE"
+REPO_ROOT = Path(__file__).resolve().parents[3]
+DEFAULT_DEPLOY_FIXTURE = REPO_ROOT / "evals" / "deploy" / "fixture.json"
+DEFAULT_SMOKE_NOTE = REPO_ROOT / "evals" / "smoke" / "degraded_note_es.txt"
+DEFAULT_DEMO_MODEL_ID = "deepseek/deepseek-flash"
 
 # Routes that are not workload: a scrape or a probe must not enter the SRE
 # counters or the latency histogram, because the quantiles aggregate across
@@ -119,6 +135,28 @@ class ExtractResponse(BaseModel):
     extraction: DocumentExtraction
     fhir: dict[str, Any]
     review: ReviewOfferView
+    items: tuple[ReviewItem, ...] = ()
+
+
+class DemoNoteView(BaseModel):
+    """One preloaded degraded clinical note for the interactive demo."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    document_id: str
+    language: Language
+    label: str
+    text: str
+    cached: bool = True
+
+
+class DemoNotesResponse(BaseModel):
+    """Preloaded degraded ES/EN demo fixtures and active serving mode."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    demo_mode: str
+    notes: tuple[DemoNoteView, ...] = ()
 
 
 class ReviewTicketView(BaseModel):
@@ -356,6 +394,105 @@ def _build_queue(
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
+def _resolve_deploy_fixture() -> Path | None:
+    """Locate the committed deploy fixture JSON if present."""
+    override = os.environ.get(DEPLOY_FIXTURE_ENV, "").strip()
+    candidates = [
+        Path(override) if override else DEFAULT_DEPLOY_FIXTURE,
+        Path.cwd() / "evals" / "deploy" / "fixture.json",
+    ]
+    for path in candidates:
+        if path.is_file():
+            return path
+    return None
+
+
+def _is_replay_cached(
+    settings: ServiceSettings,
+    *,
+    model_id: str,
+    text: str,
+    language: Language,
+) -> bool:
+    """Return whether a note hits the configured replay cache (always True in live)."""
+    if not settings.replay:
+        return True
+    key = cache_key(
+        model=model_id,
+        messages=build_messages(text, language),
+        response_schema=extraction_json_schema(),
+        schema_name=SCHEMA_NAME,
+        temperature=0.0,
+    )
+    return ReplayCache(directory=settings.cache_dir).path_for(key).is_file()
+
+
+def _demo_notes(
+    settings: ServiceSettings,
+    *,
+    model_id: str,
+) -> tuple[DemoNoteView, ...]:
+    """Return preloaded degraded ES/EN demo notes with cache availability."""
+    fixture_path = _resolve_deploy_fixture()
+    notes: list[DemoNoteView] = []
+    labels = {
+        Language.ES: "ES · Degraded Discharge",
+        Language.EN: "EN · Degraded Discharge",
+    }
+    if fixture_path is not None:
+        payload = json.loads(fixture_path.read_text(encoding="utf-8"))
+        effective_model = model_id or str(
+            payload.get("model_id", DEFAULT_DEMO_MODEL_ID)
+        )
+        for doc in payload.get("documents", ()):
+            language = Language(doc["language"])
+            text = str(doc["text"])
+            notes.append(
+                DemoNoteView(
+                    document_id=str(doc["document_id"]),
+                    language=language,
+                    label=labels.get(language, language.value.upper()),
+                    text=text,
+                    cached=_is_replay_cached(
+                        settings,
+                        model_id=effective_model,
+                        text=text,
+                        language=language,
+                    ),
+                )
+            )
+    else:
+        effective_model = model_id or DEFAULT_DEMO_MODEL_ID
+
+    if settings.replay and not any(note.cached for note in notes):
+        smoke_candidates = [
+            DEFAULT_SMOKE_NOTE,
+            Path.cwd() / "evals" / "smoke" / "degraded_note_es.txt",
+        ]
+        for smoke_path in smoke_candidates:
+            if not smoke_path.is_file():
+                continue
+            smoke_text = smoke_path.read_text(encoding="utf-8")
+            if _is_replay_cached(
+                settings,
+                model_id=effective_model,
+                text=smoke_text,
+                language=Language.ES,
+            ):
+                notes.insert(
+                    0,
+                    DemoNoteView(
+                        document_id="smoke-degraded-note",
+                        language=Language.ES,
+                        label="ES · Compose Smoke",
+                        text=smoke_text,
+                        cached=True,
+                    ),
+                )
+            break
+    return tuple(notes)
+
+
 def create_app(
     *,
     settings: ServiceSettings | None = None,
@@ -578,6 +715,26 @@ def create_app(
             extraction=outcome.extraction,
             fhir=fhir,
             review=_review_offer(ticket, queue),
+            items=queue.escalated + queue.auto_accepted,
+        )
+
+    @app.get("/", include_in_schema=False)
+    async def demo_index() -> FileResponse:
+        """Serve the single-page interactive clinical document demo."""
+        if not INDEX_HTML.is_file():
+            raise HTTPException(status_code=404, detail="demo UI not found")
+        return FileResponse(INDEX_HTML, media_type="text/html; charset=utf-8")
+
+    @app.get("/v1/demo-notes", response_model=DemoNotesResponse)
+    async def list_demo_notes(request: Request) -> DemoNotesResponse:
+        """Return preloaded degraded ES/EN discharge notes for the demo UI."""
+        service = _service(request)
+        model_id = DEFAULT_DEMO_MODEL_ID
+        with suppress(ServiceUnavailableError):
+            model_id = service.ready().bundle.bundle.model_id
+        return DemoNotesResponse(
+            demo_mode=resolved.demo_mode,
+            notes=_demo_notes(resolved, model_id=model_id),
         )
 
     @app.get("/v1/review", response_model=ReviewListResponse)
@@ -781,6 +938,8 @@ app = create_app()
 
 
 __all__ = [
+    "DemoNoteView",
+    "DemoNotesResponse",
     "ExtractRequest",
     "ExtractResponse",
     "ReadinessResponse",

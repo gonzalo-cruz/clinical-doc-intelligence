@@ -257,3 +257,110 @@ def test_conformal_reports_a_calibration_error_without_a_traceback(
 
     assert code == 1
     assert "bad span" in caplog.text
+
+
+def test_codiesp_parser_defaults_match_the_contract() -> None:
+    """The real-text command defaults to dev, pool 20 and the frozen floor."""
+    from cdi.code.rerank import RERANK_POOL
+    from cdi.eval.codesp_coding import IDF_FLOOR
+
+    args = build_parser().parse_args(["codiesp"])
+
+    assert args.split == "dev"
+    assert args.pool == RERANK_POOL
+    assert args.min_idf == IDF_FLOOR
+    assert args.no_synthetic is False
+    assert args.json is None
+    assert str(args.synthetic_split_dir) == "data/splits/dev"
+
+
+def test_codiesp_rejects_a_pool_that_cannot_report_top_five() -> None:
+    """Top-5 is the acceptance metric, so a short pool is a usage error."""
+    assert main(["codiesp", "--pool", "4"]) == 2
+    assert main(["codiesp", "--min-idf", "-1"]) == 2
+
+
+@pytest.mark.skipif(
+    not Path("data/external/codiesp/codiesp.zip").is_file()
+    or not Path("data/external/cie10es/cie10es-2026-index.json").is_file(),
+    reason="CodiEsp archive or CIE-10-ES index not downloaded",
+)
+def test_codiesp_command_writes_the_json_report(tmp_path: Path) -> None:
+    """The wired command measures dev and writes the reproducible artifact."""
+    import json
+
+    out = tmp_path / "codesp-dev.json"
+    code = main(["codiesp", "--split", "dev", "--no-synthetic", "--json", str(out)])
+
+    assert code == 0
+    payload = json.loads(out.read_text(encoding="utf-8"))
+    assert payload["codiesp_split"] == "dev"
+    assert payload["results"][0]["documents"] == 250
+    assert payload["results"][0]["annotated"] > 0
+
+
+def _stub_coding_result():
+    """Return a minimal result the codiesp renderer accepts."""
+    from cdi.eval.codesp_coding import CodingScores, RealCodingResult
+
+    scores = CodingScores(instances=1, top1=1, top5=1, credit=1.0)
+    return RealCodingResult(
+        label="CodiEsp dev (real Spanish case reports)",
+        documents=1,
+        annotated=1,
+        covered=1,
+        evidenced=1,
+        multi_token=1,
+        distinct_annotated=1,
+        distinct_evidenced=1,
+        pool_size=20,
+        retrieval=scores,
+        rerank=scores,
+    )
+
+
+def test_codiesp_warns_and_skips_when_the_control_split_is_missing(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """A missing synthetic split drops the delta loudly, not silently."""
+    from cdi.eval import cli
+
+    result = _stub_coding_result()
+    monkeypatch.setattr(cli, "load_artifact", lambda path: object())
+    monkeypatch.setattr(cli, "CodeIndex", lambda terminology: object())
+    monkeypatch.setattr(cli, "load_codiesp_corpus", lambda *a, **k: object())
+    monkeypatch.setattr(cli, "evaluate_codesp_coding", lambda *a, **k: result)
+
+    def missing(path: Path):
+        raise cli.HarnessError("split manifest not found")
+
+    monkeypatch.setattr(cli, "load_split_ground_truth", missing)
+    args = build_parser().parse_args(["codiesp"])
+
+    with caplog.at_level(logging.WARNING, logger="cdi.eval"):
+        code = cli._run_codesp(args)
+
+    assert code == 0
+    assert "synthetic control skipped" in caplog.text
+    assert "synthetic -> real delta" not in caplog.text
+
+
+def test_codiesp_no_synthetic_never_reads_the_control_split(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """``--no-synthetic`` is an explicit skip, not a warning path."""
+    from cdi.eval import cli
+
+    def unexpected(path: Path):
+        raise AssertionError("the control split must not be read")
+
+    monkeypatch.setattr(cli, "load_artifact", lambda path: object())
+    monkeypatch.setattr(cli, "CodeIndex", lambda terminology: object())
+    monkeypatch.setattr(cli, "load_codiesp_corpus", lambda *a, **k: object())
+    monkeypatch.setattr(
+        cli, "evaluate_codesp_coding", lambda *a, **k: _stub_coding_result()
+    )
+    monkeypatch.setattr(cli, "load_split_ground_truth", unexpected)
+    args = build_parser().parse_args(["codiesp", "--no-synthetic"])
+
+    assert cli._run_codesp(args) == 0

@@ -1155,22 +1155,49 @@
     {
       "id": "FR-01",
       "title": "CodiEsp: annotated diagnosis split loader",
-      "state": "proposed",
+      "state": "done",
       "group": "FR",
       "deps": ["F3-13", "GT-05"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 2 h. Archive download, checksum (data/codiesp-checksum.json) and CC-BY-4.0 licence note already landed in FC-12. Wire the loader for the annotated diagnosis splits (train/dev/test) with zero redistribution. Acceptance: reproducible load of annotated diagnosis cases from the checksummed archive; nothing redistributed."
+      "desc": "Budget 2 h. Archive download, checksum (data/codiesp-checksum.json) and CC-BY-4.0 licence note already landed in FC-12. Wire the loader for the annotated diagnosis splits (train/dev/test) with zero redistribution. Acceptance: reproducible load of annotated diagnosis cases from the checksummed archive; nothing redistributed.",
+      "notes": [
+        {
+          "at": "2026-12-13T12:13:30Z",
+          "by": "DeepSeek Volume",
+          "text": "Added cdi.eval.codiesp: loads annotated diagnosis cases from train/dev/test directly out of the SHA-256+MD5-verified codiesp.zip (no extraction, no writes, P/X/background/EN members ignored). Cases are ordered by split then article id with canonical/sorted/deduped gold codes; a content digest pins reproducibility, and provenance (DOI, CC-BY-4.0, citation) is required from data/codiesp-checksum.json. Exported via cdi.eval. Verified: 18 new tests, including the real archive (500/250/250 cases, 11,158 per-document unique codes, digest 100c9f16...), checksum tampering and malformed-member failures; full suite 1003 passed; ruff check + format clean. Nothing redistributed."
+        }
+      ],
+      "started": {
+        "at": "2026-12-13T12:01:26Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "FR-02",
       "title": "CodiEsp OOD: diagnosis-only coding, hierarchy-aware",
-      "state": "proposed",
+      "state": "done",
       "group": "FR",
       "deps": ["FR-01"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 6 h. Acceptance: top-1/top-5 reported; synthetic-to-real delta stated."
+      "desc": "Budget 6 h. Acceptance: top-1/top-5 reported; synthetic-to-real delta stated.",
+      "notes": [
+        {
+          "at": "2026-12-13T13:02:50Z",
+          "by": "DeepSeek Volume",
+          "text": "FR-02 is ready for review. Deliverable: `uv run eval codiesp` (new `src/cdi/eval/codesp_coding.py`, CLI wiring, `tests/test_codesp_coding.py` + CLI tests, `docs/13-codesp-ood.md`, D76, §4 of `08-evaluation-design.md`, README).\n\nMethod. CodiEsp has diagnosis codes but no mention spans, so the measurement declares its localiser instead of inventing gold: for each gold code in the ES2026 table, the longest contiguous run of shared content tokens between the note and the code's official description is the mention (must carry a token with IDF >= 3.0; the mention is the note text, e.g. \"duodenal\" for K26.9), then the existing BM25 retriever + lexical reranker codes it. Coverage (table vintage), evidencing (lexical localisation) and end-to-end are separate denominators; top-1/top-5/credit are conditional on evidencing. The number is oracle-mention and evidence-conditional and is labelled as such everywhere. The synthetic control runs the identical procedure on the dev split's clean Spanish notes, so the delta isolates the corpus.\n\nResult (dev / test, 2,677 / 2,842 annotated instances). Covered 91.9% / 90.8%; evidenced 70.0% / 71.0% of covered; retrieval top-1 43.6% / 44.7%, top-5 60.4% / 61.1%, credit 0.436 / 0.447; rerank top-1 46.3% / 46.6%, top-5 60.9% / 62.1%, credit 0.463 / 0.466; end to end 29.8% / 30.0%. Synthetic control (1,262 ES instances): 100% covered, 76.7% evidenced, rerank 46.7% top-1 / 47.6% top-5, credit 0.467, end to end 35.8%. Synthetic->real delta (dev): -8.1 pts coverage, -6.7 pts evidencing, -0.4 pts rerank top-1, +13.3 pts top-5, -0.004 credit, -6.0 pts end to end. Reading: the mention->code step transfers (46.3% vs 46.7% top-1); the gap is vocabulary (2026 vintage, lexical evidencing), not ranking. Hierarchy credit equals top-1, so parent answers are rare on these spans.\n\nFloor not tuned: fixed on train and swept 2.5/3.0/3.5 -> end to end 30.8/30.8/30.7%, so the composite is flat. The floor is permissive (197/1,723 dev rows rest on tokens no stronger than \"enfermedad\", and those supply 2 top-1 answers), which makes coding pessimistic, not inflated; it is stated as a limitation.\n\nVerified: `uv run eval codiesp --split dev` and `--split test` reproduce the doc tables; `tests` -> 1026 passed; `ruff check` and `ruff format --check` clean. An independent advisor re-ran dev/test/train and found six issues (misstated IDF example, §8 contract drift, missing CLI wiring tests, a wrong \"1.1 points\" claim, an uncited D47 top-5 contrast, pool/golden-warning nits); all are fixed and re-verified in the final tree.\n\nNote: the working tree also contains the FR-01 CodiEsp loader (`src/cdi/eval/codiesp.py`, `tests/test_codiesp.py`) and FO-12 files from earlier tasks; those are not part of this change. The CodiEsp archive and CIE-10-ES table stay under gitignored data/external/ and are never redistributed."
+        },
+        {
+          "at": "2026-12-13T13:08:04Z",
+          "by": "Reviewer",
+          "text": "Verified independently, not from the worker's claims. uv run pytest -q: 1026 passed; ruff check + ruff format --check clean. Reproduced uv run eval codiesp --split dev (with synthetic control) and --split test: every number matches docs/13 exactly (dev 91.9/70.0/43.6/60.4/0.436/46.3/60.9/0.463/29.8; test 90.8/71.0/46.6/62.1/0.466/30.0; delta -8.1/-6.7/-0.4/+13.3/-0.004/-6.0). Spot-checked the train sweep at --min-idf 2.5: evidenced 72.1%, rerank top-1 46.4%, top-5 61.3%, end to end 30.8% — matches the sweep table, so the floor-not-tuned claim holds on a reproduced point. Quoted IDFs verified against the index: no=2.65, enfermedad=4.60, hipertension=6.84, table size 74,260; the ~5%-of-descriptions reading of idf>=3.0 is arithmetically correct (df <= ~3,695 of 74,260 = 4.98%).\n\nCross-checked the code: _is_excluded is identical to the fixture exclusion in cdi/eval/coding.py:432; evaluate_synthetic_coding reads the real SplitGroundTruth interface (documents/texts/language_of exist in harness.py); end_to_end = rerank.top1/annotated is genuinely coverage x evidencing x rerank top-1 because rerank.instances == evidenced; mention spans point into the original note text (offset tests pin folding and abbreviation expansion); the earliest-longest-run tie-break makes the localiser deterministic. Error paths behave: pool<5 and negative floor exit 2 before the archive is touched, a missing synthetic split warns loudly and drops only the delta, --no-synthetic never reads the control split (all pinned by tests). The golden-split warning fires on the control dir. Corpus hygiene: archive and index confirmed gitignored (git check-ignore), digests re-verified on every load, no note text committed — docs quote only three single-word examples; the command reads local files and calls no model. Eval gate untouched (no extraction change). Acceptance met: top-1/top-5 reported, synthetic->real delta stated, and the oracle-mention/evidence-conditional boundary is labelled in every table and doc.\n\nNits (non-blocking): (1) write_codesp_report embeds up to 5 real-note mention snippets in the JSON artifact's examples field — harmless under CC-BY-4.0 and they are single words, but a user writing --json into the repo would commit fragments of the external corpus the project says it never redistributes; consider trimming examples from the JSON or noting the caveat. (2) The cli.py import block for codesp_coding is split into four adjacent from-imports — cosmetic. No defects found; ready for the human to accept."
+        }
+      ],
+      "started": {
+        "at": "2026-12-13T12:21:37Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "FR-03",
@@ -1257,7 +1284,7 @@
       "title": "Gate 4 - comparison holds and a stranger can run it",
       "state": "proposed",
       "group": "GT",
-      "deps": ["FR-10"],
+      "deps": ["FR-10", "FR-14"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
       "desc": "HUMAN GATE, not an agent task. Clean-room check: fresh container, documented command, baseline table reproduced. If the local model loses, report the gap."
@@ -1757,7 +1784,7 @@
     {
       "id": "FO-11",
       "title": "Terraform IaC for Azure Container Apps and CI validate/plan",
-      "state": "review",
+      "state": "done",
       "group": "FO",
       "deps": ["FO-09", "FO-10"],
       "at": "2026-11-27T16:58:27Z",
@@ -1803,6 +1830,16 @@
           "at": "2026-12-12T18:42:07Z",
           "by": "Reviewer",
           "text": "Re-review after send-back (uncommitted tree on top of 9ac7771): the blocking ARM_SUBSCRIPTION_ID defect is fixed correctly in both real-plan paths.\n\nRe-verified locally (not trusting the worker's claims): uv run pytest 971 passed; ruff check + format clean; terraform 1.10.5 (from /tmp) fmt -check / validate / test 5/5 via 'verify.sh' offline mode; 'verify.sh --help' now prints only the header block, exit 2, no stray set/SCRIPT_DIR lines. The sed '2,/^$/p' range is correct (first blank line is the end of the header comment). verify.sh exports ARM_SUBSCRIPTION_ID from 'az account show' AFTER the az-login preflight and before the first plan, with a hard-fail guard — correct placement and ordering. The CI terraform-plan step now feeds azurerm directly (ARM_CLIENT_ID/TENANT_ID/SUBSCRIPTION_ID + ARM_USE_OIDC=true on the terraform step) and the job skips pull_request events; both wirings are pinned by tests (test_ci_workflow.py plan-env + event-filter test, test_terraform_contract.py export-string test). README manual plan snippet and D74 document the explicit subscription. No scope creep; diff is the fix, tests, docs, nothing else.\n\nNits (non-blocking): (1) the azure/login@v2 step in terraform-plan is now redundant — with ARM_USE_OIDC=true azurerm authenticates via the GitHub OIDC token directly and never touches the CLI session — harmless, but it can be dropped when convenient. (2) the export-string test matches one literal line, so a cosmetic reformat of verify.sh would fail it; acceptable for a contract test but worth knowing.\n\nAcceptance status unchanged: offline acceptance (fmt -check, validate, mocked plan tests gating publish) is met. The real plan -> apply -> smoke -> destroy cycle has still NOT run — this machine cannot authenticate (AADSTS50105) and gh CI run can't be checked. The exact Cloud Shell command in the note/README should now work end-to-end. FO-11 stays in review until that cycle passes and the human decides the Log Analytics posture (0.1 GB/day cap vs enable_log_analytics=false)."
+        },
+        {
+          "at": "2026-12-12T21:33:28Z",
+          "by": "DeepSeek Volume",
+          "text": "Second defect, found during the Cloud Shell rerun: `terraform test` inherits `TF_VAR_*` from the caller's shell. Exporting the private-package GHCR credentials for `--apply` made the scale-to-zero run plan a `registry` block, so it failed the public-package assertion and the offline stage never reached apply.\n\nFixed: the test file pins `ghcr_username`/`ghcr_token`, `verify.sh` scrubs `TF_VAR_*` in a subshell around the test step (apply keeps them), README and D74 say why, and a test pins the scrub.\n\nRe-verified with those variables exported: fmt -check, validate, terraform test 5/5, verify.sh offline, pytest and ruff all green."
+        },
+        {
+          "at": "2026-12-12T21:34:37Z",
+          "by": "DeepSeek Volume",
+          "text": "Acceptance met: the human ran the full cycle in Azure Cloud Shell against the student subscription — plan recorded to `infra/terraform/cdi.tfplan`, apply into the isolated `cdi-tf-verify-rg`, smoke on the public HTTPS URL, destroy from the EXIT trap. Exit 0, so the test resource group is gone and nothing billable remains. Log Analytics stays on with the 0.1 GB/day cap, as the task asks.\n\nNothing left on my side; FO-11 waits for the human to review and mark it done."
         }
       ],
       "started": {
@@ -1813,22 +1850,44 @@
     {
       "id": "FO-12",
       "title": "Ops runbook, load/latency baseline and 60-second walkthrough",
-      "state": "proposed",
+      "state": "done",
       "group": "FO",
       "deps": ["FO-08", "FO-11"],
       "at": "2026-11-27T16:58:27Z",
       "by": "antigravity",
-      "desc": "Budget 3 h. Write docs/11-ops-runbook.md covering all four alerts, bundle promotion/rollback, and cost caps; run scripts/load_test.py logging p50/p95/throughput to MLflow; verify the 60-second cold walkthrough (DoD #11). Acceptance: runbook matches live endpoints/alerts, load table is logged, and walkthrough runs clean start to finish."
+      "desc": "Budget 3 h. Write docs/11-ops-runbook.md covering all four alerts, bundle promotion/rollback, and cost caps; run scripts/load_test.py logging p50/p95/throughput to MLflow; verify the 60-second cold walkthrough (DoD #11). Acceptance: runbook matches live endpoints/alerts, load table is logged, and walkthrough runs clean start to finish.",
+      "notes": [
+        {
+          "at": "2026-12-12T21:58:26Z",
+          "by": "DeepSeek Volume",
+          "text": "Added docs/11-ops-runbook.md: topology/endpoints (Compose 8000/5000/9092/3002 + the live Azure URL), all four alerts with thresholds, windows, first query and mitigation, the Alertmanager routing table (not deployed), bundle promotion/rollback with the restart caveat and the Azure \"promotion is an image\" distinction, cost caps (replay, timeouts, 2-retry ceiling, doc-size limit, scale-to-zero, Log Analytics 0.1 GB/day, provider limit), the measured load table, the 60-second walkthrough, known limits and routing.\n\nAdded scripts/load_test.py: closed-loop /v1/extract load test over the committed deploy fixture, p50/p95/p99/throughput/error accounting, warm-up excluded, logs params+metrics+tags to the cdi-load MLflow experiment, --no-track, exit 0 clean / 1 request errors / 2 tracking failure. Added tests/test_load_test.py (percentile math, fixture, mock transport, MLflow payload) and tests/test_ops_runbook.py (alerts/severity, README URL, endpoints, bundle commands, env caps, baseline).\n\nRan five baselines logged to cdi-load in data/mlflow: local c1 120/162 ms, 8.2 req/s; local c4 816/1256 ms, 4.9 req/s; local c8 1574/2798 ms, 4.8 req/s; live Azure c1 822/922 ms, 1.9 req/s; live Azure c4 1997/3800 ms, 1.8 req/s (all 0 errors, bundle v1). Runs c615a943e52048a19ae753532dfc86f1, d5276f88ba754faabf330dce64eb5379, fcd4707b936e44d196ff0a242f408b4a, f9490ee857e843a28c7d7ed0407f38f9, 4b61920373e846d4a71fcc120c72b219.\n\n60-second cold walkthrough verified: fresh registry/state + local process + scripts/smoke_deploy.py = 6.9 s, exit 0, two notes, 75/48 evidence spans, FHIR resources, review accepted, alpha_t moved; warm public origin = 0.8 s, exit 0. Also recreated the Compose Prometheus container so the already-committed alerts.yml mount is actually loaded: /api/v1/rules now lists CoverageBreach, QualityProxyDrift, ReviewVolumeSpike and HighErrorOrLatency all inactive, both scrape targets up.\n\nVerified: uv run pytest -q 985 passed; uv run ruff check . and ruff format --check . clean. Added decision D75. Notes: docs/11-ops-runbook.md shares the numeric prefix with the later docs/11-provider-noise.md (FE-10); the task's \"(DoD #11)\" is #12 in docs/01-project-spec.md (runbook #10, walkthrough #12). Nothing committed."
+        }
+      ],
+      "started": {
+        "at": "2026-12-12T21:45:33Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "GT-05",
       "title": "Gate O - deployed, tracked, monitored and alerts proven red",
-      "state": "proposed",
+      "state": "done",
       "group": "GT",
       "deps": ["FO-12"],
       "at": "2026-11-27T16:58:27Z",
       "by": "antigravity",
-      "desc": "HUMAN GATE, not an agent task. Pass iff: (1) F2/F3 runs are logged in MLflow and live traces in Langfuse; (2) CI eval gate is proven red on regression and publishes GHCR on green; (3) public live URL passes smoke + demo fallback; (4) QualityProxyDrift and CoverageBreach alerts are proven FIRING under injected shift; (5) Helm (kind), Terraform validate/plan, and bundle rollback all pass."
+      "desc": "HUMAN GATE, not an agent task. Pass iff: (1) F2/F3 runs are logged in MLflow and live traces in Langfuse; (2) CI eval gate is proven red on regression and publishes GHCR on green; (3) public live URL passes smoke + demo fallback; (4) QualityProxyDrift and CoverageBreach alerts are proven FIRING under injected shift; (5) Helm (kind), Terraform validate/plan, and bundle rollback all pass.",
+      "notes": [
+        {
+          "at": "2026-12-12T22:00:32Z",
+          "by": "human",
+          "text": "Started in the board."
+        }
+      ],
+      "started": {
+        "at": "2026-12-12T22:00:32Z",
+        "by": "human"
+      }
     },
     {
       "id": "FC-15",
@@ -1934,10 +1993,46 @@
       "title": "Public release cleanup: publication README, LICENSE, remove internal scaffolding",
       "state": "proposed",
       "group": "FR",
-      "deps": ["GT-04", "GT-05"],
+      "deps": ["GT-04", "GT-05", "FO-13"],
       "at": "2026-12-10T17:04:31Z",
       "by": "gemini",
       "desc": "Prepare the repository for public/recruiter presentation while keeping full offline reproducibility intact.\n\nWhat to do:\n- Rewrite README.md into a crisp, publication-grade front page (problem, architecture, hero figure, headline tables, live demo link, minimal quickstart, citation) with no internal sprint/Kanvas jargon.\n- Add an explicit LICENSE file (e.g. MIT or Apache-2.0, human choice).\n- Remove internal agent/planning scaffolding from the public repo: kanvas.json, .agents/, .claude/, AGENTS.md, .cursorignore, and internal planning docs (master plan, progress checklist, networking, personal notes), keeping only essential technical docs (architecture, evaluation design, model card/risk register, realism-gap report, ops runbook).\n- Verify a clean clone runs `uv sync && uv run pytest && uv run benchmark` cleanly with zero broken links or missing files.\n\nDone when:\n- Repo is recruiter- and publication-ready, LICENSE is in place, no internal agent/board artifacts remain, and all tests + offline benchmark reproduction pass from a fresh checkout.\n\nworker:tier1"
+    },
+    {
+      "id": "FO-13",
+      "title": "Minimal interactive demo UI at GET / (single-file FastAPI static)",
+      "state": "done",
+      "group": "FO",
+      "deps": ["FO-09", "FR-02"],
+      "at": "2026-12-13T12:30:52Z",
+      "by": "gemini",
+      "desc": "Replace the 404 at GET / on the live Azure Container Apps URL with a crisp, publication-grade single-page interactive demo served directly from the existing FastAPI container (one deploy, zero new services, zero extra cloud cost).\n\nDesign requirement (important):\n- Assign to the Designer / follow the `frontend-design-taste` skill (editorial / clinical-technical aesthetic, typography-first, crisp hierarchy, no generic AI purple gradients or boilerplate cards). Evaluate the rendered UI visually in a browser before finishing.\n\nWhat to build:\n- Static single-page frontend under `src/cdi/serve/static/` (plain HTML/CSS/JS, no Node/build pipeline needed in Docker) mounted at `GET /` (plus a tiny `GET /v1/demo-notes` endpoint returning the preloaded degraded ES/EN replay fixtures so clicks work out of the box in `CDI_DEMO_MODE=replay` at EUR 0).\n- Interactive workflow:\n  1. One-click buttons to load the preloaded degraded ES or EN clinical discharge summary (plus editable textarea for synthetic notes, with a clear \"Synthetic data only — no PHI\" badge).\n  2. Run `POST /v1/extract` and render a clean split pane:\n     - Left: the clinical note with interactive verbatim evidence-span highlighting when hovering/selecting any extracted field.\n     - Right: extracted FHIR fields grouped by resource (`Patient`, `Condition`, `MedicationRequest`, `AllergyIntolerance`) showing value, presence (`present`/`negated`/`absent`), stratum (`high/low x critical/non-critical`), calibrated score, and `AUTO-ACCEPTED` vs `REVIEW` badge.\n  3. Inline review controls (`Accept` / `Edit` / `Reject`) on escalated fields submitting to `POST /v1/review` and updating live `alpha_t` and review status.\n- Ensure Dockerfile copies `src/cdi/serve/static/` (already covered if inside `src/cdi/`) and add FastAPI TestClient tests for `GET /` and `GET /v1/demo-notes`.\n\nDone when:\n- `GET /` serves the UI cleanly on local Docker Compose and Azure Container Apps, preloaded ES/EN notes run end-to-end (extract -> span highlight -> review -> alpha_t update), visual quality passes `frontend-design-taste` inspection, and `pytest` + `ruff` pass.\n\nworker:tier2 (designer / frontend-design-taste)",
+      "notes": [
+        {
+          "at": "2026-12-13T14:07:52Z",
+          "by": "Worker Tier 2",
+          "text": "Served a single-file editorial clinical demo UI at GET / backed by GET /v1/demo-notes and POST /v1/extract + POST /v1/review.\n\nWhat changed:\n- Added GET / serving src/cdi/serve/static/index.html (plain HTML/CSS/JS, warm paper/ink clinical-technical layout, tabular-nums metrics, \"Synthetic data only — no PHI\" badge).\n- Added GET /v1/demo-notes returning the preloaded degraded ES/EN deploy fixtures (with replay-cache check and fallback to the Compose smoke note when only the smoke cache is mounted).\n- Extended ExtractResponse with per-field ReviewItem items so stratum, nonconformity score, threshold, and AUTO-ACCEPTED vs REVIEW status render even when zero fields are escalated.\n- Implemented split-pane workflow: one-click ES/EN fixture load + editable synthetic note textarea, verbatim evidence-span highlighting in the source note on hover/click, grouped Patient/Condition/MedicationRequest/AllergyIntolerance fields, inline Accept/Edit/Reject controls on escalated fields, inline spot-audit toggles on auto-accepted fields, and live alpha_t updates on POST /v1/review.\n- Added FastAPI TestClient coverage in tests/test_serve.py for GET /, GET /v1/demo-notes, and ExtractResponse.items.\n\nVerified:\n- uv run ruff check . (all checks passed) and uv run ruff format --check . (189 files formatted).\n- uv run pytest (1030 passed).\n- Headless Firefox WebDriver E2E against local replay server (evals/deploy bundle + cache): tested ES and EN fixtures end-to-end (extract -> span highlight -> inline edit/accept -> spot-audit -> alpha_t 0.1000 -> 0.0948 -> 0.0808), verified desktop (1440x960) and mobile (412x900) layouts visually via screenshots.\n- Note: local Docker Compose and Azure Container Apps live origins were not rebuilt/deployed from this workspace; Dockerfile already copies src/cdi/ and evals/deploy/."
+        },
+        {
+          "at": "2026-12-13T14:16:52Z",
+          "by": "Worker Tier 2",
+          "text": "Refined UI in src/cdi/serve/static/index.html per design feedback: added editorial monograph landing section (project overview, dev-set contract ledger, 4-stage pipeline), Newsreader + IBM Plex Sans/Mono typography, auto-extraction on load with default Review tab focus, hairline field ledger rows with inline score-vs-threshold bars, and compact single-row review footer. Re-verified visually in headless Firefox (desktop 1440x960 + mobile 412x900) and passed ruff + pytest."
+        }
+      ],
+      "started": {
+        "at": "2026-12-13T13:16:11Z",
+        "by": "Worker Tier 2"
+      }
+    },
+    {
+      "id": "FR-14",
+      "title": "End-to-end LLM + Mondrian CRC + ACI OOD benchmark on CodiEsp dev",
+      "state": "todo",
+      "group": "FR",
+      "deps": ["FR-02"],
+      "at": "2026-12-13T13:07:17Z",
+      "by": "gemini",
+      "desc": "Run the actual LLM-powered pipeline (extraction -> verbatim evidence spans -> CIE-10-ES coding -> frozen synthetic Mondrian CRC & decoupled alpha -> online ACI) end to end on real Spanish clinical prose (CodiEsp dev, 250 case reports), accounting for CodiEsp's structural differences honestly.\n\nStructure & scope caveats to handle cleanly:\n- CodiEsp notes are free-text Spanish case reports with document-level CIE-10 diagnosis codes only (no Synthea section headers, no Patient/Medication/Allergy gold). Do NOT force Synthea's 4-resource Patient FHIR validator on CodiEsp.\n- Add a clean diagnosis-only extraction mode (same LiteLLM adapter, replay cache, cost/trace ledger, JSON schema, and mandatory verbatim evidence-span grounding for Condition.code display terms; skips Patient/Medication/Allergy assembly).\n- Run `deepseek/deepseek-flash --reasoning off --workers 24 --max-tokens 8192` on the 250 CodiEsp dev cases (~EUR 0.40-0.60, cached in `data/cache/llm`, replayable at EUR 0). Verify offline replay (0 live calls, byte-identical).\n\nWhat to measure & report (append to docs/13-codesp-ood.md + new decision in docs/03-decisions.md + `uv run eval codiesp-llm`):\n1. **LLM extraction & grounding on real prose:** schema-valid rate, cost (EUR), latency, extracted mentions/doc, and verbatim evidence-span groundedness / unsupported-claim rate.\n2. **End-to-end CIE-10-ES coding (no oracle localiser):** pipe extracted present diagnosis mentions through the existing BM25 retriever + lexical reranker (`cdi.code`). Report document-level precision, recall, F1 (micro + macro) — both exact and hierarchy-aware (1.0 exact, 0.5 ancestor/3-char block) — on all gold codes and on ES2026-covered gold codes, side by side with FR-02's oracle-mention bound (29.8% end-to-end).\n3. **Zero-shot OOD Mondrian CRC & decoupled alpha transfer (zero refitting on CodiEsp):**\n   - Score every extracted CodiEsp diagnosis mention with the frozen synthetic `structure-damage-v1` quality proxy and `F3-08` calibrated logistic scorer (report bucket distribution + KS/PSI drift vs synthetic calibration — expect high drift because prose lacks Synthea headings).\n   - Apply the frozen synthetic Mondrian CRC thresholds at `alpha = 0.10` AND decoupled `alpha_crit = 0.0075` (`F3-14`) to measure true OOD coverage, review volume, and accepted-error risk (both exact and hierarchy-aware correctness).\n4. **Online ACI under real OOD shift:** run the `F3-05` ACI loop (10% audit rate) across the 250-case CodiEsp stream to measure whether ACI detects the OOD drop and adapts `alpha_t` to recover coverage.\n\nDone when:\n- Offline replay is byte-identical (0 live calls), unit tests cover diagnosis-only extraction + CodiEsp LLM scoring + OOD conformal/ACI wiring, `pytest` and `ruff` pass, and all honest OOD findings (including where synthetic calibration breaks on real prose) are recorded in `docs/13-codesp-ood.md` and `docs/03-decisions.md`.\n\nworker:tier2"
     }
   ]
 }

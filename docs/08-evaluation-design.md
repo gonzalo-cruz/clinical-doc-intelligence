@@ -242,6 +242,22 @@ The span predicate is the one extraction uses (`cdi.extract.surface.contains_sur
 ### Coding accuracy (hierarchy-aware)
 Credit 1.0 for an exact code, 0.5 if one is an ancestor of the other, else 0. Report top-1 and top-5. **Retrieval and ranking are judged separately** so a good candidate list with a bad reranker is visible.
 
+**OOD coding on CodiEsp (FR-02).** CodiEsp ships diagnosis codes, not mention
+spans, so the real-text measurement declares its localiser instead of inventing
+gold. For each gold code present in the CIE-10-ES table, the longest contiguous
+run of shared content tokens between the note and the code's official
+description is the mention, and the run must carry a token with BM25 IDF ≥ 3.0
+(a token in at most ~5 % of the table's descriptions). The mention is the note
+text. Three denominators are reported separately — **coverage** (gold code
+exists in the 2026 table), **evidencing** (a qualifying lexical run exists) and
+**end to end** (coverage × evidencing × reranked top-1 over every annotated
+instance) — and top-1/top-5/credit are conditional on evidencing. The number is
+**oracle-mention and evidence-conditional**: the gold code selects the span,
+never the answer, so it bounds the coding step and is never an end-to-end
+coding claim. The synthetic control runs the identical procedure on rendered
+Spanish notes, which is what makes the synthetic→real delta a corpus delta.
+Full protocol, sweep and limits: `13-codesp-ood.md` (D76).
+
 ### Schema-valid first-pass rate
 % of documents whose first LLM output passes structural validation.
 
@@ -309,8 +325,10 @@ top-k).
 **What it cannot measure:** full-pipeline field extraction. CodiEsp carries codes, not FHIR annotations, and the document
 type (case report) differs from a discharge summary. Say this plainly; overclaiming OOD is easy and fatal.
 
-**Protocol:** download + checksum, never redistribute · same terminology index and prompts as the synthetic runs ·
-report the **diagnosis subtask only** (procedure is out of v3 scope) · full-code-set micro/macro · the test set has no
+**Protocol:** download + checksum, never redistribute · the **diagnosis subtask only** (procedure is out of v3 scope)
+· the same CIE-10-ES index and the same BM25 + rerank coder as the synthetic fixture; FR-02 calls no model, so prompts
+are not part of this comparison · instance-level top-1/top-5 and hierarchy-aware credit conditional on lexical
+evidencing, with coverage and evidencing reported as separate denominators (§4) · the test set has no
 principal-diagnosis label, so evaluate the complete diagnosis code set · report the **synthetic→real delta**
 explicitly — it is Pillar 4's headline.
 

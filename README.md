@@ -54,7 +54,7 @@ On `clean` notes, B2/B3 hit **99.8%** Macro F1, **0.0%** critical miss, and **0.
 
 ## Gotchas & Declared Limitations
 
-- **Synthetic corpus, not real Spanish clinical prose:** Notes are short, list-shaped Synthea summaries (`125` median tokens vs `334` in CodiEsp; `70.5%` bullet lines vs `8.5%`; US English medication product names). See [docs/10-realism-gap.md](docs/10-realism-gap.md). Real-text OOD evaluation happens in `F4` (CodiEsp).
+- **Synthetic corpus, not real Spanish clinical prose:** Notes are short, list-shaped Synthea summaries (`125` median tokens vs `334` in CodiEsp; `70.5%` bullet lines vs `8.5%`; US English medication product names). See [docs/10-realism-gap.md](docs/10-realism-gap.md). Real-text coding is measured on CodiEsp (dev: 91.9% table coverage, 70.0% lexical evidencing, 46.3% reranked top-1 of evidenced, 29.8% end to end with an oracle mention) in [docs/13-codesp-ood.md](docs/13-codesp-ood.md).
 - **Simulated perfect reviewer:** F3 coverage, Pareto, and ACI assume an escalated field is resolved correctly by the reviewer; real reviewer error lowers coverage outside this model.
 - **DeepSeek V4.1 Flash reasoning overhead:** `deepseek/deepseek-flash` defaults to `reasoning=high`, which bloats schema-bound JSON outputs and can hit token caps. Pass `--reasoning off` when running `eval extract`.
 - **`golden` split is sealed:** All tuning, ablations, and gates run on `dev` / `calibration`. `golden` (60 patients / 120 docs) is evaluated once at the end (`FR-09`).
@@ -70,7 +70,7 @@ document (Discharge Summary, ES / EN)
   ├─ [F3 · done]  calibrated nonconformity score → Mondrian CRC (4 observable strata) + ACI → human review queue
   ├─ [F4 · plan]  CodiEsp OOD coding · local 7–13B vs frontier · golden run · Benchmark v1.0
   │
-  ├─ [measurement plane]  uv run eval (splits, score, coding, extract, conformal, ablation, pareto, aci, review)
+  ├─ [measurement plane]  uv run eval (splits, score, coding, codiesp, extract, conformal, ablation, pareto, aci, review)
   └─ [observation plane]  MLflow tracking + @production bundle registry (FO-01, FO-03 done) · local trace ledger + Langfuse (FO-02 done) · FastAPI serving + review API + replay demo (FO-04 done) · Compose stack + CI eval gate + GHCR CD (FO-05, FO-06 done) · Prometheus / Grafana / deploy (FO-07–12 next)
 ```
 
@@ -140,6 +140,7 @@ Re-running the same command serves 100% of responses from `data/cache/llm` (`liv
 ```bash
 uv run python scripts/build_coding_index.py --download
 uv run eval coding --split-dir data/splits/dev
+uv run eval codiesp --split dev     # real-text OOD: coverage, evidencing, top-1/top-5
 
 # Optional: compare synthetic surface stats against CodiEsp (gitignored)
 uv run python scripts/realism_gap.py --download
@@ -474,7 +475,7 @@ infra/kind/      # kind cluster config and the local chart verification script (
 infra/azure/     # Azure Container Apps deploy script and manifest (FO-09)
 scripts/       # generate_data.py, realism_gap.py, build_coding_index.py, gate2_cis.py, baseline_table.py, sampling_study.py, smoke_compose.py, smoke_deploy.py, start_deploy.py, prepare_deploy_fixture.py, replay_telemetry.py
 tests/         # Unit & integration test suite (pytest)
-docs/          # Spec, evaluation design, decision log (D01–D72), realism-gap study, figures
+docs/          # Spec, evaluation design, decision log (D01–D76), realism-gap study, figures
 ```
 
 ## Documentation
@@ -484,7 +485,8 @@ docs/          # Spec, evaluation design, decision log (D01–D72), realism-gap 
 | [docs/01-project-spec.md](docs/01-project-spec.md) | Architecture, scope (v3), and the four pillars |
 | [docs/08-evaluation-design.md](docs/08-evaluation-design.md) | Splits, statistical power, matching rules, and metrics contract |
 | [docs/10-realism-gap.md](docs/10-realism-gap.md) | Pre- and post-fix synthetic vs CodiEsp surface comparison |
-| [docs/03-decisions.md](docs/03-decisions.md) | Architecture and methodology decision log (`D01`–`D73`) |
+| [docs/13-codesp-ood.md](docs/13-codesp-ood.md) | CodiEsp out-of-distribution coding: coverage, evidencing, top-1/top-5, synthetic delta |
+| [docs/03-decisions.md](docs/03-decisions.md) | Architecture and methodology decision log (`D01`–`D76`) |
 | [docs/00-master-plan.md](docs/00-master-plan.md) | Roadmap, phases, and milestones |
 | [docs/04-progress.md](docs/04-progress.md) | Phase-by-phase checklist |
 | [evals/benchmark/README.md](evals/benchmark/README.md) | Benchmark v0.1 release: what it contains and how to run the table |

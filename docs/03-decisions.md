@@ -3441,3 +3441,133 @@ provisioning parity, not a shared review store.
   Container App with `min_replicas = 1`, so it cannot prove the scale-to-zero
   or secret-wiring acceptance values; the mocked plan can.
 
+## D75 — The ops baseline is replay, closed-loop and tracked, and the runbook owns the restart (FO-12)
+
+**Decided 2026-12-12.** `FO-12` adds `scripts/load_test.py` and
+`docs/11-ops-runbook.md`. The baseline is a closed-loop replay of the committed
+deploy fixture against `/v1/extract`: both the local process and the public
+Container App serve the same bundle and cache, so the only variable between the
+two rows is the deployment. A live-provider baseline was rejected because it
+would spend money and mix provider variance into a capacity number; provider
+latency belongs in the sampling study, not here.
+
+**What is measured.** Each request's wall time covers the full response,
+including JSON decoding. Warm-up requests are sequential and excluded from the
+percentiles, because the first replay extraction pays for lazy imports and FHIR
+validation; their total is logged as `warmup_seconds`. The percentile is the
+usual `(n − 1) × q` interpolation, so a four-value p95 can be checked by hand.
+The run logs p50/p95/p99, mean, throughput, success throughput, error rate,
+response bytes and status counts to the `cdi-load` experiment; the metric keys
+are the runbook table's columns. `--no-track` exists for a quick check, and a
+tracking failure exits `2` rather than pretending the row was recorded.
+
+**What the table says.** One uvicorn worker is the ceiling because the review
+queue and `alpha_t` are in process memory (D67). On this host, throughput is
+about 8 req/s sequentially, 4.9 req/s at concurrency 4 and 4.8 req/s at
+concurrency 8; past 4 the extra concurrency only raises p95, which crosses the
+2 s SLO at 8 (1,574 ms p50, 2,798 ms p95). The public Container App at 0.25 CPU
+sustains 1.9 req/s at concurrency 1 (822 ms p50, 922 ms p95) and queues to a
+3,800 ms p95 at concurrency 4. That is a capacity statement, not a regression:
+the demo is a €0 single-user deployment, and the SLO page is correct to fire
+under a burst.
+
+**The runbook is executable.** It names the four alerts with the thresholds and
+window from `ops/prometheus/alerts.yml`, gives the first query for each, and
+keeps the Alertmanager route tree next to the rules. It also records two
+operational facts that are easy to get wrong: `BundleLoader` caches the alias,
+so a promotion or rollback includes a process restart; and the public demo's
+registry is container-local and re-seeded from `evals/deploy/bundle.json` on
+every cold start, so promotion there is a new image, not an alias move.
+
+**The 60-second walkthrough** is defined as a cold process with an empty
+registry reaching a validated extraction, an accepted review and a moved
+`alpha_t`, not a cold Docker build (that is CI's job). `scripts/smoke_deploy.py`
+is the timed command; it verifies replay mode, evidence spans, FHIR resources,
+the review path and the ACI update. Measured 6.9 s locally from an empty
+registry and 0.8 s against the warm public origin.
+
+**Alternatives.** Locust or k6 (rejected: a new tool for one table, while
+`httpx` is already the client the smoke uses); a sequential-only measurement
+(rejected: it hides the knee that causes the p95 alert); measuring the provider
+(rejected: cost and noise, and the public demo is replay-only).
+
+**Verified.** `uv run python scripts/load_test.py` logged five runs to
+`cdi-load` (`c615a943…`, `d5276f88…`, `fcd4707b…`, `f9490ee8…`,
+`4b619203…`). The cold local walkthrough exits `0` in 6.9 s and the public
+origin in 0.8 s. `tests/test_load_test.py` pins the percentile arithmetic, the
+MLflow payload and the error accounting; `tests/test_ops_runbook.py` ties the
+runbook to the four alert names and severities, the public URL from the README
+and the incident endpoints.
+
+## D76 — CodiEsp OOD coding is measured from the note's words, with its limits stated (FR-02)
+
+**Decided 2026-12-13.** `FR-02` adds `uv run eval codiesp` and
+`docs/13-codesp-ood.md`. CodiEsp annotates whole case reports with CIE-10
+(2020) diagnosis codes and ships no mention spans, so a mention-level score
+needs a localiser. The project refuses invented gold, and the alternative
+readings were rejected: *query the official description* measures the table
+against itself (93.6 % top-1 — a ceiling, not coding), and *document-level BM25
+over the whole note* is a new retriever nobody else uses.
+
+**The protocol.** For each covered gold code, the longest contiguous run of
+shared content tokens between the note and the code's official description
+becomes the mention, and the run must carry a token with IDF ≥ 3.0 (a token in
+at most ~5 % of the 74,260 descriptions; `no` is 2.65). The mention is the
+**note text** — `duodenal` for K26.9, `hemangioma` for D18.09 — so the existing
+BM25 + reranker codes the words the note used. Coverage (table vintage),
+evidencing (lexical localisation) and end to end are separate denominators,
+and top-1/top-5/credit are conditional on evidencing. The measurement is
+oracle-mention: the gold code picks the span, never the answer. That is the
+same declared boundary the synthetic fixture already has (D47), and it is
+labelled in every table.
+
+**Why this and not a dictionary baseline.** A gazetteer of the
+description's first three content tokens localises 3 % of gold codes in real
+notes, and the full description is stricter: the 2026 descriptions and 2020
+case report prose rarely share a multiword phrase. Requiring only the longest run
+with an informative token is the cheapest rule that measures the coder instead
+of building a second, undeclared project. The synthetic control runs the
+identical procedure on the dev split's clean Spanish notes, so the delta
+isolates the corpus rather than the protocol.
+
+**Result.** Dev (2,677 instances): 91.9 % covered, 70.0 % of covered evidenced,
+retrieval 43.6 % top-1 / 60.4 % top-5, rerank 46.3 % top-1 / 60.9 % top-5,
+credit 0.463, 29.8 % end to end. Test (2,842): 90.8 %, 71.0 %, 44.7 % / 61.1 %,
+46.6 % / 62.1 %, 0.466, 30.0 %. Synthetic control (1,262 ES instances): 100 %
+covered, 76.7 % evidenced, rerank 46.7 % top-1 / 47.6 % top-5, credit 0.467,
+35.8 % end to end. The delta is **−8.1 pts coverage, −6.7 pts evidencing,
+−0.4 pts top-1, +13.3 pts top-5, −6.0 pts end to end**.
+
+**Reading.** The mention→code step transfers: a Spanish condition is coded at
+46.3 % top-1 on real case reports against 46.7 % on rendered notes. The gap is
+vocabulary, not ranking: 8.1 % of real diagnoses are outside the 2026 table,
+and three in ten covered diagnoses are not lexically named. The real
+top-5 being 13 points higher says real mentions are broader, so the right code
+reaches the pool more often than the reranker promotes it. Hierarchy credit is
+0.463 against 46.3 % top-1: on these spans the coder is exact or wrong, and
+parent answers are rare.
+
+**The floor is not tuned.** Fixed on train and swept 2.5/3.0/3.5: evidence
+72.1/69.1/68.3 %, rerank top-1 46.4/48.4/48.8 %, end to end 30.8/30.8/30.7 %.
+Stricter evidence trades denominator for precision almost exactly, so the
+composite is flat across the sweep and the reported 3.0 is not a selection.
+
+**Alternatives.** Report only coverage + label-driven retrieval (rejected: the
+acceptance asks for coding and a synthetic→real delta, and this measures the
+coder on real spans); build a synonym/stemming gazetteer (rejected for FR-02:
+an undeclared NLP project with its own evaluation, not a 6-hour measurement);
+weight by instance vs distinct code only (rejected: instances match the
+annotation and the synthetic control's row-level denominator; distinct counts
+are reported beside them).
+
+**Verified.** `uv run eval codiesp --split dev` and `--split test` print the
+tables in `docs/13-codesp-ood.md`; `tests/test_codesp_coding.py` pins the
+offset-preserving tokeniser, abbreviation spans, the negated-tail rule, the
+IDF floor, the annotated→covered→evidenced waterfall, parent credit, the
+synthetic ES filter and unmapped exclusion, the renderer's delta and the JSON
+round trip. Full suite and ruff pass.
+
+**Revisit.** When a mention-annotated Spanish corpus exists, replace the
+localiser with real spans and make the number end-to-end. A stemmed or
+synonym-expanded localiser is the first upgrade if evidencing stays under
+~70 %; an embedding retriever is the answer if recall@20 becomes the ceiling.

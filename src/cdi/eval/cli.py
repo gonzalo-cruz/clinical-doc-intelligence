@@ -57,6 +57,28 @@ from cdi.eval.ci_gate import (
     GateError,
     run_gate,
 )
+from cdi.eval.codesp_coding import (
+    IDF_FLOOR as CODIESP_IDF_FLOOR,
+)
+from cdi.eval.codesp_coding import TOP_K as CODIESP_TOP_K
+from cdi.eval.codesp_coding import (
+    evaluate_codesp_coding,
+    evaluate_synthetic_coding,
+    render_codesp_report,
+    write_codesp_report,
+)
+from cdi.eval.codiesp import (
+    CODIESP_SPLIT_ORDER,
+    CodiEspError,
+    CodiEspSplit,
+    load_codiesp_corpus,
+)
+from cdi.eval.codiesp import (
+    DEFAULT_ARCHIVE as CODIESP_ARCHIVE,
+)
+from cdi.eval.codiesp import (
+    DEFAULT_CHECKSUM_FILE as CODIESP_CHECKSUM_FILE,
+)
 from cdi.eval.coding import build_coding_cases, evaluate_coding, render_coding_report
 from cdi.eval.copy_code import check_copy_code
 from cdi.eval.extraction import TRACES_FILE, default_run_id, write_llm_run
@@ -502,6 +524,88 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
     coding.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=("DEBUG", "INFO", "WARNING", "ERROR"),
+        help="Logging verbosity (default INFO).",
+    )
+
+    codiesp = subparsers.add_parser(
+        "codiesp",
+        help="Measure diagnosis-only coding on the real CodiEsp corpus.",
+        description=(
+            "Localise each annotated diagnosis code in its case report by "
+            "lexical evidence, then code the note span with the same BM25 "
+            "retriever and reranker the synthetic fixture uses. Reports "
+            "table coverage, evidencing, top-1, top-5 and hierarchy-aware "
+            "credit, and the synthetic-to-real delta. Reads local files only; "
+            "never calls a model and never redistributes the corpus."
+        ),
+    )
+    codiesp.add_argument(
+        "--split",
+        default=CodiEspSplit.DEV.value,
+        choices=[split.value for split in CODIESP_SPLIT_ORDER],
+        help="CodiEsp split to score (default dev).",
+    )
+    codiesp.add_argument(
+        "--archive",
+        type=Path,
+        default=CODIESP_ARCHIVE,
+        help=f"Downloaded codiesp.zip (default {CODIESP_ARCHIVE}).",
+    )
+    codiesp.add_argument(
+        "--checksum-file",
+        type=Path,
+        default=CODIESP_CHECKSUM_FILE,
+        help=f"Committed provenance record (default {CODIESP_CHECKSUM_FILE}).",
+    )
+    codiesp.add_argument(
+        "--index",
+        type=Path,
+        default=DEFAULT_INDEX_PATH,
+        help=f"Coding index artifact (default {DEFAULT_INDEX_PATH}).",
+    )
+    codiesp.add_argument(
+        "--pool",
+        type=int,
+        default=RERANK_POOL,
+        help=(
+            "Candidate depth retrieval supplies to the reranker "
+            f"(default {RERANK_POOL})."
+        ),
+    )
+    codiesp.add_argument(
+        "--min-idf",
+        type=float,
+        default=CODIESP_IDF_FLOOR,
+        help=(
+            "Minimum IDF for a shared token to count as lexical evidence "
+            f"(default {CODIESP_IDF_FLOOR})."
+        ),
+    )
+    codiesp.add_argument(
+        "--synthetic-split-dir",
+        type=Path,
+        default=Path("data/splits/dev"),
+        help=(
+            "Synthetic split for the control run (default data/splits/dev). "
+            "Missing splits skip the delta with a warning; --no-synthetic "
+            "skips it explicitly."
+        ),
+    )
+    codiesp.add_argument(
+        "--no-synthetic",
+        action="store_true",
+        help="Report CodiEsp only, without the synthetic control.",
+    )
+    codiesp.add_argument(
+        "--json",
+        type=Path,
+        default=None,
+        help="Write the numeric result to this JSON path (optional).",
+    )
+    codiesp.add_argument(
         "--log-level",
         default="INFO",
         choices=("DEBUG", "INFO", "WARNING", "ERROR"),
@@ -2197,6 +2301,71 @@ def _run_coding(args: argparse.Namespace) -> int:
     return 0
 
 
+def _run_codesp(args: argparse.Namespace) -> int:
+    """Measure diagnosis-only coding on the real CodiEsp split."""
+    logging.basicConfig(level=args.log_level, format="%(message)s")
+    _warn_if_golden_split(args.synthetic_split_dir)
+    if args.pool < CODIESP_TOP_K:
+        logger.error("--pool must be at least %d to report top-5", CODIESP_TOP_K)
+        return 2
+    if args.min_idf < 0:
+        logger.error("--min-idf must not be negative")
+        return 2
+    try:
+        index = CodeIndex(load_artifact(args.index))
+    except TerminologyError as error:
+        logger.error("%s", error)
+        return 2
+    try:
+        corpus = load_codiesp_corpus(
+            args.archive,
+            args.checksum_file,
+            splits=(args.split,),
+        )
+        real = evaluate_codesp_coding(
+            index,
+            corpus,
+            args.split,
+            pool_size=args.pool,
+            idf_floor=args.min_idf,
+        )
+    except (CodiEspError, ValueError) as error:
+        logger.error("%s", error)
+        return 1
+
+    results = [real]
+    if not args.no_synthetic:
+        try:
+            split = load_split_ground_truth(args.synthetic_split_dir)
+        except HarnessError as error:
+            logger.warning("synthetic control skipped: %s", error)
+        else:
+            results.append(
+                evaluate_synthetic_coding(
+                    index,
+                    split,
+                    pool_size=args.pool,
+                    idf_floor=args.min_idf,
+                )
+            )
+
+    print(render_codesp_report(results))
+    if args.json is not None:
+        try:
+            path = write_codesp_report(
+                results,
+                args.json,
+                split=args.split,
+                pool_size=args.pool,
+                idf_floor=args.min_idf,
+            )
+        except OSError as error:
+            logger.error("could not write the report: %s", error)
+            return 1
+        logger.info("wrote %s", path)
+    return 0
+
+
 def _run_review(args: argparse.Namespace) -> int:
     """Build a review queue, collect verdicts and write the review artifacts."""
     logging.basicConfig(level=args.log_level, format="%(message)s")
@@ -2593,6 +2762,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _run_aci(parsed)
     if parsed.command == "coding":
         return _run_coding(parsed)
+    if parsed.command == "codiesp":
+        return _run_codesp(parsed)
     if parsed.command == "review":
         return _run_review(parsed)
     if parsed.command == "bundle":
