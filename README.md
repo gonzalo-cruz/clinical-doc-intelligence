@@ -162,7 +162,16 @@ uv run benchmark
 uv run pytest
 uv run ruff check .
 uv run eval gate
+
+# Validate/score an external submission and rebuild the public leaderboard
+uv run eval submit evals/benchmark/submissions/<slug>
+uv run eval leaderboard --check
 ```
+
+The benchmark leaderboard is published at
+<https://gonzalo-cruz.github.io/clinical-doc-intelligence/> (rebuilt by
+`.github/workflows/pages.yml` on `main`); the submission and scoring contract
+is in [evals/benchmark/EVALUATOR.md](evals/benchmark/EVALUATOR.md).
 
 Run the interactive demo locally from the committed deploy fixture:
 
@@ -218,6 +227,8 @@ pydantic-only dependency surface.
 | [docs/03-decisions.md](docs/03-decisions.md) | Architecture and methodology decision log |
 | [evals/benchmark/README.md](evals/benchmark/README.md) | Benchmark v1.0 release contents and offline reproduction |
 | [evals/benchmark/DATASET_CARD.md](evals/benchmark/DATASET_CARD.md) | Dataset card: composition, provenance, limits, licence |
+| [evals/benchmark/EVALUATOR.md](evals/benchmark/EVALUATOR.md) | Evaluator contract: submission format, metrics, scoring, leaderboard ranking |
+| [evals/benchmark/submissions/README.md](evals/benchmark/submissions/README.md) | How to submit an external system |
 
 Operations guides: [Azure Container Apps deploy](infra/azure/README.md),
 [Helm chart](infra/helm/cdi/README.md),
