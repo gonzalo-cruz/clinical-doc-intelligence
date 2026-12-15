@@ -252,6 +252,7 @@ def test_evaluator_docs_and_pages_workflow_are_published() -> None:
     )
     assert "eval leaderboard --check" in workflow
     assert "actions/deploy-pages" in workflow
+    assert "enablement: true" in workflow
 
     template = json.loads(
         (_ROOT / "evals" / "benchmark" / "submissions" / "TEMPLATE.json").read_text(
