@@ -251,8 +251,10 @@ def _history(*, shifted: bool) -> list[Snapshot]:
                     text=text,
                     language=document["language"],
                     quality_score=signals.score,
-                    section_drop=signals.section_drop,
-                    quality_threshold=0.84,
+                    ocr_noise=signals.ocr_noise,
+                    character_noise=signals.character_noise,
+                    perplexity=signals.perplexity,
+                    quality_threshold=0.8881042171739846,
                 )
             )
             metrics.observe_extraction(
@@ -339,8 +341,10 @@ def test_a_language_mix_shift_trips_the_es_share_feature() -> None:
                 text=document["text"],
                 language="en",
                 quality_score=signals.score,
-                section_drop=signals.section_drop,
-                quality_threshold=0.84,
+                ocr_noise=signals.ocr_noise,
+                character_noise=signals.character_noise,
+                perplexity=signals.perplexity,
+                quality_threshold=0.8881042171739846,
             )
         )
 

@@ -5,45 +5,45 @@
   "calibration_run": "llm-calibration-deepseek-flash-v1",
   "calibration_split": "calibration",
   "non_critical_alpha": null,
-  "quality_proxy": "structure-damage-v1",
-  "quality_threshold": 0.8400000000000001,
+  "quality_proxy": "ocr-noise-perplexity-v2",
+  "quality_threshold": 0.8881042171739846,
   "score_version": "heuristic-v1",
   "strata": [
     {
-      "accepted": 19500,
-      "allowed_errors": 1949,
+      "accepted": 13336,
+      "allowed_errors": 1332,
       "criticality": "critical",
-      "errors": 1448,
-      "fields": 19500,
+      "errors": 153,
+      "fields": 13336,
       "quality": "high",
       "threshold": 1.0
     },
     {
-      "accepted": 24179,
-      "allowed_errors": 2417,
+      "accepted": 17394,
+      "allowed_errors": 1738,
       "criticality": "non_critical",
-      "errors": 1491,
-      "fields": 24179,
+      "errors": 237,
+      "fields": 17394,
       "quality": "high",
       "threshold": 1.0
     },
     {
-      "accepted": 2686,
-      "allowed_errors": 703,
+      "accepted": 5159,
+      "allowed_errors": 1319,
       "criticality": "critical",
-      "errors": 648,
-      "fields": 7044,
+      "errors": 1317,
+      "fields": 13208,
       "quality": "low",
-      "threshold": 0.30240153698366956
+      "threshold": 0.19193553571628222
     },
     {
-      "accepted": 7929,
-      "allowed_errors": 974,
+      "accepted": 14346,
+      "allowed_errors": 1653,
       "criticality": "non_critical",
-      "errors": 932,
-      "fields": 9755,
+      "errors": 1635,
+      "fields": 16540,
       "quality": "low",
-      "threshold": 0.30395569620253166
+      "threshold": 0.2930232558139535
     }
   ]
 }

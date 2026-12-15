@@ -341,23 +341,52 @@ def resolve_diagnosis_evidence(
     return span
 
 
-def build_diagnosis_extraction(
+@dataclass(frozen=True, slots=True)
+class UngroundedMention:
+    """One model mention dropped because no verbatim span supported it."""
+
+    occurrence_index: int
+    presence: Presence
+    value: str
+    reason: str = "no verbatim supporting evidence"
+
+    def as_payload(self) -> dict[str, Any]:
+        """Return a deterministic JSON-friendly representation."""
+        return {
+            "occurrence_index": self.occurrence_index,
+            "presence": self.presence.value,
+            "value": self.value,
+            "reason": self.reason,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class DiagnosisDraft:
+    """A partially grounded diagnosis extraction and the mentions it dropped."""
+
+    extraction: DocumentExtraction
+    dropped_mentions: tuple[UngroundedMention, ...] = ()
+
+
+def validate_diagnosis_extraction(
     document_id: str,
     text: str,
     payload: ProviderPayload,
     *,
     language: Language = Language.ES,
-) -> DocumentExtraction:
-    """Validate a diagnosis-only payload and ground every evidence span.
+) -> DiagnosisDraft:
+    """Validate a payload and drop individual ungrounded mentions.
 
-    Skips Patient, MedicationRequest, AllergyIntolerance, and FHIR bundle
-    assembly, while enforcing mandatory verbatim evidence-span grounding on
-    every ``Condition.code`` claim.
+    Schema violations (wrong path, missing value, duplicate instance) still
+    reject the document. A mention whose evidence span cannot be resolved
+    verbatim is dropped and reported instead of failing every other grounded
+    mention in the note. A document with no grounded mention left is rejected.
     """
     if not payload.fields:
         raise ExtractionError(f"document {document_id} has no diagnosis fields")
 
     fields: list[ExtractedField] = []
+    dropped: list[UngroundedMention] = []
     for index, item in enumerate(payload.fields):
         if (
             item.resource_type is not ResourceType.CONDITION
@@ -385,10 +414,14 @@ def build_diagnosis_extraction(
                 language=language,
             )
             if evidence is None:
-                raise ExtractionError(
-                    f"field {index} (Condition.code={value!r}) has no verbatim "
-                    "supporting evidence in the note"
+                dropped.append(
+                    UngroundedMention(
+                        occurrence_index=item.occurrence_index,
+                        presence=item.presence,
+                        value=value,
+                    )
                 )
+                continue
         try:
             fields.append(
                 ExtractedField(
@@ -405,14 +438,46 @@ def build_diagnosis_extraction(
                 f"field {index} (Condition.code) is invalid: {exc}"
             ) from exc
 
+    if not fields:
+        raise ExtractionError(
+            f"document {document_id} has no grounded diagnosis mentions; "
+            f"dropped {len(dropped)} mention(s) with no verbatim supporting "
+            "evidence in the note"
+        )
     try:
-        return DocumentExtraction(
+        extraction = DocumentExtraction(
             document_id=document_id,
             language=language,
             fields=fields,
         )
     except ValidationError as exc:
         raise ExtractionError(f"document {document_id} is invalid: {exc}") from exc
+    return DiagnosisDraft(
+        extraction=extraction,
+        dropped_mentions=tuple(dropped),
+    )
+
+
+def build_diagnosis_extraction(
+    document_id: str,
+    text: str,
+    payload: ProviderPayload,
+    *,
+    language: Language = Language.ES,
+) -> DocumentExtraction:
+    """Validate a diagnosis-only payload with mention-level partial grounding.
+
+    Skips Patient, MedicationRequest, AllergyIntolerance, and FHIR bundle
+    assembly, while enforcing mandatory verbatim evidence-span grounding on
+    every accepted ``Condition.code`` claim. Ungrounded mentions are dropped
+    individually by :func:`validate_diagnosis_extraction`.
+    """
+    return validate_diagnosis_extraction(
+        document_id,
+        text,
+        payload,
+        language=language,
+    ).extraction
 
 
 def _measure_raw_grounding(
@@ -461,6 +526,7 @@ class DiagnosisOutcome:
     attempts: tuple[Attempt, ...]
     raw_claims_attempt0: int = 0
     raw_grounded_attempt0: int = 0
+    dropped_mentions: tuple[UngroundedMention, ...] = ()
 
     @property
     def succeeded(self) -> bool:
@@ -542,7 +608,7 @@ def extract_diagnosis_with_correction(
 
             try:
                 with stage_span("validate", SpanKind.VALIDATE):
-                    extraction = build_diagnosis_extraction(
+                    draft = validate_diagnosis_extraction(
                         document_id,
                         text,
                         parse_payload(raw),
@@ -554,10 +620,11 @@ def extract_diagnosis_with_correction(
                 attempts.append(Attempt(index, (), perf_counter() - started))
                 return DiagnosisOutcome(
                     document_id=document_id,
-                    extraction=extraction,
+                    extraction=draft.extraction,
                     attempts=tuple(attempts),
                     raw_claims_attempt0=raw_claims_attempt0,
                     raw_grounded_attempt0=raw_grounded_attempt0,
+                    dropped_mentions=draft.dropped_mentions,
                 )
 
             if attempt_span is not None:
@@ -603,6 +670,8 @@ class GroundingSummary(BaseModel):
     final_unsupported_claims: int = Field(ge=0)
     final_groundedness: float | None = Field(default=None, ge=0.0, le=1.0)
     final_unsupported_rate: float | None = Field(default=None, ge=0.0, le=1.0)
+    dropped_ungrounded_mentions: int = Field(default=0, ge=0)
+    documents_with_dropped_mentions: int = Field(default=0, ge=0)
 
 
 class DiagnosisRunManifest(BaseModel):
@@ -756,7 +825,12 @@ def summarize_grounding(
     absent_rows = 0
     final_claims = 0
     final_grounded = 0
+    dropped_mentions = 0
+    documents_with_dropped = 0
     for outcome in outcomes:
+        dropped_mentions += len(outcome.dropped_mentions)
+        if outcome.dropped_mentions:
+            documents_with_dropped += 1
         if outcome.extraction is None:
             continue
         text = case_by_id[outcome.document_id].text
@@ -801,6 +875,8 @@ def summarize_grounding(
         final_unsupported_rate=(
             (final_claims - final_grounded) / final_claims if final_claims else None
         ),
+        dropped_ungrounded_mentions=dropped_mentions,
+        documents_with_dropped_mentions=documents_with_dropped,
     )
 
 
@@ -1053,11 +1129,13 @@ __all__ = [
     "DIAGNOSIS_SYSTEM_PROMPT",
     "EXTRACTIONS_DIR",
     "GROUNDING_FILE",
+    "DiagnosisDraft",
     "DiagnosisExtractionResult",
     "DiagnosisOutcome",
     "DiagnosisRunManifest",
     "GroundingSummary",
     "ReplayOnlyClient",
+    "UngroundedMention",
     "build_diagnosis_extraction",
     "build_diagnosis_messages",
     "build_diagnosis_repair_messages",
@@ -1069,4 +1147,5 @@ __all__ = [
     "resolve_diagnosis_evidence",
     "run_diagnosis_extraction",
     "summarize_grounding",
+    "validate_diagnosis_extraction",
 ]

@@ -595,6 +595,7 @@ def build_variant_queue(
     resolved_variant: ResolvedVariant,
     text: str,
     extraction: DocumentExtraction,
+    ocr_confidence: float | None = None,
 ) -> tuple[ReviewQueue, Any]:
     """Score and partition an extraction under the resolved variant policy."""
     return build_queue_with_signals(
@@ -603,6 +604,7 @@ def build_variant_queue(
         resolved_variant.calibration,
         scorer=resolved_variant.scorer,
         score_version=resolved_variant.scorer_name,
+        ocr_confidence=ocr_confidence,
     )
 
 

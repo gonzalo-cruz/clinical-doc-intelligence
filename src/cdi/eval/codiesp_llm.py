@@ -8,7 +8,7 @@ synthetic calibration artifact on CodiEsp:
    no oracle localiser) with document-level micro/macro P/R/F1 (exact and
    hierarchy-aware) on all gold codes and ES2026-covered gold codes, side by
    side with FR-02's oracle-mention bound.
-3. Zero-shot OOD transfer of ``structure-damage-v1``, the F3-08 logistic
+3. Zero-shot OOD transfer of ``ocr-noise-perplexity-v2``, the F3-08 logistic
    nonconformity scorer (``calibrated-lr-v1``), and frozen synthetic Mondrian
    CRC thresholds at ``alpha = 0.10`` and decoupled ``alpha_crit = 0.0075``
    (F3-14), alongside covariate KS/PSI drift against ``drift_reference.json``.
@@ -62,6 +62,7 @@ from cdi.conformal.calibration import (
 from cdi.conformal.evaluation import DEFAULT_ALPHA, DEFAULT_SEED, ScoredField
 from cdi.conformal.fit import calibration_and_samples, load_run
 from cdi.conformal.quality import (
+    QUALITY_PROXY_VERSION,
     QualityBucket,
     QualitySignals,
     quality_bucket,
@@ -508,8 +509,9 @@ class QualityDriftSummary(BaseModel):
     quality_score_min: float
     quality_score_median: float
     quality_score_max: float
-    segmentation_ok_docs: int = Field(ge=0)
-    mean_section_drop: float
+    mean_ocr_noise: float
+    mean_character_noise: float
+    mean_perplexity: float
     synthetic_reference_split: str
     synthetic_reference_docs: int = Field(ge=0)
     synthetic_low_bucket_share: float = Field(ge=0.0, le=1.0)
@@ -586,7 +588,7 @@ def _measure_quality_drift(
     quality_threshold: float,
     reference: DriftReference,
 ) -> tuple[QualityDriftSummary, dict[str, QualitySignals]]:
-    """Measure ``structure-damage-v1`` buckets and KS/PSI drift vs calibration."""
+    """Measure template-free quality buckets and KS/PSI drift vs calibration."""
     signals_by_doc: dict[str, QualitySignals] = {}
     observed: dict[str, list[float]] = {name: [] for name in DRIFT_FEATURES}
 
@@ -597,7 +599,9 @@ def _measure_quality_drift(
             text=case.text,
             language=Language.ES.value,
             quality_score=sig.score,
-            section_drop=sig.section_drop,
+            ocr_noise=sig.ocr_noise,
+            character_noise=sig.character_noise,
+            perplexity=sig.perplexity,
             quality_threshold=quality_threshold,
         ).values()
         for name in DRIFT_FEATURES:
@@ -631,7 +635,7 @@ def _measure_quality_drift(
     n_docs = len(cases)
     ref_low = reference.samples("low_bucket")
     summary = QualityDriftSummary(
-        quality_proxy="structure-damage-v1",
+        quality_proxy=QUALITY_PROXY_VERSION,
         quality_threshold=quality_threshold,
         documents=n_docs,
         high_bucket_docs=n_docs - low_docs,
@@ -640,11 +644,18 @@ def _measure_quality_drift(
         quality_score_min=min(scores) if scores else 0.0,
         quality_score_median=statistics.median(scores) if scores else 0.0,
         quality_score_max=max(scores) if scores else 0.0,
-        segmentation_ok_docs=sum(
-            1 for sig in signals_by_doc.values() if sig.segmentation_ok
+        mean_ocr_noise=(
+            sum(sig.ocr_noise for sig in signals_by_doc.values()) / n_docs
+            if n_docs
+            else 0.0
         ),
-        mean_section_drop=(
-            sum(sig.section_drop for sig in signals_by_doc.values()) / n_docs
+        mean_character_noise=(
+            sum(sig.character_noise for sig in signals_by_doc.values()) / n_docs
+            if n_docs
+            else 0.0
+        ),
+        mean_perplexity=(
+            sum(sig.perplexity for sig in signals_by_doc.values()) / n_docs
             if n_docs
             else 0.0
         ),
@@ -1231,6 +1242,7 @@ def render_markdown(report: CodiEspLLMReport) -> str:
         f"| Provider call latency | {lat_str} |",
         f"| Extracted mentions (present / negated) | {g.extracted_mentions} ({g.mentions_per_doc:.2f}/doc: {g.present_mentions} present, {g.negated_mentions} negated) |",
         f"| Attempt-0 raw groundedness / unsupported | {_pct(g.attempt0_groundedness)} / {_pct(g.attempt0_unsupported_rate)} ({g.raw_unsupported_attempt0}/{g.raw_claims_attempt0}) |",
+        f"| Dropped ungrounded mentions (documents) | {g.dropped_ungrounded_mentions} ({g.documents_with_dropped_mentions} docs) |",
         f"| Final enforced verbatim groundedness | {_pct(g.final_groundedness)} ({g.final_grounded_claims}/{g.final_grounded_claims + g.final_unsupported_claims}) |",
         "",
         "## 2. End-to-end CIE-10-ES coding (no oracle localiser)",
@@ -1261,7 +1273,7 @@ def render_markdown(report: CodiEspLLMReport) -> str:
             "",
             "## 3. Zero-shot OOD Mondrian CRC & covariate drift",
             "",
-            f"- Quality proxy `{d.quality_proxy}` (cutoff {d.quality_threshold:.3f}): {d.low_bucket_docs}/{d.documents} ({_pct(d.low_bucket_share)}) low-quality bucket vs {_pct(d.synthetic_low_bucket_share)} in synthetic `{d.synthetic_reference_split}`; {d.segmentation_ok_docs}/{d.documents} segmented; mean section drop {d.mean_section_drop:.2f}/5; quality score median {d.quality_score_median:.3f} [{d.quality_score_min:.3f}, {d.quality_score_max:.3f}].",
+            f"- Quality proxy `{d.quality_proxy}` (cutoff {d.quality_threshold:.3f}): {d.low_bucket_docs}/{d.documents} ({_pct(d.low_bucket_share)}) low-quality bucket vs {_pct(d.synthetic_low_bucket_share)} in synthetic `{d.synthetic_reference_split}`; mean OCR noise {d.mean_ocr_noise:.3f}, character noise {d.mean_character_noise:.3f}, perplexity {d.mean_perplexity:.3f}; quality score median {d.quality_score_median:.3f} [{d.quality_score_min:.3f}, {d.quality_score_max:.3f}].",
             f"- F3-08 `calibrated-lr-v1`: synthetic OOF AUC {s.synthetic_oof.auc:.3f} (Brier {s.synthetic_oof.brier:.3f}) -> OOD CodiEsp AUC exact {s.ood_auc_exact:.3f} / ancestor {s.ood_auc_ancestor:.3f} (Brier exact {s.ood_brier_exact:.3f}); score mean {s.ood_score_mean:.3f}, median {s.ood_score_median:.3f}."
             if s.ood_auc_exact is not None
             and s.ood_auc_ancestor is not None

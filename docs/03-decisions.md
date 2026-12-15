@@ -3177,14 +3177,14 @@ fixture rebuilds byte-identically (`--refresh-fixture` twice, same SHA-256).
 
 **Decided 2026-12-11.** `FO-08` adds `cdi.observe.drift`: five observable
 inference features (`quality_score`, `low_bucket`, `token_length`,
-`section_drop`, `es_share`), their two-sample KS distance and PSI against the
+`ocr_noise`, `character_noise`, `perplexity`, `es_share`), their two-sample KS
+distance and PSI against the
 calibration split, a 200-note rolling window, and four gauges
 (`cdi_drift_ks{feature}`, `cdi_drift_psi{feature}`, `cdi_drift_observations`,
 `cdi_drift_reference_documents`). The request path appends one feature vector
 (`Metrics.observe_inference`); the sort happens on scrape (`render`), so a
-request pays one deque append, not five sorts. `QualitySignals` gained
-`section_drop`, because re-deriving it from the rounded `structural` share
-would have been a second, subtly different definition.
+request pays one deque append, not five sorts. `QualitySignals` later
+exposed the template-free noise components and perplexity penalty (V2-02/D87).
 
 **The reference is package data, not the live corpus.** The API image carries
 no corpus and CI has no `data/splits`, so
@@ -4061,3 +4061,83 @@ done so yet). Files: `src/cdi/eval/leaderboard.py`,
 `evals/benchmark/EVALUATOR.md`, `evals/benchmark/submissions/`,
 `evals/benchmark/leaderboard/`, `.github/workflows/pages.yml`,
 `tests/test_leaderboard.py`.
+
+
+## D87 — Mention-level partial grounding and a template-free quality proxy (V2-02)
+
+**Decided 2026-12-15.** Two structural bottlenecks exposed by FR-14 on real
+CodiEsp prose are fixed without changing any synthetic label or CodiEsp gold:
+
+1. **Partial grounding (`cdi.eval.codiesp_extract`).** A payload mention whose
+   evidence span cannot be resolved verbatim is now dropped and counted
+   (`UngroundedMention` / `dropped_ungrounded_mentions`), rather than rejecting
+   the whole document. Schema violations (wrong path, missing value, duplicate
+   instance) still reject the document, and a document with no grounded mention
+   left still fails so a pure hallucination is not accepted as an empty
+   extraction. Every accepted mention stays 100 % verbatim grounded. On CodiEsp
+   dev this recovers all 27 previously failed documents: **250/250 (100 %)**
+   documents valid on attempt 0, 3,844 accepted mentions (3,184 present / 660
+   negated), 52 ungrounded mentions dropped across 45 documents, final
+   groundedness **100.0 %** (3,844/3,844). The replay uses the same 250 cached
+   attempts, 0 live calls, EUR 0.0000.
+
+2. **Template-free quality proxy (`ocr-noise-perplexity-v2`,
+   `cdi.conformal.quality`).** `structure-damage-v1` depended on the five
+   Synthea headers and scored 100 % of CodiEsp notes at 0.200. The replacement
+   combines three text-only signals: OCR mixed-token noise (letter+digit tokens
+   excluding legitimate uppercase clinical codes such as `I10`/`E11`),
+   encoding/control character noise, and raw-deflate compression perplexity
+   (bits per character, neutral below 400 chars). Long repeated lines still
+   feed the calibrated score's `duplicates` feature. The proxy version, weights
+   and scales are recorded in `QualityProxyConfig` and every committed bundle;
+   drift tracks `ocr_noise`, `character_noise` and `perplexity` instead of
+   `section_drop`. On CodiEsp dev the quality bucket now has spread: **35/250
+   (14.0 %) low / 215/250 (86.0 %) high** (cutoff 0.8881; median score 0.934,
+   range `[0.676, 1.000]`; mean OCR noise 0.053, character noise 0.000,
+   perplexity 0.178) versus 90.0 % low in the synthetic degraded reference.
+
+**Consequences.** Calibration and all frozen artifacts were refit/regenerated
+under the new proxy: benchmark v0.1/v1.0 calibration and tables, leaderboard,
+CI gate baseline, replay/smoke/deploy bundles, deploy policies and the drift
+reference. The v0.1 CI gate stays green (schema 93.75 %, worst stratum 87.43 %,
+weighted miss 12.06 %). CodiEsp OOD coding improves to 21.8 % exact micro-F1
+(22.7 % ES2026-covered) as grounded mentions from recovered documents enter
+coding; the OOD calibrated scorer AUC remains low (0.447), so the honest
+failure mode is now the scorer/coder, not invalid documents or collapsed
+quality buckets.
+
+**Verified.** New unit tests cover partial grounding and the template-free
+proxy's headerless-prose / OCR / mojibake behavior; `uv run pytest -q`
+(1,132 passed, 1 skipped), `uv run ruff check .`, `uv run ruff format --check .`,
+`uv run eval gate`, and the CodiEsp dev replay
+(`--replay-only`, 250 hits / 0 live calls) all pass.
+
+
+## D88 — Optional PDF/OCR ingestion feeds OCR confidence into the quality proxy (V2-09)
+
+**Decided 2026-12-15.** The pipeline now accepts uploaded text, PDF and scanned
+image files through `cdi.ingest.ingest_document` and `POST /v1/extract/file`
+without adding a mandatory third-party dependency. A small pure-Python PDF
+extractor handles Flate/uncompressed content streams and OCR text layers, with
+optional `pypdf` and Tesseract backends when available; image/scan OCR returns
+mean word confidence. The offline fixture
+`tests/fixtures/scanned_discharge_summary_es.pdf` carries an image XObject, an
+invisible OCR text layer and a `CDIOCRConfidence` marker (0.93).
+
+**Quality integration.** `quality_signals` accepts optional `ocr_confidence`;
+when supplied, the OCR-noise severity becomes `max(mixed-token noise,
+1 - ocr_confidence)` before the existing `ocr-noise-perplexity-v2` weights are
+applied. Omitting confidence leaves every calibrated score unchanged. The
+value is threaded through `build_queue_with_signals` / `build_variant_queue`
+into the review queue and exposed in `ExtractResponse.ingestion`; a clean
+fixture at confidence 0.93 scores ~0.9755 instead of 1.0.
+
+The replay-lock fingerprint was refreshed because `src/cdi/ingest`,
+`pyproject.toml` and `uv.lock` are prediction-path inputs; text predictions and
+committed metrics are unchanged.
+
+**Verified.** New tests cover PDF text/confidence extraction, corrupt uploads,
+language detection, proxy sensitivity to confidence, the offline fixture
+running `POST /v1/extract/file -> review -> FHIR`, and 422 handling. Full
+`uv run pytest -q` (1,126 passed, 14 skipped), `uv run ruff check .` and
+`uv run ruff format --check .` pass.

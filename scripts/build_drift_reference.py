@@ -51,7 +51,7 @@ TRAFFIC_LIMIT = 20
 TRAFFIC_SEED = 20261211
 # The deployed bundle's cutoff (evals/replay/bundle.json). The reference and
 # the bundle ship together; a recalibration bumps both.
-QUALITY_THRESHOLD = 0.84
+QUALITY_THRESHOLD = 0.8881042171739846
 
 logger = logging.getLogger("cdi.build_drift_reference")
 
@@ -96,7 +96,9 @@ def build(
             text=text,
             language=language.value,
             quality_score=signals.score,
-            section_drop=signals.section_drop,
+            ocr_noise=signals.ocr_noise,
+            character_noise=signals.character_noise,
+            perplexity=signals.perplexity,
             quality_threshold=quality_threshold,
         )
         for name, value in features.values().items():

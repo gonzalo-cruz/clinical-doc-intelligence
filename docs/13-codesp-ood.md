@@ -172,17 +172,19 @@ the optional JSON. The decision behind the protocol is D76.
 
 ---
 
-# End-to-end LLM + Mondrian CRC + ACI on CodiEsp dev (FR-14)
+# End-to-end LLM + Mondrian CRC + ACI on CodiEsp dev (FR-14 + V2-02 re-measurement)
 
-**Task:** FR-14. **Measured:** 2026-12-13. **Sample:** CodiEsp dev (250 real
-Spanish case reports, 2,677 annotated diagnosis instances). **Model:**
-`deepseek/deepseek-flash` (`--reasoning off --workers 24 --max-tokens 8192`,
-cached in `data/cache/llm`).
+**Task:** FR-14, re-measured by V2-02. **Measured:** 2026-12-13; re-measured
+2026-12-15 after mention-level partial grounding and the template-free quality
+proxy. **Sample:** CodiEsp dev (250 real Spanish case reports, 2,677 annotated
+diagnosis instances). **Model:** `deepseek/deepseek-flash` (`--reasoning off`,
+cached in `data/cache/llm`; the V2-02 replay used 250 cached attempts with
+`0` live calls).
 
 FR-02 above bounded the coding step with an oracle localiser. FR-14 runs the
 full LLM-powered pipeline end to end on real Spanish clinical prose —
 diagnosis-only extraction with mandatory verbatim evidence spans → BM25 +
-reranker CIE-10-ES coding → frozen synthetic `structure-damage-v1` + `F3-08`
+reranker CIE-10-ES coding → frozen synthetic `ocr-noise-perplexity-v2` + `F3-08`
 logistic scorer + Mondrian CRC (`alpha = 0.10` and decoupled `alpha_crit =
 0.0075`) → online `F3-05` ACI (10 % audit rate) — with **zero refitting on
 CodiEsp**.
@@ -196,6 +198,13 @@ CodiEsp**.
   (`cdi.eval.codiesp_extract`) over the same `LiteLlmClient`, `ReplayCache`,
   `CallLedger`, `TraceRecorder`, and verbatim `resolve_evidence` grounding,
   skipping the 4-resource Patient validator.
+- **Partial mention-level grounding (V2-02).** An ungrounded model mention is
+  dropped individually and counted; the remaining grounded mentions keep the
+  document valid. A document whose payload has no grounded mention left is
+  still rejected at the retry cap, and every accepted mention remains
+  **100.0 % verbatim grounded**. This recovers all 27 previously failed
+  documents (and 18 more documents that dropped a bad mention before retry)
+  without accepting a single paraphrase.
 - **Spanish prose negation cues.** Synthea's synthetic negation table (`cues.py`)
   only includes four Spanish cues (`niega`, `sin`, `no presenta`, `no constatar`).
   Real prose uses `No antecedentes de...`, `negativo/a`, `ausencia de`, `se
@@ -203,7 +212,7 @@ CodiEsp**.
   negation verification to real Spanish negation cues while still failing any
   negated claim lacking a cue.
 - **Document-level gold only.** Coding and OOD conformal correctness are
-  measured on extracted `present` diagnosis mentions (`2,796`) against each
+  measured on extracted `present` diagnosis mentions (`3,184`) against each
   case report's gold code set (`negated` mentions are reported in extraction and
   excluded from diagnosis coding, because CodiEsp carries no negation gold).
 
@@ -211,107 +220,110 @@ CodiEsp**.
 
 | Metric | Value |
 |---|---:|
-| Schema-valid documents (final / attempt 0) | 223/250 (89.2 %) / 205/250 (82.0 %) |
-| Bounded retry (`max_retries=2`) | 18 recovered / 27 failed |
-| Total LLM calls (live / cache hits) | 326 (308 live / 18 cache hits) |
-| Tokens (prompt + completion) | 438,208 + 241,210 = 679,418 |
-| Live extraction cost | **EUR 0.1645** |
-| Provider call latency (mean / p50 / p95) | 2,576 ms / 2,394 ms / 4,528 ms |
-| Offline `--replay-only` verification | **326 hits, 0 live calls, EUR 0.0000, byte-identical** |
-| Extracted mentions (total / present / negated) | 3,378 (13.51/doc: 2,796 present, 582 negated) |
+| Schema-valid documents (final / attempt 0) | **250/250 (100.0 %)** / 250/250 (100.0 %) |
+| Bounded retry (`max_retries=2`) | 0 recovered / **0 failed** |
+| Total LLM calls (live / cache hits) | 250 (0 live / 250 cache hits) |
+| Tokens (prompt + completion) | replay; live V1 totals 438,208 + 241,210 = 679,418 |
+| Live extraction cost | **EUR 0.0000** replay (V1 live run was EUR 0.1645) |
+| Offline `--replay-only` verification | **250 hits, 0 live calls, byte-identical** |
+| Accepted mentions (present / negated) | 3,844 (15.38/doc: 3,184 present, 660 negated) |
+| Dropped ungrounded mentions (documents) | 52 (45 docs) |
 | Attempt-0 raw groundedness / unsupported-claim rate | 98.7 % / 1.3 % (52/3,896) |
-| Final enforced verbatim groundedness | **100.0 %** (3,378/3,378) |
+| Final enforced verbatim groundedness | **100.0 %** (3,844/3,844) |
 
-All 27 failed documents (10.8 %) were rejected by mandatory verbatim
-evidence-span grounding (`no verbatim supporting evidence`), where the model
-normalised or paraphrased a finding instead of copying a contiguous span and
-did not fix it within two retries.
+Before V2-02, 27 documents were rejected because one ungrounded mention failed
+the whole document. Dropping that mention individually recovers every grounded
+claim in those notes: 3,844 accepted mentions remain 100 % verbatim grounded,
+and only the 52 unsupported mentions are discarded.
 
 ## 2. End-to-end CIE-10-ES coding (no oracle localiser)
 
-All `2,796` extracted `present` mentions were piped through `CodeIndex`
-(BM25, pool 20) and `CodeReranker`, deduplicated to `2,298` document-level
-predicted codes (`9.19/doc` vs `10.71` gold/doc and `9.84` ES2026-covered/doc).
-At mention level against document gold: retrieval top-1 `18.9 %`, rerank top-1
-`20.2 %` (top-5 `28.9 %`), ancestor `21.5 %`, 3-char block `28.9 %`.
+All `3,184` extracted `present` mentions were piped through `CodeIndex`
+(BM25, pool 20) and `CodeReranker`, deduplicated to `2,625` document-level
+predicted codes (`10.50/doc` vs `10.71` gold/doc and `9.84` ES2026-covered/doc).
+At mention level against document gold: retrieval top-1 `19.1 %`, rerank top-1
+`20.4 %` (top-5 `28.7 %`), ancestor `21.8 %`, 3-char block `29.4 %`.
 
 Document-level precision, recall, and F1 (using 1-to-1 maximum-weight bipartite
 matching for hierarchy credit: `1.0` exact, `0.5` ancestor / 3-char block):
 
 | Gold scope | Match mode | Micro P | Micro R | Micro F1 | Macro P | Macro R | Macro F1 |
 |---|---|---:|---:|---:|---:|---:|---:|
-| All gold (2,677) | Exact | 21.7 % | 18.6 % | **20.0 %** | 18.6 % | 17.9 % | 17.6 % |
-| All gold (2,677) | Hierarchy (ancestor) | 22.4 % | 19.2 % | 20.7 % | 19.4 % | 18.6 % | 18.3 % |
-| All gold (2,677) | Hierarchy (3-char block) | 25.8 % | 22.2 % | 23.9 % | 22.3 % | 22.1 % | 21.3 % |
-| ES2026-covered (2,460) | Exact | 21.7 % | 20.2 % | **20.9 %** | 18.6 % | 19.2 % | 18.2 % |
-| ES2026-covered (2,460) | Hierarchy (ancestor) | 21.7 % | 20.2 % | 20.9 % | 18.6 % | 19.2 % | 18.2 % |
-| ES2026-covered (2,460) | Hierarchy (3-char block) | 24.9 % | 23.3 % | 24.0 % | 21.4 % | 22.6 % | 21.1 % |
+| All gold (2,677) | Exact | 22.0 % | 21.6 % | **21.8 %** | 21.0 % | 20.2 % | 19.8 % |
+| All gold (2,677) | Hierarchy (ancestor) | 22.8 % | 22.3 % | 22.5 % | 21.8 % | 20.9 % | 20.6 % |
+| All gold (2,677) | Hierarchy (3-char block) | 26.3 % | 25.8 % | 26.0 % | 25.2 % | 25.0 % | 24.1 % |
+| ES2026-covered (2,460) | Exact | 22.0 % | 23.5 % | **22.7 %** | 21.0 % | 21.7 % | 20.5 % |
+| ES2026-covered (2,460) | Hierarchy (ancestor) | 22.0 % | 23.5 % | 22.7 % | 21.0 % | 21.7 % | 20.5 % |
+| ES2026-covered (2,460) | Hierarchy (3-char block) | 25.3 % | 27.0 % | 26.1 % | 24.1 % | 25.7 % | 23.8 % |
 | *FR-02 oracle-mention bound* | *Exact (annotated / covered)* | *—* | *29.8 % / 32.4 %* | *—* | *—* | *—* | *—* |
 
-Without an oracle localiser, end-to-end recall reaches `18.6 %` on all gold
-codes (`20.2 %` on ES2026-covered gold) against FR-02's `29.8 %` oracle-mention
-upper bound — a `11.2 pp` gap explained by (a) 27 ungrounded/failed documents
-contributing zero predictions, (b) broad LLM prose spans vs concise index
-descriptions, and (c) lexical BM25 inability to bridge clinical paraphrases
+Without an oracle localiser, end-to-end recall reaches `21.6 %` on all gold
+codes (`23.5 %` on ES2026-covered gold) against FR-02's `29.8 %` oracle-mention
+upper bound — an `8.2 pp` gap explained by broad LLM prose spans vs concise
+index descriptions and lexical BM25 inability to bridge clinical paraphrases
 outside the abbreviation table.
 
 ## 3. Zero-shot OOD Mondrian CRC & decoupled alpha transfer
 
-All scorers and thresholds were frozen on synthetic `calibration` (`llm-calibration-deepseek-flash-v1`,
-600 documents / 60,478 fields, `structure-damage-v1` cutoff `0.840`).
+All scorers and thresholds were frozen on synthetic `calibration`
+(`llm-calibration-deepseek-flash-v1`, 600 documents / 60,478 fields,
+`ocr-noise-perplexity-v2` cutoff `0.8881`).
 
-### Covariate drift & quality-proxy collapse
+### Covariate drift & quality-bucket spread
 
-- `structure-damage-v1`: **250/250 (100.0 %)** CodiEsp notes fall into the
-  `low` quality bucket (`0/250` segmented, mean `section_drop = 5.00/5`, median
-  quality score `0.200` `[0.196, 0.200]`) vs `57.2 %` `low` bucket in the
-  synthetic degraded reference (`drift_reference.json`). Because every CodiEsp
-  mention is `Condition.code`, 100 % of extracted mentions land in `low/critical`.
-- `FO-08` covariate drift gauges (`KS > 0.25` alert threshold) fire `FIRING` on
-  all five monitored features:
+- `ocr-noise-perplexity-v2` replaces the Synthea-header proxy with three
+  template-free signals: OCR mixed-token noise, encoding/control character
+  noise and a compression-perplexity penalty. CodiEsp notes now split
+  **35/250 (14.0 %) `low` / 215/250 (86.0 %) `high`** (score median `0.934`
+  `[0.676, 1.000]`; mean OCR noise `0.053`, character noise `0.000`,
+  perplexity `0.178`) instead of falling 100 % into `low` at a constant `0.200`.
+  The synthetic degraded reference has `90.0 %` `low` at the same cutoff.
+- `FO-08` covariate drift gauges (`KS > 0.25` alert threshold) still fire on
+  all seven monitored features under the domain shift, as expected for real
+  prose vs synthetic notes:
 
 | Feature | Synthetic ref mean | CodiEsp OOD mean | KS | PSI | `QualityProxyDrift` |
 |---|---:|---:|---:|---:|---|
-| `quality_score` | 0.633 | 0.200 | **0.652** | 8.554 | FIRING |
-| `low_bucket` | 0.572 | 1.000 | **0.428** | 5.794 | FIRING |
+| `quality_score` | 0.759 | 0.928 | **0.799** | 5.152 | FIRING |
+| `low_bucket` | 0.900 | 0.140 | **0.760** | 0.000 | FIRING |
 | `token_length` | 148.780 | 352.296 | **0.596** | 4.002 | FIRING |
-| `section_drop` | 2.150 | 5.000 | **0.652** | 8.752 | FIRING |
+| `ocr_noise` | 0.464 | 0.053 | **0.791** | 5.351 | FIRING |
+| `character_noise` | 0.047 | 0.000 | **0.403** | 5.072 | FIRING |
+| `perplexity` | 0.122 | 0.178 | **0.389** | 1.268 | FIRING |
 | `es_share` | 0.500 | 1.000 | **0.500** | 6.908 | FIRING |
 
-- `F3-08` `calibrated-lr-v1` collapse: on synthetic calibration, 5-fold OOF AUC
-  is `0.921` (Brier `0.044`). Zero-shot on CodiEsp (`2,796` mentions), OOD AUC
-  drops to **`0.458`** exact / **`0.463`** ancestor (Brier `0.639`; median
-  score `0.0821`, mean `0.1154`, range `[0.0223, 0.9516]`). Because CodiEsp text
-  is clean UTF-8 prose with verbatim spans (`mojibake=false`, `edit=exact`,
-  `digit_words=none`), the synthetic logistic scorer mistakes clean formatting for
-  low error probability even though downstream lexical coding fails 79.8 % of
+- `F3-08` `calibrated-lr-v1` still collapses OOD: synthetic 5-fold OOF AUC
+  `0.938` (Brier `0.042`) → CodiEsp (`3,184` mentions) OOD AUC **`0.447`**
+  exact / **`0.454`** ancestor (Brier `0.750`; median score `0.010`, mean
+  `0.033`, range `[0.003, 0.892]`). Clean prose still looks confident to the
+  synthetic logistic model although downstream lexical coding fails `79.5 %` of
   the time.
 
-### Zero-shot frozen thresholds (2,796 coded `Condition.code` mentions)
+### Zero-shot frozen thresholds (3,184 coded `Condition.code` mentions)
 
-Frozen `low/critical` thresholds: `calibrated-lr-v1 @ alpha=0.10` = `0.7359`;
-decoupled `calibrated-lr-v1 @ alpha_crit=0.0075` = `0.0294`; `heuristic-v1 @
-alpha=0.10` = `0.3024`.
+Frozen `low/critical` thresholds: `calibrated-lr-v1 @ alpha=0.10` = `0.8265`;
+decoupled `calibrated-lr-v1 @ alpha_crit=0.0075` = `0.0320`; `heuristic-v1 @
+alpha=0.10` = `0.1919`.
 
 | Policy | Correctness | Raw acc. | Review vol. | Coverage | Accepted-error risk | Accepted loss |
 |---|---|---:|---:|---:|---:|---:|
-| `calibrated-lr-v1` (`alpha=0.10`) | Exact | 20.2 % | 1.4 % | **21.4 %** | 79.8 % | 78.6 % |
-| Decoupled `calibrated-lr-v1` (`alpha_crit=0.0075`) | Exact | 20.2 % | **99.9 %** | **99.9 %** | 66.7 % | 0.1 % |
-| `heuristic-v1` (`alpha=0.10`) | Exact | 20.2 % | 0.0 % | 20.2 % | 79.8 % | 79.8 % |
-| `calibrated-lr-v1` (`alpha=0.10`) | Hierarchy (ancestor) | 21.5 % | 1.4 % | **22.7 %** | 78.4 % | 77.3 % |
-| Decoupled `calibrated-lr-v1` (`alpha_crit=0.0075`) | Hierarchy (ancestor) | 21.5 % | **99.9 %** | **99.9 %** | 66.7 % | 0.1 % |
-| `heuristic-v1` (`alpha=0.10`) | Hierarchy (ancestor) | 21.5 % | 0.0 % | 21.5 % | 78.5 % | 78.5 % |
-| `calibrated-lr-v1` (`alpha=0.10`) | Hierarchy (3-char) | 28.9 % | 1.4 % | **29.9 %** | 71.1 % | 70.1 % |
-| Decoupled `calibrated-lr-v1` (`alpha_crit=0.0075`) | Hierarchy (3-char) | 28.9 % | **99.9 %** | **100.0 %** | 33.3 % | 0.0 % |
-| `heuristic-v1` (`alpha=0.10`) | Hierarchy (3-char) | 28.9 % | 0.0 % | 28.9 % | 71.1 % | 71.1 % |
+| `calibrated-lr-v1` (`alpha=0.10`) | Exact | 20.4 % | 0.1 % | **20.5 %** | 79.5 % | 79.5 % |
+| Decoupled `calibrated-lr-v1` (`alpha_crit=0.0075`) | Exact | 20.4 % | 11.0 % | **28.6 %** | 80.2 % | 71.4 % |
+| `heuristic-v1` (`alpha=0.10`) | Exact | 20.4 % | 0.0 % | 20.4 % | 79.5 % | 79.5 % |
+| `calibrated-lr-v1` (`alpha=0.10`) | Hierarchy (ancestor) | 21.8 % | 0.1 % | **21.9 %** | 78.2 % | 78.1 % |
+| Decoupled `calibrated-lr-v1` (`alpha_crit=0.0075`) | Hierarchy (ancestor) | 21.8 % | 11.0 % | **29.9 %** | 78.7 % | 70.1 % |
+| `heuristic-v1` (`alpha=0.10`) | Hierarchy (ancestor) | 21.8 % | 0.0 % | 21.8 % | 78.2 % | 78.2 % |
+| `calibrated-lr-v1` (`alpha=0.10`) | Hierarchy (3-char) | 29.4 % | 0.1 % | **29.5 %** | 70.5 % | 70.5 % |
+| Decoupled `calibrated-lr-v1` (`alpha_crit=0.0075`) | Hierarchy (3-char) | 29.4 % | 11.0 % | **36.7 %** | 71.1 % | 63.3 % |
+| `heuristic-v1` (`alpha=0.10`) | Hierarchy (3-char) | 29.4 % | 0.0 % | 29.4 % | 70.6 % | 70.6 % |
 
-**Honest finding:** Static synthetic CRC at `alpha = 0.10` fails completely
-under this OOD shift (`21.4 %` coverage, `79.8 %` accepted-error risk) because
-the frozen `low/critical` threshold (`0.736`) was calibrated on ~32 % error rate
-and trusts clean-looking spans. Tightening to `F3-14`'s `alpha_crit = 0.0075`
-(`0.0294`) sits below almost every CodiEsp score, escalating `99.9 %` of
-mentions (`2,793/2,796`) and recovering `99.9 %` coverage at near-full human
-review.
+**Honest finding:** Static synthetic CRC at `alpha = 0.10` still fails under
+this OOD shift (`20.5 %` coverage, `79.5 %` accepted-error risk) because the
+frozen threshold trusts clean-looking Spanish prose while downstream lexical
+coding fails most mentions. Tightening to `F3-14`'s `alpha_crit = 0.0075`
+(`0.0320`) escalates `11.0 %` of mentions and lifts exact coverage to `28.6 %`,
+still far below the 90 % target: the bottleneck is now the OOD scorer/coder,
+not grounding or the quality bucket.
 
 ## 4. Online ACI under real OOD shift (`alpha = 0.10`, 10 % audit rate)
 
@@ -321,22 +333,17 @@ from synthetic `calibrated_samples` across the 250-case stream (13 windows):
 
 | Correctness | Epochs | Init `alpha` | Final `alpha` | Cumulative cov. | Long-run cov. (2nd half) | Min window | Review vol. | Target (90 %) |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
-| Exact | 1 | 0.100 | **0.0125** | 59.0 % | **92.2 %** | 44.8 % | 49.0 % | **pass** |
-| Hierarchy (ancestor) | 1 | 0.100 | 0.0171 | 57.8 % | 88.7 % | 45.8 % | 46.9 % | FAIL |
-| Hierarchy (3-char) | 1 | 0.100 | 0.0110 | 56.0 % | 78.2 % | 46.4 % | 39.0 % | FAIL |
-| Exact *(convergence diag.)* | 5 | 0.100 | 0.0097 | 90.5 % | **99.9 %** | 99.5 % | 88.3 % | **pass** |
-| Hierarchy (ancestor) *(diag.)* | 5 | 0.100 | 0.0136 | 90.7 % | **99.9 %** | 99.5 % | 88.4 % | **pass** |
+| Exact | 1 | 0.100 | 0.0016 | 55.2 % | 90.3 % | 36.7 % | 44.0 % | FAIL |
+| Hierarchy (ancestor) | 1 | 0.100 | 0.0010 | 52.5 % | 83.4 % | 37.6 % | 39.8 % | FAIL |
+| Hierarchy (3-char) | 1 | 0.100 | 0.0010 | 49.4 % | 68.8 % | 22.0 % | 29.7 % | FAIL |
+| Exact *(convergence diag.)* | 5 | 0.100 | 0.0010 | 88.6 % | **97.5 %** | 32.1 % | 85.7 % | **pass** |
+| Hierarchy (ancestor) *(diag.)* | 5 | 0.100 | 0.0010 | 87.5 % | **96.2 %** | 32.8 % | 84.1 % | **pass** |
 
-**What ACI actually does on real shift:** Within the first 7 windows (140 cases),
-the 10 % spot audit sees `61–90 %` accepted-error loss and drives `alpha_t` down
-from `0.1000` to `0.0125` (exact). At step 8, the refitted synthetic
-`low/critical` threshold crosses below the bulk of CodiEsp scores, jumping
-window coverage from `16.2–44.8 %` to `99.5–100.0 %` for steps 8–13 and
-recovering second-half long-run coverage to **92.2 %** (`pass`). Under hierarchy
-credit (where slightly higher raw accuracy slows `alpha_t` decay by 1–2
-windows), the 1-epoch second-half average still includes the pre-cliff windows
-(`88.7 %` ancestor, `78.2 %` 3-char), and converges to **99.9 %** (`pass`) over
-the `F3-05` 5-epoch stream at `88 %` review volume.
+**What ACI actually does on real shift:** the 10 % spot audit sees high
+accepted-error loss and pushes `alpha_t` to the `0.001` floor; over five epochs
+the loop adapts and holds second-half long-run coverage at `97.5 %` exact
+(`pass`) and `96.2 %` ancestor (`pass`) at `~85 %` review volume. One epoch of
+250 cases is too short to reach the target under this shift.
 
 ## Reproduce FR-14
 
@@ -352,4 +359,5 @@ uv run eval codiesp-llm --split dev --model deepseek/deepseek-flash \
   --out data/reports/codiesp-llm-dev-replay --force
 ```
 
-The decision behind the FR-14 OOD protocol is D77.
+The decision behind the FR-14 OOD protocol is D77; the V2-02 partial-grounding
+and quality-proxy decision is D87.

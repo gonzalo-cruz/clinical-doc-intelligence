@@ -59,7 +59,7 @@ EXTRACTION = DocumentExtraction.model_validate(
 MODEL_ID = "scripted/test-model"
 BUNDLE_VERSION = "7"
 ALPHA = 0.1
-THRESHOLD = 0.25
+THRESHOLD = 0.05
 _DEFAULT_CLIENT = object()
 
 
@@ -115,10 +115,15 @@ def _bundle(
         quality_proxy_config=QualityProxyConfig(
             version=QUALITY_PROXY_VERSION,
             threshold=0.5,
-            structural_weight=0.5,
-            cleanliness_weight=0.5,
-            duplicate_section_penalty=0.1,
-            damage_scale=1.0,
+            ocr_weight=0.35,
+            character_weight=0.35,
+            perplexity_weight=0.30,
+            duplicate_section_penalty=0.05,
+            ocr_scale=15.0,
+            character_scale=50.0,
+            perplexity_base_bits=3.5,
+            perplexity_span_bits=3.0,
+            perplexity_min_chars=400,
         ),
         package_version="0.1.0",
         calibration_run="test-run",
@@ -1011,3 +1016,59 @@ def test_extract_response_includes_per_field_items_when_all_auto_accepted(
         "score" in item and "quality" in item and "criticality" in item
         for item in body["items"]
     )
+
+
+def test_file_upload_pdf_runs_end_to_end_extract_review_fhir(
+    tmp_path: Path,
+) -> None:
+    """The offline scanned PDF fixture runs extract -> review -> FHIR."""
+    pdf = FIXTURES / "scanned_discharge_summary_es.pdf"
+    with _app(tmp_path) as client:
+        response = client.post(
+            "/v1/extract/file",
+            files={
+                "file": (
+                    "scanned_discharge_summary_es.pdf",
+                    pdf.read_bytes(),
+                    "application/pdf",
+                )
+            },
+            data={"document_id": "syn-es-000123", "language": "es"},
+        )
+        assert response.status_code == 200, response.text
+        body = response.json()
+        assert body["ingestion"]["source_format"] == "pdf"
+        assert body["ingestion"]["engine"] == "stdlib-pdf"
+        assert body["ingestion"]["scanned"] is True
+        assert body["ingestion"]["ocr_confidence"] == pytest.approx(0.93)
+        # OCR confidence 0.93 lowers the clean note's score from 1.0 to ~0.9755.
+        assert 0.97 < body["review"]["quality_score"] < 0.98
+        assert body["extraction"]["document_id"] == "syn-es-000123"
+        assert body["fhir"]["patient"]["name"]
+        assert body["review"]["required"] is True
+        review_id = body["review"]["review_id"]
+        assert review_id
+
+        queue = client.get(f"/v1/review/{review_id}").json()["queue"]
+        reviewed = client.post(
+            "/v1/review",
+            json=_review_payload(review_id, queue),
+        )
+        assert reviewed.status_code == 200, reviewed.text
+        assert reviewed.json()["review"]["summary"]["fields"] == len(
+            queue["escalated"]
+        ) + len(queue["auto_accepted"])
+        assert (tmp_path / "reviews" / review_id / "review.json").is_file()
+
+
+def test_file_upload_rejects_corrupt_pdf(tmp_path: Path) -> None:
+    """A non-PDF masquerading as a PDF is a 422, not a 500."""
+    with _app(tmp_path) as client:
+        response = client.post(
+            "/v1/extract/file",
+            files={"file": ("broken.pdf", b"not a pdf", "application/pdf")},
+            data={"document_id": "broken"},
+        )
+
+    assert response.status_code == 422
+    assert "PDF" in response.json()["detail"]

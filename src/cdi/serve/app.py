@@ -5,6 +5,8 @@ Four endpoints make up the serving contract:
 - ``POST /v1/extract`` turns one note into a validated extraction and FHIR
   record, opens a review ticket when the conformal policy escalates a field, and
   reports the active ``alpha_t``.
+- ``POST /v1/extract/file`` is the same pipeline for an uploaded text, PDF or
+  scanned-image file, feeding its OCR confidence into the quality proxy.
 - ``GET /v1/review`` lists the pending queue; ``GET /v1/review/{id}`` returns
   one ticket with its escalated fields.
 - ``POST /v1/review`` applies accept/edit/reject verdicts, writes the review
@@ -23,16 +25,17 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+import re
 from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager, suppress
 from datetime import UTC, datetime
 from pathlib import Path
 from time import perf_counter
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 from uuid import uuid4
 
 import anyio
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -40,6 +43,12 @@ from cdi.conformal.quality import QualityBucket, QualitySignals
 from cdi.extract import DocumentExtraction, Language
 from cdi.extract.cache import CacheError
 from cdi.extract.llm import CompletionClient
+from cdi.ingest import (
+    IngestFormat,
+    IngestionError,
+    detect_language,
+    ingest_document,
+)
 from cdi.observe.drift import observable_features
 from cdi.observe.metrics import CONTENT_TYPE_LATEST, Metrics
 from cdi.review import (
@@ -91,6 +100,8 @@ SERVICE_VERSION = "0.1.0"
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 INDEX_HTML = STATIC_DIR / "index.html"
 DEPLOY_FIXTURE_ENV = "CDI_DEPLOY_FIXTURE"
+MAX_UPLOAD_BYTES = 10_000_000
+_DOCUMENT_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
 # Routes that are not workload: a scrape or a probe must not enter the SRE
 # counters or the latency histogram, because the quantiles aggregate across
@@ -141,6 +152,19 @@ class ReviewOfferView(BaseModel):
     review_volume: float | None = Field(default=None, ge=0.0, le=1.0)
 
 
+class IngestionView(BaseModel):
+    """Provenance of one uploaded file after PDF/image ingestion."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    source_format: IngestFormat
+    engine: str
+    filename: str | None = None
+    pages: int = Field(ge=1)
+    ocr_confidence: float | None = Field(default=None, ge=0.0, le=1.0)
+    scanned: bool = False
+
+
 class ExtractResponse(BaseModel):
     """A validated extraction, its FHIR record and the queue it opened."""
 
@@ -158,6 +182,7 @@ class ExtractResponse(BaseModel):
     fhir: dict[str, Any]
     review: ReviewOfferView
     items: tuple[ReviewItem, ...] = ()
+    ingestion: IngestionView | None = None
 
 
 class ReviewTicketView(BaseModel):
@@ -394,6 +419,8 @@ def _build_queue(
     text: str,
     extraction: DocumentExtraction,
     resolved_variant: ResolvedVariant,
+    *,
+    ocr_confidence: float | None = None,
 ) -> tuple[ReviewQueue, QualitySignals]:
     """Build the review queue and the signals it measured, reporting 422."""
     try:
@@ -401,9 +428,21 @@ def _build_queue(
             resolved_variant=resolved_variant,
             text=text,
             extraction=extraction,
+            ocr_confidence=ocr_confidence,
         )
     except ReviewError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+def _document_id_from_filename(filename: str) -> str:
+    """Derive a valid document id from an upload filename stem."""
+    stem = Path(filename).stem or "document"
+    cleaned = re.sub(r"[^A-Za-z0-9._-]+", "-", stem).strip("._-")
+    if not cleaned:
+        return "document"
+    if not cleaned[0].isalnum():
+        cleaned = f"doc-{cleaned}"
+    return cleaned[:128]
 
 
 def _deploy_fixture_override() -> Path | None:
@@ -535,22 +574,30 @@ def create_app(
         )
         return response
 
-    @app.post("/v1/extract", response_model=ExtractResponse)
-    async def extract(payload: ExtractRequest, request: Request) -> ExtractResponse:
-        """Extract one note, validate its FHIR record and open a review ticket."""
-        service = _service(request)
-        if len(payload.text) > resolved.max_document_chars:
+    async def _serve_extraction(
+        *,
+        service: ServiceState,
+        document_id: str,
+        language: Language,
+        text: str,
+        variant: PipelineVariantId | None,
+        extraction_mode: ExtractionMode,
+        ocr_confidence: float | None = None,
+        ingestion: IngestionView | None = None,
+    ) -> ExtractResponse:
+        """Run extraction, review queueing and FHIR validation for one note."""
+        if len(text) > resolved.max_document_chars:
             raise HTTPException(
                 status_code=413,
                 detail=(
-                    f"document carries {len(payload.text)} characters; the limit "
+                    f"document carries {len(text)} characters; the limit "
                     f"is {resolved.max_document_chars}"
                 ),
             )
         ready = service.ready()
-        policies = _policies() if payload.variant is not None else None
+        policies = _policies() if variant is not None else None
         resolved_variant = resolve_variant(
-            payload.variant,
+            variant,
             bundle_calibration=ready.calibration,
             policies=policies,
         )
@@ -568,11 +615,11 @@ def create_app(
                 anyio.to_thread.run_sync(
                     lambda: _extract(
                         ready.client,
-                        payload.document_id,
-                        payload.language,
-                        payload.text,
+                        document_id,
+                        language,
+                        text,
                         resolved_variant=resolved_variant,
-                        extraction_mode=payload.extraction_mode,
+                        extraction_mode=extraction_mode,
                         settings=resolved,
                     ),
                     abandon_on_cancel=True,
@@ -594,16 +641,17 @@ def create_app(
                 status_code=503, detail=f"replay cache is corrupt: {exc}"
             ) from exc
         finally:
-            # A timeout, replay miss or corrupt cache leaves no outcome, but the
-            # request still spent at least one provider attempt; counting zero
-            # would make cdi_extraction_attempts_total disagree with the ledger
-            # calls recorded below. Calls already in the slice set the floor.
+            # A timeout, replay miss or corrupt cache leaves no outcome, but
+            # the request still spent at least one provider attempt;
+            # counting zero would make cdi_extraction_attempts_total
+            # disagree with the ledger calls recorded below. Calls already
+            # in the slice set the floor.
             calls = list(ledger.calls[calls_before:])
             attempts = (
                 len(outcome.attempts) if outcome is not None else max(len(calls), 1)
             )
             metrics.observe_extraction(
-                language=payload.language.value,
+                language=language.value,
                 succeeded=outcome is not None and outcome.succeeded,
                 attempts=attempts,
                 calls=calls,
@@ -618,22 +666,27 @@ def create_app(
             )
 
         queue, signals = _build_queue(
-            payload.text, outcome.extraction, resolved_variant
+            text,
+            outcome.extraction,
+            resolved_variant,
+            ocr_confidence=ocr_confidence,
         )
         store = service.store
-        ticket = store.add(queue=queue, text=payload.text) if queue.escalated else None
+        ticket = store.add(queue=queue, text=text) if queue.escalated else None
         metrics.observe_queue(
             (item.label, item.escalated)
             for item in queue.escalated + queue.auto_accepted
         )
-        # The queue measured the quality signals while scoring the fields, so
-        # the drift window reuses them instead of segmenting the note twice.
+        # The queue measured the quality signals while scoring the fields,
+        # so the drift window reuses them instead of segmenting twice.
         metrics.observe_inference(
             observable_features(
-                text=payload.text,
-                language=payload.language.value,
+                text=text,
+                language=language.value,
                 quality_score=signals.score,
-                section_drop=signals.section_drop,
+                ocr_noise=signals.ocr_noise,
+                character_noise=signals.character_noise,
+                perplexity=signals.perplexity,
                 quality_threshold=resolved_variant.calibration.quality_threshold,
             )
         )
@@ -643,13 +696,13 @@ def create_app(
         record = outcome.record
         fhir = {} if record is None else record.to_fhir_dict()
         return ExtractResponse(
-            document_id=payload.document_id,
-            language=payload.language,
+            document_id=document_id,
+            language=language,
             bundle_version=ready.bundle.version,
             demo_mode=resolved.demo_mode,
             variant=resolved_variant.variant_id,
             scorer=resolved_variant.scorer_name,
-            extraction_mode=payload.extraction_mode,
+            extraction_mode=extraction_mode,
             alpha_t=ready.aci.alpha,
             target_alpha=ready.aci.target_alpha,
             extraction_attempts=len(outcome.attempts),
@@ -657,6 +710,78 @@ def create_app(
             fhir=fhir,
             review=_review_offer(ticket, queue),
             items=queue.escalated + queue.auto_accepted,
+            ingestion=ingestion,
+        )
+
+    @app.post("/v1/extract", response_model=ExtractResponse)
+    async def extract(
+        payload: ExtractRequest,
+        request: Request,
+    ) -> ExtractResponse:
+        """Extract one note, validate FHIR and open a review ticket."""
+        return await _serve_extraction(
+            service=_service(request),
+            document_id=payload.document_id,
+            language=payload.language,
+            text=payload.text,
+            variant=payload.variant,
+            extraction_mode=payload.extraction_mode,
+        )
+
+    @app.post("/v1/extract/file", response_model=ExtractResponse)
+    async def extract_file(
+        request: Request,
+        file: Annotated[UploadFile, File()],
+        document_id: Annotated[str | None, Form()] = None,
+        language: Annotated[Language | None, Form()] = None,
+        variant: Annotated[PipelineVariantId | None, Form()] = None,
+        extraction_mode: Annotated[ExtractionMode, Form()] = "full",
+    ) -> ExtractResponse:
+        """Ingest an uploaded text/PDF/image and run the full pipeline."""
+        service = _service(request)
+        data = await file.read(MAX_UPLOAD_BYTES + 1)
+        if len(data) > MAX_UPLOAD_BYTES:
+            raise HTTPException(
+                status_code=413,
+                detail=(f"upload exceeds the {MAX_UPLOAD_BYTES} byte limit"),
+            )
+        filename = file.filename or "upload"
+        try:
+            ingested = await anyio.to_thread.run_sync(
+                lambda: ingest_document(
+                    data,
+                    filename=filename,
+                    content_type=file.content_type,
+                )
+            )
+        except IngestionError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        resolved_document_id = document_id or _document_id_from_filename(filename)
+        if not _DOCUMENT_ID_RE.fullmatch(resolved_document_id):
+            raise HTTPException(
+                status_code=422,
+                detail=(
+                    f"invalid document_id {resolved_document_id!r}; use "
+                    "[A-Za-z0-9][A-Za-z0-9._-]*"
+                ),
+            )
+        resolved_language = language or detect_language(ingested.text)
+        return await _serve_extraction(
+            service=service,
+            document_id=resolved_document_id,
+            language=resolved_language,
+            text=ingested.text,
+            variant=variant,
+            extraction_mode=extraction_mode,
+            ocr_confidence=ingested.ocr_confidence,
+            ingestion=IngestionView(
+                source_format=ingested.source_format,
+                engine=ingested.engine,
+                filename=ingested.filename,
+                pages=ingested.pages,
+                ocr_confidence=ingested.ocr_confidence,
+                scanned=ingested.scanned,
+            ),
         )
 
     @app.get("/", include_in_schema=False)
@@ -889,6 +1014,7 @@ __all__ = [
     "DemoNotesResponse",
     "ExtractRequest",
     "ExtractResponse",
+    "IngestionView",
     "ReadinessResponse",
     "ReviewDetailResponse",
     "ReviewListResponse",

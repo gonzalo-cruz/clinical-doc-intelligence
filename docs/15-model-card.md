@@ -61,7 +61,7 @@ security work, and EHDS/GDPR review. None of that is claimed here.
 | Local baseline | `Qwen/Qwen2.5-7B-Instruct-AWQ` (4-bit AWQ, group 128) on vLLM with the portable draft-07 JSON Schema; reported as a gap, not a production default |
 | Coding | CIE-10-ES (6th edition, January 2026) BM25 retrieval (pool 20) + lexical reranker; condition codes are scored separately from the mention |
 | Risk score | `calibrated-lr-v1`: logistic model over observable field, presence, evidence, quality-proxy and cue features, fitted out-of-fold on `calibration` (5 patient-grouped folds; synthetic OOF AUC 0.921, Brier 0.044) |
-| Review policy | Mondrian conformal risk control over 4 observable strata (`quality bucket × criticality`); `structure-damage-v1` quality proxy; default decoupled budgets `α_critical = 0.0075`, `α_non_critical = 0.10`; uniform `α = 0.10` alternative; online ACI updates `α_t` from review and 10 % audit labels |
+| Review policy | Mondrian conformal risk control over 4 observable strata (`quality bucket × criticality`); `ocr-noise-perplexity-v2` template-free quality proxy; default decoupled budgets `α_critical = 0.0075`, `α_non_critical = 0.10`; uniform `α = 0.10` alternative; online ACI updates `α_t` from review and 10 % audit labels |
 | Human interface | FastAPI extraction + review queue endpoints; `CDI_DEMO_MODE=replay` demo fallback |
 | Training | No model fine-tuning or training by this project. Fitted components are the scorer and conformal thresholds, fitted only on `calibration`; `golden` was unsealed once after those were frozen (`19-golden-results.md`) |
 

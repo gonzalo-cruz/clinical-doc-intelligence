@@ -97,10 +97,15 @@ class QualityProxyConfig(BaseModel):
         le=1.0,
         description="Bucket cutoff chosen on the calibration split.",
     )
-    structural_weight: float = Field(ge=0.0, le=1.0)
-    cleanliness_weight: float = Field(ge=0.0, le=1.0)
+    ocr_weight: float = Field(ge=0.0, le=1.0)
+    character_weight: float = Field(ge=0.0, le=1.0)
+    perplexity_weight: float = Field(ge=0.0, le=1.0)
     duplicate_section_penalty: float = Field(ge=0.0, le=1.0)
-    damage_scale: float = Field(gt=0.0)
+    ocr_scale: float = Field(gt=0.0)
+    character_scale: float = Field(gt=0.0)
+    perplexity_base_bits: float = Field(ge=0.0)
+    perplexity_span_bits: float = Field(gt=0.0)
+    perplexity_min_chars: int = Field(ge=1)
 
 
 class StratumQuantile(BaseModel):
@@ -645,10 +650,15 @@ def _proxy_config(
     return QualityProxyConfig(
         version=settings.version,
         threshold=calibration.quality_threshold,
-        structural_weight=settings.structural_weight,
-        cleanliness_weight=settings.cleanliness_weight,
+        ocr_weight=settings.ocr_weight,
+        character_weight=settings.character_weight,
+        perplexity_weight=settings.perplexity_weight,
         duplicate_section_penalty=settings.duplicate_section_penalty,
-        damage_scale=settings.damage_scale,
+        ocr_scale=settings.ocr_scale,
+        character_scale=settings.character_scale,
+        perplexity_base_bits=settings.perplexity_base_bits,
+        perplexity_span_bits=settings.perplexity_span_bits,
+        perplexity_min_chars=settings.perplexity_min_chars,
     )
 
 

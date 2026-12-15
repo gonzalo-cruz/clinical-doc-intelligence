@@ -142,6 +142,7 @@ def build_queue_with_signals(
     *,
     scorer: FieldScorer | None = None,
     score_version: str | None = None,
+    ocr_confidence: float | None = None,
 ) -> tuple[ReviewQueue, QualitySignals]:
     """Build the queue and return the quality signals it was scored from.
 
@@ -156,6 +157,8 @@ def build_queue_with_signals(
         scorer: Optional inference-time scorer matching ``calibration.score_version``;
             defaults to ``heuristic-v1``.
         score_version: Expected ``score_version`` when ``scorer`` is provided.
+        ocr_confidence: Optional mean OCR confidence from the ingestion stage;
+            fed into the template-free quality proxy.
 
     Returns:
         The queue and the measured :class:`QualitySignals`.
@@ -177,7 +180,12 @@ def build_queue_with_signals(
             f"document text: {exc}"
         ) from exc
 
-    signals = quality_signals(text, extraction.language)
+    if ocr_confidence is None:
+        signals = quality_signals(text, extraction.language)
+    else:
+        signals = quality_signals(
+            text, extraction.language, ocr_confidence=ocr_confidence
+        )
     quality = signals.score
     bucket = quality_bucket(quality, calibration.quality_threshold)
     escalated: list[ReviewItem] = []

@@ -13,7 +13,7 @@ inference:
   ``Atria1``), mojibake and non-ASCII ratios, upper-case anomalies, clause
   punctuation, a span that starts or ends mid-token, normalised edit distance
   between a printed value and its quoted span, and the span length;
-- **document quality** — the structure-damage proxy and duplicated sections;
+- **document quality** — the template-free noise proxy and duplicated lines;
 - **conflict / negation cues** — cue words inside the evidence clause and the
   prediction's own conflict flag.
 
@@ -208,7 +208,7 @@ def field_observable_features(
         instance: Explicit field identity when ``claim`` is ``None`` or
             paired with a ground-truth label.
         text: Verbatim clinical note text.
-        signals: Measured structure-damage quality signals of the note.
+        signals: Measured template-free quality signals of the note.
         quality: Observable quality bucket of the note.
         failed: Whether document-level extraction failed.
 
