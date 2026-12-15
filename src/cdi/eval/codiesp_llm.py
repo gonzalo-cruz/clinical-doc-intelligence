@@ -29,6 +29,8 @@ from typing import Any, Final
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from cdi.code.context_rerank import sentence_context
+from cdi.code.crosswalk import Crosswalk
 from cdi.code.rerank import RERANK_POOL, CodeReranker
 from cdi.code.retrieval import CodeIndex
 from cdi.conformal.aci import (
@@ -134,35 +136,18 @@ def _block3_credit(gold: str, predicted: str | None) -> float:
     return 0.0
 
 
-def _max_half_credit_matching(
+def _maximum_matching(
     preds: Sequence[str],
     golds: Sequence[str],
-    credit_fn: Any,
-) -> float:
-    """Return optimal 1-to-1 matching credit for {1.0, 0.5, 0.0} code pairs.
-
-    Exact matches (weight 1.0) are paired first because 1.0 >= 0.5 + 0.5, so
-    committing an exact pair can never lower the total matching weight. The
-    remaining unmatched predictions and gold codes are matched via maximum-
-    cardinality bipartite matching over 0.5-credit edges.
-    """
+    edge_fn: Any,
+) -> tuple[int, list[str], list[str]]:
+    """Return maximum-cardinality bipartite matching size and unmatched sides."""
     if not preds or not golds:
-        return 0.0
-    gold_set = set(golds)
-    exact = [code for code in preds if code in gold_set]
-    exact_set = set(exact)
-    rem_preds = [code for code in preds if code not in exact_set]
-    rem_golds = [code for code in golds if code not in exact_set]
-    total = float(len(exact))
-    if not rem_preds or not rem_golds:
-        return total
-
+        return 0, list(preds), list(golds)
     adj: list[list[int]] = []
-    for pred in rem_preds:
-        edges = [j for j, gold in enumerate(rem_golds) if credit_fn(gold, pred) >= 0.5]
-        adj.append(edges)
-
-    match_gold: list[int] = [-1] * len(rem_golds)
+    for pred in preds:
+        adj.append([j for j, gold in enumerate(golds) if edge_fn(gold, pred)])
+    match_gold: list[int] = [-1] * len(golds)
 
     def _dfs(u: int, visited: list[bool]) -> bool:
         for v in adj[u]:
@@ -174,11 +159,55 @@ def _max_half_credit_matching(
                 return True
         return False
 
-    matched_half = 0
-    for u in range(len(rem_preds)):
-        if adj[u] and _dfs(u, [False] * len(rem_golds)):
-            matched_half += 1
-    return total + 0.5 * matched_half
+    matched = 0
+    for u in range(len(preds)):
+        if adj[u] and _dfs(u, [False] * len(golds)):
+            matched += 1
+    matched_preds = {pred_index for pred_index in match_gold if pred_index != -1}
+    matched_golds = {
+        gold_index
+        for gold_index, pred_index in enumerate(match_gold)
+        if pred_index != -1
+    }
+    rem_preds = [pred for index, pred in enumerate(preds) if index not in matched_preds]
+    rem_golds = [gold for index, gold in enumerate(golds) if index not in matched_golds]
+    return matched, rem_preds, rem_golds
+
+
+def _max_half_credit_matching(
+    preds: Sequence[str],
+    golds: Sequence[str],
+    credit_fn: Any,
+    *,
+    equivalents: Any | None = None,
+) -> float:
+    """Return optimal 1-to-1 matching credit for {1.0, 0.5, 0.0} code pairs.
+
+    Exact matches (weight 1.0) are paired first because 1.0 >= 0.5 + 0.5, so
+    committing an exact pair can never lower the total matching weight. The
+    remaining unmatched predictions and gold codes are matched via maximum-
+    cardinality bipartite matching over 0.5-credit edges. When a crosswalk is
+    supplied, a prediction in a retired gold code's active equivalents counts
+    as an exact match.
+    """
+    if not preds or not golds:
+        return 0.0
+
+    def _is_exact(gold: str, pred: str) -> bool:
+        if equivalents is not None:
+            return pred in equivalents(gold)
+        return pred == gold
+
+    exact_matched, rem_preds, rem_golds = _maximum_matching(preds, golds, _is_exact)
+    total = float(exact_matched)
+    if not rem_preds or not rem_golds:
+        return total
+    half_matched, _, _ = _maximum_matching(
+        rem_preds,
+        rem_golds,
+        lambda gold, pred: _is_exact(gold, pred) or credit_fn(gold, pred) >= 0.5,
+    )
+    return total + 0.5 * half_matched
 
 
 @dataclass(frozen=True, slots=True)
@@ -256,6 +285,7 @@ def _score_document_set(
     gold_scope: str,
     match_mode: str,
     credit_fn: Any,
+    crosswalk: Crosswalk | None = None,
 ) -> CodingMetricBlock:
     """Compute micro and macro document-level P/R/F1 for one scope and mode."""
     total_credit = 0.0
@@ -265,16 +295,29 @@ def _score_document_set(
     recalls: list[float] = []
     f1s: list[float] = []
     docs_with_gold = 0
+    equivalents = crosswalk.equivalents if crosswalk is not None else None
 
     for case in cases:
         preds = pred_sets.get(case.article_id, ())
         golds = gold_sets.get(case.article_id, ())
         if golds:
             docs_with_gold += 1
-        if match_mode == "exact":
+        if match_mode == "exact" and crosswalk is None:
             credit = float(len(set(preds) & set(golds)))
+        elif match_mode == "exact":
+            credit = _max_half_credit_matching(
+                preds,
+                golds,
+                lambda _gold, _pred: 0.0,
+                equivalents=equivalents,
+            )
         else:
-            credit = _max_half_credit_matching(preds, golds, credit_fn)
+            credit = _max_half_credit_matching(
+                preds,
+                golds,
+                credit_fn,
+                equivalents=equivalents,
+            )
         total_credit += credit
         total_preds += len(preds)
         total_golds += len(golds)
@@ -313,11 +356,15 @@ def evaluate_codiesp_end_to_end_coding(
     *,
     pool_size: int = RERANK_POOL,
     oracle_result: RealCodingResult | None = None,
+    retriever: Any | None = None,
+    reranker: Any | None = None,
+    crosswalk: Crosswalk | None = None,
 ) -> tuple[CodingBenchmarkResult, list[CodedMention]]:
     """Code every extracted present diagnosis mention and score document-level P/R/F1."""
     if pool_size <= 0:
         raise ValueError("pool_size must be positive")
-    reranker = CodeReranker(index)
+    retrieval = retriever if retriever is not None else index
+    active_reranker = reranker if reranker is not None else CodeReranker(index)
     coded_mentions: list[CodedMention] = []
     pred_sets: dict[str, tuple[str, ...]] = {}
     gold_all_sets: dict[str, tuple[str, ...]] = {}
@@ -353,9 +400,17 @@ def evaluate_codiesp_end_to_end_coding(
             )
             for field in present_fields:
                 mention = field.value or ""
-                candidates = index.retrieve(mention, k=pool_size)
+                candidates = retrieval.retrieve(mention, k=pool_size)
                 ret_top1 = candidates[0].code if candidates else None
-                reranked = reranker.rerank(mention, candidates)
+                if field.evidence is not None:
+                    context = sentence_context(
+                        case.text,
+                        field.evidence.start,
+                        field.evidence.end,
+                    )
+                else:
+                    context = sentence_context(case.text, None, None)
+                reranked = active_reranker.rerank(mention, candidates, context=context)
                 rerank_top1 = reranked[0].code if reranked else None
                 top5 = tuple(item.code for item in reranked[:5])
                 if rerank_top1 is not None:
@@ -409,6 +464,7 @@ def evaluate_codiesp_end_to_end_coding(
             gold_scope="all",
             match_mode="exact",
             credit_fn=hierarchy_credit,
+            crosswalk=crosswalk,
         ),
         _score_document_set(
             cases,
@@ -417,6 +473,7 @@ def evaluate_codiesp_end_to_end_coding(
             gold_scope="all",
             match_mode="hierarchy_ancestor",
             credit_fn=hierarchy_credit,
+            crosswalk=crosswalk,
         ),
         _score_document_set(
             cases,
@@ -425,6 +482,7 @@ def evaluate_codiesp_end_to_end_coding(
             gold_scope="all",
             match_mode="hierarchy_block3",
             credit_fn=_block3_credit,
+            crosswalk=crosswalk,
         ),
         _score_document_set(
             cases,
@@ -433,6 +491,7 @@ def evaluate_codiesp_end_to_end_coding(
             gold_scope="es2026_covered",
             match_mode="exact",
             credit_fn=hierarchy_credit,
+            crosswalk=crosswalk,
         ),
         _score_document_set(
             cases,
@@ -441,6 +500,7 @@ def evaluate_codiesp_end_to_end_coding(
             gold_scope="es2026_covered",
             match_mode="hierarchy_ancestor",
             credit_fn=hierarchy_credit,
+            crosswalk=crosswalk,
         ),
         _score_document_set(
             cases,
@@ -449,6 +509,7 @@ def evaluate_codiesp_end_to_end_coding(
             gold_scope="es2026_covered",
             match_mode="hierarchy_block3",
             credit_fn=_block3_credit,
+            crosswalk=crosswalk,
         ),
     )
 

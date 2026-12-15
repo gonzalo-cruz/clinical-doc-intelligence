@@ -182,16 +182,21 @@ class CodeReranker:
         self,
         mention: str,
         candidates: Sequence[Candidate],
+        *,
+        context: str | None = None,
     ) -> list[Candidate]:
         """Return the same candidates ordered by fit to the mention.
 
         The BM25 score is normalised by the best score in the list, so the
         reranker is comparable across mentions and its penalties do not depend
         on query length. Ties break by code, matching retrieval's determinism.
+        ``context`` is accepted for protocol compatibility with contextual
+        rerankers; this lexical reranker only reads the mention.
 
         Args:
             mention: Condition text as written in the document.
             candidates: Retrieved candidates, typically the top-k pool.
+            context: Surrounding sentence, ignored by the lexical reranker.
 
         Returns:
             The candidates with their rerank score. A single candidate is

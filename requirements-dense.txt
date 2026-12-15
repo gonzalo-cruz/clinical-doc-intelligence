@@ -1,0 +1,5 @@
+# Optional dependencies for V2-01 dense retrieval and contextual reranking.
+# Install without changing the frozen extraction lockfile:
+#   uv pip install -r requirements-dense.txt
+numpy>=1.26
+fastembed>=0.10,<1

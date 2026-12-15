@@ -16,7 +16,26 @@ from dotenv import find_dotenv, load_dotenv
 
 from cdi import __version__
 from cdi.code import DEFAULT_INDEX_PATH, CodeIndex, TerminologyError, load_artifact
-from cdi.code.rerank import RERANK_POOL
+from cdi.code.context_rerank import (
+    DEFAULT_CROSS_ENCODER_MODEL,
+    ContextualReranker,
+    FastEmbedCrossEncoder,
+    OnnxCrossEncoder,
+    RerankError,
+)
+from cdi.code.crosswalk import (
+    DEFAULT_CROSSWALK_PATH,
+    CrosswalkError,
+    load_crosswalk,
+)
+from cdi.code.dense import (
+    DEFAULT_DENSE_MODEL,
+    DenseError,
+    DenseIndex,
+    FastEmbedEncoder,
+)
+from cdi.code.hybrid import DEFAULT_LEXICAL_WEIGHT, HybridIndex
+from cdi.code.rerank import RERANK_POOL, CodeReranker
 from cdi.conformal import (
     DEFAULT_ALPHA,
     DEFAULT_ALPHAS,
@@ -114,6 +133,16 @@ from cdi.eval.golden import (
     write_golden_report,
 )
 from cdi.eval.harness import HarnessError, evaluate, load_split_ground_truth
+from cdi.eval.hybrid_coding import (
+    DEFAULT_BOOTSTRAP_CONFIDENCE,
+    DEFAULT_BOOTSTRAP_RESAMPLES,
+    DEFAULT_BOOTSTRAP_SEED,
+    run_hybrid_coding_ablation,
+    write_hybrid_coding_report,
+)
+from cdi.eval.hybrid_coding import (
+    render_markdown as render_hybrid_coding_markdown,
+)
 from cdi.eval.local_compare import (
     DEFAULT_GPU_EUR_PER_HOUR,
     DEFAULT_HARDWARE_PATH,
@@ -1030,6 +1059,177 @@ def build_parser() -> argparse.ArgumentParser:
         help="Report output directory (default data/reports/codiesp-llm-<split>).",
     )
     codiesp_llm.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=("DEBUG", "INFO", "WARNING", "ERROR"),
+        help="Logging verbosity (default INFO).",
+    )
+
+    codiesp_hybrid = subparsers.add_parser(
+        "codiesp-hybrid",
+        help="Measure hybrid dense+BM25 + contextual + crosswalk coding on CodiEsp.",
+        description=(
+            "Offline ablation of CIE-10-ES coding on an existing CodiEsp "
+            "diagnosis run: FR-14 BM25+lexical baseline, hybrid dense+BM25 "
+            "RRF retrieval, 2020<->2026 retired-code crosswalk, and the "
+            "contextual top-20 cross-encoder reranker, with paired document "
+            "bootstrap CIs over the FR-14 baseline."
+        ),
+    )
+    codiesp_hybrid.add_argument(
+        "--split",
+        default=CodiEspSplit.DEV.value,
+        choices=[split.value for split in CODIESP_SPLIT_ORDER],
+        help="CodiEsp split to evaluate (default dev).",
+    )
+    codiesp_hybrid.add_argument(
+        "--archive",
+        type=Path,
+        default=CODIESP_ARCHIVE,
+        help=f"Downloaded codiesp.zip (default {CODIESP_ARCHIVE}).",
+    )
+    codiesp_hybrid.add_argument(
+        "--checksum-file",
+        type=Path,
+        default=CODIESP_CHECKSUM_FILE,
+        help=f"Committed provenance record (default {CODIESP_CHECKSUM_FILE}).",
+    )
+    codiesp_hybrid.add_argument(
+        "--index",
+        type=Path,
+        default=DEFAULT_INDEX_PATH,
+        help=f"Coding index artifact (default {DEFAULT_INDEX_PATH}).",
+    )
+    codiesp_hybrid.add_argument(
+        "--from-run",
+        type=Path,
+        default=Path("data/runs/codiesp-dev-deepseek-flash-v1-replay"),
+        help=(
+            "Existing CodiEsp diagnosis run directory to score offline "
+            "(default data/runs/codiesp-dev-deepseek-flash-v1-replay)."
+        ),
+    )
+    codiesp_hybrid.add_argument(
+        "--limit",
+        type=int,
+        default=None,
+        help="Optional maximum number of cases for a smoke test.",
+    )
+    codiesp_hybrid.add_argument(
+        "--pool",
+        type=int,
+        default=RERANK_POOL,
+        help=f"Candidate pool depth (default {RERANK_POOL}).",
+    )
+    codiesp_hybrid.add_argument(
+        "--dense-model",
+        default=DEFAULT_DENSE_MODEL,
+        help=f"Embedding model for dense retrieval (default {DEFAULT_DENSE_MODEL}).",
+    )
+    codiesp_hybrid.add_argument(
+        "--embedding-cache",
+        type=Path,
+        default=Path("data/cache/coding-dense"),
+        help="Directory for cached dense matrices (default data/cache/coding-dense).",
+    )
+    codiesp_hybrid.add_argument(
+        "--model-cache",
+        type=Path,
+        default=Path("data/cache/coding-models"),
+        help="Directory for downloaded model files (default data/cache/coding-models).",
+    )
+    codiesp_hybrid.add_argument(
+        "--lexical-weight",
+        type=float,
+        default=DEFAULT_LEXICAL_WEIGHT,
+        help=f"RRF weight on BM25 vs dense (default {DEFAULT_LEXICAL_WEIGHT}).",
+    )
+    codiesp_hybrid.add_argument(
+        "--cross-encoder-model",
+        default=DEFAULT_CROSS_ENCODER_MODEL,
+        help=(
+            "Cross-encoder model for contextual reranking "
+            f"(default {DEFAULT_CROSS_ENCODER_MODEL})."
+        ),
+    )
+    codiesp_hybrid.add_argument(
+        "--cross-encoder-backend",
+        choices=("auto", "onnx", "fastembed"),
+        default="auto",
+        help=(
+            "ONNX Hugging Face backend or fastembed backend for the "
+            "cross-encoder (default auto)."
+        ),
+    )
+    codiesp_hybrid.add_argument(
+        "--rerank-cache",
+        type=Path,
+        default=Path("data/cache/coding-rerank.sqlite"),
+        help="SQLite score cache for the cross-encoder.",
+    )
+    codiesp_hybrid.add_argument(
+        "--cross-encoder-base-weight",
+        type=float,
+        default=0.0,
+        help="RRF weight blending lexical rerank order with the cross-encoder.",
+    )
+    codiesp_hybrid.add_argument(
+        "--cross-encoder-additive-weight",
+        type=float,
+        default=0.01,
+        help=(
+            "Z-scored cross-encoder weight added to the lexical rerank score "
+            "(default 0.01; set 0 with base weight for RRF mode)."
+        ),
+    )
+    codiesp_hybrid.add_argument(
+        "--context-bonus-weight",
+        type=float,
+        default=0.1,
+        help=("IDF-weighted surrounding-sentence overlap bonus (default 0.1)."),
+    )
+    codiesp_hybrid.add_argument(
+        "--no-contextual",
+        action="store_true",
+        help="Skip the cross-encoder and report hybrid+lexical+crosswalk only.",
+    )
+    codiesp_hybrid.add_argument(
+        "--crosswalk",
+        type=Path,
+        default=DEFAULT_CROSSWALK_PATH,
+        help=f"Crosswalk artifact (default {DEFAULT_CROSSWALK_PATH}).",
+    )
+    codiesp_hybrid.add_argument(
+        "--resamples",
+        type=int,
+        default=DEFAULT_BOOTSTRAP_RESAMPLES,
+        help=f"Paired bootstrap resamples (default {DEFAULT_BOOTSTRAP_RESAMPLES}).",
+    )
+    codiesp_hybrid.add_argument(
+        "--seed",
+        type=int,
+        default=DEFAULT_BOOTSTRAP_SEED,
+        help=f"Bootstrap RNG seed (default {DEFAULT_BOOTSTRAP_SEED}).",
+    )
+    codiesp_hybrid.add_argument(
+        "--confidence",
+        type=float,
+        default=DEFAULT_BOOTSTRAP_CONFIDENCE,
+        help="Bootstrap interval confidence (default 0.95).",
+    )
+    codiesp_hybrid.add_argument(
+        "--threads",
+        type=int,
+        default=8,
+        help="CPU threads for ONNX models (default 8).",
+    )
+    codiesp_hybrid.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="Report output directory (default data/reports/codiesp-hybrid-<split>).",
+    )
+    codiesp_hybrid.add_argument(
         "--log-level",
         default="INFO",
         choices=("DEBUG", "INFO", "WARNING", "ERROR"),
@@ -3297,6 +3497,119 @@ def _run_codesp_llm(args: argparse.Namespace) -> int:
     return 0
 
 
+def _run_codiesp_hybrid(args: argparse.Namespace) -> int:
+    """Measure hybrid dense+BM25 + contextual + crosswalk coding on CodiEsp."""
+    logging.basicConfig(level=args.log_level, format="%(message)s")
+    if args.pool <= 0:
+        logger.error("--pool must be positive")
+        return 2
+    if args.limit is not None and args.limit < 1:
+        logger.error("--limit must be positive")
+        return 2
+    if args.resamples <= 0:
+        logger.error("--resamples must be positive")
+        return 2
+    if not 0.0 < args.confidence < 1.0:
+        logger.error("--confidence must be within (0, 1)")
+        return 2
+    try:
+        terminology = load_artifact(args.index)
+        lexical = CodeIndex(terminology)
+        crosswalk = load_crosswalk(terminology, args.crosswalk)
+        corpus = load_codiesp_corpus(
+            args.archive,
+            args.checksum_file,
+            splits=(args.split,),
+        )
+    except (TerminologyError, CrosswalkError, CodiEspError) as error:
+        logger.error("%s", error)
+        return 1
+    cases = list(corpus.for_split(args.split))
+    if args.limit is not None:
+        cases = cases[: args.limit]
+    try:
+        extractions, _grounding, _costs = load_diagnosis_run(args.from_run, cases)
+    except (OSError, ValueError) as error:
+        logger.error("could not load run %s: %s", args.from_run, error)
+        return 1
+    if not extractions:
+        logger.error("no extractions found in %s", args.from_run)
+        return 1
+
+    try:
+        dense_encoder = FastEmbedEncoder(
+            args.dense_model,
+            cache_dir=args.model_cache,
+            threads=args.threads,
+        )
+        dense = DenseIndex.build(
+            terminology,
+            dense_encoder,
+            cache_dir=args.embedding_cache,
+        )
+        hybrid = HybridIndex(
+            lexical,
+            dense,
+            lexical_weight=args.lexical_weight,
+        )
+        contextual: ContextualReranker | None = None
+        if not args.no_contextual:
+            backend = args.cross_encoder_backend
+            if backend == "auto":
+                fastembed_prefixes = ("BAAI/", "Xenova/", "jinaai/")
+                backend = (
+                    "fastembed"
+                    if args.cross_encoder_model.startswith(fastembed_prefixes)
+                    else "onnx"
+                )
+            if backend == "fastembed":
+                scorer = FastEmbedCrossEncoder(
+                    args.cross_encoder_model,
+                    cache_path=args.rerank_cache,
+                    cache_dir=args.model_cache,
+                    threads=args.threads,
+                )
+            else:
+                scorer = OnnxCrossEncoder(
+                    args.cross_encoder_model,
+                    cache_path=args.rerank_cache,
+                    cache_dir=args.model_cache,
+                    threads=args.threads,
+                )
+            contextual = ContextualReranker(
+                scorer=scorer,
+                base=CodeReranker(lexical),
+                base_weight=args.cross_encoder_base_weight,
+                additive_weight=args.cross_encoder_additive_weight,
+                context_weight=args.context_bonus_weight,
+            )
+        report = run_hybrid_coding_ablation(
+            cases,
+            extractions,
+            lexical,
+            split=args.split,
+            hybrid_retriever=hybrid,
+            contextual_reranker=contextual,
+            crosswalk=crosswalk,
+            pool_size=args.pool,
+            resamples=args.resamples,
+            seed=args.seed,
+            confidence=args.confidence,
+        )
+        out_dir = (
+            args.out
+            if args.out is not None
+            else Path("data/reports") / f"codiesp-hybrid-{args.split}"
+        )
+        json_path, md_path = write_hybrid_coding_report(report, out_dir)
+    except (DenseError, RerankError, ValueError, OSError) as error:
+        logger.error("CodiEsp hybrid coding failed: %s", error)
+        return 1
+    print(render_hybrid_coding_markdown(report))
+    logger.info("wrote %s and %s", json_path, md_path)
+    return 0
+
+
 def _run_review(args: argparse.Namespace) -> int:
     """Build a review queue, collect verdicts and write the review artifacts."""
     logging.basicConfig(level=args.log_level, format="%(message)s")
@@ -3703,6 +4016,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _run_codesp(parsed)
     if parsed.command == "codiesp-llm":
         return _run_codesp_llm(parsed)
+    if parsed.command == "codiesp-hybrid":
+        return _run_codiesp_hybrid(parsed)
     if parsed.command == "review":
         return _run_review(parsed)
     if parsed.command == "bundle":

@@ -4005,3 +4005,72 @@ already reproduces the dev benchmark without exposing another tuning surface.
 replays v0.1 and passes (replay lock untouched). Files: `src/cdi/eval/benchmark.py`,
 `tests/test_benchmark_v1.py`, `evals/benchmark/v1.0/`, `evals/benchmark/DATASET_CARD.md`,
 `evals/benchmark/LICENSE`, `CITATION.cff`, `.zenodo.json`, root `LICENSE`, docs/README.
+
+## D86 — Hybrid dense+BM25, contextual signal and a 2020↔2026 crosswalk break the lexical coding wall (V2-01)
+
+**Decided 2026-12-15.** Post-v1 `V2-01` adds three coding-stage modules and an
+offline ablation command, keeping the FR-14 extraction run and its frozen
+lockfile untouched:
+
+- `cdi.code.dense` + `cdi.code.hybrid` embed all 74,260 CIE-10-ES descriptions
+  with `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` (384-d,
+  cached under gitignored `data/cache/coding-dense`) and fuse BM25 + dense by
+  RRF (`k = 60`, lexical weight `0.8`, depth 100). `scripts/build_coding_embeddings.py`
+  builds the matrix; `requirements-dense.txt` carries the optional `fastembed`
+  stack without changing `pyproject.toml`/`uv.lock` (changing them would stale
+  the FO-06 replay lock).
+- `cdi.code.context_rerank` scores the top-20 candidates with a multilingual
+  ONNX cross-encoder (`cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`, Apache-2.0,
+  INT8, ~6 min for the dev mention pool on CPU; optional fastembed backend
+  BGE-reranker-v2-m3-int8) and adds a small z-scored additive signal (`0.01`)
+  over the lexical reranker plus an IDF-weighted surrounding-sentence overlap
+  bonus (`0.1`). Pair scores cache in SQLite.
+- `cdi.code.crosswalk` + committed `src/cdi/code/cie10es-crosswalk.json`
+  reverse the official Ministerio de Sanidad 2026 conversion workbook into
+  1,726 retired codes → active successors, with transitive chaining, prefix
+  expansion and trailing-X fallback. `scripts/build_crosswalk.py --download`
+  regenerates it with provenance and SHA-256.
+- `cdi.eval.hybrid_coding` + `uv run eval codiesp-hybrid` score four stages on
+  an existing CodiEsp run and report paired document bootstrap CIs (2,000
+  resamples, seed `20260101`, 95 %). The baseline reproduces FR-14 exactly
+  (20.020 % micro F1).
+
+**Result (CodiEsp dev, 250 docs, 2,677 gold codes).** Crosswalk resolves
+217/217 retired instances (130/130 retired codes), 100 % of the 8.1 pp vintage
+gap. Micro exact F1: baseline 20.0 % → hybrid retrieval 20.4 % (+0.34 pp, CI
+[−0.46, +1.16]) → +crosswalk 21.6 % (+1.59 pp, CI [+0.65, +2.52]) → full 21.9 %
+(**+1.85 pp, CI [+0.85, +2.83], p(Δ≤0)=0.0000**; macro +2.00 pp, CI
+[+0.78, +3.26]). Mention top-1 20.2 % → 22.3 %; hierarchy ancestor +1.18 pp and
+3-char block +1.46 pp both exclude 0. The full report and caveats are in
+`docs/20-hybrid-codesp.md`.
+
+**Why the cross-encoder is a small additive signal, not a replacement.** Pure
+cross-encoder reranking (BGE-m3, mmarco or Jina) underperformed the lexical
+reranker because CIE-10-ES coding needs the generic-form/specificity rules, not
+plain semantic similarity; a full sentence in the cross-encoder query also
+pulled rankers toward other entities in the sentence. The measured honest
+choice is lexical base + tiny z-scored cross-encoder update + surrounding-
+sentence IDF overlap, which adds +0.3 pp over hybrid+crosswalk while keeping
+the crosswalk's significant gain.
+
+**Alternatives.** Editing `pyproject.toml`/`uv.lock` for the dense extra was
+rejected because the replay lock hashes them and the FO-06 gate must stay
+green; keeping the 2026 table as sole gold was rejected because the retired
+vintage gap is 8.1 pp; hand-authoring a crosswalk from dev labels was rejected
+in favour of the official conversion workbook; a live LLM reranker was not
+used because it would add cost, non-determinism and no offline cache.
+
+**Verified.** `uv run pytest -q` (full suite; `tests/test_ci_gate.py` green
+after reverting lockfile edits), `uv run ruff check .`, `uv run ruff format
+--check .`, and the offline `uv run eval codiesp-hybrid` run on
+`data/runs/codiesp-dev-deepseek-flash-v1-replay`. Files: `src/cdi/code/{dense,hybrid,context_rerank,crosswalk}.py`,
+`src/cdi/code/cie10es-crosswalk.json`, `src/cdi/eval/{hybrid_coding,cli,codiesp_llm}.py`,
+`scripts/{build_crosswalk,build_coding_embeddings}.py`,
+`tests/test_{code_crosswalk,code_dense_hybrid,context_rerank,hybrid_coding}.py`,
+`docs/20-hybrid-codesp.md`, `requirements-dense.txt`.
+
+**Revisit.** V2-03's calibrated coder can consume the cross-encoder margin /
+retrieval score as features; V2-07 wires the hybrid coder into live
+`/v1/extract`. Before production, evaluate a mention-annotated real corpus
+(not oracle spans) and consider a Spanish clinical cross-encoder trained for
+code-specificity.
