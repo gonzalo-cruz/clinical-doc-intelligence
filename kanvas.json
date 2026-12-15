@@ -2160,12 +2160,24 @@
     {
       "id": "FR-13",
       "title": "Public release cleanup: publication README, LICENSE, remove internal scaffolding",
-      "state": "doing",
+      "state": "done",
       "group": "FR",
       "deps": ["GT-04", "GT-05", "FO-13"],
       "at": "2026-12-10T17:04:31Z",
       "by": "gemini",
       "desc": "Prepare the repository for public/recruiter presentation while keeping full offline reproducibility intact.\n\nWhat to do:\n- Rewrite README.md into a crisp, publication-grade front page (problem, architecture, hero figure, headline tables, live demo link, minimal quickstart, citation) with no internal sprint/Kanvas jargon.\n- Add an explicit LICENSE file (e.g. MIT or Apache-2.0, human choice).\n- Remove internal agent/planning scaffolding from the public repo: kanvas.json, .agents/, .claude/, AGENTS.md, .cursorignore, and internal planning docs (master plan, progress checklist, networking, personal notes, interview defense cheat sheet), keeping only essential technical docs (architecture, evaluation design, model card/risk register, realism-gap report, ops runbook).\n- Push the final release image to GHCR and update the live Azure Container App (`https://cdi-demo.calmstone-15cbb8f5.spaincentral.azurecontainerapps.io/`) so `GET /` serves the updated FO-13 editorial demo UI (not 404) and passes `scripts/smoke_deploy.py` end to end.\n- Verify a clean clone runs `uv sync && uv run pytest && uv run benchmark` cleanly with zero broken links or missing files.\n\nDone when:\n- Repo is recruiter- and publication-ready, LICENSE is in place, no internal agent/board artifacts remain, the live Azure URL serves the updated frontend cleanly at GET / and passes smoke_deploy.py, and all tests + offline benchmark reproduction pass from a fresh checkout.\n\nworker:tier1",
+      "notes": [
+        {
+          "at": "2026-12-15T10:15:12Z",
+          "by": "Worker Tier 1",
+          "text": "Question: Local release cleanup is complete and committed on kanvas/FR-13-r1 (2d6203f): publication README, explicit MIT LICENSE, removed kanvas.json/.agents/.claude/AGENTS.md/.cursorignore and internal planning docs; fresh clone passes uv sync, pytest (1105 passed, 14 skipped), benchmark, ruff and eval gate. Deployment is blocked: gh auth is invalid, az is not logged in, CI publishes the GHCR image only from main, and worker rules forbid pushing/touching main. How should the final image publish and Azure Container App update (GET / currently 404) be handled?"
+        },
+        {
+          "at": "2026-12-15T11:51:19Z",
+          "by": "Worker Tier 1",
+          "text": "Publication README, MIT LICENSE, internal scaffolding removed and merged (1f12e02); fresh clone uv sync/pytest/benchmark/ruff/eval gate pass. Recreated Azure Container App from clean public-package manifest and verified live GET / -> 200 editorial UI and scripts/smoke_deploy.py end to end (ES+EN, ACI alpha_t 0.100 -> 0.0893)."
+        }
+      ],
       "started": {
         "at": "2026-12-15T10:04:39Z",
         "by": "Worker Tier 1"
@@ -2231,26 +2243,64 @@
     {
       "id": "V2-01",
       "title": "Hybrid dense+BM25 CIE-10-ES retrieval, contextual reranker and 2020-2026 crosswalk",
-      "state": "doing",
+      "state": "review",
       "group": "V2",
       "deps": ["GT-04", "FR-14"],
       "at": "2026-12-13T14:55:28Z",
       "by": "gemini",
       "desc": "Post-v1. Attack the FR-14 lexical coding wall (20.0% exact F1 on CodiEsp dev): add hybrid BM25 + multilingual/biomedical dense retrieval (e.g. bge-m3 or clinical SapBERT) over the 74k CIE-10-ES table, add a contextual top-20 candidate reranker (cross-encoder or batched LLM rerank using the surrounding sentence), and add a CIE-10-ES 2020<->2026 retired-code crosswalk (recovering the 8.1% vintage gap). Acceptance: measured CodiEsp dev end-to-end F1 gain reported with paired document bootstrap CIs over the FR-14 20.0% baseline.\n\nworker:tier1 (DeepSeek Volume)",
+      "notes": [
+        {
+          "at": "2026-12-15T11:32:56Z",
+          "by": "Worker Tier 1",
+          "text": "Added hybrid BM25+dense retrieval (multilingual MiniLM + RRF, offline dense cache), contextual top-20 cross-encoder reranker (multilingual mmarco ONNX with sentence IDF overlap bonus, SQLite score cache, fastembed backend), and official CIE-10-ES 2026 conversion-workbook crosswalk (1,726 retired codes; resolves 217/217 dev retired instances = 100% vintage gap). Added eval codiesp-hybrid offline ablation with paired document bootstrap CIs: dev exact micro F1 20.0% -> 21.9% (+1.85 pp, 95% CI +0.85..+2.83, p=0.0000; macro +2.00 pp, CI +0.78..+3.26; mention top-1 20.2% -> 22.3%; crosswalk alone +1.59 pp CI +0.65..+2.52). Verified pytest (1150 passed, 1 skipped), ruff check/format, eval gate PASS, and full CodiEsp dev ablation; docs/20-hybrid-codesp.md and D86 added; committed 48f25c3 on kanvas/V2-01-r1."
+        },
+        {
+          "at": "2026-12-15T11:38:08Z",
+          "by": "gemini",
+          "text": "Review feedback — add a batched contextual LLM top-20 reranker:\n\nThe 2020<->2026 crosswalk (+1.59 pp, 217/217 resolved) and offline hybrid MiniLM+mmarco pipeline are clean, but generic multilingual MiniLM/mmarco only added +0.26 pp over the crosswalk (20.0% -> 21.9% exact micro F1) because general web models lack Spanish clinical ICD-10 semantics.\n\nWhat to add (keeping the existing crosswalk + ONNX cross-encoder as the offline ablation row):\n- Add a batched contextual LLM top-20 reranker behind the existing LiteLlmClient + ReplayCache + CallLedger (`deepseek/deepseek-flash --reasoning off --workers 24 --max-tokens 8192`, ~EUR 0.20-0.30 on CodiEsp dev, replayable offline at EUR 0).\n- One batched JSON-schema call per document (250 calls total): pass each extracted present mention, its surrounding sentence from the note, and its top-20 hybrid CIE-10-ES candidates (code + official Spanish description); ask the model to select the exact matching code from the candidate list (or null/NONE if none applies), validating that any non-null choice is strictly in the top-20 list.\n- Re-run `eval codiesp-hybrid` and report the 4-row paired document bootstrap ablation in `docs/20-hybrid-codesp.md` and D86:\n  1. FR-14 BM25 + lexical (20.0% exact F1)\n  2. + 2020-2026 crosswalk\n  3. + hybrid dense + ONNX cross-encoder (offline, 21.9%)\n  4. + batched LLM top-20 contextual reranker (cached, byte-identical offline replay)\n- Verify offline `--replay-only` (0 live calls, byte-identical), pytest, and ruff check/format."
+        },
+        {
+          "at": "2026-12-15T11:38:52Z",
+          "by": "human",
+          "text": "Sent back: do the reviewer's stuff"
+        },
+        {
+          "at": "2026-12-15T12:09:39Z",
+          "by": "gemini",
+          "text": "Important ceiling check for the batched LLM top-20 reranker:\n- Measure and report candidate pool recall@20 (and recall@50) explicitly in docs/20-hybrid-codesp.md! The LLM top-20 reranker is strictly bounded by candidate recall@20.\n- If hybrid BM25 + multilingual MiniLM recall@20 on CodiEsp dev is below ~55%, break the lexical/web-embedding ceiling as well: either upgrade the dense encoder to a stronger multilingual/biomedical model (e.g. `BAAI/bge-m3` or `cambridgeltl/SapBERT-UMLS-2020AB-all-lang-from-XLMR` if available offline/fastembed) AND/OR add lightweight clinical query expansion (batched LLM normalised CIE-10-ES query term beside the verbatim mention, or top-30/top-50 candidate pool into the batched LLM reranker) so recall@K is no longer the bottleneck.\n- Keep all intermediate ablation rows (FR-14 BM25+lexical -> +crosswalk -> +MiniLM/ONNX -> +LLM top-K reranker [and +query expansion/biomedical dense if used]) with paired document bootstrap 95% CIs and byte-identical offline `--replay-only` verification."
+        },
+        {
+          "at": "2026-12-15T12:48:14Z",
+          "by": "Worker Tier 1",
+          "text": "Implemented review changes: added batched contextual LLM candidate reranker behind LiteLlmClient + CachedClient/ReplayCache + CallLedger, one JSON-schema call per CodiEsp document (250 calls: 221 live +29 content-keyed cache hits; selected 1600/2796, null/NONE 1101, invalid out-of-list rejected 95, missing 0, failed 0; live cost EUR 0.372754; rerank.json/manifest.json/costs.json). Added context-expanded hybrid union candidate pool (top-20 mention + top-20 mention+sentence, cap 40, mean 34.2) and explicit candidate recall: mention-only @20 40.7% / @50 47.4%, mention+sentence @20 51.3% / @50 58.0%, union/LLM pool @20 57.7% (>55% ceiling check) / @50 63.8%. Retained all intermediate paired-bootstrap ablation rows incl. baseline 20.0% -> baseline+crosswalk 21.4% (+1.37 pp CI +0.91..+1.87) -> hybrid+crosswalk 21.6% (+1.59 CI +0.65..+2.52) -> hybrid+ONNX 21.9% (+1.85 CI +0.85..+2.83) -> full LLM reranker 38.1% (+18.10 pp CI +16.06..+20.11, p=0.0000; macro +16.16 CI +14.03..+18.25; mention top-1 30.0%). Verified offline --replay-only full dev: 250 cache hits, 0 live calls, byte-identical rerank.json/manifest.json/report JSON/MD; pytest 1156 passed, 1 skipped; ruff check/format clean; eval gate PASS. Updated docs/20-hybrid-codesp.md, D86, README; committed 659ee48 on kanvas/V2-01-r1."
+        }
+      ],
       "started": {
-        "at": "2026-12-15T10:04:44Z",
+        "at": "2026-12-15T12:11:50Z",
         "by": "Worker Tier 1"
       }
     },
     {
       "id": "V2-02",
       "title": "Mention-level partial grounding and template-free quality proxy",
-      "state": "todo",
+      "state": "done",
       "group": "V2",
       "deps": ["GT-04", "FR-14"],
       "at": "2026-12-13T14:55:28Z",
       "by": "gemini",
-      "desc": "Post-v1. Fix two structural bottlenecks exposed by FR-14 on real prose: (1) escalate/drop individual ungrounded mentions instead of rejecting an entire document (recovering the 27/250 failed CodiEsp docs while keeping 100% verbatim groundedness on accepted mentions); (2) replace Synthea's 5-header structure-damage-v1 proxy (which scored 100% of CodiEsp notes at 0.200) with a template-free OCR/character-noise/perplexity quality proxy. Acceptance: unit tests + re-measured CodiEsp dev validity and quality-bucket spread.\n\nworker:tier1 (DeepSeek Volume)"
+      "desc": "Post-v1. Fix two structural bottlenecks exposed by FR-14 on real prose: (1) escalate/drop individual ungrounded mentions instead of rejecting an entire document (recovering the 27/250 failed CodiEsp docs while keeping 100% verbatim groundedness on accepted mentions); (2) replace Synthea's 5-header structure-damage-v1 proxy (which scored 100% of CodiEsp notes at 0.200) with a template-free OCR/character-noise/perplexity quality proxy. Acceptance: unit tests + re-measured CodiEsp dev validity and quality-bucket spread.\n\nworker:tier1 (DeepSeek Volume)",
+      "notes": [
+        {
+          "at": "2026-12-15T10:51:53Z",
+          "by": "Worker Tier 1",
+          "text": "Implemented mention-level partial grounding in cdi.eval.codiesp_extract: ungrounded mentions are dropped and counted (UngroundedMention, dropped_ungrounded_mentions/documents_with_dropped_mentions), schema violations and all-ungrounded documents still reject, accepted mentions stay 100% verbatim grounded. Replaced structure-damage-v1 with template-free ocr-noise-perplexity-v2 in cdi.conformal.quality (OCR mixed-token noise with clinical-code exemption, mojibake/control character noise, compression-based perplexity, repeated-line duplicates), updated drift features/config/bundles/policies/reference and refit committed benchmark/calibration/gate artifacts. Re-measured CodiEsp dev: 250/250 schema-valid (was 223/250), 3,844 accepted mentions (3,184 present/660 negated), 52 ungrounded dropped across 45 docs, final groundedness 100.0%, 250 replay hits/0 live calls; quality buckets 35 low/215 high (14.0% low, cutoff 0.8881, median 0.934 [0.676,1.000]) vs 100% low at 0.200 before. Verified: uv run pytest -q (1132 passed, 1 skipped), ruff check ., ruff format --check ., uv run eval gate green, CodiEsp dev --replay-only byte-identical."
+        }
+      ],
+      "started": {
+        "at": "2026-12-15T10:14:48Z",
+        "by": "Worker Tier 1"
+      }
     },
     {
       "id": "V2-03",
@@ -2289,22 +2339,44 @@
     {
       "id": "V2-05",
       "title": "Persistent review queue and ACI state (SQLite/Postgres, multi-replica HPA)",
-      "state": "todo",
+      "state": "done",
       "group": "V2",
       "deps": ["GT-04"],
       "at": "2026-12-13T14:57:58Z",
       "by": "gemini",
-      "desc": "Post-v1. Move pending review tickets and ACI alpha_t state out of process memory (D67/D73) into a persistent transactional store (SQLite/Postgres) so pending reviews survive Azure Container Apps scale-to-zero restarts and Helm/K8s can run replicas > 1 with HPA enabled. Acceptance: multi-worker restart/concurrency integration tests pass and Helm chart enables HPA cleanly.\n\nworker:tier1 (DeepSeek Volume)"
+      "desc": "Post-v1. Move pending review tickets and ACI alpha_t state out of process memory (D67/D73) into a persistent transactional store (SQLite/Postgres) so pending reviews survive Azure Container Apps scale-to-zero restarts and Helm/K8s can run replicas > 1 with HPA enabled. Acceptance: multi-worker restart/concurrency integration tests pass and Helm chart enables HPA cleanly.\n\nworker:tier1 (DeepSeek Volume)",
+      "notes": [
+        {
+          "at": "2026-12-15T10:53:47Z",
+          "by": "Worker Tier 1",
+          "text": "Moved pending review tickets, completed ticket records, and online ACI alpha_t/windows into a shared transactional SQLite/Postgres store (src/cdi/serve/database.py) with SQLite BEGIN IMMEDIATE/WAL and Postgres SELECT FOR UPDATE locking. Added CDI_DATABASE_URL (alias CDI_STATE_DB_URL), CDI_WORKERS support, legacy JSON snapshot import/mirroring, and updated smoke_compose to read the SQLite store. Made ReviewStore and OnlineACI transactional across restarts/workers, with one-winner ticket completion (409 on race) and atomic ACI window updates. Enabled Helm HPA by default and added chart-managed Postgres plus config.databaseUrl, updated Azure/Terraform config surface and docs (D87). Added restart, two-replica race, concurrent ACI and multi-process integration tests. Verified: uv run pytest (1120 passed, 14 skipped), ruff check/format clean, helm lint -strict + helm template + kubeconform 19/19 valid (default/full) and 8/8 final default; committed on kanvas/V2-05-r1 as 2ba3ef2."
+        }
+      ],
+      "started": {
+        "at": "2026-12-15T10:25:39Z",
+        "by": "Worker Tier 1"
+      }
     },
     {
       "id": "V2-06",
       "title": "API auth, rate limiting and daily EUR spend circuit breaker for live mode",
-      "state": "todo",
+      "state": "done",
       "group": "V2",
       "deps": ["GT-04"],
       "at": "2026-12-13T14:57:58Z",
       "by": "gemini",
-      "desc": "Post-v1. Harden FastAPI for safe CDI_DEMO_MODE=live exposure: API-key auth middleware on /v1/extract and /v1/review, per-client rate limiting (429), and a hard daily EUR spend circuit breaker backed by the FE-08 cost ledger that trips cleanly to 503/replay when hit. Acceptance: httpx tests cover 401/403/429 and spend-cap trip without leaking secrets.\n\nworker:tier1 (DeepSeek Volume)"
+      "desc": "Post-v1. Harden FastAPI for safe CDI_DEMO_MODE=live exposure: API-key auth middleware on /v1/extract and /v1/review, per-client rate limiting (429), and a hard daily EUR spend circuit breaker backed by the FE-08 cost ledger that trips cleanly to 503/replay when hit. Acceptance: httpx tests cover 401/403/429 and spend-cap trip without leaking secrets.\n\nworker:tier1 (DeepSeek Volume)",
+      "notes": [
+        {
+          "at": "2026-12-15T11:09:38Z",
+          "by": "Worker Tier 1",
+          "text": "Added live-mode API-key auth, per-client rate limiting and a persisted daily EUR spend circuit breaker. New src/cdi/serve/security.py provides constant-time X-API-Key/Bearer auth (401 missing, 403 invalid), sliding-window 429 with Retry-After keyed by key hash, and a UTC-day spend breaker backed by FE-08 CallLedger.live_spend_eur() that returns 503 with a replay pointer before another paid call (persisted under state_dir/spend_state.json). Wired into FastAPI middleware/readiness/extract, with settings CDI_API_KEYS (CDI_API_KEY fallback), CDI_RATE_LIMIT_REQUESTS/WINDOW_SECONDS and CDI_DAILY_SPEND_CAP_EUR; live mode fails closed without keys while replay stays open and free. Added httpx TestClient tests for 401/403/429, per-client isolation, spend-cap 503/zero cap/restart persistence/replay bypass and secret non-leakage; updated cost ledger helper and docs (D87, README, runbook, model card). Verified: uv run pytest -q (1125 passed, 14 skipped), ruff check and ruff format --check clean; committed on kanvas/V2-06-r1 as 226aa59."
+        }
+      ],
+      "started": {
+        "at": "2026-12-15T10:56:52Z",
+        "by": "Worker Tier 1"
+      }
     },
     {
       "id": "V2-07",
@@ -2326,17 +2398,28 @@
     {
       "id": "V2-08",
       "title": "Spanish AEMPS/CIMA medication lexicon and prose-paragraph renderer",
-      "state": "todo",
+      "state": "done",
       "group": "V2",
       "deps": ["GT-04"],
       "at": "2026-12-13T14:57:58Z",
       "by": "gemini",
-      "desc": "Post-v1. Narrow the docs/10-realism-gap.md synthetic-vs-CodiEsp gap without PHI: map Synthea US English drug strings to Spanish AEMPS/CIMA generic names and add a seeded free-prose paragraph rendering mode alongside bullet templates. Acceptance: realism-gap rerun measures reduced bullet-line ratio and US drug-name density while keeping Gate 1 >= 10 pp.\n\nworker:tier1 (DeepSeek Volume)"
+      "desc": "Post-v1. Narrow the docs/10-realism-gap.md synthetic-vs-CodiEsp gap without PHI: map Synthea US English drug strings to Spanish AEMPS/CIMA generic names and add a seeded free-prose paragraph rendering mode alongside bullet templates. Acceptance: realism-gap rerun measures reduced bullet-line ratio and US drug-name density while keeping Gate 1 >= 10 pp.\n\nworker:tier1 (DeepSeek Volume)",
+      "notes": [
+        {
+          "at": "2026-12-15T11:30:37Z",
+          "by": "Worker Tier 1",
+          "text": "Added Spanish AEMPS/CIMA medication lexicon (all 153 corpus med strings mapped, unknown fallback) and seeded RenderStyle.PROSE paragraph renderer while keeping bullet templates default for splits/Gate 1. Expected-field scoring selects the printed medication display via label span so frozen benchmark metrics are unchanged; refreshed replay.lock. Realism-gap prose rerun: bullet lines 70.5% -> 0.0%, English pharmacy terms per 1,000 34.0 -> 0.0, sentence ends per 100 0.00 -> 3.74, long-line notes 0% -> 80.5%; length gap remains (116 vs 334 median tokens). B0 dev Gate 1: clean 100.0%, degraded 80.1%, delta 19.9 pp (95% CI 18.6-21.1), PASS. Verified: uv run pytest -q (1132 passed, 12 skipped), ruff check/format clean, uv run eval gate PASS. Updated docs/10, D87, README, realism-gap metrics; commit 84fc41e."
+        }
+      ],
+      "started": {
+        "at": "2026-12-15T10:56:58Z",
+        "by": "Worker Tier 1"
+      }
     },
     {
       "id": "V2-09",
       "title": "PDF and scanned-image OCR ingestion front-end",
-      "state": "todo",
+      "state": "done",
       "group": "V2",
       "deps": ["V2-02"],
       "at": "2026-12-13T14:57:58Z",
@@ -2347,8 +2430,17 @@
           "at": "2026-12-15T10:04:31Z",
           "by": "dispatcher",
           "text": "Auto-approved: worker:tier1."
+        },
+        {
+          "at": "2026-12-15T11:50:15Z",
+          "by": "Worker Tier 1",
+          "text": "Added optional PDF/image ingestion in cdi.ingest (pure-Python PDF text/OCR-layer extractor, optional pypdf/Tesseract backends, OCR confidence extraction) and POST /v1/extract/file; fed OCR confidence into V2-02's template-free quality proxy via quality_signals/build_queue_with_signals and exposed ingestion provenance in ExtractResponse. Added offline scanned discharge-summary PDF fixture and tests for ingestion, confidence sensitivity, corrupt uploads, and full extract -> review -> FHIR; refreshed replay.lock fingerprint. Verified: uv run pytest -q (1126 passed, 14 skipped), ruff check ., ruff format --check ."
         }
-      ]
+      ],
+      "started": {
+        "at": "2026-12-15T11:38:40Z",
+        "by": "Worker Tier 1"
+      }
     },
     {
       "id": "V2-10",
