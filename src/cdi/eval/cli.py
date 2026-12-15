@@ -3713,7 +3713,7 @@ def _warn_if_golden_split(split_dir: Path) -> None:
     """Warn when a read-only measurement runs on the golden split.
 
     ``eval coding`` never gates and never writes, so golden is technically
-    safe to read. It is still reported once, at the end, by rule (AGENTS.md):
+    safe to read. It is still reported once, at the end, by project rule:
     a warning here keeps an accidental golden number out of the docs.
     """
     if any(part.casefold() == "golden" for part in split_dir.parts):

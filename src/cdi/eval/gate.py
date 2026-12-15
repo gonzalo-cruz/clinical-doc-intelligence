@@ -1,6 +1,6 @@
 """Gate 1: does the degradation bite the baseline? (FC-11, GT-01).
 
-``docs/07-build-plan.md`` fixes the gate: B0 must show a
+``docs/08-evaluation-design.md`` fixes the gate: B0 must show a
 ``ΔF1 ≥ 10 pp`` clean → degraded, and a paired bootstrap 95% CI on that drop
 whose lower bound is above zero. The drop is measured on **macro F1** — the
 harness headline and the per-field metric ``docs/08-evaluation-design.md`` §4

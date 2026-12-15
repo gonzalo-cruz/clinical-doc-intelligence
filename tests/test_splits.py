@@ -1,6 +1,6 @@
 """Tests for the patient-level corpus splits and their manifests.
 
-The two acceptance checks of ``docs/07-build-plan.md`` 1.9 are covered here:
+The two split acceptance checks in ``docs/08-evaluation-design.md`` are covered here:
 no patient appears in two splits, and every split is built with the same
 degradation configuration and seed, so the noise is comparable across splits.
 """
