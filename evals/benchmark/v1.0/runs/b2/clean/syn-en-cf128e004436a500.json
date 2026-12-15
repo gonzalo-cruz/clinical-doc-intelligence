@@ -1,0 +1,193 @@
+{
+  "document_id": "syn-en-cf128e004436a500",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 50,
+        "start": 19,
+        "text": "Patient: Miguel Lopez Dominguez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Miguel Lopez Dominguez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 76,
+        "start": 61,
+        "text": "DOB: 1959-05-21"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1959-05-21"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 60,
+        "start": 51,
+        "text": "Sex: male"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 230,
+        "start": 170,
+        "text": "Medication review due (situation) (active, since 1959-06-11)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 230,
+        "start": 170,
+        "text": "Medication review due (situation) (active, since 1959-06-11)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 230,
+        "start": 170,
+        "text": "Medication review due (situation) (active, since 1959-06-11)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1959-06-11"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 295,
+        "start": 233,
+        "text": "Risk activity involvement (finding) (active, since 1974-05-30)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Risk activity involvement (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 295,
+        "start": 233,
+        "text": "Risk activity involvement (finding) (active, since 1974-05-30)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 295,
+        "start": 233,
+        "text": "Risk activity involvement (finding) (active, since 1974-05-30)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1974-05-30"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 362,
+        "start": 298,
+        "text": "Concussion injury of brain (disorder) (active, since 1974-11-18)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Concussion injury of brain (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 362,
+        "start": 298,
+        "text": "Concussion injury of brain (disorder) (active, since 1974-11-18)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 362,
+        "start": 298,
+        "text": "Concussion injury of brain (disorder) (active, since 1974-11-18)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1974-11-18"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 145,
+        "start": 104,
+        "text": "Penicillin V Potassium 250 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Penicillin V Potassium 250 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    }
+  ],
+  "language": "en"
+}

@@ -28,9 +28,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import sys
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -62,12 +63,16 @@ RELEASE_MANIFEST = "release.json"
 CALIBRATION_NAME = "calibration.json"
 TABLE_JSON = "table.json"
 TABLE_MD = "table.md"
-DEFAULT_RELEASE_DIR = Path("evals/benchmark/v0.1")
+DEFAULT_RELEASE_DIR = Path("evals/benchmark/v1.0")
 DEFAULT_SPLIT_DIR = Path("data/splits/dev")
 DEFAULT_CALIBRATION_SPLIT_DIR = Path("data/splits/calibration")
 DEFAULT_B1_RUN = Path("data/runs/b1-dev-deepseek-flash-v1")
 DEFAULT_B2_RUN = Path("data/runs/llm-dev-deepseek-flash-v1-replay")
 DEFAULT_CALIBRATION_RUN = Path("data/runs/llm-calibration-deepseek-flash-v1")
+DEFAULT_DATASET_CARD = Path("evals/benchmark/DATASET_CARD.md")
+DEFAULT_LICENSE_FILE = Path("evals/benchmark/LICENSE")
+DEFAULT_CITATION_FILE = Path("CITATION.cff")
+_DOI_PATTERN = re.compile(r"^10\.\d{4,9}/\S+$")
 
 _SELECTION_RULE = "first N patient ids in the split manifest's sorted order"
 
@@ -110,6 +115,10 @@ class ReleaseManifest(BaseModel):
     confidence: float = Field(gt=0.0, lt=1.0)
     resamples: int = Field(ge=1)
     seed: int
+    license: str | None = Field(default=None, min_length=1)
+    doi: str | None = Field(default=None, min_length=1)
+    dataset_card: str | None = Field(default=None, min_length=1)
+    citation: str | None = Field(default=None, min_length=1)
     source: dict[str, str] = Field(default_factory=dict)
     files: tuple[ReleaseEntry, ...] = Field(min_length=1)
 
@@ -122,6 +131,14 @@ class ReleaseManifest(BaseModel):
         for required in (CALIBRATION_NAME, TABLE_JSON, TABLE_MD):
             if required not in paths:
                 raise ValueError(f"release manifest does not list {required}")
+        if self.doi is not None and not _DOI_PATTERN.fullmatch(self.doi):
+            raise ValueError(f"doi is not a DOI identifier: {self.doi!r}")
+        for name, relative in (
+            ("dataset_card", self.dataset_card),
+            ("citation", self.citation),
+        ):
+            if relative is not None and relative not in paths:
+                raise ValueError(f"{name} is not listed in release files: {relative}")
         return self
 
 
@@ -490,6 +507,11 @@ def build_release(
     benchmark: str = "0.1",
     description: str = "Baseline table release slice.",
     created: str | None = None,
+    license_name: str | None = None,
+    doi: str | None = None,
+    metadata_files: Mapping[str, Path] | None = None,
+    dataset_card: str | None = None,
+    citation: str | None = None,
     force: bool = False,
 ) -> ReleaseManifest:
     """Assemble a benchmark release from local artifacts.
@@ -512,6 +534,12 @@ def build_release(
         benchmark: Benchmark version string.
         description: Human description stored in the manifest.
         created: UTC timestamp; defaults to now.
+        license_name: SPDX licence for the released data, when published.
+        doi: Minted DOI in ``10.prefix/suffix`` form, once deposited.
+        metadata_files: Extra files to copy into the release, keyed by the
+            POSIX path they should have inside the release directory.
+        dataset_card: Release-relative path of the dataset card, when shipped.
+        citation: Release-relative path of the citation file, when shipped.
         force: Replace an existing directory.
 
     Returns:
@@ -584,6 +612,16 @@ def build_release(
     )
     (dest / TABLE_MD).write_text(markdown, encoding="utf-8")
 
+    for relative, source in (metadata_files or {}).items():
+        target = Path(relative)
+        if target.is_absolute() or ".." in target.parts:
+            raise BenchmarkError(f"metadata path must stay in the release: {relative}")
+        if not source.is_file():
+            raise BenchmarkError(f"metadata file does not exist: {source}")
+        destination = dest / target
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, destination)
+
     manifest = ReleaseManifest(
         schema_version=1,
         benchmark=benchmark,
@@ -596,6 +634,10 @@ def build_release(
         confidence=CONFIDENCE,
         resamples=resamples,
         seed=seed,
+        license=license_name,
+        doi=doi,
+        dataset_card=dataset_card,
+        citation=citation,
         source={
             "package_version": __version__,
             "corpus_sha256": split.corpus_sha256 or "",
@@ -626,7 +668,7 @@ def evaluate_main(argv: Sequence[str] | None = None) -> int:
         nargs="?",
         type=Path,
         default=DEFAULT_RELEASE_DIR,
-        help="Release directory (default: evals/benchmark/v0.1).",
+        help=f"Release directory (default: {DEFAULT_RELEASE_DIR}).",
     )
     parser.add_argument(
         "--out",
@@ -672,12 +714,23 @@ def build_main(argv: Sequence[str] | None = None) -> int:
         "--calibration-split-dir", type=Path, default=DEFAULT_CALIBRATION_SPLIT_DIR
     )
     parser.add_argument("--calibration-run", type=Path, default=DEFAULT_CALIBRATION_RUN)
-    parser.add_argument("--patients", type=int, default=20)
+    parser.add_argument("--patients", type=int, default=200)
     parser.add_argument("--alpha", type=float, default=ALPHA)
     parser.add_argument("--resamples", type=int, default=RESAMPLES)
     parser.add_argument("--seed", type=int, default=SEED)
-    parser.add_argument("--benchmark", default="0.1")
-    parser.add_argument("--description", default="Baseline table release slice.")
+    parser.add_argument("--benchmark", default="1.0")
+    parser.add_argument(
+        "--description",
+        default=(
+            "Benchmark v1.0 full dev release: 200 patients with frozen "
+            "B1/B2 predictions and the full-calibration Mondrian artifact."
+        ),
+    )
+    parser.add_argument("--license-name", default="CC-BY-4.0")
+    parser.add_argument("--license-file", type=Path, default=DEFAULT_LICENSE_FILE)
+    parser.add_argument("--dataset-card", type=Path, default=DEFAULT_DATASET_CARD)
+    parser.add_argument("--citation", type=Path, default=DEFAULT_CITATION_FILE)
+    parser.add_argument("--doi", default=None)
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args(argv)
 
@@ -695,6 +748,15 @@ def build_main(argv: Sequence[str] | None = None) -> int:
             seed=args.seed,
             benchmark=args.benchmark,
             description=args.description,
+            license_name=args.license_name,
+            doi=args.doi,
+            metadata_files={
+                "DATASET_CARD.md": args.dataset_card,
+                "LICENSE": args.license_file,
+                "CITATION.cff": args.citation,
+            },
+            dataset_card="DATASET_CARD.md",
+            citation="CITATION.cff",
             force=args.force,
         )
     except BenchmarkError as exc:

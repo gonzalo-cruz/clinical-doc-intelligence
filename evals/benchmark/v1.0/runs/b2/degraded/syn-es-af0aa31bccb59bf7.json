@@ -1,0 +1,910 @@
+{
+  "document_id": "syn-es-af0aa31bccb59bf7",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 96,
+        "start": 56,
+        "text": "Paciente: Maria Rosario Sanchez Martinez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Maria Rosario Sanchez Martinez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 55,
+        "start": 30,
+        "text": "F. nacimiento: 21/07/1971"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1971-07-21"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 108,
+        "start": 97,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 183,
+        "start": 124,
+        "text": "revisión de medicación pendiente (activo, desde 21/07/1971)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 183,
+        "start": 124,
+        "text": "revisión de medicación pendiente (activo, desde 21/07/1971)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 183,
+        "start": 124,
+        "text": "revisión de medicación pendiente (activo, desde 21/07/1971)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1971-07-21"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1157,
+        "start": 110,
+        "text": "Diagnósticos: revisión de medicación pendiente (activo, desde 21/07/1971) | niega conducta de ries9o (activo, desde 20/01/1988) | educacion universitaria (activo, desde 17/01/1990) | dolor crónico (activo, desde 04/0B/1990) | no descartado 8ipolar disorder (disorder) (activo, desde 01/06/1990) | molares incluidos (activo, desde 08/06/1990) | no constatar Bipolar I disorder, single manic episode (activo, desde 02/I0/1990) | migraña crÃ³nica intratable sin aura (activo, desde 31/05/1991) | niega Loss of teeth (disorder) (activo, desde 24/07/1996) | no constatar drogodependencia (activo, desde 01/07/1998) | cistitis infecciosa aguda (activo, desde 11/08/1999) | aislamiento social (activo, desde 19/12/2001) | no constatar antecedentes penales (activo, desde 04/08/2004) | contacto social limitado (activo, desde 04/08/2004) | obesidad (activo, desde 02/01/Z013) | empleo a tiempo completo (activo, desde 0S/10/2016) | litiasis vesicular (activo, desde 12/O2/2017) | prediabetes (activo, desde 26/1Q/Z022) | anemia (activo, desde Q2/11/2022)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "conducta de ries9o"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 237,
+        "start": 186,
+        "text": "niega conducta de ries9o (activo, desde 20/01/1988)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 237,
+        "start": 186,
+        "text": "niega conducta de ries9o (activo, desde 20/01/1988)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1988-01-20"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 290,
+        "start": 240,
+        "text": "educacion universitaria (activo, desde 17/01/1990)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "educacion universitaria"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 290,
+        "start": 240,
+        "text": "educacion universitaria (activo, desde 17/01/1990)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 290,
+        "start": 240,
+        "text": "educacion universitaria (activo, desde 17/01/1990)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1990-01-17"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 333,
+        "start": 293,
+        "text": "dolor crónico (activo, desde 04/0B/1990)"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "dolor crónico"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 333,
+        "start": 293,
+        "text": "dolor crónico (activo, desde 04/0B/1990)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 333,
+        "start": 293,
+        "text": "dolor crónico (activo, desde 04/0B/1990)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1990-04"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 404,
+        "start": 336,
+        "text": "no descartado 8ipolar disorder (disorder) (activo, desde 01/06/1990)"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "8ipolar disorder (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 404,
+        "start": 336,
+        "text": "no descartado 8ipolar disorder (disorder) (activo, desde 01/06/1990)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 404,
+        "start": 336,
+        "text": "no descartado 8ipolar disorder (disorder) (activo, desde 01/06/1990)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1990-06-01"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 451,
+        "start": 407,
+        "text": "molares incluidos (activo, desde 08/06/1990)"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "molares incluidos"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 451,
+        "start": 407,
+        "text": "molares incluidos (activo, desde 08/06/1990)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 451,
+        "start": 407,
+        "text": "molares incluidos (activo, desde 08/06/1990)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1990-06-08"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1157,
+        "start": 110,
+        "text": "Diagnósticos: revisión de medicación pendiente (activo, desde 21/07/1971) | niega conducta de ries9o (activo, desde 20/01/1988) | educacion universitaria (activo, desde 17/01/1990) | dolor crónico (activo, desde 04/0B/1990) | no descartado 8ipolar disorder (disorder) (activo, desde 01/06/1990) | molares incluidos (activo, desde 08/06/1990) | no constatar Bipolar I disorder, single manic episode (activo, desde 02/I0/1990) | migraña crÃ³nica intratable sin aura (activo, desde 31/05/1991) | niega Loss of teeth (disorder) (activo, desde 24/07/1996) | no constatar drogodependencia (activo, desde 01/07/1998) | cistitis infecciosa aguda (activo, desde 11/08/1999) | aislamiento social (activo, desde 19/12/2001) | no constatar antecedentes penales (activo, desde 04/08/2004) | contacto social limitado (activo, desde 04/08/2004) | obesidad (activo, desde 02/01/Z013) | empleo a tiempo completo (activo, desde 0S/10/2016) | litiasis vesicular (activo, desde 12/O2/2017) | prediabetes (activo, desde 26/1Q/Z022) | anemia (activo, desde Q2/11/2022)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Bipolar I disorder, single manic episode"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 534,
+        "start": 454,
+        "text": "no constatar Bipolar I disorder, single manic episode (activo, desde 02/I0/1990)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 534,
+        "start": 454,
+        "text": "no constatar Bipolar I disorder, single manic episode (activo, desde 02/I0/1990)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1990-10"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 600,
+        "start": 537,
+        "text": "migraña crÃ³nica intratable sin aura (activo, desde 31/05/1991)"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "migraña crÃ³nica intratable sin aura"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 600,
+        "start": 537,
+        "text": "migraña crÃ³nica intratable sin aura (activo, desde 31/05/1991)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 600,
+        "start": 537,
+        "text": "migraña crÃ³nica intratable sin aura (activo, desde 31/05/1991)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1991-05-31"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1157,
+        "start": 110,
+        "text": "Diagnósticos: revisión de medicación pendiente (activo, desde 21/07/1971) | niega conducta de ries9o (activo, desde 20/01/1988) | educacion universitaria (activo, desde 17/01/1990) | dolor crónico (activo, desde 04/0B/1990) | no descartado 8ipolar disorder (disorder) (activo, desde 01/06/1990) | molares incluidos (activo, desde 08/06/1990) | no constatar Bipolar I disorder, single manic episode (activo, desde 02/I0/1990) | migraña crÃ³nica intratable sin aura (activo, desde 31/05/1991) | niega Loss of teeth (disorder) (activo, desde 24/07/1996) | no constatar drogodependencia (activo, desde 01/07/1998) | cistitis infecciosa aguda (activo, desde 11/08/1999) | aislamiento social (activo, desde 19/12/2001) | no constatar antecedentes penales (activo, desde 04/08/2004) | contacto social limitado (activo, desde 04/08/2004) | obesidad (activo, desde 02/01/Z013) | empleo a tiempo completo (activo, desde 0S/10/2016) | litiasis vesicular (activo, desde 12/O2/2017) | prediabetes (activo, desde 26/1Q/Z022) | anemia (activo, desde Q2/11/2022)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Loss of teeth (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 660,
+        "start": 603,
+        "text": "niega Loss of teeth (disorder) (activo, desde 24/07/1996)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 660,
+        "start": 603,
+        "text": "niega Loss of teeth (disorder) (activo, desde 24/07/1996)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1996-07-24"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1157,
+        "start": 110,
+        "text": "Diagnósticos: revisión de medicación pendiente (activo, desde 21/07/1971) | niega conducta de ries9o (activo, desde 20/01/1988) | educacion universitaria (activo, desde 17/01/1990) | dolor crónico (activo, desde 04/0B/1990) | no descartado 8ipolar disorder (disorder) (activo, desde 01/06/1990) | molares incluidos (activo, desde 08/06/1990) | no constatar Bipolar I disorder, single manic episode (activo, desde 02/I0/1990) | migraña crÃ³nica intratable sin aura (activo, desde 31/05/1991) | niega Loss of teeth (disorder) (activo, desde 24/07/1996) | no constatar drogodependencia (activo, desde 01/07/1998) | cistitis infecciosa aguda (activo, desde 11/08/1999) | aislamiento social (activo, desde 19/12/2001) | no constatar antecedentes penales (activo, desde 04/08/2004) | contacto social limitado (activo, desde 04/08/2004) | obesidad (activo, desde 02/01/Z013) | empleo a tiempo completo (activo, desde 0S/10/2016) | litiasis vesicular (activo, desde 12/O2/2017) | prediabetes (activo, desde 26/1Q/Z022) | anemia (activo, desde Q2/11/2022)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "drogodependencia"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 719,
+        "start": 663,
+        "text": "no constatar drogodependencia (activo, desde 01/07/1998)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 719,
+        "start": 663,
+        "text": "no constatar drogodependencia (activo, desde 01/07/1998)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1998-07-01"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 774,
+        "start": 722,
+        "text": "cistitis infecciosa aguda (activo, desde 11/08/1999)"
+      },
+      "field_path": "code",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "cistitis infecciosa aguda"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 774,
+        "start": 722,
+        "text": "cistitis infecciosa aguda (activo, desde 11/08/1999)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 774,
+        "start": 722,
+        "text": "cistitis infecciosa aguda (activo, desde 11/08/1999)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1999-08-11"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 822,
+        "start": 777,
+        "text": "aislamiento social (activo, desde 19/12/2001)"
+      },
+      "field_path": "code",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "aislamiento social"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 822,
+        "start": 777,
+        "text": "aislamiento social (activo, desde 19/12/2001)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 822,
+        "start": 777,
+        "text": "aislamiento social (activo, desde 19/12/2001)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2001-12-19"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1157,
+        "start": 110,
+        "text": "Diagnósticos: revisión de medicación pendiente (activo, desde 21/07/1971) | niega conducta de ries9o (activo, desde 20/01/1988) | educacion universitaria (activo, desde 17/01/1990) | dolor crónico (activo, desde 04/0B/1990) | no descartado 8ipolar disorder (disorder) (activo, desde 01/06/1990) | molares incluidos (activo, desde 08/06/1990) | no constatar Bipolar I disorder, single manic episode (activo, desde 02/I0/1990) | migraña crÃ³nica intratable sin aura (activo, desde 31/05/1991) | niega Loss of teeth (disorder) (activo, desde 24/07/1996) | no constatar drogodependencia (activo, desde 01/07/1998) | cistitis infecciosa aguda (activo, desde 11/08/1999) | aislamiento social (activo, desde 19/12/2001) | no constatar antecedentes penales (activo, desde 04/08/2004) | contacto social limitado (activo, desde 04/08/2004) | obesidad (activo, desde 02/01/Z013) | empleo a tiempo completo (activo, desde 0S/10/2016) | litiasis vesicular (activo, desde 12/O2/2017) | prediabetes (activo, desde 26/1Q/Z022) | anemia (activo, desde Q2/11/2022)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 12,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "antecedentes penales"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 885,
+        "start": 825,
+        "text": "no constatar antecedentes penales (activo, desde 04/08/2004)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 885,
+        "start": 825,
+        "text": "no constatar antecedentes penales (activo, desde 04/08/2004)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2004-08-04"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 939,
+        "start": 888,
+        "text": "contacto social limitado (activo, desde 04/08/2004)"
+      },
+      "field_path": "code",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "contacto social limitado"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 939,
+        "start": 888,
+        "text": "contacto social limitado (activo, desde 04/08/2004)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 939,
+        "start": 888,
+        "text": "contacto social limitado (activo, desde 04/08/2004)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2004-08-04"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 977,
+        "start": 942,
+        "text": "obesidad (activo, desde 02/01/Z013)"
+      },
+      "field_path": "code",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "obesidad"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 977,
+        "start": 942,
+        "text": "obesidad (activo, desde 02/01/Z013)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 14,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1031,
+        "start": 980,
+        "text": "empleo a tiempo completo (activo, desde 0S/10/2016)"
+      },
+      "field_path": "code",
+      "occurrence_index": 15,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "empleo a tiempo completo"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1031,
+        "start": 980,
+        "text": "empleo a tiempo completo (activo, desde 0S/10/2016)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 15,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1031,
+        "start": 980,
+        "text": "empleo a tiempo completo (activo, desde 0S/10/2016)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 15,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2016-10"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1079,
+        "start": 1034,
+        "text": "litiasis vesicular (activo, desde 12/O2/2017)"
+      },
+      "field_path": "code",
+      "occurrence_index": 16,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "litiasis vesicular"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1079,
+        "start": 1034,
+        "text": "litiasis vesicular (activo, desde 12/O2/2017)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 16,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1079,
+        "start": 1034,
+        "text": "litiasis vesicular (activo, desde 12/O2/2017)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 16,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2017-02-12"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1120,
+        "start": 1082,
+        "text": "prediabetes (activo, desde 26/1Q/Z022)"
+      },
+      "field_path": "code",
+      "occurrence_index": 17,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "prediabetes"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1120,
+        "start": 1082,
+        "text": "prediabetes (activo, desde 26/1Q/Z022)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 17,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 17,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1156,
+        "start": 1123,
+        "text": "anemia (activo, desde Q2/11/2022)"
+      },
+      "field_path": "code",
+      "occurrence_index": 18,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "anemia"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1156,
+        "start": 1123,
+        "text": "anemia (activo, desde Q2/11/2022)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 18,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1156,
+        "start": 1123,
+        "text": "anemia (activo, desde Q2/11/2022)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 18,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2022-11"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1217,
+        "start": 1181,
+        "text": "lithium carbonate 300 MG Ora1 Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "lithium carbonate 300 MG Ora1 Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1250,
+        "start": 1220,
+        "text": "lamotrigine 100 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "lamotrigine 100 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1282,
+        "start": 1253,
+        "text": "quetiapine 100 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "quetiapine 100 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 2,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 2,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1338,
+        "start": 1286,
+        "text": "educación universitaria (resuelto, desde 17/01/1990)"
+      },
+      "field_path": "code",
+      "occurrence_index": 19,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "educación universitaria"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1338,
+        "start": 1286,
+        "text": "educación universitaria (resuelto, desde 17/01/1990)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 19,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "resolved"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1338,
+        "start": 1286,
+        "text": "educación universitaria (resuelto, desde 17/01/1990)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 19,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1990-01-17"
+    }
+  ],
+  "language": "es"
+}

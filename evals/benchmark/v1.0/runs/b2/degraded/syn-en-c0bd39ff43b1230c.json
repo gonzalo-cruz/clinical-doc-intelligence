@@ -1,0 +1,67 @@
+{
+  "document_id": "syn-en-c0bd39ff43b1230c",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 59,
+        "start": 28,
+        "text": "Patient: Gre9orio Serrano Moran"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Gre9orio Serrano Moran"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 69,
+        "start": 60,
+        "text": "Sex: male"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 95,
+        "start": 70,
+        "text": "Date of birth: 1985-01-15"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1985-01-15"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 142,
+        "start": 115,
+        "text": "- Animal dander (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Animal dander"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    }
+  ],
+  "language": "en"
+}

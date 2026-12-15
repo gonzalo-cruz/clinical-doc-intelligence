@@ -1,0 +1,162 @@
+{
+  "document_id": "syn-es-963ac80eb1385a89",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 62,
+        "start": 30,
+        "text": "Paciente: Manuela Cortes Galindo"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Manuela Cortes Galindo"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 74,
+        "start": 63,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 97,
+        "start": 75,
+        "text": "Fecha nac.: 21/08/2000"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2000-08-21"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 151,
+        "start": 119,
+        "text": "- sin Eggs (edible) (substance)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "Eggs (edible) (substance)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 191,
+        "start": 151,
+        "text": "- no constatar Grass pollen (substance)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "Grass pollen (substance)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 218,
+        "start": 193,
+        "text": "Anima1 dander (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Anima1 dander (substance)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 239,
+        "start": 221,
+        "text": "Peanut (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Peanut (substance)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 257,
+        "start": 242,
+        "text": "Mold (organism)"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Mold (organism)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 267,
+        "start": 260,
+        "text": "Aspirin"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Aspirin"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 446,
+        "start": 372,
+        "text": "- no presenta revisión de medicación pendiente (activo, desde 21/08/2000)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "revisión de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 356,
+        "start": 330,
+        "text": "(activo, desde 21/08/2000)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 355,
+        "start": 339,
+        "text": "desde 21/08/2000"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2000-08-21"
+    }
+  ],
+  "language": "es"
+}

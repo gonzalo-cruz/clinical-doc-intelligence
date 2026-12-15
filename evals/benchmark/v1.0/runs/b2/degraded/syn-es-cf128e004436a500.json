@@ -1,0 +1,193 @@
+{
+  "document_id": "syn-es-cf128e004436a500",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 106,
+        "start": 74,
+        "text": "Paciente: Miguel Lopez Dominguez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Miguel Lopez Dominguez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 119,
+        "start": 107,
+        "text": "Sexo: hombre"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 151,
+        "start": 120,
+        "text": "Fecha de nacimiento: 21/O5/1959"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1959-05-21"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 278,
+        "start": 203,
+        "text": "- no presenta revisiÃ³n de medicacion pendiente (activo, desde 11/06/1959)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "revisión de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 277,
+        "start": 251,
+        "text": "(activo, desde 11/06/1959)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 277,
+        "start": 251,
+        "text": "(activo, desde 11/06/1959)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1959-06-11"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 325,
+        "start": 280,
+        "text": "conducta de riesgo (activo, desde 30/05/1974)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "conducta de riesgo"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 325,
+        "start": 299,
+        "text": "(activo, desde 30/05/1974)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 325,
+        "start": 299,
+        "text": "(activo, desde 30/05/1974)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1974-05-30"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 392,
+        "start": 328,
+        "text": "Concussion injury of brain (disorder) (activo, desde 18/11/1974)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Concussion injury of brain (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 392,
+        "start": 366,
+        "text": "(activo, desde 18/11/1974)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 392,
+        "start": 366,
+        "text": "(activo, desde 18/11/1974)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1974-11-18"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 73,
+        "start": 32,
+        "text": "Penicillin V Potassium 250 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Penicillin V Potassium 250 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    }
+  ],
+  "language": "es"
+}

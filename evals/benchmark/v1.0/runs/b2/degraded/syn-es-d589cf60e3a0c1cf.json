@@ -1,0 +1,102 @@
+{
+  "document_id": "syn-es-d589cf60e3a0c1cf",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 83,
+        "start": 51,
+        "text": "Paciente: Joan Gonzalez Gonzalez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Joan Gonzalez Gonzalez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "Patient",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 96,
+        "start": 84,
+        "text": "Sexo: hombre"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 117,
+        "start": 108,
+        "text": "- Aspirin"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Aspirin"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 207,
+        "start": 133,
+        "text": "- no presenta revisión de medicacion pendiente (activo, desde 12/09/2023)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "revisión de medicacion pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 206,
+        "start": 180,
+        "text": "(activo, desde 12/09/2023)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 205,
+        "start": 189,
+        "text": "desde 12/09/2023"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2023-09-12"
+    }
+  ],
+  "language": "es"
+}

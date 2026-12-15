@@ -1,0 +1,723 @@
+{
+  "clean_fields": [
+    {
+      "conflict_present": false,
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 55,
+        "start": 28,
+        "text": "Montserrat Ramirez Gonzalez"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 67,
+        "start": 61,
+        "text": "female"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 93,
+        "start": 83,
+        "text": "2013-11-27"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "span": {
+        "end": 123,
+        "start": 108,
+        "text": "Mold (organism)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "span": {
+        "end": 134,
+        "start": 126,
+        "text": "cefdinir"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "span": {
+        "end": 149,
+        "start": 137,
+        "text": "Penicillin V"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 194,
+        "start": 177,
+        "text": "Clindamycin 300mg"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 242,
+        "start": 209,
+        "text": "Medication review due (situation)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 250,
+        "start": 244,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 268,
+        "start": 258,
+        "text": "2013-11-27"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 308,
+        "start": 272,
+        "text": "Streptococcal sore throat (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 318,
+        "start": 310,
+        "text": "resolved"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 336,
+        "start": 326,
+        "text": "2025-11-24"
+      },
+      "uncertain": false,
+      "unreadable": false
+    }
+  ],
+  "clean_text": "Discharge Summary\n\nPatient: Montserrat Ramirez Gonzalez\nSex: female\nDate of birth: 2013-11-27\n\nAllergies:\n- Mold (organism)\n- cefdinir\n- Penicillin V\n\nTreatment at discharge:\n- Clindamycin 300mg\n\nDiagnoses:\n- Medication review due (situation) (active, since 2013-11-27)\n- Streptococcal sore throat (disorder) (resolved, since 2025-11-24)\n\n",
+  "degradation": {
+    "config": {
+      "capture": {
+        "enabled": true,
+        "max_contrast": 1.0,
+        "max_skew_degrees": 2.0,
+        "min_contrast": 0.7,
+        "rate": 0.15,
+        "resolutions_dpi": [
+          200,
+          300
+        ],
+        "seed": null,
+        "unreadable_share": 0.15
+      },
+      "encoding": {
+        "accent_loss_rate": 0.25,
+        "enabled": true,
+        "mojibake_rate": 0.25,
+        "seed": null
+      },
+      "layout": {
+        "column_bleed_rate": 0.3,
+        "enabled": true,
+        "footnote_reorder_rate": 0.3,
+        "seed": null,
+        "table_flow_rate": 0.5
+      },
+      "lexical": {
+        "enabled": true,
+        "rate": 0.5,
+        "seed": null
+      },
+      "negation": {
+        "enabled": true,
+        "rate": 0.35,
+        "seed": null,
+        "uncertainty_share": 0.4
+      },
+      "redundancy": {
+        "conflict_rate": 0.25,
+        "duplication_rate": 0.4,
+        "enabled": true,
+        "seed": null
+      },
+      "seed": 20260101,
+      "structural_loss": {
+        "drop_rate": 0.15,
+        "enabled": true,
+        "reorder_rate": 0.15,
+        "seed": null,
+        "truncate_rate": 0.15,
+        "truncation_fractions": [
+          0.7,
+          0.85,
+          0.95
+        ]
+      }
+    },
+    "document_id": "syn-en-32ed7b9e4a87ba54",
+    "language": "en",
+    "parameters": {
+      "capture": {
+        "contrast": 0.982,
+        "damaged_characters": 5,
+        "engine": "seeded-ocr-v1",
+        "resolution_dpi": 200,
+        "skew_degrees": 1.231
+      },
+      "encoding": {
+        "lost_accents": 0,
+        "mojibake_characters": 0
+      },
+      "layout": {
+        "column_bleed": false,
+        "footnote_reorder": true,
+        "table_flow": false
+      },
+      "structural_loss": {
+        "action": null,
+        "truncation_fraction": null
+      }
+    },
+    "render_seed": 20260101,
+    "seed": 20260101,
+    "transforms": [
+      {
+        "end": 103,
+        "kind": "abbreviation",
+        "original": "Penicillin",
+        "replacement": "penic.",
+        "start": 97,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 2,
+          "resource_type": "AllergyIntolerance"
+        },
+        "text_class": "lexical"
+      },
+      {
+        "end": 145,
+        "kind": "negation_cue",
+        "original": "",
+        "replacement": "without ",
+        "start": 137,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 1,
+          "resource_type": "AllergyIntolerance"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 402,
+        "kind": "section_duplication",
+        "original": "",
+        "replacement": "Allergies:\n- Mold (organism)\n- without cefdinir\n- penic. V\n",
+        "start": 343,
+        "target": null,
+        "text_class": "redundancy_conflict"
+      },
+      {
+        "end": 106,
+        "kind": "footnote_reorder",
+        "original": "- penic. V\n",
+        "replacement": "- penic. V\n",
+        "start": 95,
+        "target": null,
+        "text_class": "layout"
+      },
+      {
+        "end": 53,
+        "kind": "ocr_confusion",
+        "original": "l",
+        "replacement": "1",
+        "start": 52,
+        "target": {
+          "field_path": "name",
+          "occurrence_index": 0,
+          "resource_type": "Patient"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 66,
+        "kind": "ocr_confusion",
+        "original": "l",
+        "replacement": "1",
+        "start": 65,
+        "target": {
+          "field_path": "gender",
+          "occurrence_index": 0,
+          "resource_type": "Patient"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 198,
+        "kind": "ocr_confusion",
+        "original": "g",
+        "replacement": "9",
+        "start": 197,
+        "target": {
+          "field_path": "medicationCodeableConcept",
+          "occurrence_index": 0,
+          "resource_type": "MedicationRequest"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 333,
+        "kind": "ocr_confusion",
+        "original": "2",
+        "replacement": "Z",
+        "start": 332,
+        "target": {
+          "field_path": "onsetDateTime",
+          "occurrence_index": 1,
+          "resource_type": "Condition"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 337,
+        "kind": "ocr_confusion",
+        "original": "1",
+        "replacement": "l",
+        "start": 336,
+        "target": {
+          "field_path": "onsetDateTime",
+          "occurrence_index": 1,
+          "resource_type": "Condition"
+        },
+        "text_class": "capture"
+      }
+    ],
+    "version": "2.1"
+  },
+  "degraded_fields": [
+    {
+      "conflict_present": false,
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 55,
+        "start": 28,
+        "text": "Montserrat Ramirez Gonza1ez"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 67,
+        "start": 61,
+        "text": "fema1e"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 93,
+        "start": 83,
+        "text": "2013-11-27"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "span": {
+        "end": 134,
+        "start": 119,
+        "text": "Mold (organism)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "span": {
+        "end": 153,
+        "start": 145,
+        "text": "cefdinir"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "span": {
+        "end": 105,
+        "start": 97,
+        "text": "penic. V"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 198,
+        "start": 181,
+        "text": "Clindamycin 300m9"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 246,
+        "start": 213,
+        "text": "Medication review due (situation)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 254,
+        "start": 248,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 272,
+        "start": 262,
+        "text": "2013-11-27"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 312,
+        "start": 276,
+        "text": "Streptococcal sore throat (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 322,
+        "start": 314,
+        "text": "resolved"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 340,
+        "start": 330,
+        "text": "20Z5-1l-24"
+      },
+      "uncertain": false,
+      "unreadable": true
+    }
+  ],
+  "degraded_text": "Discharge Summary\n\nPatient: Montserrat Ramirez Gonza1ez\nSex: fema1e\nDate of birth: 2013-11-27\n\n- penic. V\nAllergies:\n- Mold (organism)\n- without cefdinir\n\nTreatment at discharge:\n- Clindamycin 300m9\n\nDiagnoses:\n- Medication review due (situation) (active, since 2013-11-27)\n- Streptococcal sore throat (disorder) (resolved, since 20Z5-1l-24)\n\nAllergies:\n- Mold (organism)\n- without cefdinir\n- penic. V\n",
+  "document_id": "syn-en-32ed7b9e4a87ba54",
+  "document_type": "Discharge Summary",
+  "ground_truth": {
+    "document_id": "syn-en-32ed7b9e4a87ba54",
+    "fields": [
+      {
+        "display": null,
+        "field_path": "name",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "Montserrat Ramirez Gonzalez"
+      },
+      {
+        "display": null,
+        "field_path": "birthDate",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "2013-11-27"
+      },
+      {
+        "display": null,
+        "field_path": "gender",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "female"
+      },
+      {
+        "display": "Medication review due (situation)",
+        "field_path": "code",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "314529007"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2013-11-27"
+      },
+      {
+        "display": "Streptococcal sore throat (disorder)",
+        "field_path": "code",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "43878008"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "resolved"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2025-11-24"
+      },
+      {
+        "display": null,
+        "field_path": "medicationCodeableConcept",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "MedicationRequest",
+        "value": "Clindamycin 300mg"
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+        "occurrence_index": 0,
+        "presence": "absent",
+        "resource_type": "MedicationRequest",
+        "value": null
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.timing",
+        "occurrence_index": 0,
+        "presence": "absent",
+        "resource_type": "MedicationRequest",
+        "value": null
+      },
+      {
+        "display": null,
+        "field_path": "code",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "AllergyIntolerance",
+        "value": "Mold (organism)"
+      },
+      {
+        "display": null,
+        "field_path": "reaction.manifestation",
+        "occurrence_index": 0,
+        "presence": "absent",
+        "resource_type": "AllergyIntolerance",
+        "value": null
+      },
+      {
+        "display": null,
+        "field_path": "code",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "AllergyIntolerance",
+        "value": "cefdinir"
+      },
+      {
+        "display": null,
+        "field_path": "reaction.manifestation",
+        "occurrence_index": 1,
+        "presence": "absent",
+        "resource_type": "AllergyIntolerance",
+        "value": null
+      },
+      {
+        "display": null,
+        "field_path": "code",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "AllergyIntolerance",
+        "value": "Penicillin V"
+      },
+      {
+        "display": null,
+        "field_path": "reaction.manifestation",
+        "occurrence_index": 2,
+        "presence": "absent",
+        "resource_type": "AllergyIntolerance",
+        "value": null
+      }
+    ]
+  },
+  "language": "en",
+  "patient_id": "32ed7b9e4a87ba54"
+}

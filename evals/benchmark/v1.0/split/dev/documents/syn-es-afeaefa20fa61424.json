@@ -1,0 +1,748 @@
+{
+  "clean_fields": [
+    {
+      "conflict_present": false,
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 53,
+        "start": 27,
+        "text": "Maria Angeles Lorente Ruiz"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 65,
+        "start": 60,
+        "text": "mujer"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 88,
+        "start": 78,
+        "text": "22/02/2006"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "span": {
+        "end": 119,
+        "start": 112,
+        "text": "Aspirin"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "span": {
+        "end": 132,
+        "start": 122,
+        "text": "Lisinopril"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 194,
+        "start": 162,
+        "text": "revisión de medicación pendiente"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 202,
+        "start": 196,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 220,
+        "start": 210,
+        "text": "22/02/2006"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 247,
+        "start": 224,
+        "text": "Bullet wound (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 255,
+        "start": 249,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 273,
+        "start": 263,
+        "text": "17/09/2022"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 301,
+        "start": 277,
+        "text": "Gunshot wound (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 309,
+        "start": 303,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 327,
+        "start": 317,
+        "text": "17/09/2022"
+      },
+      "uncertain": false,
+      "unreadable": false
+    }
+  ],
+  "clean_text": "Informe de alta\n\nPaciente: Maria Angeles Lorente Ruiz\nSexo: mujer\nFecha nac.: 22/02/2006\n\nAlergias conocidas:\n- Aspirin\n- Lisinopril\n\nDiagnósticos principales:\n- revisión de medicación pendiente (activo, desde 22/02/2006)\n- Bullet wound (disorder) (activo, desde 17/09/2022)\n- Gunshot wound (disorder) (activo, desde 17/09/2022)\n\n",
+  "degradation": {
+    "config": {
+      "capture": {
+        "enabled": true,
+        "max_contrast": 1.0,
+        "max_skew_degrees": 2.0,
+        "min_contrast": 0.7,
+        "rate": 0.15,
+        "resolutions_dpi": [
+          200,
+          300
+        ],
+        "seed": null,
+        "unreadable_share": 0.15
+      },
+      "encoding": {
+        "accent_loss_rate": 0.25,
+        "enabled": true,
+        "mojibake_rate": 0.25,
+        "seed": null
+      },
+      "layout": {
+        "column_bleed_rate": 0.3,
+        "enabled": true,
+        "footnote_reorder_rate": 0.3,
+        "seed": null,
+        "table_flow_rate": 0.5
+      },
+      "lexical": {
+        "enabled": true,
+        "rate": 0.5,
+        "seed": null
+      },
+      "negation": {
+        "enabled": true,
+        "rate": 0.35,
+        "seed": null,
+        "uncertainty_share": 0.4
+      },
+      "redundancy": {
+        "conflict_rate": 0.25,
+        "duplication_rate": 0.4,
+        "enabled": true,
+        "seed": null
+      },
+      "seed": 20260101,
+      "structural_loss": {
+        "drop_rate": 0.15,
+        "enabled": true,
+        "reorder_rate": 0.15,
+        "seed": null,
+        "truncate_rate": 0.15,
+        "truncation_fractions": [
+          0.7,
+          0.85,
+          0.95
+        ]
+      }
+    },
+    "document_id": "syn-es-afeaefa20fa61424",
+    "language": "es",
+    "parameters": {
+      "capture": {
+        "contrast": 0.799,
+        "damaged_characters": 3,
+        "engine": "seeded-ocr-v1",
+        "resolution_dpi": 200,
+        "skew_degrees": -1.19
+      },
+      "encoding": {
+        "lost_accents": 1,
+        "mojibake_characters": 1
+      },
+      "layout": {
+        "column_bleed": true,
+        "footnote_reorder": true,
+        "table_flow": false
+      },
+      "structural_loss": {
+        "action": null,
+        "truncation_fraction": null
+      }
+    },
+    "render_seed": 20260101,
+    "seed": 20260101,
+    "transforms": [
+      {
+        "end": 23,
+        "kind": "negation_cue",
+        "original": "",
+        "replacement": "sin ",
+        "start": 19,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 1,
+          "resource_type": "AllergyIntolerance"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 196,
+        "kind": "negation_cue",
+        "original": "",
+        "replacement": "sin ",
+        "start": 192,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 0,
+          "resource_type": "Condition"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 320,
+        "kind": "uncertainty_cue",
+        "original": "",
+        "replacement": "posible ",
+        "start": 312,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 2,
+          "resource_type": "Condition"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 132,
+        "kind": "column_bleed",
+        "original": "",
+        "replacement": " Diagnósticos principales:",
+        "start": 106,
+        "target": null,
+        "text_class": "layout"
+      },
+      {
+        "end": 34,
+        "kind": "footnote_reorder",
+        "original": "- sin Lisinopril\n",
+        "replacement": "- sin Lisinopril\n",
+        "start": 17,
+        "target": null,
+        "text_class": "layout"
+      },
+      {
+        "end": 263,
+        "kind": "ocr_confusion",
+        "original": "l",
+        "replacement": "1",
+        "start": 262,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 1,
+          "resource_type": "Condition"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 300,
+        "kind": "ocr_confusion",
+        "original": "7",
+        "replacement": "1",
+        "start": 299,
+        "target": {
+          "field_path": "onsetDateTime",
+          "occurrence_index": 1,
+          "resource_type": "Condition"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 308,
+        "kind": "ocr_confusion",
+        "original": "2",
+        "replacement": "Z",
+        "start": 307,
+        "target": {
+          "field_path": "onsetDateTime",
+          "occurrence_index": 1,
+          "resource_type": "Condition"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 218,
+        "kind": "mojibake",
+        "original": "ó",
+        "replacement": "Ã³",
+        "start": 216,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 0,
+          "resource_type": "Condition"
+        },
+        "text_class": "encoding"
+      },
+      {
+        "end": 203,
+        "kind": "accent_loss",
+        "original": "ó",
+        "replacement": "o",
+        "start": 202,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 0,
+          "resource_type": "Condition"
+        },
+        "text_class": "encoding"
+      }
+    ],
+    "version": "2.1"
+  },
+  "degraded_fields": [
+    {
+      "conflict_present": false,
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 70,
+        "start": 44,
+        "text": "Maria Angeles Lorente Ruiz"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 82,
+        "start": 77,
+        "text": "mujer"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 105,
+        "start": 95,
+        "text": "22/02/2006"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "span": {
+        "end": 162,
+        "start": 155,
+        "text": "Aspirin"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "span": {
+        "end": 33,
+        "start": 23,
+        "text": "Lisinopril"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "span": {
+        "end": 229,
+        "start": 196,
+        "text": "revision de medicaciÃ³n pendiente"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 237,
+        "start": 231,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 255,
+        "start": 245,
+        "text": "22/02/2006"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 282,
+        "start": 259,
+        "text": "Bul1et wound (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 290,
+        "start": 284,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 308,
+        "start": 298,
+        "text": "11/09/202Z"
+      },
+      "uncertain": false,
+      "unreadable": true
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 344,
+        "start": 320,
+        "text": "Gunshot wound (disorder)"
+      },
+      "uncertain": true,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 352,
+        "start": 346,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 370,
+        "start": 360,
+        "text": "17/09/2022"
+      },
+      "uncertain": false,
+      "unreadable": false
+    }
+  ],
+  "degraded_text": "Informe de alta\n\n- sin Lisinopril\nPaciente: Maria Angeles Lorente Ruiz\nSexo: mujer\nFecha nac.: 22/02/2006\n Diagnósticos principales:\nAlergias conocidas:\n- Aspirin\n\nDiagnósticos principales:\n- sin revision de medicaciÃ³n pendiente (activo, desde 22/02/2006)\n- Bul1et wound (disorder) (activo, desde 11/09/202Z)\n- posible Gunshot wound (disorder) (activo, desde 17/09/2022)\n\n",
+  "document_id": "syn-es-afeaefa20fa61424",
+  "document_type": "Discharge Summary",
+  "ground_truth": {
+    "document_id": "syn-es-afeaefa20fa61424",
+    "fields": [
+      {
+        "display": null,
+        "field_path": "name",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "Maria Angeles Lorente Ruiz"
+      },
+      {
+        "display": null,
+        "field_path": "birthDate",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "2006-02-22"
+      },
+      {
+        "display": null,
+        "field_path": "gender",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "female"
+      },
+      {
+        "display": "Medication review due (situation)",
+        "field_path": "code",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "314529007"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2006-02-22"
+      },
+      {
+        "display": "Bullet wound (disorder)",
+        "field_path": "code",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "262574004"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2022-09-17"
+      },
+      {
+        "display": "Gunshot wound (disorder)",
+        "field_path": "code",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "283545005"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2022-09-17"
+      },
+      {
+        "display": null,
+        "field_path": "code",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "AllergyIntolerance",
+        "value": "Aspirin"
+      },
+      {
+        "display": null,
+        "field_path": "reaction.manifestation",
+        "occurrence_index": 0,
+        "presence": "absent",
+        "resource_type": "AllergyIntolerance",
+        "value": null
+      },
+      {
+        "display": null,
+        "field_path": "code",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "AllergyIntolerance",
+        "value": "Lisinopril"
+      },
+      {
+        "display": null,
+        "field_path": "reaction.manifestation",
+        "occurrence_index": 1,
+        "presence": "absent",
+        "resource_type": "AllergyIntolerance",
+        "value": null
+      }
+    ]
+  },
+  "language": "es",
+  "patient_id": "afeaefa20fa61424"
+}

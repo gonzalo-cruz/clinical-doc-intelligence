@@ -1,0 +1,136 @@
+{
+  "document_id": "syn-es-6cb6941d92b05c07",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 40,
+        "start": 0,
+        "text": "Paciente: Maria Teresa Gonza1ez Martinez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Maria Teresa Gonza1ez Martinez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 52,
+        "start": 41,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 84,
+        "start": 53,
+        "text": "Fecha de nacimiento: 23/03/1996"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1996-03-23"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 195,
+        "start": 134,
+        "text": "revisiÃ³n de medicaciÃ³n pendiente (activo, desde 23/03/1996)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisiÃ³n de medicaciÃ³n pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 195,
+        "start": 134,
+        "text": "revisiÃ³n de medicaciÃ³n pendiente (activo, desde 23/03/1996)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 195,
+        "start": 134,
+        "text": "revisiÃ³n de medicaciÃ³n pendiente (activo, desde 23/03/1996)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1996-03-23"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 253,
+        "start": 198,
+        "text": "Viral sinusitis (disorder) (resuelto, desde Q3/11/2005)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Viral sinusitis (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 253,
+        "start": 198,
+        "text": "Viral sinusitis (disorder) (resuelto, desde Q3/11/2005)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "resolved"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 253,
+        "start": 198,
+        "text": "Viral sinusitis (disorder) (resuelto, desde Q3/11/2005)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2005-11"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 266,
+        "start": 255,
+        "text": "- Ibuprofen"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Ibuprofen"
+    }
+  ],
+  "language": "es"
+}

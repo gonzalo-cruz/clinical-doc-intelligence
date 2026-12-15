@@ -1,0 +1,575 @@
+{
+  "document_id": "syn-es-dc002438e2f086bd",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 48,
+        "start": 19,
+        "text": "Paciente: Rachid Cano Serrano"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Rachid Cano Serrano"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 61,
+        "start": 49,
+        "text": "Sexo: hombre"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 84,
+        "start": 62,
+        "text": "Fecha nac.: 27/10/1968"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1968-10-27"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 173,
+        "start": 114,
+        "text": "revision de medicación pendiente (activo, desde 27/70/1968)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revision de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 173,
+        "start": 114,
+        "text": "revision de medicación pendiente (activo, desde 27/70/1968)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 226,
+        "start": 176,
+        "text": "educacion universitaria (activo, desde 11/01/1987)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "educacion universitaria"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 226,
+        "start": 176,
+        "text": "educacion universitaria (activo, desde 11/01/1987)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 226,
+        "start": 176,
+        "text": "educacion universitaria (activo, desde 11/01/1987)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1987-01-11"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 274,
+        "start": 227,
+        "text": "- niega prediabetes (activo, desde 11/01/1g81)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "prediabetes"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 273,
+        "start": 229,
+        "text": "niega prediabetes (activo, desde 11/01/1g81)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 309,
+        "start": 276,
+        "text": "anemia (activo, desde 04/11/19g0)"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "anemia"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 309,
+        "start": 276,
+        "text": "anemia (activo, desde 04/11/19g0)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 355,
+        "start": 310,
+        "text": "- no presenta HTA (activo, desde 08/09/2002)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "HTA"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 354,
+        "start": 312,
+        "text": "no presenta HTA (activo, desde 08/09/2002)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 354,
+        "start": 312,
+        "text": "no presenta HTA (activo, desde 08/09/2002)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2002-09-08"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 401,
+        "start": 357,
+        "text": "sinusitis crónica (activo, desde 11/01/2007)"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "sinusitis crónica"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 401,
+        "start": 357,
+        "text": "sinusitis crónica (activo, desde 11/01/2007)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 401,
+        "start": 357,
+        "text": "sinusitis crónica (activo, desde 11/01/2007)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2007-01-11"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 439,
+        "start": 404,
+        "text": "obesidad (activo, desde 13/04/2008)"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "obesidad"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 439,
+        "start": 404,
+        "text": "obesidad (activo, desde 13/04/2008)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 439,
+        "start": 404,
+        "text": "obesidad (activo, desde 13/04/2008)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2008-04-13"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 489,
+        "start": 442,
+        "text": "síndrome metabÃ³lico (activo, desde 29/05/2011)"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "síndrome metabÃ³lico"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 489,
+        "start": 442,
+        "text": "síndrome metabÃ³lico (activo, desde 29/05/2011)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 489,
+        "start": 442,
+        "text": "síndrome metabÃ³lico (activo, desde 29/05/2011)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2011-05-29"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 557,
+        "start": 492,
+        "text": "Malignant tumor of prostate (disorder) (activo, desde 03/09/2021)"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Malignant tumor of prostate (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 557,
+        "start": 492,
+        "text": "Malignant tumor of prostate (disorder) (activo, desde 03/09/2021)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 557,
+        "start": 492,
+        "text": "Malignant tumor of prostate (disorder) (activo, desde 03/09/2021)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2021-09-03"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 611,
+        "start": 560,
+        "text": "empleo a tiempo completo (activo, desde 03/09/2023)"
+      },
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "empleo a tiempo completo"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 611,
+        "start": 560,
+        "text": "empleo a tiempo completo (activo, desde 03/09/2023)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 611,
+        "start": 560,
+        "text": "empleo a tiempo completo (activo, desde 03/09/2023)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2023-09-03"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 675,
+        "start": 614,
+        "text": "descartar contacto social limitado (activo, desde Q3/09/20Z3)"
+      },
+      "field_path": "code",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "contacto social limitado"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 675,
+        "start": 614,
+        "text": "descartar contacto social limitado (activo, desde Q3/09/20Z3)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 10,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 711,
+        "start": 678,
+        "text": "estrés (activo, desde 03/09/2023)"
+      },
+      "field_path": "code",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "estrés"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 711,
+        "start": 678,
+        "text": "estrés (activo, desde 03/09/2023)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 711,
+        "start": 678,
+        "text": "estrés (activo, desde 03/09/2023)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2023-09-03"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 766,
+        "start": 714,
+        "text": "Polyp of colon (disorder) (activo, desde 03/11/2023)"
+      },
+      "field_path": "code",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Polyp of colon (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 766,
+        "start": 714,
+        "text": "Polyp of colon (disorder) (activo, desde 03/11/2023)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 766,
+        "start": 714,
+        "text": "Polyp of colon (disorder) (activo, desde 03/11/2023)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2023-11-03"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 815,
+        "start": 769,
+        "text": "artrosis de rodilla (activo, desde 09/04/2024)"
+      },
+      "field_path": "code",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "artrosis de rodilla"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 815,
+        "start": 769,
+        "text": "artrosis de rodilla (activo, desde 09/04/2024)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 815,
+        "start": 769,
+        "text": "artrosis de rodilla (activo, desde 09/04/2024)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2024-04-09"
+    }
+  ],
+  "language": "es"
+}

@@ -1,0 +1,634 @@
+{
+  "clean_fields": [
+    {
+      "conflict_present": false,
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 56,
+        "start": 27,
+        "text": "Maria Angeles Gonzalez Ibañez"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 68,
+        "start": 63,
+        "text": "mujer"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 91,
+        "start": 81,
+        "text": "10/03/2016"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 141,
+        "start": 109,
+        "text": "revisión de medicación pendiente"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 149,
+        "start": 143,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 167,
+        "start": 157,
+        "text": "14/04/2016"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 198,
+        "start": 171,
+        "text": "Fracture of bone (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 206,
+        "start": 200,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 224,
+        "start": 214,
+        "text": "12/11/2025"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 258,
+        "start": 228,
+        "text": "Fracture of forearm (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 266,
+        "start": 260,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 284,
+        "start": 274,
+        "text": "12/11/2025"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 338,
+        "start": 310,
+        "text": "Ibuprofen 100 MG Oral Tablet"
+      },
+      "uncertain": false,
+      "unreadable": false
+    }
+  ],
+  "clean_text": "Informe de alta\n\nPaciente: Maria Angeles Gonzalez Ibañez\nSexo: mujer\nFecha nac.: 10/03/2016\n\nDiagnósticos:\n- revisión de medicación pendiente (activo, desde 14/04/2016)\n- Fracture of bone (disorder) (activo, desde 12/11/2025)\n- Fracture of forearm (disorder) (activo, desde 12/11/2025)\n\nTratamiento al alta:\n- Ibuprofen 100 MG Oral Tablet\n\n",
+  "degradation": {
+    "config": {
+      "capture": {
+        "enabled": true,
+        "max_contrast": 1.0,
+        "max_skew_degrees": 2.0,
+        "min_contrast": 0.7,
+        "rate": 0.15,
+        "resolutions_dpi": [
+          200,
+          300
+        ],
+        "seed": null,
+        "unreadable_share": 0.15
+      },
+      "encoding": {
+        "accent_loss_rate": 0.25,
+        "enabled": true,
+        "mojibake_rate": 0.25,
+        "seed": null
+      },
+      "layout": {
+        "column_bleed_rate": 0.3,
+        "enabled": true,
+        "footnote_reorder_rate": 0.3,
+        "seed": null,
+        "table_flow_rate": 0.5
+      },
+      "lexical": {
+        "enabled": true,
+        "rate": 0.5,
+        "seed": null
+      },
+      "negation": {
+        "enabled": true,
+        "rate": 0.35,
+        "seed": null,
+        "uncertainty_share": 0.4
+      },
+      "redundancy": {
+        "conflict_rate": 0.25,
+        "duplication_rate": 0.4,
+        "enabled": true,
+        "seed": null
+      },
+      "seed": 20260101,
+      "structural_loss": {
+        "drop_rate": 0.15,
+        "enabled": true,
+        "reorder_rate": 0.15,
+        "seed": null,
+        "truncate_rate": 0.15,
+        "truncation_fractions": [
+          0.7,
+          0.85,
+          0.95
+        ]
+      }
+    },
+    "document_id": "syn-es-2b7ea625d74b83e5",
+    "language": "es",
+    "parameters": {
+      "capture": {
+        "contrast": 0.918,
+        "damaged_characters": 0,
+        "engine": "seeded-ocr-v1",
+        "resolution_dpi": 200,
+        "skew_degrees": -0.854
+      },
+      "encoding": {
+        "lost_accents": 1,
+        "mojibake_characters": 1
+      },
+      "layout": {
+        "column_bleed": false,
+        "footnote_reorder": false,
+        "table_flow": false
+      },
+      "structural_loss": {
+        "action": null,
+        "truncation_fraction": null
+      }
+    },
+    "render_seed": 20260101,
+    "seed": 20260101,
+    "transforms": [
+      {
+        "end": 184,
+        "kind": "negation_cue",
+        "original": "",
+        "replacement": "no presenta ",
+        "start": 172,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 1,
+          "resource_type": "Condition"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 405,
+        "kind": "section_duplication",
+        "original": "",
+        "replacement": "Tratamiento al alta:\n- Ibuprofen 100 MG Oral Tablet\n",
+        "start": 353,
+        "target": null,
+        "text_class": "redundancy_conflict"
+      },
+      {
+        "end": 131,
+        "kind": "mojibake",
+        "original": "ó",
+        "replacement": "Ã³",
+        "start": 129,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 0,
+          "resource_type": "Condition"
+        },
+        "text_class": "encoding"
+      },
+      {
+        "end": 99,
+        "kind": "accent_loss",
+        "original": "ó",
+        "replacement": "o",
+        "start": 98,
+        "target": null,
+        "text_class": "encoding"
+      }
+    ],
+    "version": "2.1"
+  },
+  "degraded_fields": [
+    {
+      "conflict_present": false,
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 56,
+        "start": 27,
+        "text": "Maria Angeles Gonzalez Ibañez"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 68,
+        "start": 63,
+        "text": "mujer"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 91,
+        "start": 81,
+        "text": "10/03/2016"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 142,
+        "start": 109,
+        "text": "revisión de medicaciÃ³n pendiente"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 150,
+        "start": 144,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 168,
+        "start": 158,
+        "text": "14/04/2016"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "span": {
+        "end": 211,
+        "start": 184,
+        "text": "Fracture of bone (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 219,
+        "start": 213,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 237,
+        "start": 227,
+        "text": "12/11/2025"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 271,
+        "start": 241,
+        "text": "Fracture of forearm (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 279,
+        "start": 273,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 297,
+        "start": 287,
+        "text": "12/11/2025"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 351,
+        "start": 323,
+        "text": "Ibuprofen 100 MG Oral Tablet"
+      },
+      "uncertain": false,
+      "unreadable": false
+    }
+  ],
+  "degraded_text": "Informe de alta\n\nPaciente: Maria Angeles Gonzalez Ibañez\nSexo: mujer\nFecha nac.: 10/03/2016\n\nDiagnosticos:\n- revisión de medicaciÃ³n pendiente (activo, desde 14/04/2016)\n- no presenta Fracture of bone (disorder) (activo, desde 12/11/2025)\n- Fracture of forearm (disorder) (activo, desde 12/11/2025)\n\nTratamiento al alta:\n- Ibuprofen 100 MG Oral Tablet\n\nTratamiento al alta:\n- Ibuprofen 100 MG Oral Tablet\n",
+  "document_id": "syn-es-2b7ea625d74b83e5",
+  "document_type": "Discharge Summary",
+  "ground_truth": {
+    "document_id": "syn-es-2b7ea625d74b83e5",
+    "fields": [
+      {
+        "display": null,
+        "field_path": "name",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "Maria Angeles Gonzalez Ibañez"
+      },
+      {
+        "display": null,
+        "field_path": "birthDate",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "2016-03-10"
+      },
+      {
+        "display": null,
+        "field_path": "gender",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "female"
+      },
+      {
+        "display": "Medication review due (situation)",
+        "field_path": "code",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "314529007"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2016-04-14"
+      },
+      {
+        "display": "Fracture of bone (disorder)",
+        "field_path": "code",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "125605004"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2025-11-12"
+      },
+      {
+        "display": "Fracture of forearm (disorder)",
+        "field_path": "code",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "65966004"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2025-11-12"
+      },
+      {
+        "display": null,
+        "field_path": "medicationCodeableConcept",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "MedicationRequest",
+        "value": "Ibuprofen 100 MG Oral Tablet"
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+        "occurrence_index": 0,
+        "presence": "absent",
+        "resource_type": "MedicationRequest",
+        "value": null
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.timing",
+        "occurrence_index": 0,
+        "presence": "absent",
+        "resource_type": "MedicationRequest",
+        "value": null
+      }
+    ]
+  },
+  "language": "es",
+  "patient_id": "2b7ea625d74b83e5"
+}

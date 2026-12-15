@@ -1,0 +1,106 @@
+{
+  "document_id": "syn-es-fe5605efab22fbfc",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 77,
+        "start": 37,
+        "text": "Paciente: Francisco Javier Lopez Jimenez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Francisco Javier Lopez Jimenez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 90,
+        "start": 78,
+        "text": "Sexo: hombre"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 122,
+        "start": 91,
+        "text": "Fecha de nacimiento: 20/12/2025"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2025-12-20"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 172,
+        "start": 140,
+        "text": "revisión de medicación pendiente"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 199,
+        "start": 173,
+        "text": "(activo, desde 20/12/2025)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 198,
+        "start": 182,
+        "text": "desde 20/12/2025"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-12-20"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 17,
+        "start": 0,
+        "text": "Alergias: Aspirin"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Aspirin"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    }
+  ],
+  "language": "es"
+}

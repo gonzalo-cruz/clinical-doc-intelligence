@@ -1,0 +1,106 @@
+{
+  "document_id": "syn-es-95322770a8381b90",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 62,
+        "start": 30,
+        "text": "Paciente: Angela Pacheco Heredia"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Angela Pacheco Heredia"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 74,
+        "start": 63,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 106,
+        "start": 75,
+        "text": "Fecha de nacimiento: 03/06/2025"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2025-06-03"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 156,
+        "start": 124,
+        "text": "revisión de medicación pendiente"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 164,
+        "start": 158,
+        "text": "activo"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 182,
+        "start": 166,
+        "text": "desde 22/07/2025"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-07-22"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 207,
+        "start": 197,
+        "text": "Lisinopril"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Lisinopril"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    }
+  ],
+  "language": "es"
+}

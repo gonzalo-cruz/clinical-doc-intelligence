@@ -1,0 +1,726 @@
+{
+  "document_id": "syn-en-eccbc3bd8ad1495d",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 57,
+        "start": 19,
+        "text": "Patient: Maria Pilar de la Cruz Romero"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Maria Pilar de la Cruz Romero"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 69,
+        "start": 58,
+        "text": "Sex: female"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 95,
+        "start": 70,
+        "text": "Date of birth: 1980-03-11"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1980-03-11"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 164,
+        "start": 123,
+        "text": "Penicillin V Potassium 500 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Penicillin V Potassium 500 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 213,
+        "start": 167,
+        "text": "amLODIPine 2.5 MG Oral Tablet 1 every 24 hours"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "amLODIPine 2.5 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 213,
+        "start": 167,
+        "text": "amLODIPine 2.5 MG Oral Tablet 1 every 24 hours"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 213,
+        "start": 167,
+        "text": "amLODIPine 2.5 MG Oral Tablet 1 every 24 hours"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1/24 h"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 237,
+        "start": 216,
+        "text": "Jolivette 28 Day Pack"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Jolivette 28 Day Pack"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 305,
+        "start": 245,
+        "text": "Medication review due (situation) (active, since 1980-03-11)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 305,
+        "start": 245,
+        "text": "Medication review due (situation) (active, since 1980-03-11)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 305,
+        "start": 245,
+        "text": "Medication review due (situation) (active, since 1980-03-11)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1980-03-11"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 357,
+        "start": 308,
+        "text": "Chronic pain (finding) (active, since 1994-04-14)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Chronic pain (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 357,
+        "start": 308,
+        "text": "Chronic pain (finding) (active, since 1994-04-14)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 357,
+        "start": 308,
+        "text": "Chronic pain (finding) (active, since 1994-04-14)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1994-04-14"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 413,
+        "start": 360,
+        "text": "Impacted molars (disorder) (active, since 1994-06-02)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Impacted molars (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 413,
+        "start": 360,
+        "text": "Impacted molars (disorder) (active, since 1994-06-02)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 413,
+        "start": 360,
+        "text": "Impacted molars (disorder) (active, since 1994-06-02)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1994-06-02"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 503,
+        "start": 414,
+        "text": "- denies Chronic intractable migraine without aura (disorder) (active, since 1994-10-27)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Chronic intractable migraine without aura (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 502,
+        "start": 416,
+        "text": "denies Chronic intractable migraine without aura (disorder) (active, since 1994-10-27)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 502,
+        "start": 416,
+        "text": "denies Chronic intractable migraine without aura (disorder) (active, since 1994-10-27)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1994-10-27"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 567,
+        "start": 505,
+        "text": "Acute infective cystitis (disorder) (active, since 1996-01-10)"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Acute infective cystitis (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 567,
+        "start": 505,
+        "text": "Acute infective cystitis (disorder) (active, since 1996-01-10)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 567,
+        "start": 505,
+        "text": "Acute infective cystitis (disorder) (active, since 1996-01-10)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1996-01-10"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 646,
+        "start": 570,
+        "text": "Past pregnancy history of miscarriage (situation) (active, since 1997-01-04)"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Past pregnancy history of miscarriage (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 646,
+        "start": 570,
+        "text": "Past pregnancy history of miscarriage (situation) (active, since 1997-01-04)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 646,
+        "start": 570,
+        "text": "Past pregnancy history of miscarriage (situation) (active, since 1997-01-04)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1997-01-04"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 720,
+        "start": 647,
+        "text": "- without Received higher education (finding) (active, since 1998-09-08)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Received higher education (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 719,
+        "start": 649,
+        "text": "without Received higher education (finding) (active, since 1998-09-08)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 719,
+        "start": 649,
+        "text": "without Received higher education (finding) (active, since 1998-09-08)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1998-09-08"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 790,
+        "start": 720,
+        "text": "- without Limited social contact (finding) (active, since 2003-03-25)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Limited social contact (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 789,
+        "start": 722,
+        "text": "without Limited social contact (finding) (active, since 2003-03-25)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 789,
+        "start": 722,
+        "text": "without Limited social contact (finding) (active, since 2003-03-25)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2003-03-25"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 840,
+        "start": 792,
+        "text": "Prediabetes (finding) (active, since 2003-03-25)"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Prediabetes (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 840,
+        "start": 792,
+        "text": "Prediabetes (finding) (active, since 2003-03-25)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 840,
+        "start": 792,
+        "text": "Prediabetes (finding) (active, since 2003-03-25)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2003-03-25"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 894,
+        "start": 841,
+        "text": "- denies Refu9ee (person) (active, since 2006-03-28)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Refu9ee (person)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 893,
+        "start": 843,
+        "text": "denies Refu9ee (person) (active, since 2006-03-28)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 893,
+        "start": 843,
+        "text": "denies Refu9ee (person) (active, since 2006-03-28)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2006-03-28"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 940,
+        "start": 896,
+        "text": "Anemia (disorder) (active, since 2006-04-04)"
+      },
+      "field_path": "code",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Anemia (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 940,
+        "start": 896,
+        "text": "Anemia (disorder) (active, since 2006-04-04)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 940,
+        "start": 896,
+        "text": "Anemia (disorder) (active, since 2006-04-04)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2006-04-04"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 972,
+        "start": 943,
+        "text": "not excluded Stress (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Stress (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 999,
+        "start": 943,
+        "text": "not excluded Stress (finding) (active, since 2003-11-04)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 999,
+        "start": 943,
+        "text": "not excluded Stress (finding) (active, since 2003-11-04)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2003-11-04"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1059,
+        "start": 1002,
+        "text": "Full-time employment (finding) (active, since 2017-09-19)"
+      },
+      "field_path": "code",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Full-time employment (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1059,
+        "start": 1002,
+        "text": "Full-time employment (finding) (active, since 2017-09-19)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1059,
+        "start": 1002,
+        "text": "Full-time employment (finding) (active, since 2017-09-19)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2017-09-19"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1146,
+        "start": 1060,
+        "text": "- cannot confirm hipertensión arterial esencial (disorder) (active, since 2021-61-I9)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 13,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "hipertensión arterial esencial (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1145,
+        "start": 1062,
+        "text": "cannot confirm hipertensión arterial esencial (disorder) (active, since 2021-61-I9)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 13,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1209,
+        "start": 1146,
+        "text": "- denies Social isolation (finding) (active, since 20Z5-02-04)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 14,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Social isolation (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1208,
+        "start": 1148,
+        "text": "denies Social isolation (finding) (active, since 20Z5-02-04)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 14,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1270,
+        "start": 1211,
+        "text": "Full-time employment (finding) (resolved, since 2017-09-19)"
+      },
+      "field_path": "code",
+      "occurrence_index": 15,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Full-time employment (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1270,
+        "start": 1211,
+        "text": "Full-time employment (finding) (resolved, since 2017-09-19)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 15,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "resolved"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1270,
+        "start": 1211,
+        "text": "Full-time employment (finding) (resolved, since 2017-09-19)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 15,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2017-09-19"
+    }
+  ],
+  "language": "en"
+}

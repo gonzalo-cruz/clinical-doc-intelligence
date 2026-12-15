@@ -1,0 +1,813 @@
+{
+  "clean_fields": [
+    {
+      "conflict_present": false,
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 69,
+        "start": 40,
+        "text": "Jose Francisco Martinez Lopez"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 82,
+        "start": 76,
+        "text": "hombre"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 105,
+        "start": 95,
+        "text": "03/01/2017"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 155,
+        "start": 123,
+        "text": "revisión de medicación pendiente"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 163,
+        "start": 157,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 181,
+        "start": 171,
+        "text": "03/01/2017"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 223,
+        "start": 185,
+        "text": "Perennial allergic rhinitis (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 231,
+        "start": 225,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 249,
+        "start": 239,
+        "text": "27/09/2019"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 279,
+        "start": 253,
+        "text": "Viral sinusitis (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 289,
+        "start": 281,
+        "text": "resuelto"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 307,
+        "start": 297,
+        "text": "20/07/2025"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 377,
+        "start": 346,
+        "text": "Loratadine 5 MG Chewable Tablet"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 430,
+        "start": 380,
+        "text": "NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "span": {
+        "end": 474,
+        "start": 444,
+        "text": "Allergic disposition (finding)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "span": {
+        "end": 492,
+        "start": 477,
+        "text": "Mold (organism)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    }
+  ],
+  "clean_text": "Informe de alta hospitalaria\n\nPaciente: Jose Francisco Martinez Lopez\nSexo: hombre\nFecha nac.: 03/01/2017\n\nDiagnósticos:\n- revisión de medicación pendiente (activo, desde 03/01/2017)\n- Perennial allergic rhinitis (disorder) (activo, desde 27/09/2019)\n- Viral sinusitis (disorder) (resuelto, desde 20/07/2025)\n\nTratamiento al alta hospitalaria:\n- Loratadine 5 MG Chewable Tablet\n- NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector\n\nAlergias:\n- Allergic disposition (finding)\n- Mold (organism)\n\n",
+  "degradation": {
+    "config": {
+      "capture": {
+        "enabled": true,
+        "max_contrast": 1.0,
+        "max_skew_degrees": 2.0,
+        "min_contrast": 0.7,
+        "rate": 0.15,
+        "resolutions_dpi": [
+          200,
+          300
+        ],
+        "seed": null,
+        "unreadable_share": 0.15
+      },
+      "encoding": {
+        "accent_loss_rate": 0.25,
+        "enabled": true,
+        "mojibake_rate": 0.25,
+        "seed": null
+      },
+      "layout": {
+        "column_bleed_rate": 0.3,
+        "enabled": true,
+        "footnote_reorder_rate": 0.3,
+        "seed": null,
+        "table_flow_rate": 0.5
+      },
+      "lexical": {
+        "enabled": true,
+        "rate": 0.5,
+        "seed": null
+      },
+      "negation": {
+        "enabled": true,
+        "rate": 0.35,
+        "seed": null,
+        "uncertainty_share": 0.4
+      },
+      "redundancy": {
+        "conflict_rate": 0.25,
+        "duplication_rate": 0.4,
+        "enabled": true,
+        "seed": null
+      },
+      "seed": 20260101,
+      "structural_loss": {
+        "drop_rate": 0.15,
+        "enabled": true,
+        "reorder_rate": 0.15,
+        "seed": null,
+        "truncate_rate": 0.15,
+        "truncation_fractions": [
+          0.7,
+          0.85,
+          0.95
+        ]
+      }
+    },
+    "document_id": "syn-es-3cc789091a793e89",
+    "language": "es",
+    "parameters": {
+      "capture": {
+        "contrast": 0.831,
+        "damaged_characters": 2,
+        "engine": "seeded-ocr-v1",
+        "resolution_dpi": 300,
+        "skew_degrees": 1.598
+      },
+      "encoding": {
+        "lost_accents": 0,
+        "mojibake_characters": 1
+      },
+      "layout": {
+        "column_bleed": true,
+        "footnote_reorder": false,
+        "table_flow": false
+      },
+      "structural_loss": {
+        "action": null,
+        "truncation_fraction": null
+      }
+    },
+    "render_seed": 20260101,
+    "seed": 20260101,
+    "transforms": [
+      {
+        "end": 266,
+        "kind": "negation_cue",
+        "original": "",
+        "replacement": "no presenta ",
+        "start": 254,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 2,
+          "resource_type": "Condition"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 471,
+        "kind": "negation_cue",
+        "original": "",
+        "replacement": "sin ",
+        "start": 467,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 0,
+          "resource_type": "AllergyIntolerance"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 513,
+        "kind": "uncertainty_cue",
+        "original": "",
+        "replacement": "probable ",
+        "start": 504,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 1,
+          "resource_type": "AllergyIntolerance"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 454,
+        "kind": "column_bleed",
+        "original": "",
+        "replacement": " Paciente:",
+        "start": 444,
+        "target": null,
+        "text_class": "layout"
+      },
+      {
+        "end": 247,
+        "kind": "ocr_confusion",
+        "original": "2",
+        "replacement": "Z",
+        "start": 246,
+        "target": {
+          "field_path": "onsetDateTime",
+          "occurrence_index": 1,
+          "resource_type": "Condition"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 500,
+        "kind": "ocr_confusion",
+        "original": "g",
+        "replacement": "9",
+        "start": 499,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 0,
+          "resource_type": "AllergyIntolerance"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 114,
+        "kind": "mojibake",
+        "original": "ó",
+        "replacement": "Ã³",
+        "start": 112,
+        "target": null,
+        "text_class": "encoding"
+      }
+    ],
+    "version": "2.1"
+  },
+  "degraded_fields": [
+    {
+      "conflict_present": false,
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 69,
+        "start": 40,
+        "text": "Jose Francisco Martinez Lopez"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 82,
+        "start": 76,
+        "text": "hombre"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 105,
+        "start": 95,
+        "text": "03/01/2017"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 156,
+        "start": 124,
+        "text": "revisión de medicación pendiente"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 164,
+        "start": 158,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 182,
+        "start": 172,
+        "text": "03/01/2017"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 224,
+        "start": 186,
+        "text": "Perennial allergic rhinitis (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 232,
+        "start": 226,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 250,
+        "start": 240,
+        "text": "27/09/Z019"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "span": {
+        "end": 292,
+        "start": 266,
+        "text": "Viral sinusitis (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 302,
+        "start": 294,
+        "text": "resuelto"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 320,
+        "start": 310,
+        "text": "20/07/2025"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 390,
+        "start": 359,
+        "text": "Loratadine 5 MG Chewable Tablet"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 443,
+        "start": 393,
+        "text": "NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "span": {
+        "end": 501,
+        "start": 471,
+        "text": "Allergic disposition (findin9)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "span": {
+        "end": 528,
+        "start": 513,
+        "text": "Mold (organism)"
+      },
+      "uncertain": true,
+      "unreadable": false
+    }
+  ],
+  "degraded_text": "Informe de alta hospitalaria\n\nPaciente: Jose Francisco Martinez Lopez\nSexo: hombre\nFecha nac.: 03/01/2017\n\nDiagnÃ³sticos:\n- revisión de medicación pendiente (activo, desde 03/01/2017)\n- Perennial allergic rhinitis (disorder) (activo, desde 27/09/Z019)\n- no presenta Viral sinusitis (disorder) (resuelto, desde 20/07/2025)\n\nTratamiento al alta hospitalaria:\n- Loratadine 5 MG Chewable Tablet\n- NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector\n Paciente:\nAlergias:\n- sin Allergic disposition (findin9)\n- probable Mold (organism)\n\n",
+  "document_id": "syn-es-3cc789091a793e89",
+  "document_type": "Discharge Summary",
+  "ground_truth": {
+    "document_id": "syn-es-3cc789091a793e89",
+    "fields": [
+      {
+        "display": null,
+        "field_path": "name",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "Jose Francisco Martinez Lopez"
+      },
+      {
+        "display": null,
+        "field_path": "birthDate",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "2017-01-03"
+      },
+      {
+        "display": null,
+        "field_path": "gender",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "male"
+      },
+      {
+        "display": "Medication review due (situation)",
+        "field_path": "code",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "314529007"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2017-01-03"
+      },
+      {
+        "display": "Perennial allergic rhinitis (disorder)",
+        "field_path": "code",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "446096008"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2019-09-27"
+      },
+      {
+        "display": "Viral sinusitis (disorder)",
+        "field_path": "code",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "444814009"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "resolved"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2025-07-20"
+      },
+      {
+        "display": null,
+        "field_path": "medicationCodeableConcept",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "MedicationRequest",
+        "value": "Loratadine 5 MG Chewable Tablet"
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+        "occurrence_index": 0,
+        "presence": "absent",
+        "resource_type": "MedicationRequest",
+        "value": null
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.timing",
+        "occurrence_index": 0,
+        "presence": "absent",
+        "resource_type": "MedicationRequest",
+        "value": null
+      },
+      {
+        "display": null,
+        "field_path": "medicationCodeableConcept",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "MedicationRequest",
+        "value": "NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+        "occurrence_index": 1,
+        "presence": "absent",
+        "resource_type": "MedicationRequest",
+        "value": null
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.timing",
+        "occurrence_index": 1,
+        "presence": "absent",
+        "resource_type": "MedicationRequest",
+        "value": null
+      },
+      {
+        "display": null,
+        "field_path": "code",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "AllergyIntolerance",
+        "value": "Allergic disposition (finding)"
+      },
+      {
+        "display": null,
+        "field_path": "reaction.manifestation",
+        "occurrence_index": 0,
+        "presence": "absent",
+        "resource_type": "AllergyIntolerance",
+        "value": null
+      },
+      {
+        "display": null,
+        "field_path": "code",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "AllergyIntolerance",
+        "value": "Mold (organism)"
+      },
+      {
+        "display": null,
+        "field_path": "reaction.manifestation",
+        "occurrence_index": 1,
+        "presence": "absent",
+        "resource_type": "AllergyIntolerance",
+        "value": null
+      }
+    ]
+  },
+  "language": "es",
+  "patient_id": "3cc789091a793e89"
+}

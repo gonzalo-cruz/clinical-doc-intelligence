@@ -1,0 +1,414 @@
+{
+  "clean_fields": [
+    {
+      "conflict_present": false,
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 61,
+        "start": 40,
+        "text": "Manuel Bravo Exposito"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 74,
+        "start": 68,
+        "text": "hombre"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 106,
+        "start": 96,
+        "text": "15/10/2011"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 156,
+        "start": 124,
+        "text": "revisión de medicación pendiente"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 164,
+        "start": 158,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 182,
+        "start": 172,
+        "text": "14/01/2012"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 249,
+        "start": 208,
+        "text": "Penicillin V Potassium 250 MG Oral Tablet"
+      },
+      "uncertain": false,
+      "unreadable": false
+    }
+  ],
+  "clean_text": "Informe de alta hospitalaria\n\nPaciente: Manuel Bravo Exposito\nSexo: hombre\nFecha de nacimiento: 15/10/2011\n\nDiagnósticos:\n- revisión de medicación pendiente (activo, desde 14/01/2012)\n\nTratamiento al alta:\n- Penicillin V Potassium 250 MG Oral Tablet\n\n",
+  "degradation": {
+    "config": {
+      "capture": {
+        "enabled": true,
+        "max_contrast": 1.0,
+        "max_skew_degrees": 2.0,
+        "min_contrast": 0.7,
+        "rate": 0.15,
+        "resolutions_dpi": [
+          200,
+          300
+        ],
+        "seed": null,
+        "unreadable_share": 0.15
+      },
+      "encoding": {
+        "accent_loss_rate": 0.25,
+        "enabled": true,
+        "mojibake_rate": 0.25,
+        "seed": null
+      },
+      "layout": {
+        "column_bleed_rate": 0.3,
+        "enabled": true,
+        "footnote_reorder_rate": 0.3,
+        "seed": null,
+        "table_flow_rate": 0.5
+      },
+      "lexical": {
+        "enabled": true,
+        "rate": 0.5,
+        "seed": null
+      },
+      "negation": {
+        "enabled": true,
+        "rate": 0.35,
+        "seed": null,
+        "uncertainty_share": 0.4
+      },
+      "redundancy": {
+        "conflict_rate": 0.25,
+        "duplication_rate": 0.4,
+        "enabled": true,
+        "seed": null
+      },
+      "seed": 20260101,
+      "structural_loss": {
+        "drop_rate": 0.15,
+        "enabled": true,
+        "reorder_rate": 0.15,
+        "seed": null,
+        "truncate_rate": 0.15,
+        "truncation_fractions": [
+          0.7,
+          0.85,
+          0.95
+        ]
+      }
+    },
+    "document_id": "syn-es-962e7bf142fbe98d",
+    "language": "es",
+    "parameters": {
+      "capture": {
+        "contrast": 0.994,
+        "damaged_characters": 0,
+        "engine": "seeded-ocr-v1",
+        "resolution_dpi": 300,
+        "skew_degrees": 1.251
+      },
+      "encoding": {
+        "lost_accents": 2,
+        "mojibake_characters": 0
+      },
+      "layout": {
+        "column_bleed": true,
+        "footnote_reorder": true,
+        "table_flow": false
+      },
+      "structural_loss": {
+        "action": null,
+        "truncation_fraction": null
+      }
+    },
+    "render_seed": 20260101,
+    "seed": 20260101,
+    "transforms": [
+      {
+        "end": 205,
+        "kind": "column_bleed",
+        "original": "",
+        "replacement": " Tratamiento al alta:",
+        "start": 184,
+        "target": null,
+        "text_class": "layout"
+      },
+      {
+        "end": 62,
+        "kind": "footnote_reorder",
+        "original": "Fecha de nacimiento: 15/10/2011\n",
+        "replacement": "Fecha de nacimiento: 15/10/2011\n",
+        "start": 30,
+        "target": null,
+        "text_class": "layout"
+      },
+      {
+        "end": 145,
+        "kind": "accent_loss",
+        "original": "ó",
+        "replacement": "o",
+        "start": 144,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 0,
+          "resource_type": "Condition"
+        },
+        "text_class": "encoding"
+      },
+      {
+        "end": 114,
+        "kind": "accent_loss",
+        "original": "ó",
+        "replacement": "o",
+        "start": 113,
+        "target": null,
+        "text_class": "encoding"
+      }
+    ],
+    "version": "2.1"
+  },
+  "degraded_fields": [
+    {
+      "conflict_present": false,
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 93,
+        "start": 72,
+        "text": "Manuel Bravo Exposito"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 106,
+        "start": 100,
+        "text": "hombre"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 61,
+        "start": 51,
+        "text": "15/10/2011"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 156,
+        "start": 124,
+        "text": "revisión de medicacion pendiente"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 164,
+        "start": 158,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 182,
+        "start": 172,
+        "text": "14/01/2012"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 270,
+        "start": 229,
+        "text": "Penicillin V Potassium 250 MG Oral Tablet"
+      },
+      "uncertain": false,
+      "unreadable": false
+    }
+  ],
+  "degraded_text": "Informe de alta hospitalaria\n\nFecha de nacimiento: 15/10/2011\nPaciente: Manuel Bravo Exposito\nSexo: hombre\n\nDiagnosticos:\n- revisión de medicacion pendiente (activo, desde 14/01/2012)\n Tratamiento al alta:\nTratamiento al alta:\n- Penicillin V Potassium 250 MG Oral Tablet\n\n",
+  "document_id": "syn-es-962e7bf142fbe98d",
+  "document_type": "Discharge Summary",
+  "ground_truth": {
+    "document_id": "syn-es-962e7bf142fbe98d",
+    "fields": [
+      {
+        "display": null,
+        "field_path": "name",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "Manuel Bravo Exposito"
+      },
+      {
+        "display": null,
+        "field_path": "birthDate",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "2011-10-15"
+      },
+      {
+        "display": null,
+        "field_path": "gender",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "male"
+      },
+      {
+        "display": "Medication review due (situation)",
+        "field_path": "code",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "314529007"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2012-01-14"
+      },
+      {
+        "display": null,
+        "field_path": "medicationCodeableConcept",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "MedicationRequest",
+        "value": "Penicillin V Potassium 250 MG Oral Tablet"
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+        "occurrence_index": 0,
+        "presence": "absent",
+        "resource_type": "MedicationRequest",
+        "value": null
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.timing",
+        "occurrence_index": 0,
+        "presence": "absent",
+        "resource_type": "MedicationRequest",
+        "value": null
+      }
+    ]
+  },
+  "language": "es",
+  "patient_id": "962e7bf142fbe98d"
+}

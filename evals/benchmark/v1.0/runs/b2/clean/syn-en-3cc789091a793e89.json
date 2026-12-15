@@ -1,0 +1,268 @@
+{
+  "document_id": "syn-en-3cc789091a793e89",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 57,
+        "start": 19,
+        "text": "Patient: Jose Francisco Martinez Lopez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Jose Francisco Martinez Lopez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 67,
+        "start": 58,
+        "text": "Sex: male"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 93,
+        "start": 68,
+        "text": "Date of birth: 2017-01-03"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2017-01-03"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 134,
+        "start": 101,
+        "text": "Medication review due (situation)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 161,
+        "start": 135,
+        "text": "(active, since 2017-01-03)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 160,
+        "start": 144,
+        "text": "since 2017-01-03"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2017-01-03"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 202,
+        "start": 164,
+        "text": "Perennial allergic rhinitis (disorder)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Perennial allergic rhinitis (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 229,
+        "start": 203,
+        "text": "(active, since 2019-09-27)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 228,
+        "start": 212,
+        "text": "since 2019-09-27"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2019-09-27"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 258,
+        "start": 232,
+        "text": "Viral sinusitis (disorder)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Viral sinusitis (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 287,
+        "start": 259,
+        "text": "(resolved, since 2025-07-20)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "resolved"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 286,
+        "start": 270,
+        "text": "since 2025-07-20"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-07-20"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 343,
+        "start": 312,
+        "text": "Loratadine 5 MG Chewable Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Loratadine 5 MG Chewable Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 396,
+        "start": 346,
+        "text": "NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 447,
+        "start": 417,
+        "text": "Allergic disposition (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Allergic disposition (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 465,
+        "start": 450,
+        "text": "Mold (organism)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Mold (organism)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    }
+  ],
+  "language": "en"
+}

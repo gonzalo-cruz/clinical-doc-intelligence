@@ -1,0 +1,674 @@
+{
+  "clean_fields": [
+    {
+      "conflict_present": false,
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 60,
+        "start": 40,
+        "text": "Emilio Lopez Caceres"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 73,
+        "start": 67,
+        "text": "hombre"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 105,
+        "start": 95,
+        "text": "24/09/2008"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 145,
+        "start": 113,
+        "text": "revisión de medicación pendiente"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 153,
+        "start": 147,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 171,
+        "start": 161,
+        "text": "15/10/2008"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 193,
+        "start": 175,
+        "text": "conducta de riesgo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 201,
+        "start": 195,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 219,
+        "start": 209,
+        "text": "05/03/2025"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 249,
+        "start": 223,
+        "text": "Viral sinusitis (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 259,
+        "start": 251,
+        "text": "resuelto"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 277,
+        "start": 267,
+        "text": "23/11/2025"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "span": {
+        "end": 304,
+        "start": 292,
+        "text": "Penicillin V"
+      },
+      "uncertain": false,
+      "unreadable": false
+    }
+  ],
+  "clean_text": "Informe de alta hospitalaria\n\nPaciente: Emilio Lopez Caceres\nSexo: hombre\nFecha de nacimiento: 24/09/2008\n\nDx:\n- revisión de medicación pendiente (activo, desde 15/10/2008)\n- conducta de riesgo (activo, desde 05/03/2025)\n- Viral sinusitis (disorder) (resuelto, desde 23/11/2025)\n\nAlergias:\n- Penicillin V\n\n",
+  "degradation": {
+    "config": {
+      "capture": {
+        "enabled": true,
+        "max_contrast": 1.0,
+        "max_skew_degrees": 2.0,
+        "min_contrast": 0.7,
+        "rate": 0.15,
+        "resolutions_dpi": [
+          200,
+          300
+        ],
+        "seed": null,
+        "unreadable_share": 0.15
+      },
+      "encoding": {
+        "accent_loss_rate": 0.25,
+        "enabled": true,
+        "mojibake_rate": 0.25,
+        "seed": null
+      },
+      "layout": {
+        "column_bleed_rate": 0.3,
+        "enabled": true,
+        "footnote_reorder_rate": 0.3,
+        "seed": null,
+        "table_flow_rate": 0.5
+      },
+      "lexical": {
+        "enabled": true,
+        "rate": 0.5,
+        "seed": null
+      },
+      "negation": {
+        "enabled": true,
+        "rate": 0.35,
+        "seed": null,
+        "uncertainty_share": 0.4
+      },
+      "redundancy": {
+        "conflict_rate": 0.25,
+        "duplication_rate": 0.4,
+        "enabled": true,
+        "seed": null
+      },
+      "seed": 20260101,
+      "structural_loss": {
+        "drop_rate": 0.15,
+        "enabled": true,
+        "reorder_rate": 0.15,
+        "seed": null,
+        "truncate_rate": 0.15,
+        "truncation_fractions": [
+          0.7,
+          0.85,
+          0.95
+        ]
+      }
+    },
+    "document_id": "syn-es-355b09ed03952f81",
+    "language": "es",
+    "parameters": {
+      "capture": {
+        "contrast": 0.929,
+        "damaged_characters": 1,
+        "engine": "seeded-ocr-v1",
+        "resolution_dpi": 300,
+        "skew_degrees": 1.24
+      },
+      "encoding": {
+        "lost_accents": 0,
+        "mojibake_characters": 1
+      },
+      "layout": {
+        "column_bleed": false,
+        "footnote_reorder": false,
+        "table_flow": true
+      },
+      "structural_loss": {
+        "action": "reorder",
+        "truncation_fraction": null
+      }
+    },
+    "render_seed": 20260101,
+    "seed": 20260101,
+    "transforms": [
+      {
+        "end": 305,
+        "kind": "abbreviation",
+        "original": "Penicillin",
+        "replacement": "penic.",
+        "start": 299,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 0,
+          "resource_type": "AllergyIntolerance"
+        },
+        "text_class": "lexical"
+      },
+      {
+        "end": 232,
+        "kind": "uncertainty_cue",
+        "original": "",
+        "replacement": "posible ",
+        "start": 224,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 2,
+          "resource_type": "Condition"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 331,
+        "kind": "section_duplication",
+        "original": "",
+        "replacement": "Alergias:\n- penic. V\n",
+        "start": 310,
+        "target": null,
+        "text_class": "redundancy_conflict"
+      },
+      {
+        "end": 365,
+        "kind": "conflict",
+        "original": "",
+        "replacement": "\nAlergias:\n- penic. V\n- asma (activo, desde 05/03/2025)\n",
+        "start": 309,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 1,
+          "resource_type": "Condition"
+        },
+        "text_class": "redundancy_conflict"
+      },
+      {
+        "end": 299,
+        "kind": "table_flow",
+        "original": "\n- ",
+        "replacement": " ",
+        "start": 298,
+        "target": null,
+        "text_class": "layout"
+      },
+      {
+        "end": 193,
+        "kind": "ocr_confusion",
+        "original": "g",
+        "replacement": "9",
+        "start": 192,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 1,
+          "resource_type": "Condition"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 121,
+        "kind": "mojibake",
+        "original": "ó",
+        "replacement": "Ã³",
+        "start": 119,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 0,
+          "resource_type": "Condition"
+        },
+        "text_class": "encoding"
+      },
+      {
+        "end": 331,
+        "kind": "section_reorder",
+        "original": "Alergias:\n- penic. V\n",
+        "replacement": "Alergias:\n- penic. V\n",
+        "start": 310,
+        "target": null,
+        "text_class": "structural_loss"
+      }
+    ],
+    "version": "2.1"
+  },
+  "degraded_fields": [
+    {
+      "conflict_present": false,
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 60,
+        "start": 40,
+        "text": "Emilio Lopez Caceres"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 73,
+        "start": 67,
+        "text": "hombre"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 105,
+        "start": 95,
+        "text": "24/09/2008"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 146,
+        "start": 113,
+        "text": "revisiÃ³n de medicación pendiente"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 154,
+        "start": 148,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 172,
+        "start": 162,
+        "text": "15/10/2008"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": true,
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 194,
+        "start": 176,
+        "text": "conducta de ries9o"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 202,
+        "start": 196,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 220,
+        "start": 210,
+        "text": "05/03/2025"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 258,
+        "start": 232,
+        "text": "Viral sinusitis (disorder)"
+      },
+      "uncertain": true,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 268,
+        "start": 260,
+        "text": "resuelto"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 286,
+        "start": 276,
+        "text": "23/11/2025"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "span": {
+        "end": 307,
+        "start": 299,
+        "text": "penic. V"
+      },
+      "uncertain": false,
+      "unreadable": false
+    }
+  ],
+  "degraded_text": "Informe de alta hospitalaria\n\nPaciente: Emilio Lopez Caceres\nSexo: hombre\nFecha de nacimiento: 24/09/2008\n\nDx:\n- revisiÃ³n de medicación pendiente (activo, desde 15/10/2008)\n- conducta de ries9o (activo, desde 05/03/2025)\n- posible Viral sinusitis (disorder) (resuelto, desde 23/11/2025)\n\nAlergias: penic. V\n\n\nAlergias:\n- penic. V\n- asma (activo, desde 05/03/2025)\n",
+  "document_id": "syn-es-355b09ed03952f81",
+  "document_type": "Discharge Summary",
+  "ground_truth": {
+    "document_id": "syn-es-355b09ed03952f81",
+    "fields": [
+      {
+        "display": null,
+        "field_path": "name",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "Emilio Lopez Caceres"
+      },
+      {
+        "display": null,
+        "field_path": "birthDate",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "2008-09-24"
+      },
+      {
+        "display": null,
+        "field_path": "gender",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "male"
+      },
+      {
+        "display": "Medication review due (situation)",
+        "field_path": "code",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "314529007"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2008-10-15"
+      },
+      {
+        "display": "Risk activity involvement (finding)",
+        "field_path": "code",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "160968000"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2025-03-05"
+      },
+      {
+        "display": "Viral sinusitis (disorder)",
+        "field_path": "code",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "444814009"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "resolved"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2025-11-23"
+      },
+      {
+        "display": null,
+        "field_path": "code",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "AllergyIntolerance",
+        "value": "Penicillin V"
+      },
+      {
+        "display": null,
+        "field_path": "reaction.manifestation",
+        "occurrence_index": 0,
+        "presence": "absent",
+        "resource_type": "AllergyIntolerance",
+        "value": null
+      }
+    ]
+  },
+  "language": "es",
+  "patient_id": "355b09ed03952f81"
+}

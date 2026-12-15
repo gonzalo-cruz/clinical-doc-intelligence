@@ -1,0 +1,406 @@
+{
+  "document_id": "syn-es-a7f24d84a45e9924",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 75,
+        "start": 45,
+        "text": "Paciente: Susana Otero Sanchez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Susana Otero Sanchez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 44,
+        "start": 19,
+        "text": "F. nacimiento: Z3/05/2000"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2000-05-23"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 87,
+        "start": 76,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 257,
+        "start": 198,
+        "text": "revisión de medicación pendiente (activo, desde 23/05/Z000)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 257,
+        "start": 198,
+        "text": "revisión de medicación pendiente (activo, desde 23/05/Z000)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 311,
+        "start": 260,
+        "text": "educaciÃ³n universitaria (activo, desde 17/07/2018)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "educaciÃ³n universitaria"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 311,
+        "start": 260,
+        "text": "educaciÃ³n universitaria (activo, desde 17/07/2018)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 311,
+        "start": 260,
+        "text": "educaciÃ³n universitaria (activo, desde 17/07/2018)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2018-07-17"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 365,
+        "start": 312,
+        "text": "- no presenta prediabetes (activo, desde 17/07/2018)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "prediabetes"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 364,
+        "start": 314,
+        "text": "no presenta prediabetes (activo, desde 17/07/2018)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 364,
+        "start": 314,
+        "text": "no presenta prediabetes (activo, desde 17/07/2018)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2018-07-17"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 407,
+        "start": 365,
+        "text": "- niega estres (activo, desde 06/08/2019)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "estres"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 406,
+        "start": 367,
+        "text": "niega estres (activo, desde 06/08/2019)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 406,
+        "start": 367,
+        "text": "niega estres (activo, desde 06/08/2019)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2019-08-06"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 455,
+        "start": 407,
+        "text": "- no presenta anemia (activo, desde 13/08/2019)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "anemia"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 454,
+        "start": 409,
+        "text": "no presenta anemia (activo, desde 13/08/2019)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 454,
+        "start": 409,
+        "text": "no presenta anemia (activo, desde 13/08/2019)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2019-08-13"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 523,
+        "start": 455,
+        "text": "- no constatar cistitis infecciosa aguda (activo, desde 05/10/2022)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "cistitis infecciosa aguda"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 522,
+        "start": 457,
+        "text": "no constatar cistitis infecciosa aguda (activo, desde 05/10/2022)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 522,
+        "start": 457,
+        "text": "no constatar cistitis infecciosa aguda (activo, desde 05/10/2022)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2022-10-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 575,
+        "start": 525,
+        "text": "empleo a tiempo parcial (activo, desde 01/07/2025)"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "empleo a tiempo parcial"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 575,
+        "start": 525,
+        "text": "empleo a tiempo parcial (activo, desde 01/07/2025)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 575,
+        "start": 525,
+        "text": "empleo a tiempo parcial (activo, desde 01/07/2025)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-07-01"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 623,
+        "start": 578,
+        "text": "aislamiento social (activo, desde 01/O7/2025)"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "aislamiento social"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 623,
+        "start": 578,
+        "text": "aislamiento social (activo, desde 01/O7/2025)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 623,
+        "start": 578,
+        "text": "aislamiento social (activo, desde 01/O7/2025)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-07-01"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 186,
+        "start": 152,
+        "text": "ferrous sulfate 325 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "ferrous sulfate 325 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 127,
+        "start": 111,
+        "text": "probable Aspirin"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Aspirin"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    }
+  ],
+  "language": "es"
+}

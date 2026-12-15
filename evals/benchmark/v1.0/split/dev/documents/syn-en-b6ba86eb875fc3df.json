@@ -1,0 +1,639 @@
+{
+  "clean_fields": [
+    {
+      "conflict_present": false,
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 57,
+        "start": 37,
+        "text": "Mariano Calvo Chacon"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 67,
+        "start": 63,
+        "text": "male"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 83,
+        "start": 73,
+        "text": "2019-11-05"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 141,
+        "start": 108,
+        "text": "Medication review due (situation)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 149,
+        "start": 143,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 167,
+        "start": 157,
+        "text": "2019-11-05"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 233,
+        "start": 171,
+        "text": "Perennial allergic rhinitis with seasonal variation (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 241,
+        "start": 235,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 259,
+        "start": 249,
+        "text": "2022-11-19"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "span": {
+        "end": 305,
+        "start": 275,
+        "text": "Allergic disposition (finding)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 371,
+        "start": 330,
+        "text": "cetirizine hydrochloride 5 MG Oral Tablet"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 424,
+        "start": 374,
+        "text": "NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+      },
+      "uncertain": false,
+      "unreadable": false
+    }
+  ],
+  "clean_text": "Hospital Discharge Summary\n\nPatient: Mariano Calvo Chacon\nSex: male\nDOB: 2019-11-05\n\nPrincipal diagnoses:\n- Medication review due (situation) (active, since 2019-11-05)\n- Perennial allergic rhinitis with seasonal variation (disorder) (active, since 2022-11-19)\n\nAllergies:\n- Allergic disposition (finding)\n\nDischarge treatment:\n- cetirizine hydrochloride 5 MG Oral Tablet\n- NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector\n\n",
+  "degradation": {
+    "config": {
+      "capture": {
+        "enabled": true,
+        "max_contrast": 1.0,
+        "max_skew_degrees": 2.0,
+        "min_contrast": 0.7,
+        "rate": 0.15,
+        "resolutions_dpi": [
+          200,
+          300
+        ],
+        "seed": null,
+        "unreadable_share": 0.15
+      },
+      "encoding": {
+        "accent_loss_rate": 0.25,
+        "enabled": true,
+        "mojibake_rate": 0.25,
+        "seed": null
+      },
+      "layout": {
+        "column_bleed_rate": 0.3,
+        "enabled": true,
+        "footnote_reorder_rate": 0.3,
+        "seed": null,
+        "table_flow_rate": 0.5
+      },
+      "lexical": {
+        "enabled": true,
+        "rate": 0.5,
+        "seed": null
+      },
+      "negation": {
+        "enabled": true,
+        "rate": 0.35,
+        "seed": null,
+        "uncertainty_share": 0.4
+      },
+      "redundancy": {
+        "conflict_rate": 0.25,
+        "duplication_rate": 0.4,
+        "enabled": true,
+        "seed": null
+      },
+      "seed": 20260101,
+      "structural_loss": {
+        "drop_rate": 0.15,
+        "enabled": true,
+        "reorder_rate": 0.15,
+        "seed": null,
+        "truncate_rate": 0.15,
+        "truncation_fractions": [
+          0.7,
+          0.85,
+          0.95
+        ]
+      }
+    },
+    "document_id": "syn-en-b6ba86eb875fc3df",
+    "language": "en",
+    "parameters": {
+      "capture": {
+        "contrast": 0.769,
+        "damaged_characters": 3,
+        "engine": "seeded-ocr-v1",
+        "resolution_dpi": 300,
+        "skew_degrees": -1.766
+      },
+      "encoding": {
+        "lost_accents": 0,
+        "mojibake_characters": 0
+      },
+      "layout": {
+        "column_bleed": false,
+        "footnote_reorder": true,
+        "table_flow": false
+      },
+      "structural_loss": {
+        "action": null,
+        "truncation_fraction": null
+      }
+    },
+    "render_seed": 20260101,
+    "seed": 20260101,
+    "transforms": [
+      {
+        "end": 115,
+        "kind": "negation_cue",
+        "original": "",
+        "replacement": "denies ",
+        "start": 108,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 0,
+          "resource_type": "Condition"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 367,
+        "kind": "footnote_reorder",
+        "original": "- NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector\n",
+        "replacement": "- NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector\n",
+        "start": 314,
+        "target": null,
+        "text_class": "layout"
+      },
+      {
+        "end": 66,
+        "kind": "ocr_confusion",
+        "original": "l",
+        "replacement": "1",
+        "start": 65,
+        "target": {
+          "field_path": "gender",
+          "occurrence_index": 0,
+          "resource_type": "Patient"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 284,
+        "kind": "ocr_confusion",
+        "original": "l",
+        "replacement": "1",
+        "start": 283,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 0,
+          "resource_type": "AllergyIntolerance"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 424,
+        "kind": "ocr_confusion",
+        "original": "l",
+        "replacement": "1",
+        "start": 423,
+        "target": {
+          "field_path": "medicationCodeableConcept",
+          "occurrence_index": 0,
+          "resource_type": "MedicationRequest"
+        },
+        "text_class": "capture"
+      }
+    ],
+    "version": "2.1"
+  },
+  "degraded_fields": [
+    {
+      "conflict_present": false,
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 57,
+        "start": 37,
+        "text": "Mariano Calvo Chacon"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 67,
+        "start": 63,
+        "text": "ma1e"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 83,
+        "start": 73,
+        "text": "2019-11-05"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "span": {
+        "end": 148,
+        "start": 115,
+        "text": "Medication review due (situation)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 156,
+        "start": 150,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 174,
+        "start": 164,
+        "text": "2019-11-05"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 240,
+        "start": 178,
+        "text": "Perennial allergic rhinitis with seasonal variation (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 248,
+        "start": 242,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 266,
+        "start": 256,
+        "text": "2022-11-19"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "span": {
+        "end": 312,
+        "start": 282,
+        "text": "A1lergic disposition (finding)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 431,
+        "start": 390,
+        "text": "cetirizine hydrochloride 5 MG Ora1 Tablet"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 366,
+        "start": 316,
+        "text": "NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+      },
+      "uncertain": false,
+      "unreadable": false
+    }
+  ],
+  "degraded_text": "Hospital Discharge Summary\n\nPatient: Mariano Calvo Chacon\nSex: ma1e\nDOB: 2019-11-05\n\nPrincipal diagnoses:\n- denies Medication review due (situation) (active, since 2019-11-05)\n- Perennial allergic rhinitis with seasonal variation (disorder) (active, since 2022-11-19)\n\nAllergies:\n- A1lergic disposition (finding)\n\n- NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector\nDischarge treatment:\n- cetirizine hydrochloride 5 MG Ora1 Tablet\n\n",
+  "document_id": "syn-en-b6ba86eb875fc3df",
+  "document_type": "Discharge Summary",
+  "ground_truth": {
+    "document_id": "syn-en-b6ba86eb875fc3df",
+    "fields": [
+      {
+        "display": null,
+        "field_path": "name",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "Mariano Calvo Chacon"
+      },
+      {
+        "display": null,
+        "field_path": "birthDate",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "2019-11-05"
+      },
+      {
+        "display": null,
+        "field_path": "gender",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "male"
+      },
+      {
+        "display": "Medication review due (situation)",
+        "field_path": "code",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "314529007"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2019-11-05"
+      },
+      {
+        "display": "Perennial allergic rhinitis with seasonal variation (disorder)",
+        "field_path": "code",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "232353008"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2022-11-19"
+      },
+      {
+        "display": null,
+        "field_path": "medicationCodeableConcept",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "MedicationRequest",
+        "value": "cetirizine hydrochloride 5 MG Oral Tablet"
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+        "occurrence_index": 0,
+        "presence": "absent",
+        "resource_type": "MedicationRequest",
+        "value": null
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.timing",
+        "occurrence_index": 0,
+        "presence": "absent",
+        "resource_type": "MedicationRequest",
+        "value": null
+      },
+      {
+        "display": null,
+        "field_path": "medicationCodeableConcept",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "MedicationRequest",
+        "value": "NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+        "occurrence_index": 1,
+        "presence": "absent",
+        "resource_type": "MedicationRequest",
+        "value": null
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.timing",
+        "occurrence_index": 1,
+        "presence": "absent",
+        "resource_type": "MedicationRequest",
+        "value": null
+      },
+      {
+        "display": null,
+        "field_path": "code",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "AllergyIntolerance",
+        "value": "Allergic disposition (finding)"
+      },
+      {
+        "display": null,
+        "field_path": "reaction.manifestation",
+        "occurrence_index": 0,
+        "presence": "absent",
+        "resource_type": "AllergyIntolerance",
+        "value": null
+      }
+    ]
+  },
+  "language": "en",
+  "patient_id": "b6ba86eb875fc3df"
+}

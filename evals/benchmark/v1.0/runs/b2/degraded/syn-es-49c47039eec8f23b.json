@@ -1,0 +1,902 @@
+{
+  "document_id": "syn-es-49c47039eec8f23b",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 49,
+        "start": 19,
+        "text": "Paciente: Marta Fernandez Vega"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Marta Fernandez Vega"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 61,
+        "start": 50,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 93,
+        "start": 62,
+        "text": "Fecha de nacimiento: 14/07/1981"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1981-07-14"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 164,
+        "start": 95,
+        "text": "- no constatar Viral sinusitis (disorder) (activo, desde 01/1Z/2025)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Viral sinusitis (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 144,
+        "start": 110,
+        "text": "Viral sinusitis (disorder) (activo"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 162,
+        "start": 146,
+        "text": "desde 01/1Z/2025"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-01-01"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 224,
+        "start": 182,
+        "text": "escartar revisiÃ³n de medicacion pendiente"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicacion pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 232,
+        "start": 192,
+        "text": "evisiÃ³n de medicacion pendiente (activo"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 250,
+        "start": 234,
+        "text": "desde 14/07/1981"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1981-07-14"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 286,
+        "start": 254,
+        "text": "no descartado conducta de riesgo"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "conducta de riesgo"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 294,
+        "start": 268,
+        "text": "conducta de riesgo (activo"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 312,
+        "start": 296,
+        "text": "desde 31/08/1993"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1993-08-31"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 347,
+        "start": 316,
+        "text": "posible educación universitaria"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "educación universitaria"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 355,
+        "start": 324,
+        "text": "educación universitaria (activo"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 373,
+        "start": 357,
+        "text": "desde 07/12/1999"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1999-12-07"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 416,
+        "start": 375,
+        "text": "- sin migraña (activo, desde 19/01/2001)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "migraña"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 396,
+        "start": 381,
+        "text": "migraña (activo"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 414,
+        "start": 398,
+        "text": "desde 19/01/2001"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2001-01-19"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 426,
+        "start": 418,
+        "text": "obesidad"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "obesidad"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 434,
+        "start": 418,
+        "text": "obesidad (activo"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 452,
+        "start": 436,
+        "text": "desde 27/04/2004"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2004-04-27"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 503,
+        "start": 454,
+        "text": "- no constatar estrés (activo, desde 2T/04/2004)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "estrés"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 483,
+        "start": 469,
+        "text": "estrés (activo"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 501,
+        "start": 485,
+        "text": "desde 2T/04/2004"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2004-04-02"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 530,
+        "start": 505,
+        "text": "cistitis infecciosa aguda"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "cistitis infecciosa aguda"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 538,
+        "start": 505,
+        "text": "cistitis infecciosa aguda (activo"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 556,
+        "start": 540,
+        "text": "desde 10/10/2005"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2005-10-10"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 577,
+        "start": 560,
+        "text": "persona refu9iada"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "persona refu9iada"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 585,
+        "start": 560,
+        "text": "persona refu9iada (activo"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 603,
+        "start": 587,
+        "text": "desde 06/03/2007"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2007-03-06"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 631,
+        "start": 607,
+        "text": "empleo a tiempo completo"
+      },
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "empleo a tiempo completo"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 639,
+        "start": 607,
+        "text": "empleo a tiempo completo (activo"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 657,
+        "start": 641,
+        "text": "desde 16/04/2013"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2013-04-16"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 678,
+        "start": 661,
+        "text": "lumbalgia crónica"
+      },
+      "field_path": "code",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "lumbalgia crónica"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 686,
+        "start": 661,
+        "text": "lumbalgia crónica (activo"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 704,
+        "start": 688,
+        "text": "desde 06/Q2/2014"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2014-02-06"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 735,
+        "start": 708,
+        "text": "no descartado do1or crónico"
+      },
+      "field_path": "code",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "do1or crónico"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 743,
+        "start": 722,
+        "text": "do1or crónico (activo"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 761,
+        "start": 745,
+        "text": "desde 06/02/2014"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2014-02-06"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 801,
+        "start": 765,
+        "text": "no descartado essential hypertension"
+      },
+      "field_path": "code",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "essential hypertension"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 809,
+        "start": 779,
+        "text": "essential hypertension (activo"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 827,
+        "start": 811,
+        "text": "desde 23/08/2016"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2016-08-23"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 855,
+        "start": 831,
+        "text": "contacto social limitado"
+      },
+      "field_path": "code",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "contacto social limitado"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 863,
+        "start": 831,
+        "text": "contacto social limitado (activo"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 881,
+        "start": 865,
+        "text": "desde 14/01/2020"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2020-01-14"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 954,
+        "start": 920,
+        "text": "Ibuprofen 400 MG Oral Tablet [Ibu]"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Ibuprofen 400 MG Oral Tablet [Ibu]"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 999,
+        "start": 957,
+        "text": "Acetaminophen 326 MG Oral Tablet [Tylenol]"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Acetaminophen 326 MG Oral Tablet [Tylenol]"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1007,
+        "start": 1000,
+        "text": "7 4 v/d"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "7"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1007,
+        "start": 1000,
+        "text": "7 4 v/d"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "4/1 d"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1047,
+        "start": 1010,
+        "text": "Hydrochlorothiazide 25 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Hydrochlorothiazide 25 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1059,
+        "start": 1048,
+        "text": "I cada 24 h"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1059,
+        "start": 1048,
+        "text": "I cada 24 h"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1/24 h"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1090,
+        "start": 1062,
+        "text": "lisinopril 10 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "lisinopril 10 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1098,
+        "start": 1091,
+        "text": "1 c/24h"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1098,
+        "start": 1091,
+        "text": "1 c/24h"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1/24 h"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1130,
+        "start": 1101,
+        "text": "amLODIPine 2.5 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "amLODIPine 2.5 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1142,
+        "start": 1131,
+        "text": "1 cada Z4 h"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1142,
+        "start": 1131,
+        "text": "1 cada Z4 h"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1/24 h"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1174,
+        "start": 1145,
+        "text": "topiramate 100 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "topiramate 100 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 5,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 5,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1206,
+        "start": 1177,
+        "text": "sumatriptan 60 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "sumatriptan 60 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 6,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 6,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1252,
+        "start": 1209,
+        "text": "propranolol hydrochloride 40 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "propranolol hydrochloride 40 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 7,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 7,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1306,
+        "start": 1255,
+        "text": "Amoxici1lin 250 MG / Clavulanate 125 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Amoxici1lin 250 MG / Clavulanate 125 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 8,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 8,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    }
+  ],
+  "language": "es"
+}

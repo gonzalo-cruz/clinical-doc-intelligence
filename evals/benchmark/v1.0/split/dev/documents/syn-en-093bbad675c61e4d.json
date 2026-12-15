@@ -1,0 +1,2250 @@
+{
+  "clean_fields": [
+    {
+      "conflict_present": false,
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 60,
+        "start": 37,
+        "text": "Fernando Perez Espinosa"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 70,
+        "start": 66,
+        "text": "male"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 96,
+        "start": 86,
+        "text": "1968-09-27"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 165,
+        "start": 124,
+        "text": "Penicillin V Potassium 500 MG Oral Tablet"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 230,
+        "start": 168,
+        "text": "Acetaminophen 300 MG / Hydrocodone Bitartrate 5 MG Oral Tablet"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 232,
+        "start": 231,
+        "text": "1"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 249,
+        "start": 233,
+        "text": "four times daily"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 290,
+        "start": 257,
+        "text": "Medication review due (situation)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 298,
+        "start": 292,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 316,
+        "start": 306,
+        "text": "1968-09-27"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 355,
+        "start": 320,
+        "text": "Received higher education (finding)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 363,
+        "start": 357,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 381,
+        "start": 371,
+        "text": "1987-08-07"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 407,
+        "start": 385,
+        "text": "Chronic pain (finding)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 415,
+        "start": 409,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 433,
+        "start": 423,
+        "text": "1990-04-05"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 489,
+        "start": 437,
+        "text": "Chronic intractable migraine without aura (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 497,
+        "start": 491,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 515,
+        "start": 505,
+        "text": "1990-10-14"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 545,
+        "start": 519,
+        "text": "Impacted molars (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 553,
+        "start": 547,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 571,
+        "start": 561,
+        "text": "1991-01-22"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 591,
+        "start": 575,
+        "text": "Stress (finding)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 599,
+        "start": 593,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 617,
+        "start": 607,
+        "text": "1991-06-28"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 652,
+        "start": 621,
+        "text": "Dependent drug abuse (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 660,
+        "start": 654,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 678,
+        "start": 668,
+        "text": "1995-02-10"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 698,
+        "start": 682,
+        "text": "Refugee (person)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 706,
+        "start": 700,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 724,
+        "start": 714,
+        "text": "1997-05-02"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 767,
+        "start": 728,
+        "text": "Body mass index 30+ - obesity (finding)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 775,
+        "start": 769,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 793,
+        "start": 783,
+        "text": "2000-02-25"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 818,
+        "start": 797,
+        "text": "Prediabetes (finding)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 826,
+        "start": 820,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 844,
+        "start": 834,
+        "text": "2005-09-02"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 865,
+        "start": 848,
+        "text": "Anemia (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 873,
+        "start": 867,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 891,
+        "start": 881,
+        "text": "2008-11-14"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 921,
+        "start": 895,
+        "text": "Social isolation (finding)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 929,
+        "start": 923,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 947,
+        "start": 937,
+        "text": "2011-02-11"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 982,
+        "start": 951,
+        "text": "Transformed migraine (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 990,
+        "start": 984,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1008,
+        "start": 998,
+        "text": "2014-02-02"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1042,
+        "start": 1012,
+        "text": "Full-time employment (finding)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1050,
+        "start": 1044,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1068,
+        "start": 1058,
+        "text": "2021-08-06"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1091,
+        "start": 1072,
+        "text": "Overdose (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1099,
+        "start": 1093,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1117,
+        "start": 1107,
+        "text": "2025-12-21"
+      },
+      "uncertain": false,
+      "unreadable": false
+    }
+  ],
+  "clean_text": "Hospital Discharge Summary\n\nPatient: Fernando Perez Espinosa\nSex: male\nDate of birth: 1968-09-27\n\nTreatment at discharge:\n- Penicillin V Potassium 500 MG Oral Tablet\n- Acetaminophen 300 MG / Hydrocodone Bitartrate 5 MG Oral Tablet 1 four times daily\n\nDx:\n- Medication review due (situation) (active, since 1968-09-27)\n- Received higher education (finding) (active, since 1987-08-07)\n- Chronic pain (finding) (active, since 1990-04-05)\n- Chronic intractable migraine without aura (disorder) (active, since 1990-10-14)\n- Impacted molars (disorder) (active, since 1991-01-22)\n- Stress (finding) (active, since 1991-06-28)\n- Dependent drug abuse (disorder) (active, since 1995-02-10)\n- Refugee (person) (active, since 1997-05-02)\n- Body mass index 30+ - obesity (finding) (active, since 2000-02-25)\n- Prediabetes (finding) (active, since 2005-09-02)\n- Anemia (disorder) (active, since 2008-11-14)\n- Social isolation (finding) (active, since 2011-02-11)\n- Transformed migraine (disorder) (active, since 2014-02-02)\n- Full-time employment (finding) (active, since 2021-08-06)\n- Overdose (disorder) (active, since 2025-12-21)\n\n",
+  "degradation": {
+    "config": {
+      "capture": {
+        "enabled": true,
+        "max_contrast": 1.0,
+        "max_skew_degrees": 2.0,
+        "min_contrast": 0.7,
+        "rate": 0.15,
+        "resolutions_dpi": [
+          200,
+          300
+        ],
+        "seed": null,
+        "unreadable_share": 0.15
+      },
+      "encoding": {
+        "accent_loss_rate": 0.25,
+        "enabled": true,
+        "mojibake_rate": 0.25,
+        "seed": null
+      },
+      "layout": {
+        "column_bleed_rate": 0.3,
+        "enabled": true,
+        "footnote_reorder_rate": 0.3,
+        "seed": null,
+        "table_flow_rate": 0.5
+      },
+      "lexical": {
+        "enabled": true,
+        "rate": 0.5,
+        "seed": null
+      },
+      "negation": {
+        "enabled": true,
+        "rate": 0.35,
+        "seed": null,
+        "uncertainty_share": 0.4
+      },
+      "redundancy": {
+        "conflict_rate": 0.25,
+        "duplication_rate": 0.4,
+        "enabled": true,
+        "seed": null
+      },
+      "seed": 20260101,
+      "structural_loss": {
+        "drop_rate": 0.15,
+        "enabled": true,
+        "reorder_rate": 0.15,
+        "seed": null,
+        "truncate_rate": 0.15,
+        "truncation_fractions": [
+          0.7,
+          0.85,
+          0.95
+        ]
+      }
+    },
+    "document_id": "syn-en-093bbad675c61e4d",
+    "language": "en",
+    "parameters": {
+      "capture": {
+        "contrast": 0.973,
+        "damaged_characters": 10,
+        "engine": "seeded-ocr-v1",
+        "resolution_dpi": 200,
+        "skew_degrees": -0.424
+      },
+      "encoding": {
+        "lost_accents": 0,
+        "mojibake_characters": 0
+      },
+      "layout": {
+        "column_bleed": false,
+        "footnote_reorder": false,
+        "table_flow": false
+      },
+      "structural_loss": {
+        "action": null,
+        "truncation_fraction": null
+      }
+    },
+    "render_seed": 20260101,
+    "seed": 20260101,
+    "transforms": [
+      {
+        "end": 444,
+        "kind": "negation_cue",
+        "original": "",
+        "replacement": "denies ",
+        "start": 437,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 3,
+          "resource_type": "Condition"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 597,
+        "kind": "negation_cue",
+        "original": "",
+        "replacement": "cannot confirm ",
+        "start": 582,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 5,
+          "resource_type": "Condition"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 651,
+        "kind": "negation_cue",
+        "original": "",
+        "replacement": "without ",
+        "start": 643,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 6,
+          "resource_type": "Condition"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 727,
+        "kind": "negation_cue",
+        "original": "",
+        "replacement": "no evidence of ",
+        "start": 712,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 7,
+          "resource_type": "Condition"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 781,
+        "kind": "negation_cue",
+        "original": "",
+        "replacement": "without ",
+        "start": 773,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 8,
+          "resource_type": "Condition"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 857,
+        "kind": "negation_cue",
+        "original": "",
+        "replacement": "denies ",
+        "start": 850,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 9,
+          "resource_type": "Condition"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 916,
+        "kind": "negation_cue",
+        "original": "",
+        "replacement": "without ",
+        "start": 908,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 10,
+          "resource_type": "Condition"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 971,
+        "kind": "negation_cue",
+        "original": "",
+        "replacement": "without ",
+        "start": 963,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 11,
+          "resource_type": "Condition"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 1157,
+        "kind": "uncertainty_cue",
+        "original": "",
+        "replacement": "probable ",
+        "start": 1148,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 14,
+          "resource_type": "Condition"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 1357,
+        "kind": "section_duplication",
+        "original": "",
+        "replacement": "Treatment at discharge:\n- Penicillin V Potassium 500 MG Oral Tablet\n- Acetaminophen 300 MG / Hydrocodone Bitartrate 5 MG Oral Tablet 1 four times daily\n",
+        "start": 1205,
+        "target": null,
+        "text_class": "redundancy_conflict"
+      },
+      {
+        "end": 312,
+        "kind": "ocr_confusion",
+        "original": "0",
+        "replacement": "O",
+        "start": 311,
+        "target": {
+          "field_path": "onsetDateTime",
+          "occurrence_index": 0,
+          "resource_type": "Condition"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 332,
+        "kind": "ocr_confusion",
+        "original": "g",
+        "replacement": "9",
+        "start": 331,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 1,
+          "resource_type": "Condition"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 354,
+        "kind": "ocr_confusion",
+        "original": "g",
+        "replacement": "9",
+        "start": 353,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 1,
+          "resource_type": "Condition"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 378,
+        "kind": "ocr_confusion",
+        "original": "8",
+        "replacement": "B",
+        "start": 377,
+        "target": {
+          "field_path": "onsetDateTime",
+          "occurrence_index": 1,
+          "resource_type": "Condition"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 406,
+        "kind": "ocr_confusion",
+        "original": "g",
+        "replacement": "9",
+        "start": 405,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 2,
+          "resource_type": "Condition"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 575,
+        "kind": "ocr_confusion",
+        "original": "1",
+        "replacement": "l",
+        "start": 574,
+        "target": {
+          "field_path": "onsetDateTime",
+          "occurrence_index": 4,
+          "resource_type": "Condition"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 704,
+        "kind": "ocr_confusion",
+        "original": "0",
+        "replacement": "O",
+        "start": 703,
+        "target": {
+          "field_path": "onsetDateTime",
+          "occurrence_index": 6,
+          "resource_type": "Condition"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 877,
+        "kind": "ocr_confusion",
+        "original": "g",
+        "replacement": "9",
+        "start": 876,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 9,
+          "resource_type": "Condition"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 1042,
+        "kind": "ocr_confusion",
+        "original": "g",
+        "replacement": "9",
+        "start": 1041,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 12,
+          "resource_type": "Condition"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 1080,
+        "kind": "ocr_confusion",
+        "original": "0",
+        "replacement": "O",
+        "start": 1079,
+        "target": {
+          "field_path": "onsetDateTime",
+          "occurrence_index": 12,
+          "resource_type": "Condition"
+        },
+        "text_class": "capture"
+      }
+    ],
+    "version": "2.1"
+  },
+  "degraded_fields": [
+    {
+      "conflict_present": false,
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 60,
+        "start": 37,
+        "text": "Fernando Perez Espinosa"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 70,
+        "start": 66,
+        "text": "male"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 96,
+        "start": 86,
+        "text": "1968-09-27"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 165,
+        "start": 124,
+        "text": "Penicillin V Potassium 500 MG Oral Tablet"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 230,
+        "start": 168,
+        "text": "Acetaminophen 300 MG / Hydrocodone Bitartrate 5 MG Oral Tablet"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 232,
+        "start": 231,
+        "text": "1"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 249,
+        "start": 233,
+        "text": "four times daily"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 290,
+        "start": 257,
+        "text": "Medication review due (situation)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 298,
+        "start": 292,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 316,
+        "start": 306,
+        "text": "1968-O9-27"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 355,
+        "start": 320,
+        "text": "Received hi9her education (findin9)"
+      },
+      "uncertain": false,
+      "unreadable": true
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 363,
+        "start": 357,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 381,
+        "start": 371,
+        "text": "1987-0B-07"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 407,
+        "start": 385,
+        "text": "Chronic pain (findin9)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 415,
+        "start": 409,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 433,
+        "start": 423,
+        "text": "1990-04-05"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "span": {
+        "end": 496,
+        "start": 444,
+        "text": "Chronic intractable migraine without aura (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 504,
+        "start": 498,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 522,
+        "start": 512,
+        "text": "1990-10-14"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 552,
+        "start": 526,
+        "text": "Impacted molars (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 560,
+        "start": 554,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 578,
+        "start": 568,
+        "text": "1991-0l-22"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "span": {
+        "end": 613,
+        "start": 597,
+        "text": "Stress (finding)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 621,
+        "start": 615,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 639,
+        "start": 629,
+        "text": "1991-06-28"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "span": {
+        "end": 682,
+        "start": 651,
+        "text": "Dependent drug abuse (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 690,
+        "start": 684,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 708,
+        "start": 698,
+        "text": "1995-O2-10"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "span": {
+        "end": 743,
+        "start": 727,
+        "text": "Refugee (person)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 751,
+        "start": 745,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 769,
+        "start": 759,
+        "text": "1997-05-02"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "span": {
+        "end": 820,
+        "start": 781,
+        "text": "Body mass index 30+ - obesity (finding)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 828,
+        "start": 822,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 846,
+        "start": 836,
+        "text": "2000-02-25"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "span": {
+        "end": 878,
+        "start": 857,
+        "text": "Prediabetes (findin9)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 886,
+        "start": 880,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 904,
+        "start": 894,
+        "text": "2005-09-02"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 10,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "span": {
+        "end": 933,
+        "start": 916,
+        "text": "Anemia (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 941,
+        "start": 935,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 959,
+        "start": 949,
+        "text": "2008-11-14"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 11,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "span": {
+        "end": 997,
+        "start": 971,
+        "text": "Social isolation (finding)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1005,
+        "start": 999,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1023,
+        "start": 1013,
+        "text": "2011-02-11"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1058,
+        "start": 1027,
+        "text": "Transformed mi9raine (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1066,
+        "start": 1060,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1084,
+        "start": 1074,
+        "text": "2014-O2-02"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1118,
+        "start": 1088,
+        "text": "Full-time employment (finding)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1126,
+        "start": 1120,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1144,
+        "start": 1134,
+        "text": "2021-08-06"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1176,
+        "start": 1157,
+        "text": "Overdose (disorder)"
+      },
+      "uncertain": true,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1184,
+        "start": 1178,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1202,
+        "start": 1192,
+        "text": "2025-12-21"
+      },
+      "uncertain": false,
+      "unreadable": false
+    }
+  ],
+  "degraded_text": "Hospital Discharge Summary\n\nPatient: Fernando Perez Espinosa\nSex: male\nDate of birth: 1968-09-27\n\nTreatment at discharge:\n- Penicillin V Potassium 500 MG Oral Tablet\n- Acetaminophen 300 MG / Hydrocodone Bitartrate 5 MG Oral Tablet 1 four times daily\n\nDx:\n- Medication review due (situation) (active, since 1968-O9-27)\n- Received hi9her education (findin9) (active, since 1987-0B-07)\n- Chronic pain (findin9) (active, since 1990-04-05)\n- denies Chronic intractable migraine without aura (disorder) (active, since 1990-10-14)\n- Impacted molars (disorder) (active, since 1991-0l-22)\n- cannot confirm Stress (finding) (active, since 1991-06-28)\n- without Dependent drug abuse (disorder) (active, since 1995-O2-10)\n- no evidence of Refugee (person) (active, since 1997-05-02)\n- without Body mass index 30+ - obesity (finding) (active, since 2000-02-25)\n- denies Prediabetes (findin9) (active, since 2005-09-02)\n- without Anemia (disorder) (active, since 2008-11-14)\n- without Social isolation (finding) (active, since 2011-02-11)\n- Transformed mi9raine (disorder) (active, since 2014-O2-02)\n- Full-time employment (finding) (active, since 2021-08-06)\n- probable Overdose (disorder) (active, since 2025-12-21)\n\nTreatment at discharge:\n- Penicillin V Potassium 500 MG Oral Tablet\n- Acetaminophen 300 MG / Hydrocodone Bitartrate 5 MG Oral Tablet 1 four times daily\n",
+  "document_id": "syn-en-093bbad675c61e4d",
+  "document_type": "Discharge Summary",
+  "ground_truth": {
+    "document_id": "syn-en-093bbad675c61e4d",
+    "fields": [
+      {
+        "display": null,
+        "field_path": "name",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "Fernando Perez Espinosa"
+      },
+      {
+        "display": null,
+        "field_path": "birthDate",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "1968-09-27"
+      },
+      {
+        "display": null,
+        "field_path": "gender",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "male"
+      },
+      {
+        "display": "Medication review due (situation)",
+        "field_path": "code",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "314529007"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1968-09-27"
+      },
+      {
+        "display": "Received higher education (finding)",
+        "field_path": "code",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "224299000"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1987-08-07"
+      },
+      {
+        "display": "Chronic pain (finding)",
+        "field_path": "code",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "82423001"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1990-04-05"
+      },
+      {
+        "display": "Chronic intractable migraine without aura (disorder)",
+        "field_path": "code",
+        "occurrence_index": 3,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "124171000119105"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 3,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 3,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1990-10-14"
+      },
+      {
+        "display": "Impacted molars (disorder)",
+        "field_path": "code",
+        "occurrence_index": 4,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "196416002"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 4,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 4,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1991-01-22"
+      },
+      {
+        "display": "Stress (finding)",
+        "field_path": "code",
+        "occurrence_index": 5,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "73595000"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 5,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 5,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1991-06-28"
+      },
+      {
+        "display": "Dependent drug abuse (disorder)",
+        "field_path": "code",
+        "occurrence_index": 6,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "6525002"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 6,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 6,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1995-02-10"
+      },
+      {
+        "display": "Refugee (person)",
+        "field_path": "code",
+        "occurrence_index": 7,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "446654005"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 7,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 7,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1997-05-02"
+      },
+      {
+        "display": "Body mass index 30+ - obesity (finding)",
+        "field_path": "code",
+        "occurrence_index": 8,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "162864005"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 8,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 8,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2000-02-25"
+      },
+      {
+        "display": "Prediabetes (finding)",
+        "field_path": "code",
+        "occurrence_index": 9,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "714628002"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 9,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 9,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2005-09-02"
+      },
+      {
+        "display": "Anemia (disorder)",
+        "field_path": "code",
+        "occurrence_index": 10,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "271737000"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 10,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 10,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2008-11-14"
+      },
+      {
+        "display": "Social isolation (finding)",
+        "field_path": "code",
+        "occurrence_index": 11,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "422650009"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 11,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 11,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2011-02-11"
+      },
+      {
+        "display": "Transformed migraine (disorder)",
+        "field_path": "code",
+        "occurrence_index": 12,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "427419006"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 12,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 12,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2014-02-02"
+      },
+      {
+        "display": "Full-time employment (finding)",
+        "field_path": "code",
+        "occurrence_index": 13,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "160903007"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 13,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 13,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2021-08-06"
+      },
+      {
+        "display": "Overdose (disorder)",
+        "field_path": "code",
+        "occurrence_index": 14,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1149222004"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 14,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 14,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2025-12-21"
+      },
+      {
+        "display": null,
+        "field_path": "medicationCodeableConcept",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "MedicationRequest",
+        "value": "Penicillin V Potassium 500 MG Oral Tablet"
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+        "occurrence_index": 0,
+        "presence": "absent",
+        "resource_type": "MedicationRequest",
+        "value": null
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.timing",
+        "occurrence_index": 0,
+        "presence": "absent",
+        "resource_type": "MedicationRequest",
+        "value": null
+      },
+      {
+        "display": null,
+        "field_path": "medicationCodeableConcept",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "MedicationRequest",
+        "value": "Acetaminophen 300 MG / Hydrocodone Bitartrate 5 MG Oral Tablet"
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "MedicationRequest",
+        "value": "1"
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.timing",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "MedicationRequest",
+        "value": "4/1 d"
+      }
+    ]
+  },
+  "language": "en",
+  "patient_id": "093bbad675c61e4d"
+}

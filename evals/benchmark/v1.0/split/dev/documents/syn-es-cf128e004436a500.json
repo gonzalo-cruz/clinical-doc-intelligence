@@ -1,0 +1,696 @@
+{
+  "clean_fields": [
+    {
+      "conflict_present": false,
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 62,
+        "start": 40,
+        "text": "Miguel Lopez Dominguez"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 75,
+        "start": 69,
+        "text": "hombre"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 107,
+        "start": 97,
+        "text": "21/05/1959"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 173,
+        "start": 132,
+        "text": "Penicillin V Potassium 250 MG Oral Tablet"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 223,
+        "start": 191,
+        "text": "revisión de medicación pendiente"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 231,
+        "start": 225,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 249,
+        "start": 239,
+        "text": "11/06/1959"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 271,
+        "start": 253,
+        "text": "conducta de riesgo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 279,
+        "start": 273,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 297,
+        "start": 287,
+        "text": "30/05/1974"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 338,
+        "start": 301,
+        "text": "Concussion injury of brain (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 346,
+        "start": 340,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 364,
+        "start": 354,
+        "text": "18/11/1974"
+      },
+      "uncertain": false,
+      "unreadable": false
+    }
+  ],
+  "clean_text": "Informe de alta hospitalaria\n\nPaciente: Miguel Lopez Dominguez\nSexo: hombre\nFecha de nacimiento: 21/05/1959\n\nTratamiento al alta:\n- Penicillin V Potassium 250 MG Oral Tablet\n\nDiagnósticos:\n- revisión de medicación pendiente (activo, desde 11/06/1959)\n- conducta de riesgo (activo, desde 30/05/1974)\n- Concussion injury of brain (disorder) (activo, desde 18/11/1974)\n\n",
+  "degradation": {
+    "config": {
+      "capture": {
+        "enabled": true,
+        "max_contrast": 1.0,
+        "max_skew_degrees": 2.0,
+        "min_contrast": 0.7,
+        "rate": 0.15,
+        "resolutions_dpi": [
+          200,
+          300
+        ],
+        "seed": null,
+        "unreadable_share": 0.15
+      },
+      "encoding": {
+        "accent_loss_rate": 0.25,
+        "enabled": true,
+        "mojibake_rate": 0.25,
+        "seed": null
+      },
+      "layout": {
+        "column_bleed_rate": 0.3,
+        "enabled": true,
+        "footnote_reorder_rate": 0.3,
+        "seed": null,
+        "table_flow_rate": 0.5
+      },
+      "lexical": {
+        "enabled": true,
+        "rate": 0.5,
+        "seed": null
+      },
+      "negation": {
+        "enabled": true,
+        "rate": 0.35,
+        "seed": null,
+        "uncertainty_share": 0.4
+      },
+      "redundancy": {
+        "conflict_rate": 0.25,
+        "duplication_rate": 0.4,
+        "enabled": true,
+        "seed": null
+      },
+      "seed": 20260101,
+      "structural_loss": {
+        "drop_rate": 0.15,
+        "enabled": true,
+        "reorder_rate": 0.15,
+        "seed": null,
+        "truncate_rate": 0.15,
+        "truncation_fractions": [
+          0.7,
+          0.85,
+          0.95
+        ]
+      }
+    },
+    "document_id": "syn-es-cf128e004436a500",
+    "language": "es",
+    "parameters": {
+      "capture": {
+        "contrast": 0.743,
+        "damaged_characters": 1,
+        "engine": "seeded-ocr-v1",
+        "resolution_dpi": 200,
+        "skew_degrees": -0.262
+      },
+      "encoding": {
+        "lost_accents": 2,
+        "mojibake_characters": 2
+      },
+      "layout": {
+        "column_bleed": true,
+        "footnote_reorder": true,
+        "table_flow": false
+      },
+      "structural_loss": {
+        "action": "truncate",
+        "truncation_fraction": 0.95
+      }
+    },
+    "render_seed": 20260101,
+    "seed": 20260101,
+    "transforms": [
+      {
+        "end": 217,
+        "kind": "negation_cue",
+        "original": "",
+        "replacement": "no presenta ",
+        "start": 205,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 0,
+          "resource_type": "Condition"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 598,
+        "kind": "section_duplication",
+        "original": "",
+        "replacement": "Diagnosticos:\n- no presenta revisión de medicaciÃ³n pendiente (activo, desde 11/06/1959)\n- conducta de riesgo (activo, desde 30/05/1974)\n- Concussion injury of brain (disorder) (activo, desde 18/11/1974)\n",
+        "start": 394,
+        "target": null,
+        "text_class": "redundancy_conflict"
+      },
+      {
+        "end": 166,
+        "kind": "column_bleed",
+        "original": "",
+        "replacement": " Diagnósticos:",
+        "start": 152,
+        "target": null,
+        "text_class": "layout"
+      },
+      {
+        "end": 74,
+        "kind": "footnote_reorder",
+        "original": "- Penicillin V Potassium 250 MG Oral Tablet\n",
+        "replacement": "- Penicillin V Potassium 250 MG Oral Tablet\n",
+        "start": 30,
+        "target": null,
+        "text_class": "layout"
+      },
+      {
+        "end": 145,
+        "kind": "ocr_confusion",
+        "original": "0",
+        "replacement": "O",
+        "start": 144,
+        "target": {
+          "field_path": "birthDate",
+          "occurrence_index": 0,
+          "resource_type": "Patient"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 444,
+        "kind": "mojibake",
+        "original": "ó",
+        "replacement": "Ã³",
+        "start": 442,
+        "target": null,
+        "text_class": "encoding"
+      },
+      {
+        "end": 400,
+        "kind": "accent_loss",
+        "original": "ó",
+        "replacement": "o",
+        "start": 399,
+        "target": null,
+        "text_class": "encoding"
+      },
+      {
+        "end": 239,
+        "kind": "accent_loss",
+        "original": "ó",
+        "replacement": "o",
+        "start": 238,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 0,
+          "resource_type": "Condition"
+        },
+        "text_class": "encoding"
+      },
+      {
+        "end": 225,
+        "kind": "mojibake",
+        "original": "ó",
+        "replacement": "Ã³",
+        "start": 223,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 0,
+          "resource_type": "Condition"
+        },
+        "text_class": "encoding"
+      },
+      {
+        "end": 599,
+        "kind": "truncation",
+        "original": "\n- asma (activo, desde 18/11/1974)\n",
+        "replacement": "\n",
+        "start": 598,
+        "target": null,
+        "text_class": "structural_loss"
+      }
+    ],
+    "version": "2.1"
+  },
+  "degraded_fields": [
+    {
+      "conflict_present": false,
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 106,
+        "start": 84,
+        "text": "Miguel Lopez Dominguez"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 119,
+        "start": 113,
+        "text": "hombre"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 151,
+        "start": 141,
+        "text": "21/O5/1959"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 73,
+        "start": 32,
+        "text": "Penicillin V Potassium 250 MG Oral Tablet"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "span": {
+        "end": 250,
+        "start": 217,
+        "text": "revisiÃ³n de medicacion pendiente"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 258,
+        "start": 252,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 276,
+        "start": 266,
+        "text": "11/06/1959"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 298,
+        "start": 280,
+        "text": "conducta de riesgo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 306,
+        "start": 300,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 324,
+        "start": 314,
+        "text": "30/05/1974"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": true,
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 365,
+        "start": 328,
+        "text": "Concussion injury of brain (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 373,
+        "start": 367,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 391,
+        "start": 381,
+        "text": "18/11/1974"
+      },
+      "uncertain": false,
+      "unreadable": false
+    }
+  ],
+  "degraded_text": "Informe de alta hospitalaria\n\n- Penicillin V Potassium 250 MG Oral Tablet\nPaciente: Miguel Lopez Dominguez\nSexo: hombre\nFecha de nacimiento: 21/O5/1959\n Diagnósticos:\nTratamiento al alta:\n\nDiagnósticos:\n- no presenta revisiÃ³n de medicacion pendiente (activo, desde 11/06/1959)\n- conducta de riesgo (activo, desde 30/05/1974)\n- Concussion injury of brain (disorder) (activo, desde 18/11/1974)\n\nDiagnosticos:\n- no presenta revisión de medicaciÃ³n pendiente (activo, desde 11/06/1959)\n- conducta de riesgo (activo, desde 30/05/1974)\n- Concussion injury of brain (disorder) (activo, desde 18/11/1974)\n\n",
+  "document_id": "syn-es-cf128e004436a500",
+  "document_type": "Discharge Summary",
+  "ground_truth": {
+    "document_id": "syn-es-cf128e004436a500",
+    "fields": [
+      {
+        "display": null,
+        "field_path": "name",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "Miguel Lopez Dominguez"
+      },
+      {
+        "display": null,
+        "field_path": "birthDate",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "1959-05-21"
+      },
+      {
+        "display": null,
+        "field_path": "gender",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "male"
+      },
+      {
+        "display": "Medication review due (situation)",
+        "field_path": "code",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "314529007"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1959-06-11"
+      },
+      {
+        "display": "Risk activity involvement (finding)",
+        "field_path": "code",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "160968000"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1974-05-30"
+      },
+      {
+        "display": "Concussion injury of brain (disorder)",
+        "field_path": "code",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "110030002"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1974-11-18"
+      },
+      {
+        "display": null,
+        "field_path": "medicationCodeableConcept",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "MedicationRequest",
+        "value": "Penicillin V Potassium 250 MG Oral Tablet"
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+        "occurrence_index": 0,
+        "presence": "absent",
+        "resource_type": "MedicationRequest",
+        "value": null
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.timing",
+        "occurrence_index": 0,
+        "presence": "absent",
+        "resource_type": "MedicationRequest",
+        "value": null
+      }
+    ]
+  },
+  "language": "es",
+  "patient_id": "cf128e004436a500"
+}

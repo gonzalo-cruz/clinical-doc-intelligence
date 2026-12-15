@@ -1,0 +1,132 @@
+{
+  "document_id": "syn-en-86c0fad8805a5816",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 50,
+        "start": 19,
+        "text": "Patient: Carlos Perez Rodriguez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Carlos Perez Rodriguez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 60,
+        "start": 51,
+        "text": "Sex: male"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "Patient",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 161,
+        "start": 101,
+        "text": "Medication review due (situation) (active, since 2018-12-08)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 161,
+        "start": 101,
+        "text": "Medication review due (situation) (active, since 2018-12-08)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 161,
+        "start": 101,
+        "text": "Medication review due (situation) (active, since 2018-12-08)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2018-12-08"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 183,
+        "start": 174,
+        "text": "- Aspirin"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Aspirin"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 220,
+        "start": 185,
+        "text": "- asthma (active, since 2018-12-08)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "asthma"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 220,
+        "start": 185,
+        "text": "- asthma (active, since 2018-12-08)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 220,
+        "start": 185,
+        "text": "- asthma (active, since 2018-12-08)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2018-12-08"
+    }
+  ],
+  "language": "en"
+}

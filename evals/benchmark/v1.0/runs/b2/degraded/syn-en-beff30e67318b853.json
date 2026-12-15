@@ -1,0 +1,566 @@
+{
+  "document_id": "syn-en-beff30e67318b853",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 56,
+        "start": 28,
+        "text": "Patient: Fe1isa Garcia Lopez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Fe1isa Garcia Lopez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 84,
+        "start": 69,
+        "text": "DOB: 1974-07-24"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1974-07-24"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 68,
+        "start": 57,
+        "text": "Sex: fema1e"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 145,
+        "start": 88,
+        "text": "Part-time employment (finding) (active, since 2025-05-07)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Part-time employment (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 145,
+        "start": 88,
+        "text": "Part-time employment (finding) (active, since 2025-05-07)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 145,
+        "start": 88,
+        "text": "Part-time employment (finding) (active, since 2025-05-07)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-05-07"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 245,
+        "start": 167,
+        "text": "- no evidence of Medication review due (situation) (active, since 1g74-Q7-24)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 244,
+        "start": 169,
+        "text": "no evidence of Medication review due (situation) (active, since 1g74-Q7-24)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 309,
+        "start": 247,
+        "text": "Acute infective cystitis (disorder) (active, since 1992-09-10)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Acute infective cystitis (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 309,
+        "start": 247,
+        "text": "Acute infective cystitis (disorder) (active, since 1992-09-10)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 309,
+        "start": 247,
+        "text": "Acute infective cystitis (disorder) (active, since 1992-09-10)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1992-09-10"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 370,
+        "start": 310,
+        "text": "- no evidence of asma (disorder) (active, since 1992-10-07)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "asma (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 369,
+        "start": 312,
+        "text": "no evidence of asma (disorder) (active, since 1992-10-07)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 369,
+        "start": 312,
+        "text": "no evidence of asma (disorder) (active, since 1992-10-07)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1992-10-07"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 434,
+        "start": 372,
+        "text": "Received hi9her education (finding) (active, since 199Z-10-07)"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Received hi9her education (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 434,
+        "start": 372,
+        "text": "Received hi9her education (finding) (active, since 199Z-10-07)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 506,
+        "start": 437,
+        "text": "Victim of intimate partner abuse (finding) (active, since 1942-10-07)"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Victim of intimate partner abuse (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 506,
+        "start": 437,
+        "text": "Victim of intimate partner abuse (finding) (active, since 1942-10-07)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 506,
+        "start": 437,
+        "text": "Victim of intimate partner abuse (finding) (active, since 1942-10-07)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1942-10-07"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 578,
+        "start": 507,
+        "text": "- cannot confirm Social isolation (finding) (active, since 1993-08-18)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Social isolation (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 577,
+        "start": 509,
+        "text": "cannot confirm Social isolation (finding) (active, since 1993-08-18)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 577,
+        "start": 509,
+        "text": "cannot confirm Social isolation (finding) (active, since 1993-08-18)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1993-08-18"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 615,
+        "start": 580,
+        "text": "probable 1mpacted molars (disorder)"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1mpacted molars (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 642,
+        "start": 580,
+        "text": "probable 1mpacted molars (disorder) (active, since 1994-0B-04)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 697,
+        "start": 645,
+        "text": "not excluded Generalized anxiety disorder (disorder)"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Generalized anxiety disorder (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 724,
+        "start": 645,
+        "text": "not excluded Generalized anxiety disorder (disorder) (active, since 1994-06-30)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 724,
+        "start": 645,
+        "text": "not excluded Generalized anxiety disorder (disorder) (active, since 1994-06-30)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1994-06-30"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 770,
+        "start": 727,
+        "text": "Refugee (person) (active, since 2019-03-20)"
+      },
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Refugee (person)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 770,
+        "start": 727,
+        "text": "Refugee (person) (active, since 2019-03-20)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 770,
+        "start": 727,
+        "text": "Refugee (person) (active, since 2019-03-20)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2019-03-20"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 798,
+        "start": 773,
+        "text": "rule out Stress (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Stress (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 825,
+        "start": 773,
+        "text": "rule out Stress (finding) (active, since 2023-08-15)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 825,
+        "start": 773,
+        "text": "rule out Stress (finding) (active, since 2023-08-15)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2023-08-15"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 855,
+        "start": 838,
+        "text": "Latex (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Latex (substance)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 882,
+        "start": 858,
+        "text": "Grass pollen (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Grass pollen (substance)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 923,
+        "start": 885,
+        "text": "not excluded Anima1 dander (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Anima1 dander (substance)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 956,
+        "start": 926,
+        "text": "Allergic disposition (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Allergic disposition (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 989,
+        "start": 959,
+        "text": "probable Shellfish (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Shellfish (substance)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1015,
+        "start": 992,
+        "text": "Tree pollen (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Tree pollen (substance)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1049,
+        "start": 827,
+        "text": "Allergies: Latex (substance) | Grass pollen (substance) | not excluded Anima1 dander (substance) | Allergic disposition (finding) | probable Shellfish (substance) | Tree pollen (substance) | no evidence of Mold (organism)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "Mold (organism)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1117,
+        "start": 1076,
+        "text": "Penicillin V Potassium 250 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Penicillin V Potassium 250 MG Oral Tablet"
+    }
+  ],
+  "language": "en"
+}

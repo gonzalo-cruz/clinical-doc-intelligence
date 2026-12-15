@@ -1,0 +1,550 @@
+{
+  "document_id": "syn-es-894bf0fda5ffa126",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 63,
+        "start": 30,
+        "text": "Paciente: Jose Antonio Ramos Ruiz"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Jose Antonio Ramos Ruiz"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 76,
+        "start": 64,
+        "text": "Sexo: hombre"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 108,
+        "start": 77,
+        "text": "Fecha de nacimiento: 15/07/1973"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1973-07-15"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 134,
+        "start": 120,
+        "text": "- Penicillin V"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Penicillin V"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 176,
+        "start": 157,
+        "text": "- Clindamycin 300mg"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Clindamycin 300mg"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 205,
+        "start": 177,
+        "text": "- doxycycline hyclate 100 MG"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "doxycycline hyclate 100 MG"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 240,
+        "start": 206,
+        "text": "- Acetaminophen 325 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Acetaminophen 325 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 2,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 2,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 317,
+        "start": 256,
+        "text": "- revisión de medicación pendiente (activo, desde 19/08/1973)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 317,
+        "start": 258,
+        "text": "revisión de medicación pendiente (activo, desde 19/08/1973)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 317,
+        "start": 258,
+        "text": "revisión de medicación pendiente (activo, desde 19/08/1973)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1973-08-19"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 365,
+        "start": 318,
+        "text": "- conducta de riesgo (activo, desde 22/10/1989)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "conducta de riesgo"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 365,
+        "start": 320,
+        "text": "conducta de riesgo (activo, desde 22/10/1989)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 365,
+        "start": 320,
+        "text": "conducta de riesgo (activo, desde 22/10/1989)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1989-10-22"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 418,
+        "start": 366,
+        "text": "- educación universitaria (activo, desde 13/10/1991)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "educación universitaria"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 418,
+        "start": 368,
+        "text": "educación universitaria (activo, desde 13/10/1991)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 418,
+        "start": 368,
+        "text": "educación universitaria (activo, desde 13/10/1991)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1991-10-13"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 454,
+        "start": 419,
+        "text": "- estrés (activo, desde 13/10/1991)"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "estrés"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 454,
+        "start": 421,
+        "text": "estrés (activo, desde 13/10/1991)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 454,
+        "start": 421,
+        "text": "estrés (activo, desde 13/10/1991)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1991-10-13"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 495,
+        "start": 455,
+        "text": "- prediabetes (activo, desde 29/05/2005)"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "prediabetes"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 495,
+        "start": 457,
+        "text": "prediabetes (activo, desde 29/05/2005)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 495,
+        "start": 457,
+        "text": "prediabetes (activo, desde 29/05/2005)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2005-05-29"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 531,
+        "start": 496,
+        "text": "- anemia (activo, desde 05/06/2005)"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "anemia"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 531,
+        "start": 498,
+        "text": "anemia (activo, desde 05/06/2005)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 531,
+        "start": 498,
+        "text": "anemia (activo, desde 05/06/2005)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2005-06-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 578,
+        "start": 532,
+        "text": "- persona refugiada (activo, desde 30/03/2014)"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "persona refugiada"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 578,
+        "start": 534,
+        "text": "persona refugiada (activo, desde 30/03/2014)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 578,
+        "start": 534,
+        "text": "persona refugiada (activo, desde 30/03/2014)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2014-03-30"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 625,
+        "start": 579,
+        "text": "- sinusitis crónica (activo, desde 30/07/2017)"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "sinusitis crónica"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 625,
+        "start": 581,
+        "text": "sinusitis crónica (activo, desde 30/07/2017)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 625,
+        "start": 581,
+        "text": "sinusitis crónica (activo, desde 30/07/2017)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2017-07-30"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 678,
+        "start": 626,
+        "text": "- empleo a tiempo parcial (activo, desde 22/09/2024)"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "empleo a tiempo parcial"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 678,
+        "start": 628,
+        "text": "empleo a tiempo parcial (activo, desde 22/09/2024)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 678,
+        "start": 628,
+        "text": "empleo a tiempo parcial (activo, desde 22/09/2024)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2024-09-22"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 735,
+        "start": 679,
+        "text": "- Acute bronchitis (disorder) (activo, desde 08/12/2025)"
+      },
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Acute bronchitis (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 735,
+        "start": 681,
+        "text": "Acute bronchitis (disorder) (activo, desde 08/12/2025)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 735,
+        "start": 681,
+        "text": "Acute bronchitis (disorder) (activo, desde 08/12/2025)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-12-08"
+    }
+  ],
+  "language": "es"
+}

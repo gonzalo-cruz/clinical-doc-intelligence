@@ -1,0 +1,214 @@
+{
+  "document_id": "syn-en-86f7ee0b128b8ab7",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 47,
+        "start": 19,
+        "text": "Patient: Yeray Camacho Perez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Yeray Camacho Perez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 57,
+        "start": 48,
+        "text": "Sex: ma1e"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 83,
+        "start": 58,
+        "text": "Date of birth: 1960-05-02"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1960-05-02"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 124,
+        "start": 97,
+        "text": "- Anima1 dander (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Animal dander"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 151,
+        "start": 125,
+        "text": "- without Mold (or9anism)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "Mold"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 172,
+        "start": 153,
+        "text": "probable Lisinopril"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Lisinopril"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 245,
+        "start": 209,
+        "text": "- ferrous sulfate 325 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "ferrous sulfate 325 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 292,
+        "start": 246,
+        "text": "- Hydrochlorothiazide 25 MG Oral Tablet 1 q24h"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Hydrochlorothiazide 25 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 292,
+        "start": 248,
+        "text": "Hydrochlorothiazide 25 MG Oral Tablet 1 q24h"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 292,
+        "start": 248,
+        "text": "Hydrochlorothiazide 25 MG Oral Tablet 1 q24h"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1/24 h"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 396,
+        "start": 293,
+        "text": "- insulin isophane, human 70 UNT/ML / insulin, regular, human 30 UNT/ML Injectable Suspension [Humulin]"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "insulin isophane, human 70 UNT/ML / insulin, regular, human 30 UNT/ML Injectable Suspension [Humulin]"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 431,
+        "start": 397,
+        "text": "- spironolactone Z5 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "spironolactone Z5 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 462,
+        "start": 432,
+        "text": "- Furosemide 40 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Furosemide 40 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 508,
+        "start": 463,
+        "text": "- propranolol hydrochloride 40 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "propranolol hydrochloride 40 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 556,
+        "start": 509,
+        "text": "- omeprazole 20 MG Delayed Release Oral Capsule"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "omeprazole 20 MG Delayed Release Oral Capsule"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 587,
+        "start": 557,
+        "text": "- famotidine 20 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "famotidine 20 MG Oral Tablet"
+    }
+  ],
+  "language": "en"
+}

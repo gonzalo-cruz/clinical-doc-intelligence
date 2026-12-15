@@ -1,0 +1,97 @@
+{
+  "document_id": "syn-es-ed72a221faa7acba",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 46,
+        "start": 17,
+        "text": "Paciente: Ana Aguilar Alvarez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Ana Aguilar Alvarez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 58,
+        "start": 47,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 81,
+        "start": 59,
+        "text": "Fecha nac.: 10/08/1994"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1994-08-10"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 139,
+        "start": 105,
+        "text": "Ibuprofen 400 MG Oral Tablet [Ibu]"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Ibuprofen 400 MG Oral Tablet [Ibu]"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 147,
+        "start": 105,
+        "text": "Ibuprofen 400 MG Oral Tablet [Ibu] 1 4 v/d"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 147,
+        "start": 140,
+        "text": "1 4 v/d"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "4/1 d"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 184,
+        "start": 150,
+        "text": "ferrous sulfate 325 MG Oral Tab1et"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "ferrous sulfate 325 MG Oral Tab1et"
+    }
+  ],
+  "language": "es"
+}

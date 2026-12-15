@@ -1,0 +1,1329 @@
+{
+  "document_id": "syn-es-1999117388c2facc",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 63,
+        "start": 30,
+        "text": "Paciente: Margarita Gomez Delgado"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Margarita Gomez Delgado"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 75,
+        "start": 64,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 107,
+        "start": 76,
+        "text": "Fecha de nacimiento: 22/11/1950"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1950-11-22"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 139,
+        "start": 121,
+        "text": "probable 1buprofen"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "1buprofen"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 217,
+        "start": 157,
+        "text": "revision de medicaciÃ³n pendiente (activo, desde 22/11/1950)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revision de medicaciÃ³n pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 217,
+        "start": 157,
+        "text": "revision de medicaciÃ³n pendiente (activo, desde 22/11/1950)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 217,
+        "start": 157,
+        "text": "revision de medicaciÃ³n pendiente (activo, desde 22/11/1950)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1950-11-22"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 277,
+        "start": 218,
+        "text": "- niega educación universitaria (activo, desde 0g/04/1969)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "educación universitaria"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 276,
+        "start": 220,
+        "text": "niega educación universitaria (activo, desde 0g/04/1969)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 333,
+        "start": 279,
+        "text": "probable ais1amiento socia1 (activo, desde 15/08/1979)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "ais1amiento socia1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 333,
+        "start": 279,
+        "text": "probable ais1amiento socia1 (activo, desde 15/08/1979)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 333,
+        "start": 279,
+        "text": "probable ais1amiento socia1 (activo, desde 15/08/1979)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1979-08-15"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 405,
+        "start": 334,
+        "text": "- niega migraña crónica intratable sin aura (activo, desde 26/07/1990)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "migraña crónica intratable sin aura"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 404,
+        "start": 336,
+        "text": "niega migraña crónica intratable sin aura (activo, desde 26/07/1990)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 404,
+        "start": 336,
+        "text": "niega migraña crónica intratable sin aura (activo, desde 26/07/1990)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1990-07-26"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 454,
+        "start": 405,
+        "text": "- niega do1or cronico (activo, desde 07/12/1990)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "do1or cronico"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 453,
+        "start": 407,
+        "text": "niega do1or cronico (activo, desde 07/12/1990)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 453,
+        "start": 407,
+        "text": "niega do1or cronico (activo, desde 07/12/1990)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1990-12-07"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 505,
+        "start": 454,
+        "text": "- no constatar obesidad (activo, desde 23/10/1991)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "obesidad"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 504,
+        "start": 456,
+        "text": "no constatar obesidad (activo, desde 23/10/1991)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 504,
+        "start": 456,
+        "text": "no constatar obesidad (activo, desde 23/10/1991)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1991-10-23"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 558,
+        "start": 507,
+        "text": "contacto social 1imitado (activo, desde 23/10/1991)"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "contacto social 1imitado"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 558,
+        "start": 507,
+        "text": "contacto social 1imitado (activo, desde 23/10/1991)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 558,
+        "start": 507,
+        "text": "contacto social 1imitado (activo, desde 23/10/1991)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1991-10-23"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 599,
+        "start": 561,
+        "text": "prediabetes (activo, desde 23/10/1991)"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "prediabetes"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 599,
+        "start": 561,
+        "text": "prediabetes (activo, desde 23/10/1991)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 599,
+        "start": 561,
+        "text": "prediabetes (activo, desde 23/10/1991)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1991-10-23"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 646,
+        "start": 602,
+        "text": "molares incluidos (activo, desde 03/61/1992)"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "molares incluidos"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 646,
+        "start": 602,
+        "text": "molares incluidos (activo, desde 03/61/1992)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 715,
+        "start": 647,
+        "text": "- no constatar cistitis infecciosa a9uda (activo, desde 11/03/1g94)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "cistitis infecciosa a9uda"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 714,
+        "start": 649,
+        "text": "no constatar cistitis infecciosa a9uda (activo, desde 11/03/1g94)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 760,
+        "start": 717,
+        "text": "drogodependencia (activo, desde 07/08/1996)"
+      },
+      "field_path": "code",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "drogodependencia"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 760,
+        "start": 717,
+        "text": "drogodependencia (activo, desde 07/08/1996)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 760,
+        "start": 717,
+        "text": "drogodependencia (activo, desde 07/08/1996)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1996-08-07"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 796,
+        "start": 763,
+        "text": "estrés (activo, desde 23/07/1997)"
+      },
+      "field_path": "code",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "estrés"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 796,
+        "start": 763,
+        "text": "estrés (activo, desde 23/07/1997)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 796,
+        "start": 763,
+        "text": "estrés (activo, desde 23/07/1997)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1997-07-23"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 832,
+        "start": 799,
+        "text": "anemia (activo, desde 25/07/2001)"
+      },
+      "field_path": "code",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "anemia"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 832,
+        "start": 799,
+        "text": "anemia (activo, desde 25/07/2001)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 832,
+        "start": 799,
+        "text": "anemia (activo, desde 25/07/2001)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2001-07-25"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 894,
+        "start": 835,
+        "text": "0steoarthritis of hip (disorder) (activo, desde 28/02/2002)"
+      },
+      "field_path": "code",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "0steoarthritis of hip (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 894,
+        "start": 835,
+        "text": "0steoarthritis of hip (disorder) (activo, desde 28/02/2002)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 894,
+        "start": 835,
+        "text": "0steoarthritis of hip (disorder) (activo, desde 28/02/2002)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2002-02-28"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 962,
+        "start": 897,
+        "text": "posible hipertensión arteria1 esencial (activo, desde 30/07/2003)"
+      },
+      "field_path": "code",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "hipertensión arteria1 esencial"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 962,
+        "start": 897,
+        "text": "posible hipertensión arteria1 esencial (activo, desde 30/07/2003)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 962,
+        "start": 897,
+        "text": "posible hipertensión arteria1 esencial (activo, desde 30/07/2003)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2003-07-30"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1010,
+        "start": 965,
+        "text": "litiasis vesicular (activo, desde 09/05/2007)"
+      },
+      "field_path": "code",
+      "occurrence_index": 15,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "litiasis vesicular"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1010,
+        "start": 965,
+        "text": "litiasis vesicular (activo, desde 09/05/2007)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 15,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1010,
+        "start": 965,
+        "text": "litiasis vesicular (activo, desde 09/05/2007)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 15,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2007-05-09"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1060,
+        "start": 1013,
+        "text": "nefropatía diabetica (activo, desde 15/02/2017)"
+      },
+      "field_path": "code",
+      "occurrence_index": 16,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "nefropatía diabetica"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1060,
+        "start": 1013,
+        "text": "nefropatía diabetica (activo, desde 15/02/2017)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 16,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1060,
+        "start": 1013,
+        "text": "nefropatía diabetica (activo, desde 15/02/2017)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 16,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2017-02-15"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1124,
+        "start": 1063,
+        "text": "enfermedad renal crónica estadio 1 (activo, desde 15/02/2017)"
+      },
+      "field_path": "code",
+      "occurrence_index": 17,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "enfermedad renal crónica estadio 1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1124,
+        "start": 1063,
+        "text": "enfermedad renal crónica estadio 1 (activo, desde 15/02/2017)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 17,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1124,
+        "start": 1063,
+        "text": "enfermedad renal crónica estadio 1 (activo, desde 15/02/2017)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 17,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2017-02-15"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1189,
+        "start": 1125,
+        "text": "- sin Alzheimer's disease (disorder) (activo, desde 25/12/2020)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 18,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Alzheimer's disease (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1188,
+        "start": 1127,
+        "text": "sin Alzheimer's disease (disorder) (activo, desde 25/12/2020)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 18,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1188,
+        "start": 1127,
+        "text": "sin Alzheimer's disease (disorder) (activo, desde 25/12/2020)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 18,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2020-12-25"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1262,
+        "start": 1191,
+        "text": "descartar enfermedad renal crónica estadio 2 (activo, desde 27/04/2022)"
+      },
+      "field_path": "code",
+      "occurrence_index": 19,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "enfermedad renal crónica estadio 2"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1262,
+        "start": 1191,
+        "text": "descartar enfermedad renal crónica estadio 2 (activo, desde 27/04/2022)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 19,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1262,
+        "start": 1191,
+        "text": "descartar enfermedad renal crónica estadio 2 (activo, desde 27/04/2022)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 19,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2022-04-27"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1342,
+        "start": 1263,
+        "text": "- no constatar microalbuminuria por diabetes tipo Z (activo, desde 27/04/2022)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 20,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "microalbuminuria por diabetes tipo Z"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1341,
+        "start": 1265,
+        "text": "no constatar microalbuminuria por diabetes tipo Z (activo, desde 27/04/2022)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 20,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1341,
+        "start": 1265,
+        "text": "no constatar microalbuminuria por diabetes tipo Z (activo, desde 27/04/2022)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 20,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2022-04-27"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1395,
+        "start": 1344,
+        "text": "Loss of teeth (disorder) (activo, desde 04/05/2022)"
+      },
+      "field_path": "code",
+      "occurrence_index": 21,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Loss of teeth (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1395,
+        "start": 1344,
+        "text": "Loss of teeth (disorder) (activo, desde 04/05/2022)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 21,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1395,
+        "start": 1344,
+        "text": "Loss of teeth (disorder) (activo, desde 04/05/2022)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 21,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2022-05-04"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1444,
+        "start": 1398,
+        "text": "síndrome metabo1ico (activo, desde 19/04/2023)"
+      },
+      "field_path": "code",
+      "occurrence_index": 22,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "síndrome metabo1ico"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1444,
+        "start": 1398,
+        "text": "síndrome metabo1ico (activo, desde 19/04/2023)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 22,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1444,
+        "start": 1398,
+        "text": "síndrome metabo1ico (activo, desde 19/04/2023)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 22,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2023-04-19"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1528,
+        "start": 1447,
+        "text": "Proteinuria due to type Z diabetes mellitus (disorder) (activo, desde 22/05/2024)"
+      },
+      "field_path": "code",
+      "occurrence_index": 23,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Proteinuria due to type Z diabetes mellitus (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1528,
+        "start": 1447,
+        "text": "Proteinuria due to type Z diabetes mellitus (disorder) (activo, desde 22/05/2024)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 23,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1528,
+        "start": 1447,
+        "text": "Proteinuria due to type Z diabetes mellitus (disorder) (activo, desde 22/05/2024)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 23,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2024-05-22"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1599,
+        "start": 1531,
+        "text": "Chronic kidney disease stage 3 (disorder) (activo, desde 22/05/2024)"
+      },
+      "field_path": "code",
+      "occurrence_index": 24,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Chronic kidney disease stage 3 (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1599,
+        "start": 1531,
+        "text": "Chronic kidney disease stage 3 (disorder) (activo, desde 22/05/2024)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 24,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1599,
+        "start": 1531,
+        "text": "Chronic kidney disease stage 3 (disorder) (activo, desde 22/05/2024)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 24,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2024-05-22"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1675,
+        "start": 1602,
+        "text": "Awaitin9 transplantation of kidney (situation) (activo, desde 02/01/2025)"
+      },
+      "field_path": "code",
+      "occurrence_index": 25,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Awaitin9 transplantation of kidney (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1675,
+        "start": 1602,
+        "text": "Awaitin9 transplantation of kidney (situation) (activo, desde 02/01/2025)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 25,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1675,
+        "start": 1602,
+        "text": "Awaitin9 transplantation of kidney (situation) (activo, desde 02/01/2025)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 25,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-01-02"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1728,
+        "start": 1678,
+        "text": "empleo a tiempo parcial (activo, desde 14/05/2025)"
+      },
+      "field_path": "code",
+      "occurrence_index": 26,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "empleo a tiempo parcial"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1728,
+        "start": 1678,
+        "text": "empleo a tiempo parcial (activo, desde 14/05/2025)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 26,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1728,
+        "start": 1678,
+        "text": "empleo a tiempo parcial (activo, desde 14/05/2025)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 26,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-05-14"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1813,
+        "start": 1729,
+        "text": "- no constatar Chronic kidney disease sta9e A (disorder) (activo, desde 1A/05/2025)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 27,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Chronic kidney disease sta9e A (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1812,
+        "start": 1731,
+        "text": "no constatar Chronic kidney disease sta9e A (disorder) (activo, desde 1A/05/2025)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 27,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 27,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2274,
+        "start": 2243,
+        "text": "asma (activo, desde 14/05/2025)"
+      },
+      "field_path": "code",
+      "occurrence_index": 28,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "asma"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2274,
+        "start": 2243,
+        "text": "asma (activo, desde 14/05/2025)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 28,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2274,
+        "start": 2243,
+        "text": "asma (activo, desde 14/05/2025)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 28,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-05-14"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1860,
+        "start": 1830,
+        "text": "amoxicillin 500 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "amoxicillin 500 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1894,
+        "start": 1863,
+        "text": "Azithromycin 250 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Azithromycin 250 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1936,
+        "start": 1897,
+        "text": "Vitamin B12 5 MG/ML Injectable Solution"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Vitamin B12 5 MG/ML Injectable Solution"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1973,
+        "start": 1939,
+        "text": "Naproxen sodium 220 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Naproxen sodium 220 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2012,
+        "start": 1976,
+        "text": "lisinopril 10 MG Oral Tablet I c/24h"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "lisinopril 10 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2012,
+        "start": 1976,
+        "text": "lisinopril 10 MG Oral Tablet I c/24h"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1/24 h"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2060,
+        "start": 2015,
+        "text": "Hydrochlorothiazide 25 MG Oral Tablet 1 c/24h"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Hydrochlorothiazide 25 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2060,
+        "start": 2015,
+        "text": "Hydrochlorothiazide 25 MG Oral Tablet 1 c/24h"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2060,
+        "start": 2015,
+        "text": "Hydrochlorothiazide 25 MG Oral Tablet 1 c/24h"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1/24 h"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2104,
+        "start": 2063,
+        "text": "Penicillin V Potassium 500 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Penicillin V Potassium 500 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2208,
+        "start": 2107,
+        "text": "insulin isophane, human 70 UNT/ML / insulin, regular, human 30 UNT/ML Injectable Suspension [Humulin]"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "insulin isophane, human 70 UNT/ML / insulin, regular, human 30 UNT/ML Injectable Suspension [Humulin]"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2239,
+        "start": 2211,
+        "text": "Galantamine 4 MG Ora1 Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Galantamine 4 MG Ora1 Tablet"
+    }
+  ],
+  "language": "es"
+}

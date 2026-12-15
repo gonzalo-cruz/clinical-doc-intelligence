@@ -1,0 +1,84 @@
+{
+  "document_id": "syn-es-d26bb6740973f6a8",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 63,
+        "start": 30,
+        "text": "Paciente: Maria Carmen Molina Gil"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Maria Carmen Molina Gil"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 75,
+        "start": 64,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 98,
+        "start": 76,
+        "text": "Fecha nac.: 25/12/2016"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2016-12-25"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 148,
+        "start": 116,
+        "text": "revisión de medicación pendiente"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 175,
+        "start": 149,
+        "text": "(activo, desde 25/12/2016)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 174,
+        "start": 158,
+        "text": "desde 25/12/2016"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2016-12-25"
+    }
+  ],
+  "language": "es"
+}

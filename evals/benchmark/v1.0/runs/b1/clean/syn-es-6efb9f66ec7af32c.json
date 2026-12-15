@@ -1,0 +1,773 @@
+{
+  "document_id": "syn-es-6efb9f66ec7af32c",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 64,
+        "start": 30,
+        "text": "Paciente: Josefa Rodriguez Montero"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Josefa Rodriguez Montero"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 76,
+        "start": 65,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 108,
+        "start": 77,
+        "text": "Fecha de nacimiento: 02/01/1970"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1970-01-02"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 185,
+        "start": 126,
+        "text": "revisión de medicación pendiente (activo, desde 02/01/1970)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 185,
+        "start": 126,
+        "text": "revisión de medicación pendiente (activo, desde 02/01/1970)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 185,
+        "start": 126,
+        "text": "revisión de medicación pendiente (activo, desde 02/01/1970)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1970-01-02"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 240,
+        "start": 188,
+        "text": "cistitis infecciosa aguda (activo, desde 05/05/1987)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "cistitis infecciosa aguda"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 240,
+        "start": 188,
+        "text": "cistitis infecciosa aguda (activo, desde 05/05/1987)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 240,
+        "start": 188,
+        "text": "cistitis infecciosa aguda (activo, desde 05/05/1987)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1987-05-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 293,
+        "start": 243,
+        "text": "educación universitaria (activo, desde 13/05/1988)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "educación universitaria"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 293,
+        "start": 243,
+        "text": "educación universitaria (activo, desde 13/05/1988)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 293,
+        "start": 243,
+        "text": "educación universitaria (activo, desde 13/05/1988)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1988-05-13"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 341,
+        "start": 296,
+        "text": "aislamiento social (activo, desde 07/07/1989)"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "aislamiento social"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 341,
+        "start": 296,
+        "text": "aislamiento social (activo, desde 07/07/1989)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 341,
+        "start": 296,
+        "text": "aislamiento social (activo, desde 07/07/1989)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1989-07-07"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 395,
+        "start": 344,
+        "text": "contacto social limitado (activo, desde 30/12/1994)"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "contacto social limitado"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 395,
+        "start": 344,
+        "text": "contacto social limitado (activo, desde 30/12/1994)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 395,
+        "start": 344,
+        "text": "contacto social limitado (activo, desde 30/12/1994)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1994-12-30"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 432,
+        "start": 398,
+        "text": "migraña (activo, desde 29/03/1995)"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "migraña"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 432,
+        "start": 398,
+        "text": "migraña (activo, desde 29/03/1995)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 432,
+        "start": 398,
+        "text": "migraña (activo, desde 29/03/1995)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1995-03-29"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 489,
+        "start": 435,
+        "text": "Seizure disorder (disorder) (activo, desde 05/06/1997)"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Seizure disorder (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 489,
+        "start": 435,
+        "text": "Seizure disorder (disorder) (activo, desde 05/06/1997)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 489,
+        "start": 435,
+        "text": "Seizure disorder (disorder) (activo, desde 05/06/1997)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1997-06-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 549,
+        "start": 492,
+        "text": "History of seizure (situation) (activo, desde 05/06/1997)"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "History of seizure (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 549,
+        "start": 492,
+        "text": "History of seizure (situation) (activo, desde 05/06/1997)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 549,
+        "start": 492,
+        "text": "History of seizure (situation) (activo, desde 05/06/1997)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1997-06-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 597,
+        "start": 552,
+        "text": "litiasis vesicular (activo, desde 26/08/2003)"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "litiasis vesicular"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 597,
+        "start": 552,
+        "text": "litiasis vesicular (activo, desde 26/08/2003)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 597,
+        "start": 552,
+        "text": "litiasis vesicular (activo, desde 26/08/2003)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2003-08-26"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 638,
+        "start": 600,
+        "text": "prediabetes (activo, desde 19/03/2004)"
+      },
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "prediabetes"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 638,
+        "start": 600,
+        "text": "prediabetes (activo, desde 19/03/2004)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 638,
+        "start": 600,
+        "text": "prediabetes (activo, desde 19/03/2004)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2004-03-19"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 674,
+        "start": 641,
+        "text": "anemia (activo, desde 26/03/2004)"
+      },
+      "field_path": "code",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "anemia"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 674,
+        "start": 641,
+        "text": "anemia (activo, desde 26/03/2004)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 674,
+        "start": 641,
+        "text": "anemia (activo, desde 26/03/2004)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2004-03-26"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 710,
+        "start": 677,
+        "text": "estrés (activo, desde 05/02/2010)"
+      },
+      "field_path": "code",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "estrés"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 710,
+        "start": 677,
+        "text": "estrés (activo, desde 05/02/2010)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 710,
+        "start": 677,
+        "text": "estrés (activo, desde 05/02/2010)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2010-02-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 759,
+        "start": 713,
+        "text": "Epilepsy (disorder) (activo, desde 03/05/2010)"
+      },
+      "field_path": "code",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Epilepsy (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 759,
+        "start": 713,
+        "text": "Epilepsy (disorder) (activo, desde 03/05/2010)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 759,
+        "start": 713,
+        "text": "Epilepsy (disorder) (activo, desde 03/05/2010)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2010-05-03"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 806,
+        "start": 762,
+        "text": "sinusitis crónica (activo, desde 08/11/2010)"
+      },
+      "field_path": "code",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "sinusitis crónica"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 806,
+        "start": 762,
+        "text": "sinusitis crónica (activo, desde 08/11/2010)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 806,
+        "start": 762,
+        "text": "sinusitis crónica (activo, desde 08/11/2010)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2010-11-08"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 844,
+        "start": 809,
+        "text": "obesidad (activo, desde 30/12/2011)"
+      },
+      "field_path": "code",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "obesidad"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 844,
+        "start": 809,
+        "text": "obesidad (activo, desde 30/12/2011)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 844,
+        "start": 809,
+        "text": "obesidad (activo, desde 30/12/2011)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2011-12-30"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 898,
+        "start": 847,
+        "text": "empleo a tiempo completo (activo, desde 15/12/2017)"
+      },
+      "field_path": "code",
+      "occurrence_index": 15,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "empleo a tiempo completo"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 898,
+        "start": 847,
+        "text": "empleo a tiempo completo (activo, desde 15/12/2017)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 15,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 898,
+        "start": 847,
+        "text": "empleo a tiempo completo (activo, desde 15/12/2017)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 15,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2017-12-15"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 977,
+        "start": 936,
+        "text": "Penicillin V Potassium 250 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Penicillin V Potassium 250 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1014,
+        "start": 980,
+        "text": "Ibuprofen 400 MG Oral Tablet [Ibu]"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Ibuprofen 400 MG Oral Tablet [Ibu]"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1047,
+        "start": 1017,
+        "text": "clonazePAM 0.25 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "clonazePAM 0.25 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1075,
+        "start": 1050,
+        "text": "Diazepam 5 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Diazepam 5 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1107,
+        "start": 1078,
+        "text": "topiramate 100 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "topiramate 100 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1139,
+        "start": 1110,
+        "text": "sumatriptan 50 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "sumatriptan 50 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1185,
+        "start": 1142,
+        "text": "propranolol hydrochloride 40 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "propranolol hydrochloride 40 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1214,
+        "start": 1199,
+        "text": "Mold (organism)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Mold (organism)"
+    }
+  ],
+  "language": "es"
+}

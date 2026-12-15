@@ -1,0 +1,474 @@
+{
+  "document_id": "syn-en-5876194a19ff6c40",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 48,
+        "start": 19,
+        "text": "Patient: Carla Aguilera Lopez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Carla Aguilera Lopez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 92,
+        "start": 61,
+        "text": "Date of birth (DOB): 1974-11-23"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1974-11-23"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 60,
+        "start": 49,
+        "text": "Sex: female"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 149,
+        "start": 94,
+        "text": "Allergies: no evidence of Mold (organism) | Lisinopril\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "Mold (organism)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 148,
+        "start": 138,
+        "text": "Lisinopril"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Lisinopril"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 210,
+        "start": 169,
+        "text": "Penicillin V Potassium 250 MG Oral Tab1et"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Penicillin V Potassium 250 MG Oral Tab1et"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 252,
+        "start": 219,
+        "text": "Medication review due (situation)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 279,
+        "start": 253,
+        "text": "(active, since 1975-02-15)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 278,
+        "start": 262,
+        "text": "since 1975-02-15"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1975-02-15"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 316,
+        "start": 282,
+        "text": "Pulmonic valve stenosis (disorder)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Pulmonic valve stenosis (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 343,
+        "start": 317,
+        "text": "(active, since 1978-11-22)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 342,
+        "start": 326,
+        "text": "since 1978-11-22"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1978-11-22"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 381,
+        "start": 346,
+        "text": "Received higher education (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Received higher education (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 408,
+        "start": 382,
+        "text": "(active, since 1993-08-14)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 407,
+        "start": 391,
+        "text": "since 1993-08-14"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1993-08-14"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 446,
+        "start": 411,
+        "text": "Acute infective cystitis (disorder)"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Acute infective cystitis (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 473,
+        "start": 447,
+        "text": "(active, since 1993-10-13)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 472,
+        "start": 456,
+        "text": "since 1993-10-13"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1993-10-13"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 497,
+        "start": 476,
+        "text": "Prediabetes (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Prediabetes (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 524,
+        "start": 498,
+        "text": "(active, since 2004-01-17)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 523,
+        "start": 507,
+        "text": "since 2004-01-17"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2004-01-17"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 566,
+        "start": 527,
+        "text": "Body mass index 30+ - obesity (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Body mass index 30+ - obesity (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 593,
+        "start": 567,
+        "text": "(active, since 2018-01-20)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 592,
+        "start": 576,
+        "text": "since 2018-01-20"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2018-01-20"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 681,
+        "start": 594,
+        "text": "- without Past pregnancy history of miscarriage (situation) (active, since 2018-05-25)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Past pregnancy history of miscarriage (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 680,
+        "start": 654,
+        "text": "(active, since 2018-05-25)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 679,
+        "start": 663,
+        "text": "since 2018-05-25"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2018-05-25"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 713,
+        "start": 683,
+        "text": "Part-time employment (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Part-time employment (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 740,
+        "start": 714,
+        "text": "(active, since 2021-11-27)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 739,
+        "start": 723,
+        "text": "since 2021-11-27"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2021-11-27"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 804,
+        "start": 741,
+        "text": "- denies Social isolation (finding) (active, since 2023-11-18)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Social isolation (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 803,
+        "start": 777,
+        "text": "(active, since 2023-11-18)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 802,
+        "start": 786,
+        "text": "since 2023-11-18"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2023-11-18"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 831,
+        "start": 806,
+        "text": "Polyp of colon (disorder)"
+      },
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Polyp of colon (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 858,
+        "start": 832,
+        "text": "(active, since 2024-11-23)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 857,
+        "start": 841,
+        "text": "since 2024-11-23"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2024-11-23"
+    }
+  ],
+  "language": "en"
+}

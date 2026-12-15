@@ -47,6 +47,7 @@ from cdi.conformal import (
     write_pareto_report,
 )
 from cdi.conformal.evaluation import GATE_TOLERANCE
+from cdi.eval import blind_review
 from cdi.eval.baseline import run_id_for, write_b0_run
 from cdi.eval.ci_gate import (
     DEFAULT_BASELINE,
@@ -99,6 +100,19 @@ from cdi.eval.coding import build_coding_cases, evaluate_coding, render_coding_r
 from cdi.eval.copy_code import check_copy_code
 from cdi.eval.extraction import TRACES_FILE, default_run_id, write_llm_run
 from cdi.eval.gate import check_gate1
+from cdi.eval.golden import (
+    DEFAULT_ALPHA_CRITICAL as GOLDEN_ALPHA_CRITICAL,
+)
+from cdi.eval.golden import (
+    DEFAULT_ALPHA_NON_CRITICAL as GOLDEN_ALPHA_NON_CRITICAL,
+)
+from cdi.eval.golden import (
+    DEFAULT_TARGET_CRITICAL_MISS as GOLDEN_TARGET,
+)
+from cdi.eval.golden import (
+    build_golden_report,
+    write_golden_report,
+)
 from cdi.eval.harness import HarnessError, evaluate, load_split_ground_truth
 from cdi.eval.local_compare import (
     DEFAULT_GPU_EUR_PER_HOUR,
@@ -594,6 +608,132 @@ def build_parser() -> argparse.ArgumentParser:
         help="Report directory (default data/reports/local-vs-frontier).",
     )
     local_compare.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=("DEBUG", "INFO", "WARNING", "ERROR"),
+        help="Logging verbosity (default INFO).",
+    )
+
+    blind = subparsers.add_parser(
+        "blind-review",
+        help="Build the blinded harm-weight packet and analyse FR-08 ratings.",
+        description=(
+            "Generate the seeded 30-50 field packet from clean dev (then pool) "
+            "notes, optionally rate it with an LLM proxy, and apply the locked "
+            "modal and agreement rules. Never samples golden."
+        ),
+    )
+    blind_subparsers = blind.add_subparsers(dest="blind_review_command")
+    blind_packet = blind_subparsers.add_parser(
+        "packet",
+        help="Sample and write the blinded packet and response form.",
+    )
+    blind_packet.add_argument(
+        "--split-dir",
+        type=Path,
+        action="append",
+        default=None,
+        help=(
+            "Split to sample from, repeatable in fallback order (default "
+            "data/splits/dev then data/splits/pool)."
+        ),
+    )
+    blind_packet.add_argument(
+        "--out",
+        type=Path,
+        default=blind_review.DEFAULT_PACKET_DIR,
+        help=f"Packet directory (default {blind_review.DEFAULT_PACKET_DIR}).",
+    )
+    blind_packet.add_argument(
+        "--seed",
+        type=int,
+        default=blind_review.PACKET_SEED,
+        help=f"Sampling and shuffle seed (default {blind_review.PACKET_SEED}).",
+    )
+    blind_packet.add_argument(
+        "--per-path",
+        type=int,
+        default=blind_review.INSTANCES_PER_PATH,
+        help=f"Instances per catalogue path (default {blind_review.INSTANCES_PER_PATH}).",
+    )
+    blind_packet.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=("DEBUG", "INFO", "WARNING", "ERROR"),
+        help="Logging verbosity (default INFO).",
+    )
+
+    blind_rate = blind_subparsers.add_parser(
+        "rate",
+        help="Rate the packet with an LLM proxy (documented FR-08 deviation).",
+    )
+    blind_rate.add_argument(
+        "--packet",
+        type=Path,
+        default=blind_review.DEFAULT_PACKET_DIR / "packet.json",
+        help="Packet JSON produced by `blind-review packet`.",
+    )
+    blind_rate.add_argument(
+        "--out",
+        type=Path,
+        default=blind_review.DEFAULT_PACKET_DIR / "responses.json",
+        help="Where to write the proxy ratings JSON.",
+    )
+    blind_rate.add_argument(
+        "--model",
+        default=None,
+        help="LiteLLM model id (default CDI_MODEL or gemini/gemini-2.5-flash).",
+    )
+    blind_rate.add_argument(
+        "--max-tokens",
+        type=int,
+        default=6000,
+        help="Completion token cap for the single rating call (default 6000).",
+    )
+    blind_rate.add_argument(
+        "--rubric",
+        type=Path,
+        default=blind_review.RUBRIC_PATH,
+        help=f"Locked rubric document (default {blind_review.RUBRIC_PATH}).",
+    )
+    blind_rate.add_argument(
+        "--note",
+        default=(
+            "Non-expert LLM proxy under the FR-08 protocol deviation; no "
+            "clinical coder was available. Reviewed, not clinically validated."
+        ),
+        help="Limit/note recorded with the reviewer metadata.",
+    )
+    blind_rate.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=("DEBUG", "INFO", "WARNING", "ERROR"),
+        help="Logging verbosity (default INFO).",
+    )
+
+    blind_analyse = blind_subparsers.add_parser(
+        "analyse",
+        help="Apply the locked decision rules and write the FR-08 report.",
+    )
+    blind_analyse.add_argument(
+        "--packet",
+        type=Path,
+        default=blind_review.DEFAULT_PACKET_DIR / "packet.json",
+        help="Packet JSON produced by `blind-review packet`.",
+    )
+    blind_analyse.add_argument(
+        "--responses",
+        type=Path,
+        required=True,
+        help="Ratings JSON (proxy wrapper or list) or the CSV response form.",
+    )
+    blind_analyse.add_argument(
+        "--out",
+        type=Path,
+        default=blind_review.DEFAULT_REPORT_DIR,
+        help=f"Report directory (default {blind_review.DEFAULT_REPORT_DIR}).",
+    )
+    blind_analyse.add_argument(
         "--log-level",
         default="INFO",
         choices=("DEBUG", "INFO", "WARNING", "ERROR"),
@@ -1323,6 +1463,109 @@ def build_parser() -> argparse.ArgumentParser:
         help="Logging verbosity (default INFO).",
     )
 
+    golden = subparsers.add_parser(
+        "golden",
+        help="Report the once-only golden split with frozen calibration.",
+        description=(
+            "Measure the pre-registered decoupled calibrated Mondrian policy "
+            "on the golden split, with the calibrated score and thresholds "
+            "fitted only on calibration. Writes golden.json and golden.md. "
+            "Reads local predictions only; never calls a model."
+        ),
+    )
+    golden.add_argument(
+        "--split-dir",
+        type=Path,
+        default=Path("data/splits/golden"),
+        help="Split to evaluate (default data/splits/golden).",
+    )
+    golden.add_argument(
+        "--predictions",
+        type=Path,
+        required=True,
+        help="Evaluation prediction run directory.",
+    )
+    golden.add_argument(
+        "--calibration-split-dir",
+        type=Path,
+        default=Path("data/splits/calibration"),
+        help="Calibration split (default data/splits/calibration).",
+    )
+    golden.add_argument(
+        "--calibration-predictions",
+        type=Path,
+        required=True,
+        help="Calibration prediction run directory.",
+    )
+    golden.add_argument(
+        "--alpha-critical",
+        type=float,
+        default=GOLDEN_ALPHA_CRITICAL,
+        help=(
+            "Frozen accepted-error budget of the critical strata "
+            f"(default {GOLDEN_ALPHA_CRITICAL:g})."
+        ),
+    )
+    golden.add_argument(
+        "--alpha-non-critical",
+        type=float,
+        default=GOLDEN_ALPHA_NON_CRITICAL,
+        help=(
+            "Frozen accepted-error budget of the non-critical strata "
+            f"(default {GOLDEN_ALPHA_NON_CRITICAL:g})."
+        ),
+    )
+    golden.add_argument(
+        "--target-critical-miss",
+        type=float,
+        default=GOLDEN_TARGET,
+        help=(
+            f"Descriptive critical-miss target (default {GOLDEN_TARGET * 100:.0f}%%)."
+        ),
+    )
+    golden.add_argument(
+        "--resamples",
+        type=int,
+        default=DEFAULT_RESAMPLES,
+        help=f"Bootstrap resamples per stratum (default {DEFAULT_RESAMPLES}).",
+    )
+    golden.add_argument(
+        "--confidence",
+        type=float,
+        default=DEFAULT_CONFIDENCE,
+        help=f"Bootstrap interval confidence (default {DEFAULT_CONFIDENCE}).",
+    )
+    golden.add_argument(
+        "--seed",
+        type=int,
+        default=DEFAULT_SEED,
+        help=f"Bootstrap seed (default {DEFAULT_SEED}).",
+    )
+    golden.add_argument(
+        "--folds",
+        type=int,
+        default=5,
+        help="Patient-grouped folds of the calibrated score (default 5).",
+    )
+    golden.add_argument(
+        "--fold-seed",
+        type=int,
+        default=20260101,
+        help="Fixed fold-assignment seed (default 20260101).",
+    )
+    golden.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="Report directory (default data/reports/golden-<run-id>).",
+    )
+    golden.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=("DEBUG", "INFO", "WARNING", "ERROR"),
+        help="Logging verbosity (default INFO).",
+    )
+
     gate = subparsers.add_parser(
         "gate",
         help="Replay the frozen benchmark and enforce the production gate.",
@@ -2040,6 +2283,101 @@ def _run_score(args: argparse.Namespace) -> int:
     return 0
 
 
+def _run_blind_review(args: argparse.Namespace) -> int:
+    """Build the packet, run the proxy rater or analyse ratings (FR-08)."""
+    logging.basicConfig(level=args.log_level, format="%(message)s")
+    command = getattr(args, "blind_review_command", None)
+    if command == "packet":
+        split_dirs = args.split_dir or [
+            Path("data/splits/dev"),
+            Path("data/splits/pool"),
+        ]
+        try:
+            packet, coordinator = blind_review.build_packet(
+                split_dirs, seed=args.seed, per_path=args.per_path
+            )
+            paths = blind_review.write_packet(packet, coordinator, args.out)
+        except (blind_review.BlindReviewError, OSError, ValueError) as exc:
+            logger.error("%s", exc)
+            return 1
+        logger.info(
+            "%d instances over %d paths (%d skipped: %s); wrote %s",
+            len(packet.instances),
+            len(packet.coverage),
+            len(packet.skipped_paths),
+            ", ".join(packet.skipped_paths) or "none",
+            paths["packet_markdown"],
+        )
+        return 0
+
+    if command == "rate":
+        try:
+            packet = blind_review.load_packet(args.packet)
+            client = LiteLlmClient(model=args.model or "", max_tokens=args.max_tokens)
+            result = blind_review.rate_with_client(
+                packet, client, rubric_path=args.rubric
+            )
+            payload = blind_review.RatingFile(
+                reviewer=blind_review.ReviewerInfo(
+                    kind="llm_proxy", model=result.model, note=args.note
+                ),
+                prompt_sha256=result.prompt_sha256,
+                costs=result.costs,
+                ratings=result.ratings,
+            )
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(
+                json.dumps(
+                    payload.model_dump(mode="json"), ensure_ascii=False, indent=2
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+        except (
+            blind_review.BlindReviewError,
+            ExtractionError,
+            OSError,
+            ValueError,
+        ) as exc:
+            logger.error("%s", exc)
+            return 1
+        logger.info(
+            "proxy %s rated %d instances; wrote %s",
+            result.model,
+            len(result.ratings),
+            args.out,
+        )
+        return 0
+
+    if command == "analyse":
+        try:
+            packet = blind_review.load_packet(args.packet)
+            rating_file = blind_review.load_rating_file(args.responses)
+            analysis = blind_review.analyse(
+                packet,
+                rating_file.ratings,
+                reviewer=rating_file.reviewer,
+                prompt_sha256=rating_file.prompt_sha256,
+            )
+            paths = blind_review.write_analysis(analysis, args.out)
+        except (blind_review.BlindReviewError, OSError, ValueError) as exc:
+            logger.error("%s", exc)
+            return 1
+        logger.info(
+            "judged %d, unable %d, exact %s, kappa %s; %d correction(s); wrote %s",
+            analysis.agreement.judged,
+            analysis.agreement.unable,
+            analysis.agreement.exact_agreement,
+            analysis.agreement.quadratic_weighted_kappa,
+            len(analysis.corrections),
+            paths["markdown"],
+        )
+        return 0
+
+    logger.error("choose a blind-review subcommand: packet, rate or analyse")
+    return 2
+
+
 def _run_local_compare(args: argparse.Namespace) -> int:
     """Compare the local and frontier runs and write the FR-05 report."""
     logging.basicConfig(level=args.log_level, format="%(message)s")
@@ -2121,6 +2459,75 @@ def _run_local_compare(args: argparse.Namespace) -> int:
             markdown_path,
         )
         return 1
+    return 0
+
+
+def _run_golden(args: argparse.Namespace) -> int:
+    """Measure the once-only golden split with frozen thresholds."""
+    logging.basicConfig(level=args.log_level, format="%(message)s")
+    if not 0.0 < args.alpha_critical < 1.0:
+        logger.error("--alpha-critical must be within (0, 1)")
+        return 2
+    if not 0.0 < args.alpha_non_critical < 1.0:
+        logger.error("--alpha-non-critical must be within (0, 1)")
+        return 2
+    if not 0.0 <= args.target_critical_miss <= 1.0:
+        logger.error("--target-critical-miss must be within [0, 1]")
+        return 2
+    if args.resamples <= 0:
+        logger.error("--resamples must be positive")
+        return 2
+    if not 0.0 < args.confidence < 1.0:
+        logger.error("--confidence must be within (0, 1)")
+        return 2
+
+    try:
+        report = build_golden_report(
+            args.split_dir,
+            args.predictions,
+            args.calibration_split_dir,
+            args.calibration_predictions,
+            alpha_critical=args.alpha_critical,
+            alpha_non_critical=args.alpha_non_critical,
+            target=args.target_critical_miss,
+            resamples=args.resamples,
+            confidence=args.confidence,
+            seed=args.seed,
+            folds=args.folds,
+            fold_seed=args.fold_seed,
+        )
+    except (ConformalError, HarnessError, PredictionError, ValueError) as exc:
+        logger.error("%s", exc)
+        return 1
+
+    out_dir = (
+        args.out
+        if args.out is not None
+        else Path("data/reports") / f"golden-{report.evaluation_run}"
+    )
+    try:
+        json_path, markdown_path = write_golden_report(report, out_dir)
+    except OSError as exc:
+        logger.error("could not write the golden report: %s", exc)
+        return 1
+
+    primary = report.variant("degraded")
+    logger.info(
+        "golden %s (%s): degraded critical miss %s (%d/%d), review %s of "
+        "fields (%d/%d), %s of note variants (%d/%d)",
+        report.split,
+        report.evaluation_run,
+        _format_rate(primary.critical_miss),
+        primary.critical_missed,
+        primary.critical_stated,
+        _format_rate(primary.field_review_volume),
+        primary.reviewed_fields,
+        primary.fields,
+        _format_rate(primary.document_review_volume),
+        primary.reviewed_document_variants,
+        primary.document_variants,
+    )
+    logger.info("wrote %s and %s", json_path, markdown_path)
     return 0
 
 
@@ -3276,8 +3683,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _run_score(parsed)
     if parsed.command == "local-compare":
         return _run_local_compare(parsed)
+    if parsed.command == "blind-review":
+        return _run_blind_review(parsed)
     if parsed.command == "conformal":
         return _run_conformal(parsed)
+    if parsed.command == "golden":
+        return _run_golden(parsed)
     if parsed.command == "gate":
         return _run_gate(parsed)
     if parsed.command == "pareto":

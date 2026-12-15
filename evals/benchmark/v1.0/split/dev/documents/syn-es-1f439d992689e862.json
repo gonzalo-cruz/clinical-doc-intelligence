@@ -1,0 +1,1217 @@
+{
+  "clean_fields": [
+    {
+      "conflict_present": false,
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 49,
+        "start": 29,
+        "text": "Maria Romero Marquez"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 61,
+        "start": 56,
+        "text": "mujer"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 84,
+        "start": 74,
+        "text": "18/05/2002"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "span": {
+        "end": 123,
+        "start": 98,
+        "text": "Animal dander (substance)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "span": {
+        "end": 141,
+        "start": 126,
+        "text": "Mold (organism)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "span": {
+        "end": 151,
+        "start": 144,
+        "text": "Aspirin"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 217,
+        "start": 176,
+        "text": "Penicillin V Potassium 250 MG Oral Tablet"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 267,
+        "start": 235,
+        "text": "revisión de medicación pendiente"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 275,
+        "start": 269,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 293,
+        "start": 283,
+        "text": "18/05/2002"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 322,
+        "start": 297,
+        "text": "cistitis infecciosa aguda"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 330,
+        "start": 324,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 348,
+        "start": 338,
+        "text": "20/05/2017"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 376,
+        "start": 352,
+        "text": "empleo a tiempo completo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 384,
+        "start": 378,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 402,
+        "start": 392,
+        "text": "01/08/2020"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 429,
+        "start": 406,
+        "text": "educación universitaria"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 437,
+        "start": 431,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 455,
+        "start": 445,
+        "text": "01/08/2020"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 477,
+        "start": 459,
+        "text": "aislamiento social"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 485,
+        "start": 479,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 503,
+        "start": 493,
+        "text": "07/09/2024"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 513,
+        "start": 507,
+        "text": "estrés"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 521,
+        "start": 515,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 539,
+        "start": 529,
+        "text": "07/09/2024"
+      },
+      "uncertain": false,
+      "unreadable": false
+    }
+  ],
+  "clean_text": "Epicrisis de alta\n\nPaciente: Maria Romero Marquez\nSexo: mujer\nFecha nac.: 18/05/2002\n\nAlergias:\n- Animal dander (substance)\n- Mold (organism)\n- Aspirin\n\nTratamiento al alta:\n- Penicillin V Potassium 250 MG Oral Tablet\n\nDiagnósticos:\n- revisión de medicación pendiente (activo, desde 18/05/2002)\n- cistitis infecciosa aguda (activo, desde 20/05/2017)\n- empleo a tiempo completo (activo, desde 01/08/2020)\n- educación universitaria (activo, desde 01/08/2020)\n- aislamiento social (activo, desde 07/09/2024)\n- estrés (activo, desde 07/09/2024)\n\n",
+  "degradation": {
+    "config": {
+      "capture": {
+        "enabled": true,
+        "max_contrast": 1.0,
+        "max_skew_degrees": 2.0,
+        "min_contrast": 0.7,
+        "rate": 0.15,
+        "resolutions_dpi": [
+          200,
+          300
+        ],
+        "seed": null,
+        "unreadable_share": 0.15
+      },
+      "encoding": {
+        "accent_loss_rate": 0.25,
+        "enabled": true,
+        "mojibake_rate": 0.25,
+        "seed": null
+      },
+      "layout": {
+        "column_bleed_rate": 0.3,
+        "enabled": true,
+        "footnote_reorder_rate": 0.3,
+        "seed": null,
+        "table_flow_rate": 0.5
+      },
+      "lexical": {
+        "enabled": true,
+        "rate": 0.5,
+        "seed": null
+      },
+      "negation": {
+        "enabled": true,
+        "rate": 0.35,
+        "seed": null,
+        "uncertainty_share": 0.4
+      },
+      "redundancy": {
+        "conflict_rate": 0.25,
+        "duplication_rate": 0.4,
+        "enabled": true,
+        "seed": null
+      },
+      "seed": 20260101,
+      "structural_loss": {
+        "drop_rate": 0.15,
+        "enabled": true,
+        "reorder_rate": 0.15,
+        "seed": null,
+        "truncate_rate": 0.15,
+        "truncation_fractions": [
+          0.7,
+          0.85,
+          0.95
+        ]
+      }
+    },
+    "document_id": "syn-es-1f439d992689e862",
+    "language": "es",
+    "parameters": {
+      "capture": {
+        "contrast": 0.734,
+        "damaged_characters": 3,
+        "engine": "seeded-ocr-v1",
+        "resolution_dpi": 300,
+        "skew_degrees": -0.141
+      },
+      "encoding": {
+        "lost_accents": 0,
+        "mojibake_characters": 2
+      },
+      "layout": {
+        "column_bleed": false,
+        "footnote_reorder": false,
+        "table_flow": true
+      },
+      "structural_loss": {
+        "action": "reorder",
+        "truncation_fraction": null
+      }
+    },
+    "render_seed": 20260101,
+    "seed": 20260101,
+    "transforms": [
+      {
+        "end": 136,
+        "kind": "uncertainty_cue",
+        "original": "",
+        "replacement": "descartar ",
+        "start": 126,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 1,
+          "resource_type": "AllergyIntolerance"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 163,
+        "kind": "uncertainty_cue",
+        "original": "",
+        "replacement": "probable ",
+        "start": 154,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 2,
+          "resource_type": "AllergyIntolerance"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 331,
+        "kind": "negation_cue",
+        "original": "",
+        "replacement": "no constatar ",
+        "start": 318,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 1,
+          "resource_type": "Condition"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 444,
+        "kind": "negation_cue",
+        "original": "",
+        "replacement": "sin ",
+        "start": 440,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 3,
+          "resource_type": "Condition"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 559,
+        "kind": "uncertainty_cue",
+        "original": "",
+        "replacement": "no descartado ",
+        "start": 545,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 5,
+          "resource_type": "Condition"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 677,
+        "kind": "section_duplication",
+        "original": "",
+        "replacement": "Alergias: Animal dander (substance) | descartar Mold (organism) | probable Aspirin\n",
+        "start": 594,
+        "target": null,
+        "text_class": "redundancy_conflict"
+      },
+      {
+        "end": 660,
+        "kind": "table_flow",
+        "original": "\n- ",
+        "replacement": " | ",
+        "start": 657,
+        "target": null,
+        "text_class": "layout"
+      },
+      {
+        "end": 632,
+        "kind": "table_flow",
+        "original": "\n- ",
+        "replacement": " | ",
+        "start": 629,
+        "target": null,
+        "text_class": "layout"
+      },
+      {
+        "end": 604,
+        "kind": "table_flow",
+        "original": "\n- ",
+        "replacement": " ",
+        "start": 603,
+        "target": null,
+        "text_class": "layout"
+      },
+      {
+        "end": 203,
+        "kind": "ocr_confusion",
+        "original": "l",
+        "replacement": "1",
+        "start": 202,
+        "target": {
+          "field_path": "medicationCodeableConcept",
+          "occurrence_index": 0,
+          "resource_type": "MedicationRequest"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 379,
+        "kind": "ocr_confusion",
+        "original": "2",
+        "replacement": "Z",
+        "start": 378,
+        "target": {
+          "field_path": "onsetDateTime",
+          "occurrence_index": 1,
+          "resource_type": "Condition"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 433,
+        "kind": "ocr_confusion",
+        "original": "2",
+        "replacement": "Z",
+        "start": 432,
+        "target": {
+          "field_path": "onsetDateTime",
+          "occurrence_index": 2,
+          "resource_type": "Condition"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 565,
+        "kind": "mojibake",
+        "original": "é",
+        "replacement": "Ã©",
+        "start": 563,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 5,
+          "resource_type": "Condition"
+        },
+        "text_class": "encoding"
+      },
+      {
+        "end": 246,
+        "kind": "mojibake",
+        "original": "ó",
+        "replacement": "Ã³",
+        "start": 244,
+        "target": null,
+        "text_class": "encoding"
+      },
+      {
+        "end": 594,
+        "kind": "section_reorder",
+        "original": "DiagnÃ³sticos:\n- revisión de medicación pendiente (activo, desde 18/05/2002)\n- no constatar cistitis infecciosa aguda (activo, desde 20/05/Z017)\n- empleo a tiempo completo (activo, desde 01/08/Z020)\n- sin educación universitaria (activo, desde 01/08/2020)\n- aislamiento social (activo, desde 07/09/2024)\n- no descartado estrÃ©s (activo, desde 07/09/2024)\n",
+        "replacement": "DiagnÃ³sticos:\n- revisión de medicación pendiente (activo, desde 18/05/2002)\n- no constatar cistitis infecciosa aguda (activo, desde 20/05/Z017)\n- empleo a tiempo completo (activo, desde 01/08/Z020)\n- sin educación universitaria (activo, desde 01/08/2020)\n- aislamiento social (activo, desde 07/09/2024)\n- no descartado estrÃ©s (activo, desde 07/09/2024)\n",
+        "start": 239,
+        "target": null,
+        "text_class": "structural_loss"
+      }
+    ],
+    "version": "2.1"
+  },
+  "degraded_fields": [
+    {
+      "conflict_present": false,
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 49,
+        "start": 29,
+        "text": "Maria Romero Marquez"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 61,
+        "start": 56,
+        "text": "mujer"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 84,
+        "start": 74,
+        "text": "18/05/2002"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "span": {
+        "end": 123,
+        "start": 98,
+        "text": "Animal dander (substance)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "span": {
+        "end": 151,
+        "start": 136,
+        "text": "Mold (organism)"
+      },
+      "uncertain": true,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "span": {
+        "end": 170,
+        "start": 163,
+        "text": "Aspirin"
+      },
+      "uncertain": true,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 236,
+        "start": 195,
+        "text": "Penicil1in V Potassium 250 MG Oral Tablet"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 288,
+        "start": 256,
+        "text": "revisión de medicación pendiente"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 296,
+        "start": 290,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 314,
+        "start": 304,
+        "text": "18/05/2002"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "span": {
+        "end": 356,
+        "start": 331,
+        "text": "cistitis infecciosa aguda"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 364,
+        "start": 358,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 382,
+        "start": 372,
+        "text": "20/05/Z017"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 410,
+        "start": 386,
+        "text": "empleo a tiempo completo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 418,
+        "start": 412,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 436,
+        "start": 426,
+        "text": "01/08/Z020"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "span": {
+        "end": 467,
+        "start": 444,
+        "text": "educación universitaria"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 475,
+        "start": 469,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 493,
+        "start": 483,
+        "text": "01/08/2020"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 515,
+        "start": 497,
+        "text": "aislamiento social"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 523,
+        "start": 517,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 541,
+        "start": 531,
+        "text": "07/09/2024"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 566,
+        "start": 559,
+        "text": "estrÃ©s"
+      },
+      "uncertain": true,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 574,
+        "start": 568,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 592,
+        "start": 582,
+        "text": "07/09/2024"
+      },
+      "uncertain": false,
+      "unreadable": false
+    }
+  ],
+  "degraded_text": "Epicrisis de alta\n\nPaciente: Maria Romero Marquez\nSexo: mujer\nFecha nac.: 18/05/2002\n\nAlergias:\n- Animal dander (substance)\n- descartar Mold (organism)\n- probable Aspirin\n\nTratamiento al alta:\n- Penicil1in V Potassium 250 MG Oral Tablet\n\n\nDiagnÃ³sticos:\n- revisión de medicación pendiente (activo, desde 18/05/2002)\n- no constatar cistitis infecciosa aguda (activo, desde 20/05/Z017)\n- empleo a tiempo completo (activo, desde 01/08/Z020)\n- sin educación universitaria (activo, desde 01/08/2020)\n- aislamiento social (activo, desde 07/09/2024)\n- no descartado estrÃ©s (activo, desde 07/09/2024)\nAlergias: Animal dander (substance) | descartar Mold (organism) | probable Aspirin\n",
+  "document_id": "syn-es-1f439d992689e862",
+  "document_type": "Discharge Summary",
+  "ground_truth": {
+    "document_id": "syn-es-1f439d992689e862",
+    "fields": [
+      {
+        "display": null,
+        "field_path": "name",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "Maria Romero Marquez"
+      },
+      {
+        "display": null,
+        "field_path": "birthDate",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "2002-05-18"
+      },
+      {
+        "display": null,
+        "field_path": "gender",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "female"
+      },
+      {
+        "display": "Medication review due (situation)",
+        "field_path": "code",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "314529007"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2002-05-18"
+      },
+      {
+        "display": "Acute infective cystitis (disorder)",
+        "field_path": "code",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "307426000"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2017-05-20"
+      },
+      {
+        "display": "Full-time employment (finding)",
+        "field_path": "code",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "160903007"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2020-08-01"
+      },
+      {
+        "display": "Received higher education (finding)",
+        "field_path": "code",
+        "occurrence_index": 3,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "224299000"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 3,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 3,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2020-08-01"
+      },
+      {
+        "display": "Social isolation (finding)",
+        "field_path": "code",
+        "occurrence_index": 4,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "422650009"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 4,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 4,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2024-09-07"
+      },
+      {
+        "display": "Stress (finding)",
+        "field_path": "code",
+        "occurrence_index": 5,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "73595000"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 5,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 5,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2024-09-07"
+      },
+      {
+        "display": null,
+        "field_path": "medicationCodeableConcept",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "MedicationRequest",
+        "value": "Penicillin V Potassium 250 MG Oral Tablet"
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+        "occurrence_index": 0,
+        "presence": "absent",
+        "resource_type": "MedicationRequest",
+        "value": null
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.timing",
+        "occurrence_index": 0,
+        "presence": "absent",
+        "resource_type": "MedicationRequest",
+        "value": null
+      },
+      {
+        "display": null,
+        "field_path": "code",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "AllergyIntolerance",
+        "value": "Animal dander (substance)"
+      },
+      {
+        "display": null,
+        "field_path": "reaction.manifestation",
+        "occurrence_index": 0,
+        "presence": "absent",
+        "resource_type": "AllergyIntolerance",
+        "value": null
+      },
+      {
+        "display": null,
+        "field_path": "code",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "AllergyIntolerance",
+        "value": "Mold (organism)"
+      },
+      {
+        "display": null,
+        "field_path": "reaction.manifestation",
+        "occurrence_index": 1,
+        "presence": "absent",
+        "resource_type": "AllergyIntolerance",
+        "value": null
+      },
+      {
+        "display": null,
+        "field_path": "code",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "AllergyIntolerance",
+        "value": "Aspirin"
+      },
+      {
+        "display": null,
+        "field_path": "reaction.manifestation",
+        "occurrence_index": 2,
+        "presence": "absent",
+        "resource_type": "AllergyIntolerance",
+        "value": null
+      }
+    ]
+  },
+  "language": "es",
+  "patient_id": "1f439d992689e862"
+}

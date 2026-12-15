@@ -1,0 +1,201 @@
+{
+  "document_id": "syn-es-bd0013fca98edafb",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 61,
+        "start": 30,
+        "text": "Paciente: Mohamed Garcia Romero"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Mohamed Garcia Romero"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 74,
+        "start": 62,
+        "text": "Sexo: hombre"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 106,
+        "start": 75,
+        "text": "Fecha de nacimiento: 17/01/2010"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2010-01-17"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 150,
+        "start": 118,
+        "text": "- Allergic disposition (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Allergic disposition (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 169,
+        "start": 151,
+        "text": "- Fish (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Fish (substance)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 182,
+        "start": 170,
+        "text": "- Lisinopril"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Lisinopril"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 259,
+        "start": 198,
+        "text": "- revisión de medicación pendiente (activo, desde 25/04/2010)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 259,
+        "start": 200,
+        "text": "revisión de medicación pendiente (activo, desde 25/04/2010)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 259,
+        "start": 200,
+        "text": "revisión de medicación pendiente (activo, desde 25/04/2010)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2010-04-25"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 326,
+        "start": 260,
+        "text": "- Concussion injury of brain (disorder) (activo, desde 30/11/2025)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Concussion injury of brain (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 326,
+        "start": 262,
+        "text": "Concussion injury of brain (disorder) (activo, desde 30/11/2025)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 326,
+        "start": 262,
+        "text": "Concussion injury of brain (disorder) (activo, desde 30/11/2025)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-11-30"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 401,
+        "start": 349,
+        "text": "- NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 435,
+        "start": 402,
+        "text": "- Loratadine 5 MG Chewable Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Loratadine 5 MG Chewable Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 479,
+        "start": 436,
+        "text": "- Penicillin V Potassium 250 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Penicillin V Potassium 250 MG Oral Tablet"
+    }
+  ],
+  "language": "es"
+}

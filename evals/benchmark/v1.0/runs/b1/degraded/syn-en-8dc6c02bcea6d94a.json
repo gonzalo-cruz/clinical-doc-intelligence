@@ -1,0 +1,84 @@
+{
+  "document_id": "syn-en-8dc6c02bcea6d94a",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 46,
+        "start": 18,
+        "text": "Patient: Pilar Lozano Segura"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Pilar Lozano Segura"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 58,
+        "start": 47,
+        "text": "Sex: female"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 84,
+        "start": 59,
+        "text": "Date of birth: 1961-09-30"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1961-09-30"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 173,
+        "start": 86,
+        "text": "Diagnoses: no evidence of Medication review due (situation) (active, since 1961-09-30)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 173,
+        "start": 86,
+        "text": "Diagnoses: no evidence of Medication review due (situation) (active, since 1961-09-30)\n"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 173,
+        "start": 86,
+        "text": "Diagnoses: no evidence of Medication review due (situation) (active, since 1961-09-30)\n"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "1961-09-30"
+    }
+  ],
+  "language": "en"
+}

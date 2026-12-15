@@ -1,0 +1,240 @@
+{
+  "document_id": "syn-es-61e0197e5eb4f83f",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 66,
+        "start": 30,
+        "text": "Paciente: Alfredo Martinez Rodriguez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Alfredo Martinez Rodriguez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 79,
+        "start": 67,
+        "text": "Sexo: hombre"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 111,
+        "start": 80,
+        "text": "Fecha de nacimiento: 15/11/2025"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2025-11-15"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 174,
+        "start": 115,
+        "text": "revisión de medicación pendiente (activo, desde 20/12/2025)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 174,
+        "start": 115,
+        "text": "revisión de medicación pendiente (activo, desde 20/12/2025)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 174,
+        "start": 115,
+        "text": "revisión de medicación pendiente (activo, desde 20/12/2025)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-12-20"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 488,
+        "start": 426,
+        "text": "revisiÃ³n de medicación pendiente (resuelto, desde 20/12/2025)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisiÃ³n de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 488,
+        "start": 426,
+        "text": "revisiÃ³n de medicación pendiente (resuelto, desde 20/12/2025)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "resolved"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 488,
+        "start": 426,
+        "text": "revisiÃ³n de medicación pendiente (resuelto, desde 20/12/2025)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-12-20"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 238,
+        "start": 212,
+        "text": "probable Latex (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Latex"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 265,
+        "start": 241,
+        "text": "Grass pollen (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Grass pollen"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 294,
+        "start": 268,
+        "text": "House dust mite (or9anism)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "House dust mite"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 322,
+        "start": 297,
+        "text": "Animal dander (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Animal dander"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 347,
+        "start": 325,
+        "text": "Cow's milk (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Cow's milk"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 366,
+        "start": 350,
+        "text": "Fish (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Fish"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 392,
+        "start": 369,
+        "text": "Tree po1len (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Tree po1len"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 410,
+        "start": 395,
+        "text": "Mold (or9anism)"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Mold"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 422,
+        "start": 413,
+        "text": "Ibuprofen"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Ibuprofen"
+    }
+  ],
+  "language": "es"
+}

@@ -1,0 +1,2489 @@
+{
+  "clean_fields": [
+    {
+      "conflict_present": false,
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 50,
+        "start": 27,
+        "text": "Concepcion Gomez Villar"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 62,
+        "start": 57,
+        "text": "mujer"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 85,
+        "start": 75,
+        "text": "14/01/1952"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 151,
+        "start": 110,
+        "text": "Penicillin V Potassium 250 MG Oral Tablet"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 195,
+        "start": 154,
+        "text": "Penicillin V Potassium 500 MG Oral Tablet"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 227,
+        "start": 198,
+        "text": "amLODIPine 2.5 MG Oral Tablet"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 229,
+        "start": 228,
+        "text": "1"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 239,
+        "start": 230,
+        "text": "cada 24 h"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 289,
+        "start": 257,
+        "text": "revisión de medicación pendiente"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 297,
+        "start": 291,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 315,
+        "start": 305,
+        "text": "14/01/1952"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 337,
+        "start": 319,
+        "text": "conducta de riesgo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 345,
+        "start": 339,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 363,
+        "start": 353,
+        "text": "26/02/1968"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 390,
+        "start": 367,
+        "text": "educación universitaria"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 398,
+        "start": 392,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 416,
+        "start": 406,
+        "text": "30/03/1970"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 445,
+        "start": 420,
+        "text": "cistitis infecciosa aguda"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 453,
+        "start": 447,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 471,
+        "start": 461,
+        "text": "17/05/1974"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 493,
+        "start": 475,
+        "text": "aislamiento social"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 501,
+        "start": 495,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 519,
+        "start": 509,
+        "text": "24/10/1988"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 547,
+        "start": 523,
+        "text": "contacto social limitado"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 555,
+        "start": 549,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 573,
+        "start": 563,
+        "text": "09/12/1991"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 594,
+        "start": 577,
+        "text": "sinusitis crónica"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 602,
+        "start": 596,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 620,
+        "start": 610,
+        "text": "22/07/1998"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 635,
+        "start": 624,
+        "text": "prediabetes"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 643,
+        "start": 637,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 661,
+        "start": 651,
+        "text": "24/12/2001"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 682,
+        "start": 665,
+        "text": "persona refugiada"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 690,
+        "start": 684,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 708,
+        "start": 698,
+        "text": "15/09/2003"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 730,
+        "start": 712,
+        "text": "litiasis vesicular"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 738,
+        "start": 732,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 756,
+        "start": 746,
+        "text": "15/11/2005"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 784,
+        "start": 760,
+        "text": "diabetes mellitus tipo 2"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 792,
+        "start": 786,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 810,
+        "start": 800,
+        "text": "21/05/2007"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 844,
+        "start": 814,
+        "text": "hipertensión arterial esencial"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 852,
+        "start": 846,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 870,
+        "start": 860,
+        "text": "21/05/2007"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 897,
+        "start": 874,
+        "text": "empleo a tiempo parcial"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 905,
+        "start": 899,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 923,
+        "start": 913,
+        "text": "11/05/2009"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 946,
+        "start": 927,
+        "text": "síndrome metabólico"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 954,
+        "start": 948,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 972,
+        "start": 962,
+        "text": "11/05/2009"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 996,
+        "start": 976,
+        "text": "hipertrigliceridemia"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1004,
+        "start": 998,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1022,
+        "start": 1012,
+        "text": "11/05/2009"
+      },
+      "uncertain": false,
+      "unreadable": false
+    }
+  ],
+  "clean_text": "Informe de alta\n\nPaciente: Concepcion Gomez Villar\nSexo: mujer\nFecha nac.: 14/01/1952\n\nTratamiento al alta:\n- Penicillin V Potassium 250 MG Oral Tablet\n- Penicillin V Potassium 500 MG Oral Tablet\n- amLODIPine 2.5 MG Oral Tablet 1 cada 24 h\n\nDiagnósticos:\n- revisión de medicación pendiente (activo, desde 14/01/1952)\n- conducta de riesgo (activo, desde 26/02/1968)\n- educación universitaria (activo, desde 30/03/1970)\n- cistitis infecciosa aguda (activo, desde 17/05/1974)\n- aislamiento social (activo, desde 24/10/1988)\n- contacto social limitado (activo, desde 09/12/1991)\n- sinusitis crónica (activo, desde 22/07/1998)\n- prediabetes (activo, desde 24/12/2001)\n- persona refugiada (activo, desde 15/09/2003)\n- litiasis vesicular (activo, desde 15/11/2005)\n- diabetes mellitus tipo 2 (activo, desde 21/05/2007)\n- hipertensión arterial esencial (activo, desde 21/05/2007)\n- empleo a tiempo parcial (activo, desde 11/05/2009)\n- síndrome metabólico (activo, desde 11/05/2009)\n- hipertrigliceridemia (activo, desde 11/05/2009)\n\n",
+  "degradation": {
+    "config": {
+      "capture": {
+        "enabled": true,
+        "max_contrast": 1.0,
+        "max_skew_degrees": 2.0,
+        "min_contrast": 0.7,
+        "rate": 0.15,
+        "resolutions_dpi": [
+          200,
+          300
+        ],
+        "seed": null,
+        "unreadable_share": 0.15
+      },
+      "encoding": {
+        "accent_loss_rate": 0.25,
+        "enabled": true,
+        "mojibake_rate": 0.25,
+        "seed": null
+      },
+      "layout": {
+        "column_bleed_rate": 0.3,
+        "enabled": true,
+        "footnote_reorder_rate": 0.3,
+        "seed": null,
+        "table_flow_rate": 0.5
+      },
+      "lexical": {
+        "enabled": true,
+        "rate": 0.5,
+        "seed": null
+      },
+      "negation": {
+        "enabled": true,
+        "rate": 0.35,
+        "seed": null,
+        "uncertainty_share": 0.4
+      },
+      "redundancy": {
+        "conflict_rate": 0.25,
+        "duplication_rate": 0.4,
+        "enabled": true,
+        "seed": null
+      },
+      "seed": 20260101,
+      "structural_loss": {
+        "drop_rate": 0.15,
+        "enabled": true,
+        "reorder_rate": 0.15,
+        "seed": null,
+        "truncate_rate": 0.15,
+        "truncation_fractions": [
+          0.7,
+          0.85,
+          0.95
+        ]
+      }
+    },
+    "document_id": "syn-es-7bc8e761d7e4e7f8",
+    "language": "es",
+    "parameters": {
+      "capture": {
+        "contrast": 0.799,
+        "damaged_characters": 14,
+        "engine": "seeded-ocr-v1",
+        "resolution_dpi": 200,
+        "skew_degrees": 1.341
+      },
+      "encoding": {
+        "lost_accents": 3,
+        "mojibake_characters": 2
+      },
+      "layout": {
+        "column_bleed": false,
+        "footnote_reorder": false,
+        "table_flow": true
+      },
+      "structural_loss": {
+        "action": null,
+        "truncation_fraction": null
+      }
+    },
+    "render_seed": 20260101,
+    "seed": 20260101,
+    "transforms": [
+      {
+        "end": 235,
+        "kind": "shorthand",
+        "original": "cada 24 h",
+        "replacement": "c/2Ah",
+        "start": 230,
+        "target": {
+          "field_path": "dosageInstruction.timing",
+          "occurrence_index": 2,
+          "resource_type": "MedicationRequest"
+        },
+        "text_class": "lexical"
+      },
+      {
+        "end": 368,
+        "kind": "negation_cue",
+        "original": "",
+        "replacement": "niega ",
+        "start": 362,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 2,
+          "resource_type": "Condition"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 430,
+        "kind": "uncertainty_cue",
+        "original": "",
+        "replacement": "probable ",
+        "start": 421,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 3,
+          "resource_type": "Condition"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 648,
+        "kind": "uncertainty_cue",
+        "original": "",
+        "replacement": "no descartado ",
+        "start": 634,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 7,
+          "resource_type": "Condition"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 702,
+        "kind": "negation_cue",
+        "original": "",
+        "replacement": "no constatar ",
+        "start": 689,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 8,
+          "resource_type": "Condition"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 1014,
+        "kind": "table_flow",
+        "original": "\n- ",
+        "replacement": " | ",
+        "start": 1011,
+        "target": null,
+        "text_class": "layout"
+      },
+      {
+        "end": 964,
+        "kind": "table_flow",
+        "original": "\n- ",
+        "replacement": " | ",
+        "start": 961,
+        "target": null,
+        "text_class": "layout"
+      },
+      {
+        "end": 911,
+        "kind": "table_flow",
+        "original": "\n- ",
+        "replacement": " | ",
+        "start": 908,
+        "target": null,
+        "text_class": "layout"
+      },
+      {
+        "end": 851,
+        "kind": "table_flow",
+        "original": "\n- ",
+        "replacement": " | ",
+        "start": 848,
+        "target": null,
+        "text_class": "layout"
+      },
+      {
+        "end": 797,
+        "kind": "table_flow",
+        "original": "\n- ",
+        "replacement": " | ",
+        "start": 794,
+        "target": null,
+        "text_class": "layout"
+      },
+      {
+        "end": 749,
+        "kind": "table_flow",
+        "original": "\n- ",
+        "replacement": " | ",
+        "start": 746,
+        "target": null,
+        "text_class": "layout"
+      },
+      {
+        "end": 689,
+        "kind": "table_flow",
+        "original": "\n- ",
+        "replacement": " | ",
+        "start": 686,
+        "target": null,
+        "text_class": "layout"
+      },
+      {
+        "end": 634,
+        "kind": "table_flow",
+        "original": "\n- ",
+        "replacement": " | ",
+        "start": 631,
+        "target": null,
+        "text_class": "layout"
+      },
+      {
+        "end": 587,
+        "kind": "table_flow",
+        "original": "\n- ",
+        "replacement": " | ",
+        "start": 584,
+        "target": null,
+        "text_class": "layout"
+      },
+      {
+        "end": 533,
+        "kind": "table_flow",
+        "original": "\n- ",
+        "replacement": " | ",
+        "start": 530,
+        "target": null,
+        "text_class": "layout"
+      },
+      {
+        "end": 485,
+        "kind": "table_flow",
+        "original": "\n- ",
+        "replacement": " | ",
+        "start": 482,
+        "target": null,
+        "text_class": "layout"
+      },
+      {
+        "end": 421,
+        "kind": "table_flow",
+        "original": "\n- ",
+        "replacement": " | ",
+        "start": 418,
+        "target": null,
+        "text_class": "layout"
+      },
+      {
+        "end": 362,
+        "kind": "table_flow",
+        "original": "\n- ",
+        "replacement": " | ",
+        "start": 359,
+        "target": null,
+        "text_class": "layout"
+      },
+      {
+        "end": 314,
+        "kind": "table_flow",
+        "original": "\n- ",
+        "replacement": " | ",
+        "start": 311,
+        "target": null,
+        "text_class": "layout"
+      },
+      {
+        "end": 251,
+        "kind": "table_flow",
+        "original": "\n- ",
+        "replacement": " ",
+        "start": 250,
+        "target": null,
+        "text_class": "layout"
+      },
+      {
+        "end": 85,
+        "kind": "ocr_confusion",
+        "original": "2",
+        "replacement": "Z",
+        "start": 84,
+        "target": {
+          "field_path": "birthDate",
+          "occurrence_index": 0,
+          "resource_type": "Patient"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 185,
+        "kind": "ocr_confusion",
+        "original": "O",
+        "replacement": "0",
+        "start": 184,
+        "target": {
+          "field_path": "medicationCodeableConcept",
+          "occurrence_index": 1,
+          "resource_type": "MedicationRequest"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 212,
+        "kind": "ocr_confusion",
+        "original": "5",
+        "replacement": "S",
+        "start": 211,
+        "target": {
+          "field_path": "medicationCodeableConcept",
+          "occurrence_index": 2,
+          "resource_type": "MedicationRequest"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 229,
+        "kind": "ocr_confusion",
+        "original": "1",
+        "replacement": "I",
+        "start": 228,
+        "target": {
+          "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+          "occurrence_index": 2,
+          "resource_type": "MedicationRequest"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 234,
+        "kind": "ocr_confusion",
+        "original": "4",
+        "replacement": "A",
+        "start": 233,
+        "target": {
+          "field_path": "dosageInstruction.timing",
+          "occurrence_index": 2,
+          "resource_type": "MedicationRequest"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 349,
+        "kind": "ocr_confusion",
+        "original": "2",
+        "replacement": "Z",
+        "start": 348,
+        "target": {
+          "field_path": "onsetDateTime",
+          "occurrence_index": 1,
+          "resource_type": "Condition"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 414,
+        "kind": "ocr_confusion",
+        "original": "1",
+        "replacement": "7",
+        "start": 413,
+        "target": {
+          "field_path": "onsetDateTime",
+          "occurrence_index": 2,
+          "resource_type": "Condition"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 416,
+        "kind": "ocr_confusion",
+        "original": "7",
+        "replacement": "T",
+        "start": 415,
+        "target": {
+          "field_path": "onsetDateTime",
+          "occurrence_index": 2,
+          "resource_type": "Condition"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 548,
+        "kind": "ocr_confusion",
+        "original": "l",
+        "replacement": "1",
+        "start": 547,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 5,
+          "resource_type": "Condition"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 677,
+        "kind": "ocr_confusion",
+        "original": "4",
+        "replacement": "A",
+        "start": 676,
+        "target": {
+          "field_path": "onsetDateTime",
+          "occurrence_index": 7,
+          "resource_type": "Condition"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 715,
+        "kind": "ocr_confusion",
+        "original": "g",
+        "replacement": "9",
+        "start": 714,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 8,
+          "resource_type": "Condition"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 736,
+        "kind": "ocr_confusion",
+        "original": "1",
+        "replacement": "I",
+        "start": 735,
+        "target": {
+          "field_path": "onsetDateTime",
+          "occurrence_index": 8,
+          "resource_type": "Condition"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 838,
+        "kind": "ocr_confusion",
+        "original": "2",
+        "replacement": "Z",
+        "start": 837,
+        "target": {
+          "field_path": "onsetDateTime",
+          "occurrence_index": 10,
+          "resource_type": "Condition"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 957,
+        "kind": "ocr_confusion",
+        "original": "2",
+        "replacement": "Z",
+        "start": 956,
+        "target": {
+          "field_path": "onsetDateTime",
+          "occurrence_index": 12,
+          "resource_type": "Condition"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 980,
+        "kind": "mojibake",
+        "original": "ó",
+        "replacement": "Ã³",
+        "start": 978,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 13,
+          "resource_type": "Condition"
+        },
+        "text_class": "encoding"
+      },
+      {
+        "end": 862,
+        "kind": "accent_loss",
+        "original": "ó",
+        "replacement": "o",
+        "start": 861,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 11,
+          "resource_type": "Condition"
+        },
+        "text_class": "encoding"
+      },
+      {
+        "end": 376,
+        "kind": "accent_loss",
+        "original": "ó",
+        "replacement": "o",
+        "start": 375,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 2,
+          "resource_type": "Condition"
+        },
+        "text_class": "encoding"
+      },
+      {
+        "end": 273,
+        "kind": "mojibake",
+        "original": "ó",
+        "replacement": "Ã³",
+        "start": 271,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 0,
+          "resource_type": "Condition"
+        },
+        "text_class": "encoding"
+      },
+      {
+        "end": 243,
+        "kind": "accent_loss",
+        "original": "ó",
+        "replacement": "o",
+        "start": 242,
+        "target": null,
+        "text_class": "encoding"
+      }
+    ],
+    "version": "2.1"
+  },
+  "degraded_fields": [
+    {
+      "conflict_present": false,
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 50,
+        "start": 27,
+        "text": "Concepcion Gomez Villar"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 62,
+        "start": 57,
+        "text": "mujer"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 85,
+        "start": 75,
+        "text": "14/01/195Z"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 151,
+        "start": 110,
+        "text": "Penicillin V Potassium 250 MG Oral Tablet"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 195,
+        "start": 154,
+        "text": "Penicillin V Potassium 500 MG 0ral Tablet"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 227,
+        "start": 198,
+        "text": "amLODIPine 2.S MG Oral Tablet"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 229,
+        "start": 228,
+        "text": "I"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 235,
+        "start": 230,
+        "text": "c/2Ah"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 284,
+        "start": 251,
+        "text": "revisión de medicaciÃ³n pendiente"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 292,
+        "start": 286,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 310,
+        "start": 300,
+        "text": "14/01/1952"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 332,
+        "start": 314,
+        "text": "conducta de riesgo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 340,
+        "start": 334,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 358,
+        "start": 348,
+        "text": "Z6/02/1968"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "span": {
+        "end": 391,
+        "start": 368,
+        "text": "educacion universitaria"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 399,
+        "start": 393,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 417,
+        "start": 407,
+        "text": "30/03/79T0"
+      },
+      "uncertain": false,
+      "unreadable": true
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 455,
+        "start": 430,
+        "text": "cistitis infecciosa aguda"
+      },
+      "uncertain": true,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 463,
+        "start": 457,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 481,
+        "start": 471,
+        "text": "17/05/1974"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 503,
+        "start": 485,
+        "text": "aislamiento social"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 511,
+        "start": 505,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 529,
+        "start": 519,
+        "text": "24/10/1988"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 557,
+        "start": 533,
+        "text": "contacto socia1 limitado"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 565,
+        "start": 559,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 583,
+        "start": 573,
+        "text": "09/12/1991"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 604,
+        "start": 587,
+        "text": "sinusitis crónica"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 612,
+        "start": 606,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 630,
+        "start": 620,
+        "text": "22/07/1998"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 659,
+        "start": 648,
+        "text": "prediabetes"
+      },
+      "uncertain": true,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 667,
+        "start": 661,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 685,
+        "start": 675,
+        "text": "2A/12/2001"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "span": {
+        "end": 719,
+        "start": 702,
+        "text": "persona refu9iada"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 727,
+        "start": 721,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 745,
+        "start": 735,
+        "text": "I5/09/2003"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 767,
+        "start": 749,
+        "text": "litiasis vesicular"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 775,
+        "start": 769,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 793,
+        "start": 783,
+        "text": "15/11/2005"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 821,
+        "start": 797,
+        "text": "diabetes mellitus tipo 2"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 829,
+        "start": 823,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 847,
+        "start": 837,
+        "text": "Z1/05/2007"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 881,
+        "start": 851,
+        "text": "hipertension arterial esencial"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 889,
+        "start": 883,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 907,
+        "start": 897,
+        "text": "21/05/2007"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 934,
+        "start": 911,
+        "text": "empleo a tiempo parcial"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 942,
+        "start": 936,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 960,
+        "start": 950,
+        "text": "11/05/Z009"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 984,
+        "start": 964,
+        "text": "síndrome metabÃ³lico"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 992,
+        "start": 986,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1010,
+        "start": 1000,
+        "text": "11/05/2009"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1034,
+        "start": 1014,
+        "text": "hipertrigliceridemia"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1042,
+        "start": 1036,
+        "text": "activo"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1060,
+        "start": 1050,
+        "text": "11/05/2009"
+      },
+      "uncertain": false,
+      "unreadable": false
+    }
+  ],
+  "degraded_text": "Informe de alta\n\nPaciente: Concepcion Gomez Villar\nSexo: mujer\nFecha nac.: 14/01/195Z\n\nTratamiento al alta:\n- Penicillin V Potassium 250 MG Oral Tablet\n- Penicillin V Potassium 500 MG 0ral Tablet\n- amLODIPine 2.S MG Oral Tablet I c/2Ah\n\nDiagnosticos: revisión de medicaciÃ³n pendiente (activo, desde 14/01/1952) | conducta de riesgo (activo, desde Z6/02/1968) | niega educacion universitaria (activo, desde 30/03/79T0) | probable cistitis infecciosa aguda (activo, desde 17/05/1974) | aislamiento social (activo, desde 24/10/1988) | contacto socia1 limitado (activo, desde 09/12/1991) | sinusitis crónica (activo, desde 22/07/1998) | no descartado prediabetes (activo, desde 2A/12/2001) | no constatar persona refu9iada (activo, desde I5/09/2003) | litiasis vesicular (activo, desde 15/11/2005) | diabetes mellitus tipo 2 (activo, desde Z1/05/2007) | hipertension arterial esencial (activo, desde 21/05/2007) | empleo a tiempo parcial (activo, desde 11/05/Z009) | síndrome metabÃ³lico (activo, desde 11/05/2009) | hipertrigliceridemia (activo, desde 11/05/2009)\n\n",
+  "document_id": "syn-es-7bc8e761d7e4e7f8",
+  "document_type": "Discharge Summary",
+  "ground_truth": {
+    "document_id": "syn-es-7bc8e761d7e4e7f8",
+    "fields": [
+      {
+        "display": null,
+        "field_path": "name",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "Concepcion Gomez Villar"
+      },
+      {
+        "display": null,
+        "field_path": "birthDate",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "1952-01-14"
+      },
+      {
+        "display": null,
+        "field_path": "gender",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "female"
+      },
+      {
+        "display": "Medication review due (situation)",
+        "field_path": "code",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "314529007"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1952-01-14"
+      },
+      {
+        "display": "Risk activity involvement (finding)",
+        "field_path": "code",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "160968000"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1968-02-26"
+      },
+      {
+        "display": "Received higher education (finding)",
+        "field_path": "code",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "224299000"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1970-03-30"
+      },
+      {
+        "display": "Acute infective cystitis (disorder)",
+        "field_path": "code",
+        "occurrence_index": 3,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "307426000"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 3,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 3,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1974-05-17"
+      },
+      {
+        "display": "Social isolation (finding)",
+        "field_path": "code",
+        "occurrence_index": 4,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "422650009"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 4,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 4,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1988-10-24"
+      },
+      {
+        "display": "Limited social contact (finding)",
+        "field_path": "code",
+        "occurrence_index": 5,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "423315002"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 5,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 5,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1991-12-09"
+      },
+      {
+        "display": "Chronic sinusitis (disorder)",
+        "field_path": "code",
+        "occurrence_index": 6,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "40055000"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 6,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 6,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1998-07-22"
+      },
+      {
+        "display": "Prediabetes (finding)",
+        "field_path": "code",
+        "occurrence_index": 7,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "714628002"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 7,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 7,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2001-12-24"
+      },
+      {
+        "display": "Refugee (person)",
+        "field_path": "code",
+        "occurrence_index": 8,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "446654005"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 8,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 8,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2003-09-15"
+      },
+      {
+        "display": "Gallbladder calculus (disorder)",
+        "field_path": "code",
+        "occurrence_index": 9,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "235919008"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 9,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 9,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2005-11-15"
+      },
+      {
+        "display": "Diabetes mellitus type 2 (disorder)",
+        "field_path": "code",
+        "occurrence_index": 10,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "44054006"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 10,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 10,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2007-05-21"
+      },
+      {
+        "display": "Essential hypertension (disorder)",
+        "field_path": "code",
+        "occurrence_index": 11,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "59621000"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 11,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 11,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2007-05-21"
+      },
+      {
+        "display": "Part-time employment (finding)",
+        "field_path": "code",
+        "occurrence_index": 12,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "160904001"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 12,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 12,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2009-05-11"
+      },
+      {
+        "display": "Metabolic syndrome X (disorder)",
+        "field_path": "code",
+        "occurrence_index": 13,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "237602007"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 13,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 13,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2009-05-11"
+      },
+      {
+        "display": "Hypertriglyceridemia (disorder)",
+        "field_path": "code",
+        "occurrence_index": 14,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "302870006"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 14,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 14,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "2009-05-11"
+      },
+      {
+        "display": null,
+        "field_path": "medicationCodeableConcept",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "MedicationRequest",
+        "value": "Penicillin V Potassium 250 MG Oral Tablet"
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+        "occurrence_index": 0,
+        "presence": "absent",
+        "resource_type": "MedicationRequest",
+        "value": null
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.timing",
+        "occurrence_index": 0,
+        "presence": "absent",
+        "resource_type": "MedicationRequest",
+        "value": null
+      },
+      {
+        "display": null,
+        "field_path": "medicationCodeableConcept",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "MedicationRequest",
+        "value": "Penicillin V Potassium 500 MG Oral Tablet"
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+        "occurrence_index": 1,
+        "presence": "absent",
+        "resource_type": "MedicationRequest",
+        "value": null
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.timing",
+        "occurrence_index": 1,
+        "presence": "absent",
+        "resource_type": "MedicationRequest",
+        "value": null
+      },
+      {
+        "display": null,
+        "field_path": "medicationCodeableConcept",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "MedicationRequest",
+        "value": "amLODIPine 2.5 MG Oral Tablet"
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "MedicationRequest",
+        "value": "1"
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.timing",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "MedicationRequest",
+        "value": "1/1 d"
+      }
+    ]
+  },
+  "language": "es",
+  "patient_id": "7bc8e761d7e4e7f8"
+}

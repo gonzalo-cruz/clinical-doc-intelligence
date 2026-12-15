@@ -1,0 +1,661 @@
+{
+  "document_id": "syn-en-00d609e8937be195",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 45,
+        "start": 18,
+        "text": "Patient: Isabel Gil Marquez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Isabel Gil Marquez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 57,
+        "start": 46,
+        "text": "Sex: female"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 73,
+        "start": 58,
+        "text": "DOB: 1997-02-20"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1997-02-20"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 123,
+        "start": 81,
+        "text": "possible Medication review due (situation)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 150,
+        "start": 124,
+        "text": "(active, since 1997-06-19)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 149,
+        "start": 133,
+        "text": "since 1997-06-19"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1997-06-19"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 218,
+        "start": 151,
+        "text": "- cannot confirm Chronic pain (finding) (active, since 20I1-03-25)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Chronic pain (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 217,
+        "start": 191,
+        "text": "(active, since 20I1-03-25)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 272,
+        "start": 220,
+        "text": "Chronic intractable migraine without aura (disorder)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Chronic intractable migraine without aura (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 299,
+        "start": 273,
+        "text": "(active, since 2011-0T-18)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 328,
+        "start": 302,
+        "text": "Impacted mo1ars (disorder)"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Impacted mo1ars (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 355,
+        "start": 329,
+        "text": "(active, since 2013-07-06)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 354,
+        "start": 338,
+        "text": "since 2013-07-06"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2013-07-06"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 398,
+        "start": 358,
+        "text": "rule out Transformed migraine (disorder)"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Transformed migraine (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 425,
+        "start": 399,
+        "text": "(active, since 2015-03-28)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 424,
+        "start": 408,
+        "text": "since 2015-03-28"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2015-03-28"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 463,
+        "start": 428,
+        "text": "Received higher education (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Received higher education (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 490,
+        "start": 464,
+        "text": "(active, since 2015-12-24)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 489,
+        "start": 473,
+        "text": "since 2015-12-24"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2015-12-24"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 509,
+        "start": 493,
+        "text": "Stress (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Stress (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 490,
+        "start": 464,
+        "text": "(active, since 2015-12-24)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 489,
+        "start": 473,
+        "text": "since 2015-12-24"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2015-12-24"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 574,
+        "start": 539,
+        "text": "Acute infective cystitis (disorder)"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Acute infective cystitis (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 601,
+        "start": 575,
+        "text": "(active, since 2016-05-20)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 600,
+        "start": 584,
+        "text": "since 2016-05-20"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2016-05-20"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 671,
+        "start": 602,
+        "text": "- without Dependent drug abuse (disorder) (active, since 2019-01-24)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Dependent drug abuse (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 670,
+        "start": 644,
+        "text": "(active, since 2019-01-24)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 669,
+        "start": 653,
+        "text": "since 2019-01-24"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2019-01-24"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 746,
+        "start": 671,
+        "text": "- cannot confirm Part-time employment (finding) (active, since 2025-11-20)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Part-time employment (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 745,
+        "start": 719,
+        "text": "(active, since 2025-11-20)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 744,
+        "start": 728,
+        "text": "since 2025-11-20"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-11-20"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 881,
+        "start": 747,
+        "text": "Allergies: no evidence of Allergic disposition (finding) | Peanut (substance) | Tree pollen (substance) | no evidence of penicilina V\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "Allergic disposition (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 824,
+        "start": 806,
+        "text": "Peanut (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Peanut (substance)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 850,
+        "start": 827,
+        "text": "Tree pollen (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Tree pollen (substance)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 881,
+        "start": 747,
+        "text": "Allergies: no evidence of Allergic disposition (finding) | Peanut (substance) | Tree pollen (substance) | no evidence of penicilina V\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "penicilina V"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 958,
+        "start": 908,
+        "text": "NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 992,
+        "start": 961,
+        "text": "Loratadine 5 MG Chewable Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Loratadine 5 MG Chewable Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1021,
+        "start": 995,
+        "text": "doxycycline hyclate 100 MG"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "doxycycline hyclate 100 MG"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1041,
+        "start": 1024,
+        "text": "Clindamycin 300mg"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Clindamycin 300mg"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1112,
+        "start": 1044,
+        "text": "Acetaminophen 300 MG / Hydrocodone Bitartrate 5 MG Oral Tablet 1 QID"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Acetaminophen 300 MG / Hydrocodone Bitartrate 5 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1112,
+        "start": 1107,
+        "text": "1 QID"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1112,
+        "start": 1107,
+        "text": "1 QID"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "4/1 d"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1193,
+        "start": 1115,
+        "text": "12 HR Hydrocodone Bitartrate 10 MG Extended Release Oral Capsule 1 twice dai1y"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "12 HR Hydrocodone Bitartrate 10 MG Extended Release Oral Capsule"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1193,
+        "start": 1180,
+        "text": "1 twice dai1y"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1193,
+        "start": 1180,
+        "text": "1 twice dai1y"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "2/1 d"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1256,
+        "start": 1196,
+        "text": "72 HR Fentanyl 0.025 MG/HR Transdermal System 1 every 3 days"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "72 HR Fentanyl 0.025 MG/HR Transdermal System"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1256,
+        "start": 1242,
+        "text": "1 every 3 days"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1256,
+        "start": 1242,
+        "text": "1 every 3 days"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1/3 d"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1278,
+        "start": 1259,
+        "text": "Natazia 28 Day Pack"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Natazia 28 Day Pack"
+    }
+  ],
+  "language": "en"
+}

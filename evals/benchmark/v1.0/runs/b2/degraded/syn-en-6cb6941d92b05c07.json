@@ -1,0 +1,102 @@
+{
+  "document_id": "syn-en-6cb6941d92b05c07",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 58,
+        "start": 19,
+        "text": "Patient: Maria Teresa Gonzalez Martinez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Maria Teresa Gonzalez Martinez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 70,
+        "start": 59,
+        "text": "Sex: female"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "Patient",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 132,
+        "start": 106,
+        "text": "Viral sinusitis (disorder)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Viral sinusitis (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 142,
+        "start": 134,
+        "text": "reso1ved"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "resolved"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 160,
+        "start": 144,
+        "text": "since 2005-11-03"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2005-11-03"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 184,
+        "start": 173,
+        "text": "- Ibuprofen"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Ibuprofen"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    }
+  ],
+  "language": "en"
+}

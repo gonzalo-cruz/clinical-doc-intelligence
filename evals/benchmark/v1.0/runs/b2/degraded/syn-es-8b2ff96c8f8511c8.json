@@ -1,0 +1,246 @@
+{
+  "document_id": "syn-es-8b2ff96c8f8511c8",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 161,
+        "start": 133,
+        "text": "Paciente: Alan Diaz Gonzalez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Alan Diaz Gonzalez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 174,
+        "start": 162,
+        "text": "Sexo: hombre"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 206,
+        "start": 175,
+        "text": "Fecha de nacimiento: 27/07/2018"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2018-07-27"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 263,
+        "start": 210,
+        "text": "Vira1 sinusitis (disorder) (activo, desde 17/12/2025)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Vira1 sinusitis (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 263,
+        "start": 210,
+        "text": "Vira1 sinusitis (disorder) (activo, desde 17/12/2025)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 263,
+        "start": 210,
+        "text": "Vira1 sinusitis (disorder) (activo, desde 17/12/2025)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-12-17"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 343,
+        "start": 280,
+        "text": "sin revision de medicación pendiente (activo, desde 27/07/2018)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "sin revision de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 343,
+        "start": 280,
+        "text": "sin revision de medicación pendiente (activo, desde 27/07/2018)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 343,
+        "start": 280,
+        "text": "sin revision de medicación pendiente (activo, desde 27/07/2018)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2018-07-27"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 400,
+        "start": 346,
+        "text": "Childhood asthma (disorder) (activo, desde 27/06/2021)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Childhood asthma (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 400,
+        "start": 346,
+        "text": "Childhood asthma (disorder) (activo, desde 27/06/2021)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 400,
+        "start": 346,
+        "text": "Childhood asthma (disorder) (activo, desde 27/06/2021)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2021-06-27"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 89,
+        "start": 46,
+        "text": "budesonide 0.25 MG/ML Inhalation Suspension"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "budesonide 0.25 MG/ML Inhalation Suspension"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 132,
+        "start": 92,
+        "text": "albuterol 0.83 MG/ML Inhalation Solution"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "albuterol 0.83 MG/ML Inhalation Solution"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 434,
+        "start": 402,
+        "text": "Alergias: no constatar cefdinir\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "cefdinir"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    }
+  ],
+  "language": "es"
+}

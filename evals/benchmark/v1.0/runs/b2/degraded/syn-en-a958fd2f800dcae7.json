@@ -1,0 +1,995 @@
+{
+  "document_id": "syn-en-a958fd2f800dcae7",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 49,
+        "start": 19,
+        "text": "Patient: Agustina Perez Cuevas"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Agustina Perez Cuevas"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 61,
+        "start": 50,
+        "text": "Sex: female"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 77,
+        "start": 62,
+        "text": "DOB: 1987-05-05"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1987-05-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 132,
+        "start": 96,
+        "text": "- without Eggs (edible) (substance)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "Eggs (edible)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 158,
+        "start": 134,
+        "text": "Grass pollen (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Grass pollen"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 187,
+        "start": 161,
+        "text": "House dust mite (organism)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "House dust mite"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 223,
+        "start": 188,
+        "text": "- denies Animal dander (substance)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "Animal dander"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 247,
+        "start": 225,
+        "text": "Cow's mi1k (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Cow's mi1k"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 280,
+        "start": 250,
+        "text": "Allergic disposition (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Allergic disposition"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 306,
+        "start": 283,
+        "text": "Tree pollen (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Tree pollen"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 324,
+        "start": 309,
+        "text": "Mold (organism)"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Mold"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 345,
+        "start": 325,
+        "text": "- without Ibuprofen\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "Ibuprofen"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 392,
+        "start": 359,
+        "text": "Medication review due (situation)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 419,
+        "start": 393,
+        "text": "(active, since 1987-05-05)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 418,
+        "start": 402,
+        "text": "since 1987-05-05"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1987-05-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 457,
+        "start": 422,
+        "text": "Acute infective cystitis (disorder)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Acute infective cystitis (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 484,
+        "start": 458,
+        "text": "(active, since 2002-10-21)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 483,
+        "start": 467,
+        "text": "since 2002-10-21"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2002-10-21"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 536,
+        "start": 487,
+        "text": "Human immunodeficiency virus infection (disorder)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Human immunodeficiency virus infection (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 563,
+        "start": 537,
+        "text": "(active, since 2005-04-30)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 562,
+        "start": 546,
+        "text": "since 2005-04-30"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2005-04-30"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 610,
+        "start": 566,
+        "text": "rule out Received hi9her education (findin9)"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Received hi9her education (findin9)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 637,
+        "start": 611,
+        "text": "(active, since 2005-Q5-17)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 657,
+        "start": 640,
+        "text": "Asthma (disorder)"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Asthma (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 684,
+        "start": 658,
+        "text": "(active, since 2006-03-28)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 683,
+        "start": 667,
+        "text": "since 2006-03-28"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2006-03-28"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 754,
+        "start": 685,
+        "text": "- without Has a criminal record (finding) (active, since 2006-03-28)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Has a criminal record (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 684,
+        "start": 658,
+        "text": "(active, since 2006-03-28)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 683,
+        "start": 667,
+        "text": "since 2006-03-28"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2006-03-28"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 807,
+        "start": 754,
+        "text": "- denies Stress (finding) (active, since 2007-04-10)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Stress (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 806,
+        "start": 780,
+        "text": "(active, since 2007-04-10)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 805,
+        "start": 789,
+        "text": "since 2007-04-10"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2007-04-10"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 839,
+        "start": 809,
+        "text": "Full-time employment (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Full-time employment (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 866,
+        "start": 840,
+        "text": "(active, since 2019-01-15)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 865,
+        "start": 849,
+        "text": "since 2019-01-15"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2019-01-15"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 944,
+        "start": 867,
+        "text": "- without Body mass index 30+ - obesity (finding) (active, since 202Z-03-22)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Body mass index 30+ - obesity (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 943,
+        "start": 917,
+        "text": "(active, since 202Z-03-22)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 962,
+        "start": 946,
+        "text": "Refugee (person)"
+      },
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Refugee (person)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 989,
+        "start": 963,
+        "text": "(active, since 2022-03-22)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 988,
+        "start": 972,
+        "text": "since 2022-03-22"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2022-03-22"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1034,
+        "start": 992,
+        "text": "Gastroesophageal reflux disease (disorder)"
+      },
+      "field_path": "code",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Gastroesophageal reflux disease (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1061,
+        "start": 1035,
+        "text": "(active, since 2022-10-14)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1060,
+        "start": 1044,
+        "text": "since 2022-10-14"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2022-10-14"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1148,
+        "start": 1062,
+        "text": "- denies Past pregnancy history of miscarriage (situation) (active, since 2022-1Z-03)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 11,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Past pregnancy history of miscarriage (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1147,
+        "start": 1121,
+        "text": "(active, since 2022-1Z-03)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 11,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1177,
+        "start": 1150,
+        "text": "Fracture of bone (disorder)"
+      },
+      "field_path": "code",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Fracture of bone (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1204,
+        "start": 1178,
+        "text": "(active, since 2025-11-27)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1203,
+        "start": 1187,
+        "text": "since 2025-11-27"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-11-27"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1273,
+        "start": 1205,
+        "text": "- without Fracture of forearm (disorder) (active, since 2025-11-27)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 13,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Fracture of forearm (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1204,
+        "start": 1178,
+        "text": "(active, since 2025-11-27)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1203,
+        "start": 1187,
+        "text": "since 2025-11-27"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-11-27"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1344,
+        "start": 1297,
+        "text": "diphenhydrAMINE Hydrochloride 25 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "diphenhydrAMINE Hydrochloride 25 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1397,
+        "start": 1347,
+        "text": "NDA02080Q 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "NDA02080Q 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1475,
+        "start": 1400,
+        "text": "NDA02145T 200 ACTUAT albuterol 0.09 MG/ACTUAT Metered Dose 1nhaler [ProAir]"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "NDA02145T 200 ACTUAT albuterol 0.09 MG/ACTUAT Metered Dose 1nhaler [ProAir]"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1558,
+        "start": 1478,
+        "text": "120 ACTUAT fluticasone propionate 0.044 MG/ACTUAT Metered Dose Inhaler [Flovent]"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "120 ACTUAT fluticasone propionate 0.044 MG/ACTUAT Metered Dose Inhaler [Flovent]"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1602,
+        "start": 1561,
+        "text": "Penicillin V Potassium 250 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Penicillin V Potassium 250 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1633,
+        "start": 1605,
+        "text": "darunavir 800 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "darunavir 800 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1640,
+        "start": 1634,
+        "text": "1 qZ4h"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1640,
+        "start": 1634,
+        "text": "1 qZ4h"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1/4 h"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1711,
+        "start": 1643,
+        "text": "lamivudine 300 MG / tenofovir disoproxi1 fumarate 300 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "lamivudine 300 MG / tenofovir disoproxi1 fumarate 300 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1728,
+        "start": 1712,
+        "text": "1 every 24 hours"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1728,
+        "start": 1712,
+        "text": "1 every 24 hours"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1/24 h"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1760,
+        "start": 1731,
+        "text": "ritonavir 100 MG 0ral Capsule"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "ritonavir 100 MG 0ral Capsule"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1767,
+        "start": 1761,
+        "text": "1 q24h"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1767,
+        "start": 1761,
+        "text": "1 q24h"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1/24 h"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1815,
+        "start": 1770,
+        "text": "omeprazole 20 MG Delayed Release Oral Capsule"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "omeprazole 20 MG Delayed Release Oral Capsule"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1846,
+        "start": 1818,
+        "text": "famotidine 20 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "famotidine 20 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1882,
+        "start": 1849,
+        "text": "clarithromycin 500 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "clarithromycin 500 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1896,
+        "start": 1883,
+        "text": "1 twice daily"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1896,
+        "start": 1883,
+        "text": "1 twice daily"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "2/1 d"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1930,
+        "start": 1899,
+        "text": "azithromycin 600 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "azithromycin 600 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1945,
+        "start": 1931,
+        "text": "2 every 1 week"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "2"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1945,
+        "start": 1931,
+        "text": "2 every 1 week"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1/1 wk"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1980,
+        "start": 1948,
+        "text": "Acetaminophen 325 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Acetaminophen 325 MG Oral Tablet"
+    }
+  ],
+  "language": "en"
+}

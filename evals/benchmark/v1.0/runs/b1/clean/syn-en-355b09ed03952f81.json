@@ -1,0 +1,184 @@
+{
+  "document_id": "syn-en-355b09ed03952f81",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 48,
+        "start": 19,
+        "text": "Patient: Emilio Lopez Caceres"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Emilio Lopez Caceres"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 58,
+        "start": 49,
+        "text": "Sex: male"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 74,
+        "start": 59,
+        "text": "DOB: 2008-09-24"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2008-09-24"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 101,
+        "start": 87,
+        "text": "- Penicillin V"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Penicillin V"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 186,
+        "start": 124,
+        "text": "- Medication review due (situation) (active, since 2008-10-15)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 186,
+        "start": 160,
+        "text": "(active, since 2008-10-15)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 185,
+        "start": 169,
+        "text": "since 2008-10-15"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2008-10-15"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 251,
+        "start": 187,
+        "text": "- Risk activity involvement (finding) (active, since 2025-03-05)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Risk activity involvement (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 251,
+        "start": 225,
+        "text": "(active, since 2025-03-05)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 250,
+        "start": 234,
+        "text": "since 2025-03-05"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-03-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 309,
+        "start": 252,
+        "text": "- Viral sinusitis (disorder) (resolved, since 2025-11-23)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Viral sinusitis (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 309,
+        "start": 281,
+        "text": "(resolved, since 2025-11-23)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "resolved"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 308,
+        "start": 292,
+        "text": "since 2025-11-23"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-11-23"
+    }
+  ],
+  "language": "en"
+}

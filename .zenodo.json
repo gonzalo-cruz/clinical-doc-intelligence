@@ -1,0 +1,28 @@
+{
+  "upload_type": "dataset",
+  "title": "Clinical Document Intelligence Benchmark v1.0",
+  "version": "1.0",
+  "publication_date": "2026-12-15",
+  "description": "Benchmark v1.0: a controlled synthetic ES/EN discharge-summary benchmark for clinical extraction under seven text-degradation classes, with frozen B1/B2 predictions, a full-calibration Mondrian conformal artifact and the reproducible B1-B3 baseline table. Synthetic data only; no real patient data or PHI.",
+  "creators": [
+    {
+      "name": "Cruz, Gonzalo"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "keywords": [
+    "clinical document intelligence",
+    "discharge summaries",
+    "FHIR R4",
+    "CIE-10-ES",
+    "conformal prediction",
+    "synthetic benchmark"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/gonzalo-cruz/clinical-doc-intelligence",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}

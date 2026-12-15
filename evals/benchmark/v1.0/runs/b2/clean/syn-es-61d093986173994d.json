@@ -1,0 +1,115 @@
+{
+  "document_id": "syn-es-61d093986173994d",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 64,
+        "start": 30,
+        "text": "Paciente: Manuel Fernandez Serrano"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Manuel Fernandez Serrano"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 77,
+        "start": 65,
+        "text": "Sexo: hombre"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 109,
+        "start": 78,
+        "text": "Fecha de nacimiento: 20/01/2012"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2012-01-20"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 149,
+        "start": 117,
+        "text": "revisión de medicación pendiente"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 176,
+        "start": 117,
+        "text": "revisión de medicación pendiente (activo, desde 20/01/2012)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 175,
+        "start": 159,
+        "text": "desde 20/01/2012"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2012-01-20"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 235,
+        "start": 194,
+        "text": "Penicillin V Potassium 250 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Penicillin V Potassium 250 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    }
+  ],
+  "language": "es"
+}

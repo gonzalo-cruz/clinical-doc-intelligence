@@ -1,0 +1,128 @@
+{
+  "document_id": "syn-en-9ba5a00e0293ce83",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 57,
+        "start": 18,
+        "text": "Patient: Maria Dolores Hernandez Suarez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Maria Dolores Hernandez Suarez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 69,
+        "start": 58,
+        "text": "Sex: female"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 95,
+        "start": 70,
+        "text": "Date of birth: 1963-12-27"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1963-12-27"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 135,
+        "start": 108,
+        "text": "- Animal dander (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Animal dander"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 150,
+        "start": 136,
+        "text": "- Penicillin V"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Penicillin V"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 235,
+        "start": 173,
+        "text": "- Medication review due (situation) (active, since 1964-02-21)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 235,
+        "start": 209,
+        "text": "(active, since 1964-02-21)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 234,
+        "start": 218,
+        "text": "since 1964-02-21"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1964-02-21"
+    }
+  ],
+  "language": "en"
+}

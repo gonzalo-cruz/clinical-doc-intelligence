@@ -1,0 +1,526 @@
+{
+  "document_id": "syn-en-c54f6cc72103e4f6",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 57,
+        "start": 19,
+        "text": "Patient: Juan Carlos Hernandez Vicente"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Juan Carlos Hernandez Vicente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 67,
+        "start": 58,
+        "text": "Sex: male"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 99,
+        "start": 68,
+        "text": "Date of birth (DOB): 1987-03-07"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1987-03-07"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 161,
+        "start": 127,
+        "text": "Ibuprofen 400 MG Oral Tablet [Ibu]"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Ibuprofen 400 MG Oral Tablet [Ibu]"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 193,
+        "start": 164,
+        "text": "topiramate 100 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "topiramate 100 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 225,
+        "start": 196,
+        "text": "sumatriptan 50 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "sumatriptan 50 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 271,
+        "start": 228,
+        "text": "propranolol hydrochloride 40 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "propranolol hydrochloride 40 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 319,
+        "start": 286,
+        "text": "Medication review due (situation)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 346,
+        "start": 320,
+        "text": "(active, since 1987-05-23)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 345,
+        "start": 329,
+        "text": "since 1987-05-23"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1987-05-23"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 377,
+        "start": 349,
+        "text": "Chronic sinusitis (disorder)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Chronic sinusitis (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 404,
+        "start": 378,
+        "text": "(active, since 1992-05-15)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 403,
+        "start": 387,
+        "text": "since 1992-05-15"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1992-05-15"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 442,
+        "start": 407,
+        "text": "Risk activity involvement (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Risk activity involvement (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 469,
+        "start": 443,
+        "text": "(active, since 2004-10-09)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 468,
+        "start": 452,
+        "text": "since 2004-10-09"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2004-10-09"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 507,
+        "start": 472,
+        "text": "Received higher education (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Received higher education (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 534,
+        "start": 508,
+        "text": "(active, since 2005-11-19)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 533,
+        "start": 517,
+        "text": "since 2005-11-19"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2005-11-19"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 553,
+        "start": 537,
+        "text": "Stress (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Stress (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 580,
+        "start": 554,
+        "text": "(active, since 2006-12-09)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 579,
+        "start": 563,
+        "text": "since 2006-12-09"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2006-12-09"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 610,
+        "start": 583,
+        "text": "Chronic neck pain (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Chronic neck pain (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 637,
+        "start": 611,
+        "text": "(active, since 2014-02-03)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 636,
+        "start": 620,
+        "text": "since 2014-02-03"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2014-02-03"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 671,
+        "start": 640,
+        "text": "Chronic low back pain (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Chronic low back pain (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 637,
+        "start": 611,
+        "text": "(active, since 2014-02-03)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 636,
+        "start": 620,
+        "text": "since 2014-02-03"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2014-02-03"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 723,
+        "start": 701,
+        "text": "Chronic pain (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Chronic pain (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 637,
+        "start": 611,
+        "text": "(active, since 2014-02-03)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 636,
+        "start": 620,
+        "text": "since 2014-02-03"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2014-02-03"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 772,
+        "start": 753,
+        "text": "Migraine (disorder)"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Migraine (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 799,
+        "start": 773,
+        "text": "(active, since 2021-07-18)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 798,
+        "start": 782,
+        "text": "since 2021-07-18"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2021-07-18"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 832,
+        "start": 802,
+        "text": "Full-time employment (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Full-time employment (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 859,
+        "start": 833,
+        "text": "(active, since 2025-11-08)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 858,
+        "start": 842,
+        "text": "since 2025-11-08"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-11-08"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 894,
+        "start": 862,
+        "text": "Limited social contact (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Limited social contact (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 859,
+        "start": 833,
+        "text": "(active, since 2025-11-08)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 858,
+        "start": 842,
+        "text": "since 2025-11-08"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-11-08"
+    }
+  ],
+  "language": "en"
+}

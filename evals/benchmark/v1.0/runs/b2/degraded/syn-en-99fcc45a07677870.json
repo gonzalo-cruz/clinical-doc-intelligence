@@ -1,0 +1,102 @@
+{
+  "document_id": "syn-en-99fcc45a07677870",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 47,
+        "start": 19,
+        "text": "Patient: Luis Cabrera Romero"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Luis Cabrera Romero"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 57,
+        "start": 48,
+        "text": "Sex: male"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 83,
+        "start": 58,
+        "text": "Date of birth: 2015-02-23"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2015-02-23"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 172,
+        "start": 85,
+        "text": "Diagnoses: no evidence of Medication review due (situation) (active, since 2015-02-Z3)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 171,
+        "start": 145,
+        "text": "(active, since 2015-02-Z3)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 193,
+        "start": 184,
+        "text": "- Aspirin"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Aspirin"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    }
+  ],
+  "language": "en"
+}

@@ -1,0 +1,583 @@
+{
+  "document_id": "syn-en-720d68f48ff40cad",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 26,
+        "start": 0,
+        "text": "Patient: Lola Parra Moreno"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Lola Parra Moreno"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 38,
+        "start": 27,
+        "text": "Sex: female"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 54,
+        "start": 39,
+        "text": "DOB: 1960-04-11"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1960-04-11"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 95,
+        "start": 86,
+        "text": "- Aspirin"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Aspirin"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 164,
+        "start": 121,
+        "text": "- Penicil1in V Potassium 500 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Penicil1in V Potassium 500 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 201,
+        "start": 165,
+        "text": "- Ibuprofen 400 MG Oral Tablet [Ibu]"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Ibuprofen 400 MG Oral Tablet [Ibu]"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 233,
+        "start": 202,
+        "text": "- topiramate 100 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "topiramate 100 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 265,
+        "start": 234,
+        "text": "- sumatriptan 50 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "sumatriptan 50 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 311,
+        "start": 266,
+        "text": "- propranolol hydrochloride 40 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "propranolol hydrochloride 40 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 350,
+        "start": 312,
+        "text": "- Simvastatin 10 MG Oral Tablet 1 q2Ah"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Simvastatin 10 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 350,
+        "start": 314,
+        "text": "Simvastatin 10 MG Oral Tablet 1 q2Ah"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 350,
+        "start": 314,
+        "text": "Simvastatin 10 MG Oral Tablet 1 q2Ah"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1/2 h"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 423,
+        "start": 363,
+        "text": "Medication review due (situation) (active, since 1960-04-11)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 423,
+        "start": 363,
+        "text": "Medication review due (situation) (active, since 1960-04-11)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 423,
+        "start": 363,
+        "text": "Medication review due (situation) (active, since 1960-04-11)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1960-04-11"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 488,
+        "start": 426,
+        "text": "Acute infective cystitis (disorder) (active, since 1977-12-13)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Acute infective cystitis (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 488,
+        "start": 426,
+        "text": "Acute infective cystitis (disorder) (active, since 1977-12-13)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 488,
+        "start": 426,
+        "text": "Acute infective cystitis (disorder) (active, since 1977-12-13)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1977-12-13"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 553,
+        "start": 491,
+        "text": "Received higher education (finding) (active, since 1979-03-26)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Received higher education (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 553,
+        "start": 491,
+        "text": "Received higher education (finding) (active, since 1979-03-26)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 553,
+        "start": 491,
+        "text": "Received higher education (finding) (active, since 1979-03-26)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1979-03-26"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 618,
+        "start": 556,
+        "text": "probable Social isolation (finding) (active, since 1979-03-26)"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Social isolation (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 618,
+        "start": 556,
+        "text": "probable Social isolation (finding) (active, since 1979-03-26)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 618,
+        "start": 556,
+        "text": "probable Social isolation (finding) (active, since 1979-03-26)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1979-03-26"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 664,
+        "start": 621,
+        "text": "Stress (finding) (active, since 19B0-03-24)"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Stress (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 664,
+        "start": 621,
+        "text": "Stress (finding) (active, since 19B0-03-24)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 713,
+        "start": 667,
+        "text": "Migraine (disorder) (active, since 1984-08-21)"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Migraine (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 713,
+        "start": 667,
+        "text": "Migraine (disorder) (active, since 1984-08-21)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 713,
+        "start": 667,
+        "text": "Migraine (disorder) (active, since 1984-08-21)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1984-08-21"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 764,
+        "start": 716,
+        "text": "Prediabetes (findin9) (active, since 1986-09-01)"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Prediabetes (findin9)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 764,
+        "start": 716,
+        "text": "Prediabetes (findin9) (active, since 1986-09-01)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 764,
+        "start": 716,
+        "text": "Prediabetes (findin9) (active, since 1986-09-01)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1986-09-01"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 824,
+        "start": 767,
+        "text": "Fu1l-time employment (finding) (active, since 2016-1Z-05)"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Fu1l-time employment (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 824,
+        "start": 767,
+        "text": "Fu1l-time employment (finding) (active, since 2016-1Z-05)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 870,
+        "start": 827,
+        "text": "Refugee (person) (active, since 2021-01-11)"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Refugee (person)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 870,
+        "start": 827,
+        "text": "Refugee (person) (active, since 2021-01-11)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 870,
+        "start": 827,
+        "text": "Refugee (person) (active, since 2021-01-11)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2021-01-11"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 925,
+        "start": 873,
+        "text": "Hyper1ipidemia (disorder) (active, since 2021-08-29)"
+      },
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Hyper1ipidemia (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 925,
+        "start": 873,
+        "text": "Hyper1ipidemia (disorder) (active, since 2021-08-29)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 925,
+        "start": 873,
+        "text": "Hyper1ipidemia (disorder) (active, since 2021-08-29)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2021-08-29"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 985,
+        "start": 928,
+        "text": "Alzheimer's disease (disorder) (active, since 2024-10-29)"
+      },
+      "field_path": "code",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Alzheimer's disease (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 985,
+        "start": 928,
+        "text": "Alzheimer's disease (disorder) (active, since 2024-10-29)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 985,
+        "start": 928,
+        "text": "Alzheimer's disease (disorder) (active, since 2024-10-29)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2024-10-29"
+    }
+  ],
+  "language": "en"
+}

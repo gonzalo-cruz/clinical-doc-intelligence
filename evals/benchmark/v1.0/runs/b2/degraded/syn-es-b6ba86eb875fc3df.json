@@ -1,0 +1,207 @@
+{
+  "document_id": "syn-es-b6ba86eb875fc3df",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 60,
+        "start": 30,
+        "text": "Paciente: Mariano Calvo Chacon"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Mariano Calvo Chacon"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 73,
+        "start": 61,
+        "text": "Sexo: hombre"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 105,
+        "start": 74,
+        "text": "Fecha de nacimiento: 05/11/2019"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2019-11-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 164,
+        "start": 123,
+        "text": "cetirizine hydrochloride 5 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "cetirizine hydrochloride 5 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 217,
+        "start": 167,
+        "text": "NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 260,
+        "start": 230,
+        "text": "Allergic disposition (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Allergic disposition (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 338,
+        "start": 279,
+        "text": "revisión de medicación pendiente (activo, desde 05/11/2019)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 338,
+        "start": 279,
+        "text": "revisión de medicación pendiente (activo, desde 05/11/2019)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 338,
+        "start": 279,
+        "text": "revisión de medicación pendiente (activo, desde 05/11/2019)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2019-11-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 430,
+        "start": 341,
+        "text": "Perennial allergic rhinitis with seasonal variation (disorder) (activo, desde 14/11/2022)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Perennial allergic rhinitis with seasonal variation (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 430,
+        "start": 341,
+        "text": "Perennial allergic rhinitis with seasonal variation (disorder) (activo, desde 14/11/2022)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 430,
+        "start": 341,
+        "text": "Perennial allergic rhinitis with seasonal variation (disorder) (activo, desde 14/11/2022)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2022-11-14"
+    }
+  ],
+  "language": "es"
+}

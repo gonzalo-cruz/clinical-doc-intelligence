@@ -1,0 +1,2916 @@
+{
+  "clean_fields": [
+    {
+      "conflict_present": false,
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 49,
+        "start": 28,
+        "text": "Antonio Miguel Romero"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 59,
+        "start": 55,
+        "text": "male"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 85,
+        "start": 75,
+        "text": "1933-06-26"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "span": {
+        "end": 115,
+        "start": 100,
+        "text": "Mold (organism)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 172,
+        "start": 143,
+        "text": "amLODIPine 2.5 MG Oral Tablet"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 174,
+        "start": 173,
+        "text": "1"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 189,
+        "start": 175,
+        "text": "every 24 hours"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 220,
+        "start": 192,
+        "text": "lisinopril 10 MG Oral Tablet"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 222,
+        "start": 221,
+        "text": "1"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 237,
+        "start": 223,
+        "text": "every 24 hours"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 295,
+        "start": 240,
+        "text": "Insulin Lispro 100 UNT/ML Injectable Solution [Humalog]"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 336,
+        "start": 303,
+        "text": "Medication review due (situation)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 344,
+        "start": 338,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 362,
+        "start": 352,
+        "text": "1933-07-17"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 401,
+        "start": 366,
+        "text": "Received higher education (finding)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 409,
+        "start": 403,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 427,
+        "start": 417,
+        "text": "1952-01-14"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 473,
+        "start": 431,
+        "text": "Victim of intimate partner abuse (finding)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 481,
+        "start": 475,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 499,
+        "start": 489,
+        "text": "1959-03-23"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 519,
+        "start": 503,
+        "text": "Stress (finding)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 527,
+        "start": 521,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 545,
+        "start": 535,
+        "text": "1962-04-02"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 584,
+        "start": 549,
+        "text": "Diabetes mellitus type 2 (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 592,
+        "start": 586,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 610,
+        "start": 600,
+        "text": "1965-08-23"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 647,
+        "start": 614,
+        "text": "Essential hypertension (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 655,
+        "start": 649,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 673,
+        "start": 663,
+        "text": "1965-08-23"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 708,
+        "start": 677,
+        "text": "Metabolic syndrome X (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 716,
+        "start": 710,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 734,
+        "start": 724,
+        "text": "1968-06-17"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 769,
+        "start": 738,
+        "text": "Hypertriglyceridemia (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 777,
+        "start": 771,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 795,
+        "start": 785,
+        "text": "1968-06-17"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 852,
+        "start": 799,
+        "text": "Neuropathy due to type 2 diabetes mellitus (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 860,
+        "start": 854,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 878,
+        "start": 868,
+        "text": "1973-12-10"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 962,
+        "start": 882,
+        "text": "Nonproliferative diabetic retinopathy due to type 2 diabetes mellitus (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 970,
+        "start": 964,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 988,
+        "start": 978,
+        "text": "1974-11-21"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1009,
+        "start": 992,
+        "text": "Anemia (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1017,
+        "start": 1011,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1035,
+        "start": 1025,
+        "text": "1978-02-06"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1093,
+        "start": 1039,
+        "text": "Disorder of kidney due to diabetes mellitus (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1101,
+        "start": 1095,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1119,
+        "start": 1109,
+        "text": "1980-04-14"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1164,
+        "start": 1123,
+        "text": "Chronic kidney disease stage 1 (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1172,
+        "start": 1166,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1190,
+        "start": 1180,
+        "text": "1980-04-14"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1235,
+        "start": 1194,
+        "text": "Chronic kidney disease stage 2 (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1243,
+        "start": 1237,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1261,
+        "start": 1251,
+        "text": "1982-02-22"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1324,
+        "start": 1265,
+        "text": "Microalbuminuria due to type 2 diabetes mellitus (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1332,
+        "start": 1326,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1350,
+        "start": 1340,
+        "text": "1982-02-22"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 15,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1408,
+        "start": 1354,
+        "text": "Proteinuria due to type 2 diabetes mellitus (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 15,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1416,
+        "start": 1410,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 15,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1434,
+        "start": 1424,
+        "text": "1984-01-16"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 16,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1479,
+        "start": 1438,
+        "text": "Chronic kidney disease stage 3 (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 16,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1487,
+        "start": 1481,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 16,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1505,
+        "start": 1495,
+        "text": "1984-01-16"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 17,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1555,
+        "start": 1509,
+        "text": "Awaiting transplantation of kidney (situation)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 17,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1563,
+        "start": 1557,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 17,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1581,
+        "start": 1571,
+        "text": "1984-05-28"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 18,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1626,
+        "start": 1585,
+        "text": "Chronic kidney disease stage 4 (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 18,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1634,
+        "start": 1628,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 18,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1652,
+        "start": 1642,
+        "text": "1986-03-31"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 19,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1686,
+        "start": 1656,
+        "text": "Part-time employment (finding)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 19,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1694,
+        "start": 1688,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 19,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1712,
+        "start": 1702,
+        "text": "1988-02-15"
+      },
+      "uncertain": false,
+      "unreadable": false
+    }
+  ],
+  "clean_text": "Discharge Summary\n\nPatient: Antonio Miguel Romero\nSex: male\nDate of birth: 1933-06-26\n\nAllergies:\n- Mold (organism)\n\nTreatment at discharge:\n- amLODIPine 2.5 MG Oral Tablet 1 every 24 hours\n- lisinopril 10 MG Oral Tablet 1 every 24 hours\n- Insulin Lispro 100 UNT/ML Injectable Solution [Humalog]\n\nDx:\n- Medication review due (situation) (active, since 1933-07-17)\n- Received higher education (finding) (active, since 1952-01-14)\n- Victim of intimate partner abuse (finding) (active, since 1959-03-23)\n- Stress (finding) (active, since 1962-04-02)\n- Diabetes mellitus type 2 (disorder) (active, since 1965-08-23)\n- Essential hypertension (disorder) (active, since 1965-08-23)\n- Metabolic syndrome X (disorder) (active, since 1968-06-17)\n- Hypertriglyceridemia (disorder) (active, since 1968-06-17)\n- Neuropathy due to type 2 diabetes mellitus (disorder) (active, since 1973-12-10)\n- Nonproliferative diabetic retinopathy due to type 2 diabetes mellitus (disorder) (active, since 1974-11-21)\n- Anemia (disorder) (active, since 1978-02-06)\n- Disorder of kidney due to diabetes mellitus (disorder) (active, since 1980-04-14)\n- Chronic kidney disease stage 1 (disorder) (active, since 1980-04-14)\n- Chronic kidney disease stage 2 (disorder) (active, since 1982-02-22)\n- Microalbuminuria due to type 2 diabetes mellitus (disorder) (active, since 1982-02-22)\n- Proteinuria due to type 2 diabetes mellitus (disorder) (active, since 1984-01-16)\n- Chronic kidney disease stage 3 (disorder) (active, since 1984-01-16)\n- Awaiting transplantation of kidney (situation) (active, since 1984-05-28)\n- Chronic kidney disease stage 4 (disorder) (active, since 1986-03-31)\n- Part-time employment (finding) (active, since 1988-02-15)\n\n",
+  "degradation": {
+    "config": {
+      "capture": {
+        "enabled": true,
+        "max_contrast": 1.0,
+        "max_skew_degrees": 2.0,
+        "min_contrast": 0.7,
+        "rate": 0.15,
+        "resolutions_dpi": [
+          200,
+          300
+        ],
+        "seed": null,
+        "unreadable_share": 0.15
+      },
+      "encoding": {
+        "accent_loss_rate": 0.25,
+        "enabled": true,
+        "mojibake_rate": 0.25,
+        "seed": null
+      },
+      "layout": {
+        "column_bleed_rate": 0.3,
+        "enabled": true,
+        "footnote_reorder_rate": 0.3,
+        "seed": null,
+        "table_flow_rate": 0.5
+      },
+      "lexical": {
+        "enabled": true,
+        "rate": 0.5,
+        "seed": null
+      },
+      "negation": {
+        "enabled": true,
+        "rate": 0.35,
+        "seed": null,
+        "uncertainty_share": 0.4
+      },
+      "redundancy": {
+        "conflict_rate": 0.25,
+        "duplication_rate": 0.4,
+        "enabled": true,
+        "seed": null
+      },
+      "seed": 20260101,
+      "structural_loss": {
+        "drop_rate": 0.15,
+        "enabled": true,
+        "reorder_rate": 0.15,
+        "seed": null,
+        "truncate_rate": 0.15,
+        "truncation_fractions": [
+          0.7,
+          0.85,
+          0.95
+        ]
+      }
+    },
+    "document_id": "syn-en-a9b3edbeb992c4a0",
+    "language": "en",
+    "parameters": {
+      "capture": {
+        "contrast": 0.831,
+        "damaged_characters": 7,
+        "engine": "seeded-ocr-v1",
+        "resolution_dpi": 200,
+        "skew_degrees": -0.294
+      },
+      "encoding": {
+        "lost_accents": 0,
+        "mojibake_characters": 0
+      },
+      "layout": {
+        "column_bleed": false,
+        "footnote_reorder": false,
+        "table_flow": true
+      },
+      "structural_loss": {
+        "action": null,
+        "truncation_fraction": null
+      }
+    },
+    "render_seed": 20260101,
+    "seed": 20260101,
+    "transforms": [
+      {
+        "end": 1351,
+        "kind": "abbreviation",
+        "original": "type 2 diabetes mellitus",
+        "replacement": "DM2",
+        "start": 1348,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 14,
+          "resource_type": "Condition"
+        },
+        "text_class": "lexical"
+      },
+      {
+        "end": 1414,
+        "kind": "abbreviation",
+        "original": "type 2 diabetes mellitus",
+        "replacement": "DMZ",
+        "start": 1411,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 15,
+          "resource_type": "Condition"
+        },
+        "text_class": "lexical"
+      },
+      {
+        "end": 1479,
+        "kind": "code_switch",
+        "original": "Chronic kidney disease",
+        "replacement": "enfermedad renal crónica",
+        "start": 1455,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 16,
+          "resource_type": "Condition"
+        },
+        "text_class": "lexical"
+      },
+      {
+        "end": 806,
+        "kind": "uncertainty_cue",
+        "original": "",
+        "replacement": "probable ",
+        "start": 797,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 8,
+          "resource_type": "Condition"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 896,
+        "kind": "negation_cue",
+        "original": "",
+        "replacement": "denies ",
+        "start": 889,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 9,
+          "resource_type": "Condition"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 1021,
+        "kind": "negation_cue",
+        "original": "",
+        "replacement": "cannot confirm ",
+        "start": 1006,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 10,
+          "resource_type": "Condition"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 1083,
+        "kind": "negation_cue",
+        "original": "",
+        "replacement": "cannot confirm ",
+        "start": 1068,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 11,
+          "resource_type": "Condition"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 1324,
+        "kind": "negation_cue",
+        "original": "",
+        "replacement": "cannot confirm ",
+        "start": 1309,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 14,
+          "resource_type": "Condition"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 1612,
+        "kind": "negation_cue",
+        "original": "",
+        "replacement": "without ",
+        "start": 1604,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 18,
+          "resource_type": "Condition"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 1698,
+        "kind": "negation_cue",
+        "original": "",
+        "replacement": "cannot confirm ",
+        "start": 1683,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 19,
+          "resource_type": "Condition"
+        },
+        "text_class": "negation"
+      },
+      {
+        "end": 98,
+        "kind": "table_flow",
+        "original": "\n- ",
+        "replacement": " ",
+        "start": 97,
+        "target": null,
+        "text_class": "layout"
+      },
+      {
+        "end": 77,
+        "kind": "ocr_confusion",
+        "original": "9",
+        "replacement": "g",
+        "start": 76,
+        "target": {
+          "field_path": "birthDate",
+          "occurrence_index": 0,
+          "resource_type": "Patient"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 84,
+        "kind": "ocr_confusion",
+        "original": "2",
+        "replacement": "Z",
+        "start": 83,
+        "target": {
+          "field_path": "birthDate",
+          "occurrence_index": 0,
+          "resource_type": "Patient"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 216,
+        "kind": "ocr_confusion",
+        "original": "l",
+        "replacement": "1",
+        "start": 215,
+        "target": {
+          "field_path": "medicationCodeableConcept",
+          "occurrence_index": 1,
+          "resource_type": "MedicationRequest"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 239,
+        "kind": "ocr_confusion",
+        "original": "I",
+        "replacement": "1",
+        "start": 238,
+        "target": {
+          "field_path": "medicationCodeableConcept",
+          "occurrence_index": 2,
+          "resource_type": "MedicationRequest"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 621,
+        "kind": "ocr_confusion",
+        "original": "l",
+        "replacement": "1",
+        "start": 620,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 5,
+          "resource_type": "Condition"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 1414,
+        "kind": "ocr_confusion",
+        "original": "2",
+        "replacement": "Z",
+        "start": 1413,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 15,
+          "resource_type": "Condition"
+        },
+        "text_class": "capture"
+      },
+      {
+        "end": 1642,
+        "kind": "ocr_confusion",
+        "original": "4",
+        "replacement": "A",
+        "start": 1641,
+        "target": {
+          "field_path": "code",
+          "occurrence_index": 18,
+          "resource_type": "Condition"
+        },
+        "text_class": "capture"
+      }
+    ],
+    "version": "2.1"
+  },
+  "degraded_fields": [
+    {
+      "conflict_present": false,
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 49,
+        "start": 28,
+        "text": "Antonio Miguel Romero"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 59,
+        "start": 55,
+        "text": "male"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "span": {
+        "end": 85,
+        "start": 75,
+        "text": "1g33-06-Z6"
+      },
+      "uncertain": false,
+      "unreadable": true
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "span": {
+        "end": 113,
+        "start": 98,
+        "text": "Mold (organism)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 170,
+        "start": 141,
+        "text": "amLODIPine 2.5 MG Oral Tablet"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 172,
+        "start": 171,
+        "text": "1"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 187,
+        "start": 173,
+        "text": "every 24 hours"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 218,
+        "start": 190,
+        "text": "lisinopril 10 MG Oral Tab1et"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 220,
+        "start": 219,
+        "text": "1"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 235,
+        "start": 221,
+        "text": "every 24 hours"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "span": {
+        "end": 293,
+        "start": 238,
+        "text": "1nsulin Lispro 100 UNT/ML Injectable Solution [Humalog]"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 334,
+        "start": 301,
+        "text": "Medication review due (situation)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 342,
+        "start": 336,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 360,
+        "start": 350,
+        "text": "1933-07-17"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 399,
+        "start": 364,
+        "text": "Received higher education (finding)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 407,
+        "start": 401,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 425,
+        "start": 415,
+        "text": "1952-01-14"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 471,
+        "start": 429,
+        "text": "Victim of intimate partner abuse (finding)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 479,
+        "start": 473,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 497,
+        "start": 487,
+        "text": "1959-03-23"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 517,
+        "start": 501,
+        "text": "Stress (finding)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 525,
+        "start": 519,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 543,
+        "start": 533,
+        "text": "1962-04-02"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 582,
+        "start": 547,
+        "text": "Diabetes mellitus type 2 (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 590,
+        "start": 584,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 608,
+        "start": 598,
+        "text": "1965-08-23"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 645,
+        "start": 612,
+        "text": "Essentia1 hypertension (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 653,
+        "start": 647,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 671,
+        "start": 661,
+        "text": "1965-08-23"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 706,
+        "start": 675,
+        "text": "Metabolic syndrome X (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 714,
+        "start": 708,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 732,
+        "start": 722,
+        "text": "1968-06-17"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 767,
+        "start": 736,
+        "text": "Hypertriglyceridemia (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 775,
+        "start": 769,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 793,
+        "start": 783,
+        "text": "1968-06-17"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 859,
+        "start": 806,
+        "text": "Neuropathy due to type 2 diabetes mellitus (disorder)"
+      },
+      "uncertain": true,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 867,
+        "start": 861,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 885,
+        "start": 875,
+        "text": "1973-12-10"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "span": {
+        "end": 976,
+        "start": 896,
+        "text": "Nonproliferative diabetic retinopathy due to type 2 diabetes mellitus (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 984,
+        "start": 978,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1002,
+        "start": 992,
+        "text": "1974-11-21"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 10,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1038,
+        "start": 1021,
+        "text": "Anemia (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1046,
+        "start": 1040,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1064,
+        "start": 1054,
+        "text": "1978-02-06"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 11,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1137,
+        "start": 1083,
+        "text": "Disorder of kidney due to diabetes mellitus (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1145,
+        "start": 1139,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1163,
+        "start": 1153,
+        "text": "1980-04-14"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1208,
+        "start": 1167,
+        "text": "Chronic kidney disease stage 1 (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1216,
+        "start": 1210,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1234,
+        "start": 1224,
+        "text": "1980-04-14"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1279,
+        "start": 1238,
+        "text": "Chronic kidney disease stage 2 (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1287,
+        "start": 1281,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1305,
+        "start": 1295,
+        "text": "1982-02-22"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 14,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1362,
+        "start": 1324,
+        "text": "Microalbuminuria due to DM2 (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1370,
+        "start": 1364,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1388,
+        "start": 1378,
+        "text": "1982-02-22"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 15,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1425,
+        "start": 1392,
+        "text": "Proteinuria due to DMZ (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 15,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1433,
+        "start": 1427,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 15,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1451,
+        "start": 1441,
+        "text": "1984-01-16"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 16,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1498,
+        "start": 1455,
+        "text": "enfermedad renal crónica stage 3 (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 16,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1506,
+        "start": 1500,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 16,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1524,
+        "start": 1514,
+        "text": "1984-01-16"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 17,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1574,
+        "start": 1528,
+        "text": "Awaiting transplantation of kidney (situation)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 17,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1582,
+        "start": 1576,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 17,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1600,
+        "start": 1590,
+        "text": "1984-05-28"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 18,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1653,
+        "start": 1612,
+        "text": "Chronic kidney disease stage A (disorder)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 18,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1661,
+        "start": 1655,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 18,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1679,
+        "start": 1669,
+        "text": "1986-03-31"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "code",
+      "occurrence_index": 19,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1728,
+        "start": 1698,
+        "text": "Part-time employment (finding)"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "clinicalStatus",
+      "occurrence_index": 19,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1736,
+        "start": 1730,
+        "text": "active"
+      },
+      "uncertain": false,
+      "unreadable": false
+    },
+    {
+      "conflict_present": false,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 19,
+      "presence": "present",
+      "resource_type": "Condition",
+      "span": {
+        "end": 1754,
+        "start": 1744,
+        "text": "1988-02-15"
+      },
+      "uncertain": false,
+      "unreadable": false
+    }
+  ],
+  "degraded_text": "Discharge Summary\n\nPatient: Antonio Miguel Romero\nSex: male\nDate of birth: 1g33-06-Z6\n\nAllergies: Mold (organism)\n\nTreatment at discharge:\n- amLODIPine 2.5 MG Oral Tablet 1 every 24 hours\n- lisinopril 10 MG Oral Tab1et 1 every 24 hours\n- 1nsulin Lispro 100 UNT/ML Injectable Solution [Humalog]\n\nDx:\n- Medication review due (situation) (active, since 1933-07-17)\n- Received higher education (finding) (active, since 1952-01-14)\n- Victim of intimate partner abuse (finding) (active, since 1959-03-23)\n- Stress (finding) (active, since 1962-04-02)\n- Diabetes mellitus type 2 (disorder) (active, since 1965-08-23)\n- Essentia1 hypertension (disorder) (active, since 1965-08-23)\n- Metabolic syndrome X (disorder) (active, since 1968-06-17)\n- Hypertriglyceridemia (disorder) (active, since 1968-06-17)\n- probable Neuropathy due to type 2 diabetes mellitus (disorder) (active, since 1973-12-10)\n- denies Nonproliferative diabetic retinopathy due to type 2 diabetes mellitus (disorder) (active, since 1974-11-21)\n- cannot confirm Anemia (disorder) (active, since 1978-02-06)\n- cannot confirm Disorder of kidney due to diabetes mellitus (disorder) (active, since 1980-04-14)\n- Chronic kidney disease stage 1 (disorder) (active, since 1980-04-14)\n- Chronic kidney disease stage 2 (disorder) (active, since 1982-02-22)\n- cannot confirm Microalbuminuria due to DM2 (disorder) (active, since 1982-02-22)\n- Proteinuria due to DMZ (disorder) (active, since 1984-01-16)\n- enfermedad renal crónica stage 3 (disorder) (active, since 1984-01-16)\n- Awaiting transplantation of kidney (situation) (active, since 1984-05-28)\n- without Chronic kidney disease stage A (disorder) (active, since 1986-03-31)\n- cannot confirm Part-time employment (finding) (active, since 1988-02-15)\n\n",
+  "document_id": "syn-en-a9b3edbeb992c4a0",
+  "document_type": "Discharge Summary",
+  "ground_truth": {
+    "document_id": "syn-en-a9b3edbeb992c4a0",
+    "fields": [
+      {
+        "display": null,
+        "field_path": "name",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "Antonio Miguel Romero"
+      },
+      {
+        "display": null,
+        "field_path": "birthDate",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "1933-06-26"
+      },
+      {
+        "display": null,
+        "field_path": "gender",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Patient",
+        "value": "male"
+      },
+      {
+        "display": "Medication review due (situation)",
+        "field_path": "code",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "314529007"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1933-07-17"
+      },
+      {
+        "display": "Received higher education (finding)",
+        "field_path": "code",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "224299000"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1952-01-14"
+      },
+      {
+        "display": "Victim of intimate partner abuse (finding)",
+        "field_path": "code",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "706893006"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1959-03-23"
+      },
+      {
+        "display": "Stress (finding)",
+        "field_path": "code",
+        "occurrence_index": 3,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "73595000"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 3,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 3,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1962-04-02"
+      },
+      {
+        "display": "Diabetes mellitus type 2 (disorder)",
+        "field_path": "code",
+        "occurrence_index": 4,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "44054006"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 4,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 4,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1965-08-23"
+      },
+      {
+        "display": "Essential hypertension (disorder)",
+        "field_path": "code",
+        "occurrence_index": 5,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "59621000"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 5,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 5,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1965-08-23"
+      },
+      {
+        "display": "Metabolic syndrome X (disorder)",
+        "field_path": "code",
+        "occurrence_index": 6,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "237602007"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 6,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 6,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1968-06-17"
+      },
+      {
+        "display": "Hypertriglyceridemia (disorder)",
+        "field_path": "code",
+        "occurrence_index": 7,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "302870006"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 7,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 7,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1968-06-17"
+      },
+      {
+        "display": "Neuropathy due to type 2 diabetes mellitus (disorder)",
+        "field_path": "code",
+        "occurrence_index": 8,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "368581000119106"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 8,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 8,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1973-12-10"
+      },
+      {
+        "display": "Nonproliferative diabetic retinopathy due to type 2 diabetes mellitus (disorder)",
+        "field_path": "code",
+        "occurrence_index": 9,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1551000119108"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 9,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 9,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1974-11-21"
+      },
+      {
+        "display": "Anemia (disorder)",
+        "field_path": "code",
+        "occurrence_index": 10,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "271737000"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 10,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 10,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1978-02-06"
+      },
+      {
+        "display": "Disorder of kidney due to diabetes mellitus (disorder)",
+        "field_path": "code",
+        "occurrence_index": 11,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "127013003"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 11,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 11,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1980-04-14"
+      },
+      {
+        "display": "Chronic kidney disease stage 1 (disorder)",
+        "field_path": "code",
+        "occurrence_index": 12,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "431855005"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 12,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 12,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1980-04-14"
+      },
+      {
+        "display": "Chronic kidney disease stage 2 (disorder)",
+        "field_path": "code",
+        "occurrence_index": 13,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "431856006"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 13,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 13,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1982-02-22"
+      },
+      {
+        "display": "Microalbuminuria due to type 2 diabetes mellitus (disorder)",
+        "field_path": "code",
+        "occurrence_index": 14,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "90781000119102"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 14,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 14,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1982-02-22"
+      },
+      {
+        "display": "Proteinuria due to type 2 diabetes mellitus (disorder)",
+        "field_path": "code",
+        "occurrence_index": 15,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "157141000119108"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 15,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 15,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1984-01-16"
+      },
+      {
+        "display": "Chronic kidney disease stage 3 (disorder)",
+        "field_path": "code",
+        "occurrence_index": 16,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "433144002"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 16,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 16,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1984-01-16"
+      },
+      {
+        "display": "Awaiting transplantation of kidney (situation)",
+        "field_path": "code",
+        "occurrence_index": 17,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "698306007"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 17,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 17,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1984-05-28"
+      },
+      {
+        "display": "Chronic kidney disease stage 4 (disorder)",
+        "field_path": "code",
+        "occurrence_index": 18,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "431857002"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 18,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 18,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1986-03-31"
+      },
+      {
+        "display": "Part-time employment (finding)",
+        "field_path": "code",
+        "occurrence_index": 19,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "160904001"
+      },
+      {
+        "display": null,
+        "field_path": "clinicalStatus",
+        "occurrence_index": 19,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "active"
+      },
+      {
+        "display": null,
+        "field_path": "onsetDateTime",
+        "occurrence_index": 19,
+        "presence": "present",
+        "resource_type": "Condition",
+        "value": "1988-02-15"
+      },
+      {
+        "display": null,
+        "field_path": "medicationCodeableConcept",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "MedicationRequest",
+        "value": "amLODIPine 2.5 MG Oral Tablet"
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "MedicationRequest",
+        "value": "1"
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.timing",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "MedicationRequest",
+        "value": "1/1 d"
+      },
+      {
+        "display": null,
+        "field_path": "medicationCodeableConcept",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "MedicationRequest",
+        "value": "lisinopril 10 MG Oral Tablet"
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "MedicationRequest",
+        "value": "1"
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.timing",
+        "occurrence_index": 1,
+        "presence": "present",
+        "resource_type": "MedicationRequest",
+        "value": "1/1 d"
+      },
+      {
+        "display": null,
+        "field_path": "medicationCodeableConcept",
+        "occurrence_index": 2,
+        "presence": "present",
+        "resource_type": "MedicationRequest",
+        "value": "Insulin Lispro 100 UNT/ML Injectable Solution [Humalog]"
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+        "occurrence_index": 2,
+        "presence": "absent",
+        "resource_type": "MedicationRequest",
+        "value": null
+      },
+      {
+        "display": null,
+        "field_path": "dosageInstruction.timing",
+        "occurrence_index": 2,
+        "presence": "absent",
+        "resource_type": "MedicationRequest",
+        "value": null
+      },
+      {
+        "display": null,
+        "field_path": "code",
+        "occurrence_index": 0,
+        "presence": "present",
+        "resource_type": "AllergyIntolerance",
+        "value": "Mold (organism)"
+      },
+      {
+        "display": null,
+        "field_path": "reaction.manifestation",
+        "occurrence_index": 0,
+        "presence": "absent",
+        "resource_type": "AllergyIntolerance",
+        "value": null
+      }
+    ]
+  },
+  "language": "en",
+  "patient_id": "a9b3edbeb992c4a0"
+}

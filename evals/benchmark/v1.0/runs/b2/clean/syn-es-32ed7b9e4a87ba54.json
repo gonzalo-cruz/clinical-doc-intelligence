@@ -1,0 +1,220 @@
+{
+  "document_id": "syn-es-32ed7b9e4a87ba54",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 67,
+        "start": 30,
+        "text": "Paciente: Montserrat Ramirez Gonzalez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Montserrat Ramirez Gonzalez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 79,
+        "start": 68,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 102,
+        "start": 80,
+        "text": "Fecha nac.: 27/11/2013"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2013-11-27"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 244,
+        "start": 185,
+        "text": "revisión de medicación pendiente (activo, desde 27/11/2013)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 244,
+        "start": 185,
+        "text": "revisión de medicación pendiente (activo, desde 27/11/2013)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 244,
+        "start": 185,
+        "text": "revisión de medicación pendiente (activo, desde 27/11/2013)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2013-11-27"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 312,
+        "start": 247,
+        "text": "Streptococcal sore throat (disorder) (resuelto, desde 24/11/2025)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Streptococcal sore throat (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 312,
+        "start": 247,
+        "text": "Streptococcal sore throat (disorder) (resuelto, desde 24/11/2025)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "resolved"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 312,
+        "start": 247,
+        "text": "Streptococcal sore throat (disorder) (resuelto, desde 24/11/2025)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-11-24"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 354,
+        "start": 337,
+        "text": "Clindamycin 300mg"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Clindamycin 300mg"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 141,
+        "start": 126,
+        "text": "Mold (organism)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Mold (organism)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 152,
+        "start": 144,
+        "text": "cefdinir"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "cefdinir"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 167,
+        "start": 155,
+        "text": "Penicillin V"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Penicillin V"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 2,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    }
+  ],
+  "language": "es"
+}

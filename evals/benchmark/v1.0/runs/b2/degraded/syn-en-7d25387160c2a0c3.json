@@ -1,0 +1,145 @@
+{
+  "document_id": "syn-en-7d25387160c2a0c3",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 148,
+        "start": 119,
+        "text": "Patient: Christian Parra Cano"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Christian Parra Cano"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 158,
+        "start": 149,
+        "text": "Sex: male"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "Patient",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 66,
+        "start": 32,
+        "text": "rule out Eg9s (edible) (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Eg9s (edible)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 99,
+        "start": 69,
+        "text": "Al1ergic disposition (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Al1ergic disposition"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 118,
+        "start": 102,
+        "text": "possible Aspirin"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Aspirin"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 232,
+        "start": 199,
+        "text": "Medication review due (situation)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 259,
+        "start": 233,
+        "text": "(active, since 2022-05-14)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 258,
+        "start": 242,
+        "text": "since 2022-05-14"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2022-05-14"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 337,
+        "start": 287,
+        "text": "NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 371,
+        "start": 340,
+        "text": "Loratadine 5 MG Chewable Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Loratadine 5 MG Chewable Tablet"
+    }
+  ],
+  "language": "en"
+}

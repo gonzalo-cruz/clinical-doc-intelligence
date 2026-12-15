@@ -1,0 +1,84 @@
+{
+  "document_id": "syn-es-d26bb6740973f6a8",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 137,
+        "start": 104,
+        "text": "Paciente: Maria Carmen Molina Gil"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Maria Carmen Molina Gil"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 149,
+        "start": 138,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 172,
+        "start": 150,
+        "text": "Fecha nac.: 25/12/2016"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2016-12-25"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 104,
+        "start": 30,
+        "text": "- no presenta revision de medicación pendiente (activo, desde 25/12/2015)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "revision de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 103,
+        "start": 77,
+        "text": "(activo, desde 25/12/2015)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 102,
+        "start": 86,
+        "text": "desde 25/12/2015"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2015-12-25"
+    }
+  ],
+  "language": "es"
+}

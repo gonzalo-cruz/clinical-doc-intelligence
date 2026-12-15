@@ -1,0 +1,731 @@
+{
+  "document_id": "syn-es-7bc8e761d7e4e7f8",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 50,
+        "start": 17,
+        "text": "Paciente: Concepcion Gomez Villar"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Concepcion Gomez Villar"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 62,
+        "start": 51,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 85,
+        "start": 63,
+        "text": "Fecha nac.: 14/01/195Z"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1952-01-14"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 311,
+        "start": 251,
+        "text": "revisión de medicaciÃ³n pendiente (activo, desde 14/01/1952)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicaciÃ³n pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 311,
+        "start": 251,
+        "text": "revisión de medicaciÃ³n pendiente (activo, desde 14/01/1952)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 311,
+        "start": 251,
+        "text": "revisión de medicaciÃ³n pendiente (activo, desde 14/01/1952)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1952-01-14"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 359,
+        "start": 314,
+        "text": "conducta de riesgo (activo, desde Z6/02/1968)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "conducta de riesgo"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 359,
+        "start": 314,
+        "text": "conducta de riesgo (activo, desde Z6/02/1968)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 359,
+        "start": 314,
+        "text": "conducta de riesgo (activo, desde Z6/02/1968)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1968-02-26"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1062,
+        "start": 237,
+        "text": "Diagnosticos: revisión de medicaciÃ³n pendiente (activo, desde 14/01/1952) | conducta de riesgo (activo, desde Z6/02/1968) | niega educacion universitaria (activo, desde 30/03/79T0) | probable cistitis infecciosa aguda (activo, desde 17/05/1974) | aislamiento social (activo, desde 24/10/1988) | contacto socia1 limitado (activo, desde 09/12/1991) | sinusitis crónica (activo, desde 22/07/1998) | no descartado prediabetes (activo, desde 2A/12/2001) | no constatar persona refu9iada (activo, desde I5/09/2003) | litiasis vesicular (activo, desde 15/11/2005) | diabetes mellitus tipo 2 (activo, desde Z1/05/2007) | hipertension arterial esencial (activo, desde 21/05/2007) | empleo a tiempo parcial (activo, desde 11/05/Z009) | síndrome metabÃ³lico (activo, desde 11/05/2009) | hipertrigliceridemia (activo, desde 11/05/2009)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "educacion universitaria"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 418,
+        "start": 362,
+        "text": "niega educacion universitaria (activo, desde 30/03/79T0)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 418,
+        "start": 362,
+        "text": "niega educacion universitaria (activo, desde 30/03/79T0)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1979-03-30"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 482,
+        "start": 421,
+        "text": "probable cistitis infecciosa aguda (activo, desde 17/05/1974)"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "probable cistitis infecciosa aguda"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 482,
+        "start": 421,
+        "text": "probable cistitis infecciosa aguda (activo, desde 17/05/1974)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 482,
+        "start": 421,
+        "text": "probable cistitis infecciosa aguda (activo, desde 17/05/1974)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1974-05-17"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 530,
+        "start": 485,
+        "text": "aislamiento social (activo, desde 24/10/1988)"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "aislamiento social"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 530,
+        "start": 485,
+        "text": "aislamiento social (activo, desde 24/10/1988)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 530,
+        "start": 485,
+        "text": "aislamiento social (activo, desde 24/10/1988)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1988-10-24"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 584,
+        "start": 533,
+        "text": "contacto socia1 limitado (activo, desde 09/12/1991)"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "contacto socia1 limitado"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 584,
+        "start": 533,
+        "text": "contacto socia1 limitado (activo, desde 09/12/1991)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 584,
+        "start": 533,
+        "text": "contacto socia1 limitado (activo, desde 09/12/1991)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1991-12-09"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 631,
+        "start": 587,
+        "text": "sinusitis crónica (activo, desde 22/07/1998)"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "sinusitis crónica"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 631,
+        "start": 587,
+        "text": "sinusitis crónica (activo, desde 22/07/1998)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 631,
+        "start": 587,
+        "text": "sinusitis crónica (activo, desde 22/07/1998)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1998-07-22"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 686,
+        "start": 634,
+        "text": "no descartado prediabetes (activo, desde 2A/12/2001)"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "prediabetes"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 686,
+        "start": 634,
+        "text": "no descartado prediabetes (activo, desde 2A/12/2001)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 686,
+        "start": 634,
+        "text": "no descartado prediabetes (activo, desde 2A/12/2001)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2001-12-24"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1062,
+        "start": 237,
+        "text": "Diagnosticos: revisión de medicaciÃ³n pendiente (activo, desde 14/01/1952) | conducta de riesgo (activo, desde Z6/02/1968) | niega educacion universitaria (activo, desde 30/03/79T0) | probable cistitis infecciosa aguda (activo, desde 17/05/1974) | aislamiento social (activo, desde 24/10/1988) | contacto socia1 limitado (activo, desde 09/12/1991) | sinusitis crónica (activo, desde 22/07/1998) | no descartado prediabetes (activo, desde 2A/12/2001) | no constatar persona refu9iada (activo, desde I5/09/2003) | litiasis vesicular (activo, desde 15/11/2005) | diabetes mellitus tipo 2 (activo, desde Z1/05/2007) | hipertension arterial esencial (activo, desde 21/05/2007) | empleo a tiempo parcial (activo, desde 11/05/Z009) | síndrome metabÃ³lico (activo, desde 11/05/2009) | hipertrigliceridemia (activo, desde 11/05/2009)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "persona refu9iada"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 746,
+        "start": 689,
+        "text": "no constatar persona refu9iada (activo, desde I5/09/2003)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 746,
+        "start": 689,
+        "text": "no constatar persona refu9iada (activo, desde I5/09/2003)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2003-09-15"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 794,
+        "start": 749,
+        "text": "litiasis vesicular (activo, desde 15/11/2005)"
+      },
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "litiasis vesicular"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 794,
+        "start": 749,
+        "text": "litiasis vesicular (activo, desde 15/11/2005)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 794,
+        "start": 749,
+        "text": "litiasis vesicular (activo, desde 15/11/2005)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2005-11-15"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 848,
+        "start": 797,
+        "text": "diabetes mellitus tipo 2 (activo, desde Z1/05/2007)"
+      },
+      "field_path": "code",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "diabetes mellitus tipo 2"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 848,
+        "start": 797,
+        "text": "diabetes mellitus tipo 2 (activo, desde Z1/05/2007)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 848,
+        "start": 797,
+        "text": "diabetes mellitus tipo 2 (activo, desde Z1/05/2007)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2007-05-21"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 908,
+        "start": 851,
+        "text": "hipertension arterial esencial (activo, desde 21/05/2007)"
+      },
+      "field_path": "code",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "hipertension arterial esencial"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 908,
+        "start": 851,
+        "text": "hipertension arterial esencial (activo, desde 21/05/2007)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 908,
+        "start": 851,
+        "text": "hipertension arterial esencial (activo, desde 21/05/2007)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2007-05-21"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 961,
+        "start": 911,
+        "text": "empleo a tiempo parcial (activo, desde 11/05/Z009)"
+      },
+      "field_path": "code",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "empleo a tiempo parcial"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 961,
+        "start": 911,
+        "text": "empleo a tiempo parcial (activo, desde 11/05/Z009)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 961,
+        "start": 911,
+        "text": "empleo a tiempo parcial (activo, desde 11/05/Z009)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2009-05-11"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1011,
+        "start": 964,
+        "text": "síndrome metabÃ³lico (activo, desde 11/05/2009)"
+      },
+      "field_path": "code",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "síndrome metabÃ³lico"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1011,
+        "start": 964,
+        "text": "síndrome metabÃ³lico (activo, desde 11/05/2009)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1011,
+        "start": 964,
+        "text": "síndrome metabÃ³lico (activo, desde 11/05/2009)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2009-05-11"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1061,
+        "start": 1014,
+        "text": "hipertrigliceridemia (activo, desde 11/05/2009)"
+      },
+      "field_path": "code",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "hipertrigliceridemia"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1061,
+        "start": 1014,
+        "text": "hipertrigliceridemia (activo, desde 11/05/2009)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1061,
+        "start": 1014,
+        "text": "hipertrigliceridemia (activo, desde 11/05/2009)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2009-05-11"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 151,
+        "start": 110,
+        "text": "Penicillin V Potassium 250 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Penicillin V Potassium 250 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 195,
+        "start": 154,
+        "text": "Penicillin V Potassium 500 MG 0ral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Penicillin V Potassium 500 MG 0ral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 235,
+        "start": 198,
+        "text": "amLODIPine 2.S MG Oral Tablet I c/2Ah"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "amLODIPine 2.S MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 235,
+        "start": 198,
+        "text": "amLODIPine 2.S MG Oral Tablet I c/2Ah"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 235,
+        "start": 198,
+        "text": "amLODIPine 2.S MG Oral Tablet I c/2Ah"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1/24 h"
+    }
+  ],
+  "language": "es"
+}

@@ -1,0 +1,383 @@
+{
+  "document_id": "syn-en-28e854d844ef15e8",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 56,
+        "start": 28,
+        "text": "Patient: David Diaz Villegas"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "David Diaz Villegas"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 66,
+        "start": 57,
+        "text": "Sex: male"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 92,
+        "start": 67,
+        "text": "Date of birth: 2004-07-14"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2004-07-14"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 132,
+        "start": 105,
+        "text": "- Animal dander (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Animal dander"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 152,
+        "start": 133,
+        "text": "- Wheat (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Wheat"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 185,
+        "start": 153,
+        "text": "- Allergic disposition (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Allergic disposition"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 263,
+        "start": 211,
+        "text": "- NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 310,
+        "start": 264,
+        "text": "- Fexofenadine hydrochloride 30 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Fexofenadine hydrochloride 30 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 374,
+        "start": 311,
+        "text": "- Acetaminophen 325 MG Oral Tablet [Tylenol] 1 four times daily"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Acetaminophen 325 MG Oral Tablet [Tylenol]"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 374,
+        "start": 313,
+        "text": "Acetaminophen 325 MG Oral Tablet [Tylenol] 1 four times daily"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 374,
+        "start": 356,
+        "text": "1 four times daily"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "4/1 d"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 459,
+        "start": 397,
+        "text": "- Medication review due (situation) (active, since 2004-07-14)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 459,
+        "start": 399,
+        "text": "Medication review due (situation) (active, since 2004-07-14)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 459,
+        "start": 399,
+        "text": "Medication review due (situation) (active, since 2004-07-14)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2004-07-14"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 524,
+        "start": 460,
+        "text": "- Received higher education (finding) (active, since 2022-08-10)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Received higher education (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 524,
+        "start": 462,
+        "text": "Received higher education (finding) (active, since 2022-08-10)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 524,
+        "start": 462,
+        "text": "Received higher education (finding) (active, since 2022-08-10)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2022-08-10"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 581,
+        "start": 525,
+        "text": "- Chronic neck pain (finding) (active, since 2022-08-19)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Chronic neck pain (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 581,
+        "start": 527,
+        "text": "Chronic neck pain (finding) (active, since 2022-08-19)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 581,
+        "start": 527,
+        "text": "Chronic neck pain (finding) (active, since 2022-08-19)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2022-08-19"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 642,
+        "start": 582,
+        "text": "- Chronic low back pain (finding) (active, since 2022-08-19)"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Chronic low back pain (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 642,
+        "start": 584,
+        "text": "Chronic low back pain (finding) (active, since 2022-08-19)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 642,
+        "start": 584,
+        "text": "Chronic low back pain (finding) (active, since 2022-08-19)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2022-08-19"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 694,
+        "start": 643,
+        "text": "- Chronic pain (finding) (active, since 2022-08-19)"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Chronic pain (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 694,
+        "start": 645,
+        "text": "Chronic pain (finding) (active, since 2022-08-19)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 694,
+        "start": 645,
+        "text": "Chronic pain (finding) (active, since 2022-08-19)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2022-08-19"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 754,
+        "start": 695,
+        "text": "- Full-time employment (finding) (active, since 2023-08-30)"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Full-time employment (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 754,
+        "start": 697,
+        "text": "Full-time employment (finding) (active, since 2023-08-30)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 754,
+        "start": 697,
+        "text": "Full-time employment (finding) (active, since 2023-08-30)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2023-08-30"
+    }
+  ],
+  "language": "en"
+}

@@ -1,0 +1,84 @@
+{
+  "document_id": "syn-es-b2cb3955bc75c456",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 62,
+        "start": 30,
+        "text": "Paciente: Estefania Parra Sierra"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Estefania Parra Sierra"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 74,
+        "start": 63,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 106,
+        "start": 75,
+        "text": "Fecha de nacimiento: 18/09/1994"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1994-09-18"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 145,
+        "start": 118,
+        "text": "- Animal dander (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Animal dander"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 167,
+        "start": 148,
+        "text": "descartar 1buprofen"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "1buprofen"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 211,
+        "start": 190,
+        "text": "Jolivette 28 Day Pack"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Jolivette 28 Day Pack"
+    }
+  ],
+  "language": "es"
+}

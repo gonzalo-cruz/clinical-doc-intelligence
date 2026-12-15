@@ -1,0 +1,162 @@
+{
+  "document_id": "syn-es-655c7dd350947a05",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 66,
+        "start": 30,
+        "text": "Paciente: Jose Manuel Bermudez Muñoz"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Jose Manuel Bermudez Muñoz"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 79,
+        "start": 67,
+        "text": "Sexo: hombre"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 111,
+        "start": 80,
+        "text": "Fecha de nacimiento: 04/09/2013"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2013-09-04"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 285,
+        "start": 226,
+        "text": "revisión de medicación pendiente (activo, desde 04/09/2013)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 285,
+        "start": 226,
+        "text": "revisión de medicación pendiente (activo, desde 04/09/2013)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 285,
+        "start": 226,
+        "text": "revisión de medicación pendiente (activo, desde 04/09/2013)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2013-09-04"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 353,
+        "start": 303,
+        "text": "NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 387,
+        "start": 356,
+        "text": "Loratadine 5 MG Chewable Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Loratadine 5 MG Chewable Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 142,
+        "start": 125,
+        "text": "Latex (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Latex"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 165,
+        "start": 145,
+        "text": "Tree nut (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Tree nut"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 198,
+        "start": 168,
+        "text": "Allergic disposition (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Allergic disposition"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 208,
+        "start": 201,
+        "text": "Aspirin"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Aspirin"
+    }
+  ],
+  "language": "es"
+}

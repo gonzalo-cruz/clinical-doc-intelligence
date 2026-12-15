@@ -1,0 +1,84 @@
+{
+  "document_id": "syn-es-8a071f432a0bebca",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 66,
+        "start": 27,
+        "text": "Paciente: Jose Antonio Santamaria Lopez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Jose Antonio Santamaria Lopez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 79,
+        "start": 67,
+        "text": "Sexo: hombre"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 111,
+        "start": 80,
+        "text": "Fecha de nacimiento: 15/09/2018"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2018-09-15"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 186,
+        "start": 127,
+        "text": "revisión de medicación pendiente (activo, desde 16/09/2018)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 186,
+        "start": 127,
+        "text": "revisión de medicación pendiente (activo, desde 16/09/2018)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 185,
+        "start": 169,
+        "text": "desde 16/09/2018"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2018-09-16"
+    }
+  ],
+  "language": "es"
+}

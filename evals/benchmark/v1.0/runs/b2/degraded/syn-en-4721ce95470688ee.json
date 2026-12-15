@@ -1,0 +1,188 @@
+{
+  "document_id": "syn-en-4721ce95470688ee",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 55,
+        "start": 19,
+        "text": "Patient: Maria Elena Navarro Miranda"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Maria Elena Navarro Miranda"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 67,
+        "start": 56,
+        "text": "Sex: fema1e"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 83,
+        "start": 68,
+        "text": "DOB: 2007-03-l4"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2007-03-14"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 152,
+        "start": 111,
+        "text": "Penicillin V Potassium Z50 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Penicillin V Potassium Z50 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 208,
+        "start": 155,
+        "text": "NuvaRing 0.12/0.015 MG per 24HR 21 Day Vaginal System"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "NuvaRing 0.12/0.015 MG per 24HR 21 Day Vaginal System"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 421,
+        "start": 209,
+        "text": "Diagnoses: no evidence of Medication review due (situation) (active, since 2007-03-14) | Full-time employment (finding) (active, since 2025-10-08) | Received hi9her education (finding) (active, since 2025-10-08)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 276,
+        "start": 235,
+        "text": "Medication review due (situation) (active"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 294,
+        "start": 278,
+        "text": "since 2007-03-14"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2007-03-14"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 328,
+        "start": 298,
+        "text": "Full-time employment (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Full-time employment (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 336,
+        "start": 298,
+        "text": "Full-time employment (finding) (active"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 354,
+        "start": 338,
+        "text": "since 2025-10-08"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-10-08"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 393,
+        "start": 358,
+        "text": "Received hi9her education (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Received hi9her education (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 401,
+        "start": 358,
+        "text": "Received hi9her education (finding) (active"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 354,
+        "start": 338,
+        "text": "since 2025-10-08"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-10-08"
+    }
+  ],
+  "language": "en"
+}

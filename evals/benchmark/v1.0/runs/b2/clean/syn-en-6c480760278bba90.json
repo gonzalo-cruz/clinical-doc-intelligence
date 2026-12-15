@@ -1,0 +1,110 @@
+{
+  "document_id": "syn-en-6c480760278bba90",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 49,
+        "start": 19,
+        "text": "Patient: Manuel Vazquez Alonso"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Manuel Vazquez Alonso"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 59,
+        "start": 50,
+        "text": "Sex: male"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 85,
+        "start": 60,
+        "text": "Date of birth: 2021-11-22"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2021-11-22"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 125,
+        "start": 98,
+        "text": "- Animal dander (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Animal dander"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 135,
+        "start": 126,
+        "text": "- Aspirin"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Aspirin"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 210,
+        "start": 148,
+        "text": "- Medication review due (situation) (active, since 2021-11-22)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 210,
+        "start": 184,
+        "text": "(active, since 2021-11-22)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 209,
+        "start": 193,
+        "text": "since 2021-11-22"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2021-11-22"
+    }
+  ],
+  "language": "en"
+}

@@ -1,0 +1,180 @@
+{
+  "document_id": "syn-en-355b09ed03952f81",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 48,
+        "start": 19,
+        "text": "Patient: Emi1io Lopez Caceres"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Emi1io Lopez Caceres"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 58,
+        "start": 49,
+        "text": "Sex: male"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 74,
+        "start": 59,
+        "text": "DOB: 2003-09-24"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2003-09-24"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 184,
+        "start": 124,
+        "text": "Medication review due (situation) (active, since 20Q8-10-15)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 184,
+        "start": 124,
+        "text": "Medication review due (situation) (active, since 20Q8-10-15)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 323,
+        "start": 103,
+        "text": "Principal diagnoses: Medication review due (situation) (active, since 20Q8-10-15) | no evidence of Risk activity involvement (findin9) (active, since 2025-03-05) | Viral sinusitis (disorder) (reso1ved, since 2025-11-23)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Risk activity involvement (findin9)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 264,
+        "start": 202,
+        "text": "Risk activity involvement (findin9) (active, since 2025-03-05)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 264,
+        "start": 202,
+        "text": "Risk activity involvement (findin9) (active, since 2025-03-05)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-03-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 322,
+        "start": 267,
+        "text": "Viral sinusitis (disorder) (reso1ved, since 2025-11-23)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Viral sinusitis (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 322,
+        "start": 267,
+        "text": "Viral sinusitis (disorder) (reso1ved, since 2025-11-23)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "resolved"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 322,
+        "start": 267,
+        "text": "Viral sinusitis (disorder) (reso1ved, since 2025-11-23)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-11-23"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 101,
+        "start": 87,
+        "text": "- Penicillin V"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Penicillin V"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    }
+  ],
+  "language": "en"
+}

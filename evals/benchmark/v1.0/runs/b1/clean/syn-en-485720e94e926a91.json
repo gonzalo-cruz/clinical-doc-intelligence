@@ -1,0 +1,149 @@
+{
+  "document_id": "syn-en-485720e94e926a91",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 55,
+        "start": 19,
+        "text": "Patient: Antonia Fernandez Hernandez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Antonia Fernandez Hernandez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 67,
+        "start": 56,
+        "text": "Sex: female"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 99,
+        "start": 68,
+        "text": "Date of birth (DOB): 2015-03-21"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2015-03-21"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 121,
+        "start": 112,
+        "text": "- Aspirin"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Aspirin"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 132,
+        "start": 122,
+        "text": "- cefdinir"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "cefdinir"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 207,
+        "start": 145,
+        "text": "- Medication review due (situation) (active, since 2015-03-21)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 207,
+        "start": 181,
+        "text": "(active, since 2015-03-21)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 207,
+        "start": 181,
+        "text": "(active, since 2015-03-21)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2015-03-21"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 265,
+        "start": 208,
+        "text": "- Viral sinusitis (disorder) (resolved, since 2025-08-06)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Viral sinusitis (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 265,
+        "start": 237,
+        "text": "(resolved, since 2025-08-06)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "resolved"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 265,
+        "start": 237,
+        "text": "(resolved, since 2025-08-06)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-08-06"
+    }
+  ],
+  "language": "en"
+}

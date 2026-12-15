@@ -1,0 +1,106 @@
+{
+  "document_id": "syn-en-c6d525ffbf8bbcef",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 46,
+        "start": 19,
+        "text": "Patient: Sara Jimenez Silva"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Sara Jimenez Silva"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 58,
+        "start": 47,
+        "text": "Sex: female"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 90,
+        "start": 59,
+        "text": "Date of birth (DOB): 2018-01-07"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2018-01-07"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 118,
+        "start": 109,
+        "text": "- Aspirin"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Aspirin"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 193,
+        "start": 131,
+        "text": "- Medication review due (situation) (active, since 2018-05-06)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 193,
+        "start": 167,
+        "text": "(active, since 2018-05-06)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 192,
+        "start": 176,
+        "text": "since 2018-05-06"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2018-05-06"
+    }
+  ],
+  "language": "en"
+}

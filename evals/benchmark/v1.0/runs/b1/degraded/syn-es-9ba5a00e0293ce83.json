@@ -1,0 +1,110 @@
+{
+  "document_id": "syn-es-9ba5a00e0293ce83",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 70,
+        "start": 30,
+        "text": "Paciente: Maria Dolores Hernandez Suarez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Maria Dolores Hernandez Suarez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 82,
+        "start": 71,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 114,
+        "start": 83,
+        "text": "Fecha de nacimiento: 27/12/1963"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1963-12-27"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 165,
+        "start": 133,
+        "text": "revisión de medicación pendiente"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 192,
+        "start": 166,
+        "text": "(activo, desde 21/02/1964)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 191,
+        "start": 175,
+        "text": "desde 21/02/1964"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1964-02-21"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 251,
+        "start": 194,
+        "text": "Alergias: niega Animal dander (substance) | Penicillin V\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "Animal dander (substance)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 250,
+        "start": 238,
+        "text": "Penicillin V"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Penicillin V"
+    }
+  ],
+  "language": "es"
+}

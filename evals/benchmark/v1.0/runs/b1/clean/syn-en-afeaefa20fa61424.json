@@ -1,0 +1,206 @@
+{
+  "document_id": "syn-en-afeaefa20fa61424",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 53,
+        "start": 18,
+        "text": "Patient: Maria Angeles Lorente Ruiz"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Maria Angeles Lorente Ruiz"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 65,
+        "start": 54,
+        "text": "Sex: female"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 97,
+        "start": 66,
+        "text": "Date of birth (DOB): 2006-02-22"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2006-02-22"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 172,
+        "start": 112,
+        "text": "Medication review due (situation) (active, since 2006-02-22)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 172,
+        "start": 112,
+        "text": "Medication review due (situation) (active, since 2006-02-22)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 172,
+        "start": 112,
+        "text": "Medication review due (situation) (active, since 2006-02-22)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2006-02-22"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 225,
+        "start": 175,
+        "text": "Bullet wound (disorder) (active, since 2022-09-17)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Bullet wound (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 225,
+        "start": 175,
+        "text": "Bullet wound (disorder) (active, since 2022-09-17)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 225,
+        "start": 175,
+        "text": "Bullet wound (disorder) (active, since 2022-09-17)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2022-09-17"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 279,
+        "start": 228,
+        "text": "Gunshot wound (disorder) (active, since 2022-09-17)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Gunshot wound (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 279,
+        "start": 228,
+        "text": "Gunshot wound (disorder) (active, since 2022-09-17)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 279,
+        "start": 228,
+        "text": "Gunshot wound (disorder) (active, since 2022-09-17)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2022-09-17"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 301,
+        "start": 294,
+        "text": "Aspirin"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Aspirin"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 314,
+        "start": 304,
+        "text": "Lisinopril"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Lisinopril"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    }
+  ],
+  "language": "en"
+}

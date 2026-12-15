@@ -1,0 +1,708 @@
+{
+  "document_id": "syn-en-613d2a2790c1dd36",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 44,
+        "start": 19,
+        "text": "Patient: Ines Perez Nuñez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Ines Perez Nuñez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 56,
+        "start": 45,
+        "text": "Sex: female"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 88,
+        "start": 57,
+        "text": "Date of birth (DOB): 1987-01-15"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1987-01-15"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 126,
+        "start": 101,
+        "text": "- Tree pollen (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Tree pollen"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 144,
+        "start": 127,
+        "text": "- Mold (organism)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Mold"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 154,
+        "start": 145,
+        "text": "- Aspirin"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Aspirin"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 229,
+        "start": 167,
+        "text": "- Medication review due (situation) (active, since 1987-02-26)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 229,
+        "start": 167,
+        "text": "- Medication review due (situation) (active, since 1987-02-26)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 229,
+        "start": 167,
+        "text": "- Medication review due (situation) (active, since 1987-02-26)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1987-02-26"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 281,
+        "start": 230,
+        "text": "- Chronic pain (finding) (active, since 2001-03-19)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Chronic pain (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 281,
+        "start": 230,
+        "text": "- Chronic pain (finding) (active, since 2001-03-19)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 281,
+        "start": 230,
+        "text": "- Chronic pain (finding) (active, since 2001-03-19)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2001-03-19"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 363,
+        "start": 282,
+        "text": "- Chronic intractable migraine without aura (disorder) (active, since 2001-06-23)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Chronic intractable migraine without aura (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 363,
+        "start": 282,
+        "text": "- Chronic intractable migraine without aura (disorder) (active, since 2001-06-23)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 363,
+        "start": 282,
+        "text": "- Chronic intractable migraine without aura (disorder) (active, since 2001-06-23)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2001-06-23"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 419,
+        "start": 364,
+        "text": "- Impacted molars (disorder) (active, since 2001-09-29)"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Impacted molars (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 419,
+        "start": 364,
+        "text": "- Impacted molars (disorder) (active, since 2001-09-29)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 419,
+        "start": 364,
+        "text": "- Impacted molars (disorder) (active, since 2001-09-29)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2001-09-29"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 484,
+        "start": 420,
+        "text": "- Received higher education (finding) (active, since 2005-04-21)"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Received higher education (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 484,
+        "start": 420,
+        "text": "- Received higher education (finding) (active, since 2005-04-21)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 484,
+        "start": 420,
+        "text": "- Received higher education (finding) (active, since 2005-04-21)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2005-04-21"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 556,
+        "start": 485,
+        "text": "- Victim of intimate partner abuse (finding) (active, since 2006-05-04)"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Victim of intimate partner abuse (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 556,
+        "start": 485,
+        "text": "- Victim of intimate partner abuse (finding) (active, since 2006-05-04)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 556,
+        "start": 485,
+        "text": "- Victim of intimate partner abuse (finding) (active, since 2006-05-04)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2006-05-04"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 617,
+        "start": 557,
+        "text": "- Dependent drug abuse (disorder) (active, since 2006-09-14)"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Dependent drug abuse (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 617,
+        "start": 557,
+        "text": "- Dependent drug abuse (disorder) (active, since 2006-09-14)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 617,
+        "start": 557,
+        "text": "- Dependent drug abuse (disorder) (active, since 2006-09-14)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2006-09-14"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 682,
+        "start": 618,
+        "text": "- Acute infective cystitis (disorder) (active, since 2009-06-12)"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Acute infective cystitis (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 682,
+        "start": 618,
+        "text": "- Acute infective cystitis (disorder) (active, since 2009-06-12)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 682,
+        "start": 618,
+        "text": "- Acute infective cystitis (disorder) (active, since 2009-06-12)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2009-06-12"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 739,
+        "start": 683,
+        "text": "- Chronic neck pain (finding) (active, since 2014-02-01)"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Chronic neck pain (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 739,
+        "start": 683,
+        "text": "- Chronic neck pain (finding) (active, since 2014-02-01)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 739,
+        "start": 683,
+        "text": "- Chronic neck pain (finding) (active, since 2014-02-01)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2014-02-01"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 800,
+        "start": 740,
+        "text": "- Chronic low back pain (finding) (active, since 2014-02-01)"
+      },
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Chronic low back pain (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 800,
+        "start": 740,
+        "text": "- Chronic low back pain (finding) (active, since 2014-02-01)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 800,
+        "start": 740,
+        "text": "- Chronic low back pain (finding) (active, since 2014-02-01)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2014-02-01"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 846,
+        "start": 801,
+        "text": "- Stress (finding) (active, since 2015-04-02)"
+      },
+      "field_path": "code",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Stress (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 846,
+        "start": 801,
+        "text": "- Stress (finding) (active, since 2015-04-02)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 846,
+        "start": 801,
+        "text": "- Stress (finding) (active, since 2015-04-02)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2015-04-02"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 909,
+        "start": 847,
+        "text": "- Essential hypertension (disorder) (active, since 2021-02-18)"
+      },
+      "field_path": "code",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Essential hypertension (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 909,
+        "start": 847,
+        "text": "- Essential hypertension (disorder) (active, since 2021-02-18)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 909,
+        "start": 847,
+        "text": "- Essential hypertension (disorder) (active, since 2021-02-18)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2021-02-18"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 969,
+        "start": 910,
+        "text": "- Full-time employment (finding) (active, since 2023-11-30)"
+      },
+      "field_path": "code",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Full-time employment (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 969,
+        "start": 910,
+        "text": "- Full-time employment (finding) (active, since 2023-11-30)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 969,
+        "start": 910,
+        "text": "- Full-time employment (finding) (active, since 2023-11-30)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2023-11-30"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1015,
+        "start": 970,
+        "text": "- Refugee (person) (active, since 2023-11-30)"
+      },
+      "field_path": "code",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Refugee (person)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1015,
+        "start": 970,
+        "text": "- Refugee (person) (active, since 2023-11-30)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1015,
+        "start": 970,
+        "text": "- Refugee (person) (active, since 2023-11-30)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2023-11-30"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1104,
+        "start": 1041,
+        "text": "- Acetaminophen 325 MG Oral Tablet [Tylenol] 1 four times daily"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Acetaminophen 325 MG Oral Tablet [Tylenol]"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1104,
+        "start": 1041,
+        "text": "- Acetaminophen 325 MG Oral Tablet [Tylenol] 1 four times daily"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1104,
+        "start": 1041,
+        "text": "- Acetaminophen 325 MG Oral Tablet [Tylenol] 1 four times daily"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "4/1 d"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1152,
+        "start": 1105,
+        "text": "- lisinopril 10 MG Oral Tablet 1 every 24 hours"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "lisinopril 10 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1152,
+        "start": 1105,
+        "text": "- lisinopril 10 MG Oral Tablet 1 every 24 hours"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1152,
+        "start": 1105,
+        "text": "- lisinopril 10 MG Oral Tablet 1 every 24 hours"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1/24 h"
+    }
+  ],
+  "language": "en"
+}

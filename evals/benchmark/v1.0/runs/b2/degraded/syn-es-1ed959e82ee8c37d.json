@@ -1,0 +1,604 @@
+{
+  "document_id": "syn-es-1ed959e82ee8c37d",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 83,
+        "start": 56,
+        "text": "Paciente: Marta Martin Soto"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Marta Martin Soto"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 55,
+        "start": 30,
+        "text": "F. nacimiento: 31/07/2001"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2001-07-31"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 95,
+        "start": 84,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 148,
+        "start": 109,
+        "text": "no descartado Anima1 dander (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Anima1 dander (substance)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 168,
+        "start": 151,
+        "text": "Wheat (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Wheat (substance)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 201,
+        "start": 171,
+        "text": "Allergic disposition (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Allergic disposition (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 219,
+        "start": 204,
+        "text": "Mold (organism)"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Mold (organism)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 229,
+        "start": 222,
+        "text": "Aspirin"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Aspirin"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 317,
+        "start": 267,
+        "text": "NDA0Z0800 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "NDA0Z0800 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 364,
+        "start": 320,
+        "text": "Fexofenadine hydrochloride 30 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Fexofenadine hydrochloride 30 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 442,
+        "start": 367,
+        "text": "Acetaminophen 325 MG / Oxycodone Hydrochloride 10 MG Oral Tablet [Percocet]"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Acetaminophen 325 MG / Oxycodone Hydrochloride 10 MG Oral Tablet [Percocet]"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 450,
+        "start": 432,
+        "text": "[Percocet] 1 4 v/d"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 450,
+        "start": 443,
+        "text": "1 4 v/d"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "4/1 d"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 482,
+        "start": 453,
+        "text": "Sertraline 100 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Sertraline 100 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 515,
+        "start": 485,
+        "text": "escitalopram 10 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "escitalopram 10 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 559,
+        "start": 518,
+        "text": "buspirone hydrochloride 10 MG 0ral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "buspirone hydrochloride 10 MG 0ral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 619,
+        "start": 577,
+        "text": "probable revisiÃ³n de medicacion pendiente"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "probable revisiÃ³n de medicacion pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 646,
+        "start": 620,
+        "text": "(activo, desde 31/07/2001)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 645,
+        "start": 629,
+        "text": "desde 31/07/2001"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2001-07-31"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 674,
+        "start": 649,
+        "text": "cistitis infecciosa aguda"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "cistitis infecciosa aguda"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 701,
+        "start": 675,
+        "text": "(activo, desde 13/03/2017)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 700,
+        "start": 684,
+        "text": "desde 13/03/2017"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2017-03-13"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 738,
+        "start": 704,
+        "text": "trastorno de ansiedad generalizada"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "trastorno de ansiedad generalizada"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 765,
+        "start": 739,
+        "text": "(activo, desde 12/07/2017)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 764,
+        "start": 748,
+        "text": "desde 12/07/2017"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2017-07-12"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 785,
+        "start": 768,
+        "text": "lumbalgia crónica"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "lumbalgia crónica"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 812,
+        "start": 786,
+        "text": "(activo, desde 05/09/2019)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 811,
+        "start": 795,
+        "text": "desde 05/09/2019"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2019-09-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 838,
+        "start": 815,
+        "text": "descartar dolor crónico"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "descartar dolor crónico"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 812,
+        "start": 786,
+        "text": "(activo, desde 05/09/2019)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 811,
+        "start": 795,
+        "text": "desde 05/09/2019"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2019-09-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 891,
+        "start": 868,
+        "text": "educación universitaria"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "educación universitaria"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 918,
+        "start": 892,
+        "text": "(activo, desde 05/11/2019)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 917,
+        "start": 901,
+        "text": "desde 05/11/2019"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2019-11-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 945,
+        "start": 921,
+        "text": "contacto socia1 limitado"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "contacto socia1 limitado"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 918,
+        "start": 892,
+        "text": "(activo, desde 05/11/2019)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 917,
+        "start": 901,
+        "text": "desde 05/11/2019"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2019-11-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1021,
+        "start": 973,
+        "text": "- no presenta estrés (activo, desde 20/10/2020)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "estrés"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1020,
+        "start": 994,
+        "text": "(activo, desde 20/10/2020)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1019,
+        "start": 1003,
+        "text": "desde 20/10/2020"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2020-10-20"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1046,
+        "start": 1023,
+        "text": "empleo a tiempo parcial"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "empleo a tiempo parcial"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1073,
+        "start": 1047,
+        "text": "(activo, desde 05/09/2023)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1072,
+        "start": 1056,
+        "text": "desde 05/09/2023"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2023-09-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1094,
+        "start": 1076,
+        "text": "aislamiento social"
+      },
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "aislamiento social"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1073,
+        "start": 1047,
+        "text": "(activo, desde 05/09/2023)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1072,
+        "start": 1056,
+        "text": "desde 05/09/2023"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2023-09-05"
+    }
+  ],
+  "language": "es"
+}

@@ -1,0 +1,306 @@
+{
+  "document_id": "syn-en-b2cb3955bc75c456",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 49,
+        "start": 18,
+        "text": "Patient: Estefania Parra Sierra"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Estefania Parra Sierra"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 61,
+        "start": 50,
+        "text": "Sex: female"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "Patient",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 127,
+        "start": 100,
+        "text": "- Anima1 dander (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Anima1 dander (substance)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 139,
+        "start": 128,
+        "text": "- Ibuprofen"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Ibuprofen"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 188,
+        "start": 165,
+        "text": "- Jolivette Z8 Day Pack"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Jolivette Z8 Day Pack"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 273,
+        "start": 211,
+        "text": "- Medication review due (situation) (active, since 1994-09-13)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 273,
+        "start": 247,
+        "text": "(active, since 1994-09-13)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 272,
+        "start": 256,
+        "text": "since 1994-09-13"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1994-09-13"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 338,
+        "start": 274,
+        "text": "- Received higher education (findin9) (active, since 2013-09-01)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Received higher education (findin9)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 338,
+        "start": 312,
+        "text": "(active, since 2013-09-01)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 337,
+        "start": 321,
+        "text": "since 2013-09-01"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2013-09-01"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 415,
+        "start": 339,
+        "text": "- no evidence of Chronic 1ow back pain (findin9) (active, since 2014-02-64)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Chronic 1ow back pain (findin9)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 414,
+        "start": 388,
+        "text": "(active, since 2014-02-64)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 482,
+        "start": 415,
+        "text": "- cannot confirm Chronic pain (finding) (active, since 2014-02-04)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Chronic pain (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 481,
+        "start": 455,
+        "text": "(active, since 2014-02-04)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 480,
+        "start": 464,
+        "text": "since 2014-02-04"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2014-02-04"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 527,
+        "start": 482,
+        "text": "- Stress (finding) (active, since 2014-10-Z6)"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Stress (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 527,
+        "start": 501,
+        "text": "(active, since 2014-10-Z6)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 587,
+        "start": 528,
+        "text": "- Full-time employment (finding) (active, since 2023-12-24)"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Full-time employment (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 587,
+        "start": 561,
+        "text": "(active, since 2023-12-24)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 586,
+        "start": 570,
+        "text": "since 2023-12-24"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2023-12-24"
+    }
+  ],
+  "language": "en"
+}

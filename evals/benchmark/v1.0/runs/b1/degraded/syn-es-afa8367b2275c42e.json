@@ -1,0 +1,136 @@
+{
+  "document_id": "syn-es-afa8367b2275c42e",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 51,
+        "start": 19,
+        "text": "Paciente: Amparo Moreno Guerrero"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Amparo Moreno Guerrero"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 63,
+        "start": 52,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 95,
+        "start": 64,
+        "text": "Fecha de nacimiento: 27/12/1957"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1957-12-27"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 124,
+        "start": 98,
+        "text": "- no constatar Lisinopril\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "Lisinopril"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 175,
+        "start": 146,
+        "text": "no descartado Mold (organism)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Mold (organism)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 241,
+        "start": 200,
+        "text": "Penicil1in V Potassium 250 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Penicil1in V Potassium 250 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 268,
+        "start": 244,
+        "text": "Noriny1 1+5Q 28 Day Pack"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Noriny1 1+5Q 28 Day Pack"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 345,
+        "start": 272,
+        "text": "no descartado víctima de violencia de pareja (resuelto, desde 04/02/1977)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "víctima de violencia de pareja"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 345,
+        "start": 286,
+        "text": "víctima de violencia de pareja (resuelto, desde 04/02/1977)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "resolved"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 344,
+        "start": 328,
+        "text": "desde 04/02/1977"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1977-02-04"
+    }
+  ],
+  "language": "es"
+}

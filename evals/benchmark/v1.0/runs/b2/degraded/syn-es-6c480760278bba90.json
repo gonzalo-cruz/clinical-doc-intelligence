@@ -1,0 +1,110 @@
+{
+  "document_id": "syn-es-6c480760278bba90",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 61,
+        "start": 30,
+        "text": "Paciente: Manuel Vazquez Alonso"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Manuel Vazquez Alonso"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 74,
+        "start": 62,
+        "text": "Sexo: hombre"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 97,
+        "start": 75,
+        "text": "Fecha nac.: 22/11/Z021"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2021-11-22"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 146,
+        "start": 119,
+        "text": "- Animal dander (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Animal dander"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 161,
+        "start": 147,
+        "text": "- sin Aspirin\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "Aspirin"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 228,
+        "start": 166,
+        "text": "- revisiÃ³n de medicación pendiente (activo, desde 22/11/2021)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisiÃ³n de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 228,
+        "start": 202,
+        "text": "(activo, desde 22/11/2021)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 227,
+        "start": 211,
+        "text": "desde 22/11/2021"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2021-11-22"
+    }
+  ],
+  "language": "es"
+}

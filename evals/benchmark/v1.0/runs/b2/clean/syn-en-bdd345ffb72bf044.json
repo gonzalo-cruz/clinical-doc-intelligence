@@ -1,0 +1,110 @@
+{
+  "document_id": "syn-en-bdd345ffb72bf044",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 54,
+        "start": 18,
+        "text": "Patient: Maria Amparo Gonzalez Perez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Maria Amparo Gonzalez Perez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 66,
+        "start": 55,
+        "text": "Sex: female"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 92,
+        "start": 67,
+        "text": "Date of birth: 2025-04-02"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2025-04-02"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 133,
+        "start": 105,
+        "text": "- House dust mite (organism)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "House dust mite (organism)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 145,
+        "start": 134,
+        "text": "- Ibuprofen"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Ibuprofen"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 220,
+        "start": 158,
+        "text": "- Medication review due (situation) (active, since 2025-11-12)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 220,
+        "start": 194,
+        "text": "(active, since 2025-11-12)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 219,
+        "start": 203,
+        "text": "since 2025-11-12"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-11-12"
+    }
+  ],
+  "language": "en"
+}

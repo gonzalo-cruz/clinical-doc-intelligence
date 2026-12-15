@@ -1,0 +1,730 @@
+{
+  "document_id": "syn-en-bdbeae1d7616b8e0",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 55,
+        "start": 19,
+        "text": "Patient: Manuel de la Cruz Fernandez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Manuel de la Cruz Fernandez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 65,
+        "start": 56,
+        "text": "Sex: male"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 91,
+        "start": 66,
+        "text": "Date of birth: 1970-06-05"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1970-06-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 138,
+        "start": 112,
+        "text": "House dust mite (organism)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "House dust mite (organism)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 179,
+        "start": 139,
+        "text": "- denies Allergic disposition (finding)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "Allergic disposition (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 206,
+        "start": 179,
+        "text": "- without Fish (substance)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "Fish (substance)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 231,
+        "start": 206,
+        "text": "- denies Mo1d (organism)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "Mo1d (organism)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 283,
+        "start": 237,
+        "text": "not excluded Medication review due (situation)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 291,
+        "start": 250,
+        "text": "Medication review due (situation) (active"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 309,
+        "start": 293,
+        "text": "since 1970-06-05"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1970-06-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 391,
+        "start": 311,
+        "text": "- cannot confirm Received hi9her education (finding) (active, since 1989-02-24)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Received hi9her education (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 371,
+        "start": 328,
+        "text": "Received hi9her education (finding) (active"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 389,
+        "start": 373,
+        "text": "since 1989-02-24"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1989-02-24"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 415,
+        "start": 393,
+        "text": "Chronic pain (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Chronic pain (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 423,
+        "start": 393,
+        "text": "Chronic pain (finding) (active"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 441,
+        "start": 425,
+        "text": "since 1990-02-04"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1990-02-04"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 540,
+        "start": 443,
+        "text": "- cannot confirm Chronic intractable migraine without aura (disorder) (active, since 1990-09-19)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Chronic intractable migraine without aura (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 520,
+        "start": 460,
+        "text": "Chronic intractable migraine without aura (disorder) (active"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 538,
+        "start": 522,
+        "text": "since 1990-09-19"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1990-09-19"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 609,
+        "start": 540,
+        "text": "- without Dependent dru9 abuse (disorder) (active, since 7992-10-16)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Dependent dru9 abuse (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 589,
+        "start": 550,
+        "text": "Dependent dru9 abuse (disorder) (active"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 607,
+        "start": 591,
+        "text": "since 7992-10-16"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "7992-10-16"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 632,
+        "start": 611,
+        "text": "Prediabetes (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Prediabetes (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 640,
+        "start": 611,
+        "text": "Prediabetes (finding) (active"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 658,
+        "start": 642,
+        "text": "since 1996-07-05"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1996-07-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 679,
+        "start": 662,
+        "text": "Anemia (disorder)"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Anemia (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 687,
+        "start": 662,
+        "text": "Anemia (disorder) (active"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 705,
+        "start": 689,
+        "text": "since 1996-07-12"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1996-07-12"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 788,
+        "start": 707,
+        "text": "- no evidence of Major depressive disorder (disorder) (active, since 7997-01-02)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Major depressive disorder (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 768,
+        "start": 724,
+        "text": "Major depressive disorder (disorder) (active"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 786,
+        "start": 770,
+        "text": "since 7997-01-02"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "7997-01-02"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 872,
+        "start": 788,
+        "text": "- no evidence of Body mass index 30+ - obesity (finding) (active, since 2012-01-06)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Body mass index 30+ - obesity (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 852,
+        "start": 805,
+        "text": "Body mass index 30+ - obesity (finding) (active"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 870,
+        "start": 854,
+        "text": "since 2012-01-06"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2012-01-06"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 900,
+        "start": 874,
+        "text": "Social isolation (findin9)"
+      },
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Social isolation (findin9)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 908,
+        "start": 874,
+        "text": "Social isolation (findin9) (active"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 870,
+        "start": 854,
+        "text": "since 2012-01-06"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2012-01-06"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 957,
+        "start": 930,
+        "text": "Chronic neck pain (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Chronic neck pain (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 965,
+        "start": 930,
+        "text": "Chronic neck pain (finding) (active"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 983,
+        "start": 967,
+        "text": "since 2014-02-02"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2014-02-02"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1016,
+        "start": 987,
+        "text": "At risk for suicide (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "At risk for suicide (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1024,
+        "start": 987,
+        "text": "At risk for suicide (finding) (active"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1042,
+        "start": 1026,
+        "text": "since 2014-09-25"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2014-09-25"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1076,
+        "start": 1046,
+        "text": "Part-time employment (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Part-time employment (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1084,
+        "start": 1046,
+        "text": "Part-time employment (finding) (active"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1102,
+        "start": 1086,
+        "text": "since 2624-08-30"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2624-08-30"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1141,
+        "start": 1106,
+        "text": "Acute infective cystitis (disorder)"
+      },
+      "field_path": "code",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Acute infective cystitis (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1149,
+        "start": 1106,
+        "text": "Acute infective cystitis (disorder) (active"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 13,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1227,
+        "start": 1193,
+        "text": "ferrous sulfate 325 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "ferrous sulfate 325 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1271,
+        "start": 1230,
+        "text": "Penicillin V Potassium 500 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Penicillin V Potassium 500 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1322,
+        "start": 1274,
+        "text": "Acetaminophen 325 MG Oral Tablet [Tylenol] l QID"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Acetaminophen 325 MG Oral Tablet [Tylenol]"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1322,
+        "start": 1317,
+        "text": "l QID"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "4/1 d"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1354,
+        "start": 1325,
+        "text": "FLUoxetine 20 MG Oral Capsu1e"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "FLUoxetine 20 MG Oral Capsu1e"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1386,
+        "start": 1357,
+        "text": "5ertraline 100 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "5ertraline 100 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1419,
+        "start": 1389,
+        "text": "escitalopram 10 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "escitalopram 10 MG Oral Tablet"
+    }
+  ],
+  "language": "en"
+}

@@ -1,0 +1,480 @@
+{
+  "document_id": "syn-es-f334e948222e9014",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 60,
+        "start": 30,
+        "text": "Paciente: Aitana Flores Torres"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Aitana Flores Torres"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 72,
+        "start": 61,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 104,
+        "start": 73,
+        "text": "Fecha de nacimiento: 17/04/1478"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1478-04-17"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 183,
+        "start": 123,
+        "text": "revisiÃ³n de medicacion pendiente (activo, desde 15/05/1g73)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisiÃ³n de medicacion pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 183,
+        "start": 123,
+        "text": "revisiÃ³n de medicacion pendiente (activo, desde 15/05/1g73)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 239,
+        "start": 186,
+        "text": "probable molares inc1uidos (activo, desde 19/06/1992)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "probable molares inc1uidos"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 239,
+        "start": 186,
+        "text": "probable molares inc1uidos (activo, desde 19/06/1992)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 239,
+        "start": 186,
+        "text": "probable molares inc1uidos (activo, desde 19/06/1992)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1992-06-19"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 305,
+        "start": 242,
+        "text": "migraña crÃ³nica intratable sin aura (activo, desde 05/08/1992)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "migraña crÃ³nica intratable sin aura"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 305,
+        "start": 242,
+        "text": "migraña crÃ³nica intratable sin aura (activo, desde 05/08/1992)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 305,
+        "start": 242,
+        "text": "migraña crÃ³nica intratable sin aura (activo, desde 05/08/1992)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1992-08-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 355,
+        "start": 306,
+        "text": "- niega dolor crónico (activo, desde 15/12/1993)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "dolor crónico"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 354,
+        "start": 308,
+        "text": "niega dolor crónico (activo, desde 15/12/1993)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 354,
+        "start": 308,
+        "text": "niega dolor crónico (activo, desde 15/12/1993)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1993-12-15"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 414,
+        "start": 355,
+        "text": "- niega educación universitaria (activo, desde 07/04/1997)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "educación universitaria"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 413,
+        "start": 357,
+        "text": "niega educación universitaria (activo, desde 07/04/1997)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 413,
+        "start": 357,
+        "text": "niega educación universitaria (activo, desde 07/04/1997)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1997-04-07"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 481,
+        "start": 414,
+        "text": "- no presenta cistitis infecciosa a9uda (activo, desde 07/08/1997)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "cistitis infecciosa a9uda"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 480,
+        "start": 416,
+        "text": "no presenta cistitis infecciosa a9uda (activo, desde 07/08/1997)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 480,
+        "start": 416,
+        "text": "no presenta cistitis infecciosa a9uda (activo, desde 07/08/1997)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1997-08-07"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 535,
+        "start": 483,
+        "text": "probable drogodependencia (activo, desde 22/11/1999)"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "probable drogodependencia"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 535,
+        "start": 483,
+        "text": "probable drogodependencia (activo, desde 22/11/1999)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 535,
+        "start": 483,
+        "text": "probable drogodependencia (activo, desde 22/11/1999)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1999-11-22"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 602,
+        "start": 536,
+        "text": "- no presenta empleo a tiempo completo (activo, desde 05/02/2001)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "empleo a tiempo completo"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 601,
+        "start": 538,
+        "text": "no presenta empleo a tiempo completo (activo, desde 05/02/2001)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 601,
+        "start": 538,
+        "text": "no presenta empleo a tiempo completo (activo, desde 05/02/2001)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2001-02-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 650,
+        "start": 604,
+        "text": "Overdose (disorder) (activo, desde 08/02/2006)"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Overdose (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 650,
+        "start": 604,
+        "text": "Overdose (disorder) (activo, desde 08/02/2006)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 650,
+        "start": 604,
+        "text": "Overdose (disorder) (activo, desde 08/02/2006)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2006-02-08"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 699,
+        "start": 674,
+        "text": "Anima1 dander (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Anima1 dander"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 733,
+        "start": 702,
+        "text": "Sulfamethoxazole / Trimethoprim"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Sulfamethoxazole / Trimethoprim"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 782,
+        "start": 757,
+        "text": "Animal dander (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Animal dander"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 2,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 733,
+        "start": 702,
+        "text": "Sulfamethoxazole / Trimethoprim"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Sulfamethoxazole / Trimethoprim"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 3,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    }
+  ],
+  "language": "es"
+}

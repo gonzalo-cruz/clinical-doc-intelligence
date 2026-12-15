@@ -1,0 +1,812 @@
+{
+  "document_id": "syn-es-9656cc326b1975ed",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 63,
+        "start": 30,
+        "text": "Paciente: Ricardo Aguilera Vargas"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Ricardo Aguilera Vargas"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 76,
+        "start": 64,
+        "text": "Sexo: hombre"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 108,
+        "start": 77,
+        "text": "Fecha de nacimiento: 25/09/1961"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1961-09-25"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 156,
+        "start": 130,
+        "text": "- Grass pollen (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Grass pollen"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 176,
+        "start": 157,
+        "text": "- niega Lisinopri1\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "Lisinopri1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 254,
+        "start": 211,
+        "text": "- Penicillin V Potassium 250 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Penicillin V Potassium 250 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 301,
+        "start": 255,
+        "text": "- losartan potassium 25 MG Oral Tablet 1 c/24h"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "losartan potassium 25 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 301,
+        "start": 257,
+        "text": "losartan potassium 25 MG Oral Tablet 1 c/24h"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 301,
+        "start": 257,
+        "text": "losartan potassium 25 MG Oral Tablet 1 c/24h"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1/24 h"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 349,
+        "start": 302,
+        "text": "- omeprazole 2O MG Delayed Release Oral Capsule"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "omeprazole 2O MG Delayed Release Oral Capsule"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 380,
+        "start": 350,
+        "text": "- famotidine 2Q MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "famotidine 2Q MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 412,
+        "start": 381,
+        "text": "- Sertraline l00 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Sertraline l00 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 445,
+        "start": 413,
+        "text": "- escitalopram 10 MG 0ral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "escitalopram 10 MG 0ral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 489,
+        "start": 446,
+        "text": "- buspirone hydrochloride 10 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "buspirone hydrochloride 10 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1491,
+        "start": 1431,
+        "text": "revisión de medicaciÃ³n pendiente (activo, desde 16/10/1961)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1491,
+        "start": 1431,
+        "text": "revisión de medicaciÃ³n pendiente (activo, desde 16/10/1961)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1491,
+        "start": 1431,
+        "text": "revisión de medicaciÃ³n pendiente (activo, desde 16/10/1961)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1961-10-16"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 629,
+        "start": 570,
+        "text": "Febrile neutropenia (disorder) (resuelto, desde 22/09/1972)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Febrile neutropenia (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 629,
+        "start": 570,
+        "text": "Febrile neutropenia (disorder) (resuelto, desde 22/09/1972)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "resolved"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 629,
+        "start": 570,
+        "text": "Febrile neutropenia (disorder) (resuelto, desde 22/09/1972)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1972-09-22"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 694,
+        "start": 630,
+        "text": "- no presenta 8acteremia (finding) (resuelto, desde 22/09/1972)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "8acteremia (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 693,
+        "start": 632,
+        "text": "no presenta 8acteremia (finding) (resuelto, desde 22/09/1972)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "resolved"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 693,
+        "start": 632,
+        "text": "no presenta 8acteremia (finding) (resuelto, desde 22/09/1972)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1972-09-22"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 741,
+        "start": 696,
+        "text": "conducta de riesgo (activo, desde 04/12/1978)"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "conducta de riesgo"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 741,
+        "start": 696,
+        "text": "conducta de riesgo (activo, desde 04/12/1978)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 741,
+        "start": 696,
+        "text": "conducta de riesgo (activo, desde 04/12/1978)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1978-12-04"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 804,
+        "start": 744,
+        "text": "probable educaciÃ³n universitaria (activo, desde Z1/01/1980)"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "probable educaciÃ³n universitaria"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 804,
+        "start": 744,
+        "text": "probable educaciÃ³n universitaria (activo, desde Z1/01/1980)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 804,
+        "start": 744,
+        "text": "probable educaciÃ³n universitaria (activo, desde Z1/01/1980)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1980-01-21"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 868,
+        "start": 807,
+        "text": "trastorno de ansiedad generalizada (activo, desde 14/Q7/1980)"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "trastorno de ansiedad generalizada"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 868,
+        "start": 807,
+        "text": "trastorno de ansiedad generalizada (activo, desde 14/Q7/1980)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 868,
+        "start": 807,
+        "text": "trastorno de ansiedad generalizada (activo, desde 14/Q7/1980)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1980-07-14"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 935,
+        "start": 869,
+        "text": "- no presenta contacto social 1imitado (activo, desde 04/08/1986)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "contacto social 1imitado"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 934,
+        "start": 871,
+        "text": "no presenta contacto social 1imitado (activo, desde 04/08/1986)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 934,
+        "start": 871,
+        "text": "no presenta contacto social 1imitado (activo, desde 04/08/1986)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1986-08-04"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 967,
+        "start": 937,
+        "text": "HTA (activo, desde 03/08/1992)"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "HTA"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 967,
+        "start": 937,
+        "text": "HTA (activo, desde 03/08/1992)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 967,
+        "start": 937,
+        "text": "HTA (activo, desde 03/08/1992)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1992-08-03"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1036,
+        "start": 970,
+        "text": "enfermedad por reflujo gastroesofÃ¡gico (activo, desde 08/07/1495)"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "enfermedad por reflujo gastroesofÃ¡gico"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1036,
+        "start": 970,
+        "text": "enfermedad por reflujo gastroesofÃ¡gico (activo, desde 08/07/1495)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1036,
+        "start": 970,
+        "text": "enfermedad por reflujo gastroesofÃ¡gico (activo, desde 08/07/1495)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1495-07-08"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1100,
+        "start": 1039,
+        "text": "probable cistitis infecciosa aguda (activo, desde 26/06/2000)"
+      },
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "probable cistitis infecciosa aguda"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1100,
+        "start": 1039,
+        "text": "probable cistitis infecciosa aguda (activo, desde 26/06/2000)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1100,
+        "start": 1039,
+        "text": "probable cistitis infecciosa aguda (activo, desde 26/06/2000)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2000-06-26"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1136,
+        "start": 1103,
+        "text": "estrés (activo, desde 25/03/2002)"
+      },
+      "field_path": "code",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "estrés"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1136,
+        "start": 1103,
+        "text": "estrés (activo, desde 25/03/2002)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1136,
+        "start": 1103,
+        "text": "estrés (activo, desde 25/03/2002)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2002-03-25"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1197,
+        "start": 1139,
+        "text": "no descartado persona refugiada (activo, desde 26/05/2008)"
+      },
+      "field_path": "code",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "no descartado persona refugiada"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1197,
+        "start": 1139,
+        "text": "no descartado persona refugiada (activo, desde 26/05/2008)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1197,
+        "start": 1139,
+        "text": "no descartado persona refugiada (activo, desde 26/05/2008)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2008-05-26"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1243,
+        "start": 1198,
+        "text": "- sin prediabetes (activo, desde 26/Q5/2008)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 12,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "prediabetes"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1242,
+        "start": 1200,
+        "text": "sin prediabetes (activo, desde 26/Q5/2008)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1242,
+        "start": 1200,
+        "text": "sin prediabetes (activo, desde 26/Q5/2008)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2008-05-26"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1278,
+        "start": 1245,
+        "text": "anemia (activo, desde 02/01/26I2)"
+      },
+      "field_path": "code",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "anemia"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1278,
+        "start": 1245,
+        "text": "anemia (activo, desde 02/01/26I2)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1278,
+        "start": 1245,
+        "text": "anemia (activo, desde 02/01/26I2)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2012-01-02"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1352,
+        "start": 1279,
+        "text": "- no constatar víctima de violencia de pareja (activo, desde 01/05/2023)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 14,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "víctima de violencia de pareja"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1351,
+        "start": 1281,
+        "text": "no constatar víctima de violencia de pareja (activo, desde 01/05/2023)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1351,
+        "start": 1281,
+        "text": "no constatar víctima de violencia de pareja (activo, desde 01/05/2023)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2023-05-01"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1412,
+        "start": 1354,
+        "text": "posible emp1eo a tiempo parcial (activo, desde 12/05/2025)"
+      },
+      "field_path": "code",
+      "occurrence_index": 15,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "posible emp1eo a tiempo parcial"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1412,
+        "start": 1354,
+        "text": "posible emp1eo a tiempo parcial (activo, desde 12/05/2025)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 15,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1412,
+        "start": 1354,
+        "text": "posible emp1eo a tiempo parcial (activo, desde 12/05/2025)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 15,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-05-12"
+    }
+  ],
+  "language": "es"
+}

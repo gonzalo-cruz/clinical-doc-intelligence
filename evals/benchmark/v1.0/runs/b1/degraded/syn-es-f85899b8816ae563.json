@@ -1,0 +1,175 @@
+{
+  "document_id": "syn-es-f85899b8816ae563",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 62,
+        "start": 30,
+        "text": "Paciente: Maria Carretero Mil1an"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Maria Carretero Mil1an"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 74,
+        "start": 63,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 100,
+        "start": 75,
+        "text": "F. nacimiento: 2G/04/1968"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1968-04-02"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 140,
+        "start": 123,
+        "text": "- Mold (organism)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Mold (organism)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 197,
+        "start": 163,
+        "text": "Naproxen sodium 220 MG Ora1 Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Naproxen sodium 220 MG Ora1 Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 245,
+        "start": 200,
+        "text": "Hydrochlorothiazide 25 MG Oral Tablet 1 c/24h"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Hydrochlorothiazide 25 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 245,
+        "start": 200,
+        "text": "Hydrochlorothiazide 25 MG Oral Tablet 1 c/24h"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 245,
+        "start": 200,
+        "text": "Hydrochlorothiazide 25 MG Oral Tablet 1 c/24h"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1/24 h"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 288,
+        "start": 248,
+        "text": "lisinopril 10 MG Oral Tablet 1 cada 24 h"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "lisinopril 10 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 288,
+        "start": 248,
+        "text": "lisinopril 10 MG Oral Tablet 1 cada 24 h"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 288,
+        "start": 248,
+        "text": "lisinopril 10 MG Oral Tablet 1 cada 24 h"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1/24 h"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 357,
+        "start": 291,
+        "text": "Acetaminophen 300 MG / Codeine Phosphate 15 MG Oral Tablet I 4 v/d"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Acetaminophen 300 MG / Codeine Phosphate 15 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 357,
+        "start": 291,
+        "text": "Acetaminophen 300 MG / Codeine Phosphate 15 MG Oral Tablet I 4 v/d"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "4/1 d"
+    }
+  ],
+  "language": "es"
+}

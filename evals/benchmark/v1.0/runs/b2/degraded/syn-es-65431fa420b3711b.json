@@ -1,0 +1,136 @@
+{
+  "document_id": "syn-es-65431fa420b3711b",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 60,
+        "start": 27,
+        "text": "Paciente: Concepcion Perez Garcia"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Concepcion Perez Garcia"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 95,
+        "start": 73,
+        "text": "Fecha nac.: 08/01/2011"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2011-01-08"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 72,
+        "start": 61,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 199,
+        "start": 123,
+        "text": "- no constatar revisiÃ³n de medicacion pendiente (activo, desde 08/01/2Q11)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "revisiÃ³n de medicacion pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 198,
+        "start": 172,
+        "text": "(activo, desde 08/01/2Q11)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 197,
+        "start": 181,
+        "text": "desde 08/01/2Q11"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2011-01-08"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 229,
+        "start": 201,
+        "text": "Atopic dermatitis (disorder)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Atopic dermatitis (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 256,
+        "start": 230,
+        "text": "(activo, desde 02/09/2011)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 255,
+        "start": 239,
+        "text": "desde 02/09/2011"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2011-09-02"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 310,
+        "start": 270,
+        "text": "descartar Allergic disposition (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Allergic disposition (finding)"
+    }
+  ],
+  "language": "es"
+}

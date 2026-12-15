@@ -1,0 +1,227 @@
+{
+  "document_id": "syn-es-1ff3e4163e1bfccb",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 57,
+        "start": 17,
+        "text": "Paciente: Miguel Angel Alvarez Fernandez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Miguel Angel Alvarez Fernandez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 96,
+        "start": 71,
+        "text": "F. nacimiento: 25/03/2022"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2022-03-25"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 70,
+        "start": 58,
+        "text": "Sexo: hombre"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 133,
+        "start": 110,
+        "text": "Glycine max (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Glycine max (substance)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 166,
+        "start": 136,
+        "text": "Allergic disposition (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Allergic disposition (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 186,
+        "start": 167,
+        "text": "- sin Penicillin V\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "Penicillin V"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 225,
+        "start": 189,
+        "text": "Acetaminophen 160 MG Chewable Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Acetaminophen 160 MG Chewable Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 290,
+        "start": 249,
+        "text": "cetirizine hydrochloride 5 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "cetirizine hydrochloride 5 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 343,
+        "start": 293,
+        "text": "NDA02Q80O 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "NDA02Q80O 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 363,
+        "start": 346,
+        "text": "Clindamycin 300mg"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Clindamycin 300mg"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 398,
+        "start": 366,
+        "text": "Azithromycin 250 MG Oral Capsule"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Azithromycin 250 MG Oral Capsule"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 547,
+        "start": 400,
+        "text": "Diagnósticos principales: sin revision de medicacion pendiente (activo, desde 25/03/2022) | sin Otitis media (disorder) (activo, desde 05/08/2025)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "revision de medicacion pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 489,
+        "start": 426,
+        "text": "sin revision de medicacion pendiente (activo, desde 25/03/2022)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 489,
+        "start": 426,
+        "text": "sin revision de medicacion pendiente (activo, desde 25/03/2022)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2022-03-25"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 547,
+        "start": 400,
+        "text": "Diagnósticos principales: sin revision de medicacion pendiente (activo, desde 25/03/2022) | sin Otitis media (disorder) (activo, desde 05/08/2025)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Otitis media (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 546,
+        "start": 492,
+        "text": "sin Otitis media (disorder) (activo, desde 05/08/2025)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 546,
+        "start": 492,
+        "text": "sin Otitis media (disorder) (activo, desde 05/08/2025)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-08-05"
+    }
+  ],
+  "language": "es"
+}

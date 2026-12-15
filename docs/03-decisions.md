@@ -3763,3 +3763,245 @@ offline `uv run eval local-compare` over the dev artifacts.
 or hardware profile and regenerate; the report stamps the assumption. If the
 FR-04 notebook is rerun, save the live `nvidia-smi`/KV-cache output and replace
 the pool ceiling with the sampled reading.
+
+## D81 — The model card treats clinical coding support as high-risk-adjacent and claims defensibility, not compliance
+
+**Decided 2026-12-15.** `docs/15-model-card.md` is the living model card and
+risk register for v0.1.0. It records the system and its fitted components,
+intended use and out-of-scope uses, measured performance on synthetic `dev`,
+CodiEsp OOD and local-vs-frontier, limitations `L-01`–`L-13`, mitigations
+`M-01`–`M-12`, risks `R-01`–`R-15`, and scans the system against EU AI Act
+high-risk obligations (Arts 9–15, 17, 72–73). The one-month capped Colab Pro
+compute cost (D5) is recorded there next to the €1.50/h amortised GPU
+assumption.
+
+**Framing.** Treat clinical coding support as a high-risk candidate by design,
+not as legally classified or compliant: final qualification depends on the
+intended purpose (Annex I via MDR/IVDR, Annex III use cases, or neither) and
+needs legal review. The card claims "designed to be defensible"; it states
+explicitly that there is no CE marking, conformity assessment, full QMS or
+real-patient validation. The gaps stay visible in the card: perfect-reviewer
+assumption, unvalidated harm weights, OOD CRC collapse, degradation blind
+spots, local-model gap, no injection/PHI evaluations, no auth or durable review
+state.
+
+**Alternatives.** Waiting for blind expert review and the golden run before
+writing the card was rejected — the pre-review numbers and open gaps belong in
+the card before blind review, and the card is updated afterwards. Waiting for a
+legal classification before documenting mitigations was rejected — the card
+records the candidate classification and open legal questions instead of
+guessing.
+
+**Revisit.** After blind expert review, the once-only golden run, benchmark
+v1.0, before any real-data deployment, or after any change to model, prompt,
+schema, terminology, degradation config, quality proxy, calibration or policy
+threshold.
+
+## D82 — The blind harm-weight review is locked before any field is shown (FR-07)
+
+**Decided 2026-12-15.** `docs/16-blind-review-protocol.md` and
+`docs/17-harm-weight-rubric.md` define the independent clinical-coder review of
+the harm weights, and `docs/blind-review-lock.json` records their SHA-256
+hashes, the timestamp and `fields_shown: false` before any field packet exists.
+A test re-hashes both files against the lock, checks the `fields_shown`
+assertion, and confirms the protocol fixes recruitment, blinding, sampling and
+decision rules.
+
+**Protocol.** Recruit a clinical coder with at least two years' CIE-10-ES/ICD-10
+discharge-summary experience, with conflict and consent checks; the reviewer
+never sees current tiers/weights, model outputs, ground-truth labels, metrics
+or another reviewer's responses. `FR-08` shows 44 synthetic field instances —
+four per one of the 11 catalogue paths — sampled deterministically (seed
+`20260101`) from clean `dev` notes, never `golden`. Reviewer tiers map to
+`critical = 5 / important = 3 / contextual = 1`; a path is validated or
+corrected by its modal tier when at least 3 of 4 instances agree, otherwise it
+is logged as an unresolved split. Every disagreement, agreement statistic
+(quadratic weighted kappa) and confidence/rationale is recorded. Corrections
+update the catalogue and re-run the dev evaluation and CI gate; any amendment
+after release is a reported protocol deviation.
+
+**Alternatives.** Informal feedback on the spec and showing the current
+weights or model outputs were rejected — neither is blind and neither can
+validate the weights. Reviewing only the 11 field definitions was rejected for
+`FR-08` because the brief asks for 30–50 fields and context-specific judgments;
+the protocol expands the unit to 44 concrete instances while covering every
+path. Making `n = 1` sound like inter-rater reliability was rejected: the
+result is a descriptive single-coder validation with that limitation stated.
+
+**Revisit.** When `FR-08` releases the field packet and records results; update
+the model card limitations/risk register (`L-04`, `R-07`) and the catalogue if
+weights are corrected; before any real-data deployment.
+
+## D83 — FR-08 runs the locked review with an LLM proxy and records, but does not apply, four corrections
+
+**Decided 2026-12-15.** No independent clinical coder was recruited for
+`FR-08`. Under an explicit protocol deviation, one non-expert LLM
+(`deepseek/deepseek-chat`) rated the blinded packet through the locked rubric;
+the result is reported as **reviewed, not clinically validated** in
+`docs/18-blind-review-results.md`. The command is
+`uv run eval blind-review packet|rate|analyse`; the packet, coordinator log and
+raw responses stay in the gitignored `data/blind-review/`.
+
+**Packet.** The protocol asks for 44 instances, four per one of the 11
+catalogue paths. `AllergyIntolerance.reaction.manifestation` has **zero present
+instances** in `clean_fields` across dev, calibration, pool and golden: the
+Synthea ES locale emits `reaction: null`, so the note never states it. The
+packet therefore has **40 instances over 10 paths**, two Spanish and two
+English each, all from clean `dev` documents (no pool fallback was needed). The
+missing path is recorded as a second deviation; inventing an excerpt would
+have fabricated ground truth. The packet was generated after the D82 lock and
+its SHA-256 is in the report.
+
+**Result.** Exact agreement 24/40 (0.600), quadratic weighted kappa 0.669, no
+"unable to judge". Six paths' modal tier agrees with the catalogue (name,
+gender, clinicalStatus, dose, timing, allergy substance). The locked 3-of-4
+modal rule proposes four corrections:
+
+| Path | Current | Proxy modal |
+|---|---|---|
+| `Patient.birthDate` | important | contextual (4/4) |
+| `Condition.code` | critical | important (3/4) |
+| `Condition.onsetDateTime` | important | contextual (4/4) |
+| `MedicationRequest.medicationCodeableConcept` | important | critical (4/4) |
+
+The 16 judged disagreements are listed with confidence and rationale in the
+report. The proxy cost one call, 7,144 tokens and $0.0035.
+
+**The catalogue is unchanged.** A non-expert LLM cannot correct clinical harm
+weights. Applying these four tiers would also move `Condition.code` and
+medication names between the critical and non-critical Mondrian strata, which
+invalidates the calibration artifact, benchmark v0.1's rebuilt table and the
+gate's replay lock; doing that properly means refitting the calibration and
+publishing a new benchmark release. The four paths stay as **open
+disagreements** until a clinical coder confirms them. If confirmed, apply the
+tiers, refit the calibration, publish the next benchmark release, re-pin
+`evals/gate/replay.lock`, re-export the baseline and report the before/after
+gate values.
+
+**Deviations recorded.** (1) LLM proxy instead of an independent clinical
+coder; recruitment, conflict and consent steps were not executed. (2) 40
+instances instead of 44 because one path has no data. (3) The packet's neutral
+definitions replace the catalogue descriptions, which sometimes justify a tier.
+The protocol/rubric lock is untouched; its hashes still match.
+
+**Alternatives.** Fabricating a `reaction.manifestation` excerpt was rejected:
+it would violate the synthetic-ground-truth rule. Silently applying the proxy
+corrections was rejected: it would present an LLM judgement as clinical
+evidence and break the frozen release contract. Publishing benchmark v0.2 in
+this task was rejected as out of scope; the revisit trigger below owns it.
+
+**Revisit.** When a clinical coder confirms or rejects the four proposals;
+before the once-only `golden` run and before any release that presents the
+weights as validated. Files: `src/cdi/eval/blind_review.py`,
+`tests/test_blind_review.py`, `docs/18-blind-review-results.md`.
+
+## D84 — The golden split is unsealed once with the frozen decoupled policy (FR-09)
+
+**Decided 2026-12-15.** The final holdout read is made once, after freezing the
+protocol in `docs/19-golden-results.md`: golden split 60 patients / 120
+documents (240 note variants, manifest SHA-256 `2a1e58c0b61f…`), extractor
+`deepseek/deepseek-flash` prompt `v1` `--reasoning off` (`max_retries=2`,
+`max_tokens=8192`, 32 workers), calibration run
+`llm-calibration-deepseek-flash-v1` only, `structure-damage-v1` quality proxy,
+`calibrated-lr-v1` out-of-fold score (5 patient-grouped folds, seed `20260101`),
+and the dev-selected decoupled policy `alpha_critical = 0.0075`,
+`alpha_non_critical = 0.10` (D63). The production prediction-path fingerprint
+`bc6218dfd823…` was unchanged. The primary endpoint is the degraded golden
+critical-field miss after the policy (target ≤ 2%) and its review volume; golden
+is never gated.
+
+**Implementation.** `src/cdi/eval/golden.py` and `uv run eval golden` reuse the
+calibration-only score/threshold fit, measure the fixed decoupled policy per
+variant and combined, and write `golden.json`/`golden.md` with per-stratum
+coverage cluster-bootstrap intervals and raw harness quality. It refuses the
+evaluated split as calibration, refuses golden as a calibration split, and
+requires the degraded variant; it never sweeps an alpha or reads a golden label
+to fit anything. `tests/test_golden.py` pins those guards, the CLI defaults and
+stable report output.
+
+**Result.** The single live run produced 225/240 valid variants (93.8%; clean
+118/120, degraded 107/120), 331 calls (319 live, 12 cached repair prompts, 0
+failed provider calls), 698,813 prompt + 782,363 completion tokens and **€0.9078**;
+the replay produced 331/331 cache hits with 0 live calls and byte-identical
+predictions. Degraded golden: **0.8% critical-field miss (11/1,427)**,
+**39.2% field review (2,228/5,682)** and **100.0% note-variant review
+(120/120)**. Clean: 0.0% miss, 17.2% field review; combined: 0.4% miss, 28.2%
+field review (26.8% on dev). Raw extraction quality was 98.8%/77.4% macro F1
+(clean/degraded), 42.7% degraded critical miss and 5.3% unsupported claims. The
+honest weak spot is degraded `high/non_critical` coverage: **80.5%** (95% CI
+71.5–87.8%), below its 90% target and the 85% Gate 3 floor because the frozen
+threshold is 1.0; the low/non stratum is 89.5% degraded / 89.7% combined. Per-
+stratum intervals are descriptive on 60 patients (§1a), review is modelled as
+perfect and the corpus is synthetic.
+
+**No tuning.** The numbers are reported as measured; no alpha, threshold,
+weight or prompt was changed after the read, and the FR-08 proxy correction
+proposals remain unapplied. Re-running golden after seeing the result, gating
+on it, or dropping the high/non stratum from the report was rejected: each
+would turn the once-only test into a dev set.
+
+**Verified.** `uv run pytest -q` (1,113 passed), `uv run ruff check .` and
+`uv run ruff format --check .` clean, `uv run eval gate` PASS (schema 93.75%,
+worst stratum 87.41%, weighted miss 11.98%), and the golden replay is
+byte-identical with 0 live calls. Files: `src/cdi/eval/golden.py`,
+`src/cdi/eval/cli.py`, `tests/test_golden.py`, `docs/19-golden-results.md`.
+
+**Revisit.** Benchmark v1.0 packaging (FR-10) can cite this frozen read; any
+change to model, prompt, schema, weights, calibration or thresholds invalidates
+it and needs a new release and holdout read, not a patch.
+
+## D85 — Benchmark v1.0 ships the full dev split with explicit licences and DOI-ready metadata (FR-10)
+
+**Decided 2026-12-15.** Benchmark v1.0 is `evals/benchmark/v1.0/`: the full
+200-patient / 400-document dev split (800 clean/degraded note variants), the
+frozen B1/B2 `deepseek/deepseek-flash` prompt `v1` predictions for exactly
+those documents, the full 600-document calibration threshold artifact, and the
+published B1–B3 table. `uv run benchmark` now defaults to v1.0; the frozen
+v0.1 20-patient slice stays committed and is still the fast CI eval-gate replay
+(`uv run benchmark evals/benchmark/v0.1`, ~2 s). The v1.0 table matches the
+root README's full dev table (degraded F1 46.1 %/79.9 %, B3 coverage 85.0 %,
+critical miss 21.4 %, review volume 22.4 %).
+
+**Why full dev, not a new slice.** The v0.1 slice was a packaging compromise
+for the job-hunt artifact; v1.0 is the citable benchmark and must carry the
+whole evaluated dev split while the 42 MB release remains self-contained and
+offline. A mixed-split package would double the bytes for no scoring gain: the
+calibration split enters as fitted state (`calibration.json`), golden is reported
+once in `docs/19-golden-results.md` and never gated, and the pool is only a
+regeneration source.
+
+**Licences are explicit.** Repository code is MIT (`LICENSE` at the root);
+the synthetic benchmark data, predictions, labels and documentation under
+`evals/benchmark/` are CC-BY-4.0 (full legal text in `evals/benchmark/LICENSE`).
+Synthetic data only, no real patient data/PHI; CodiEsp (CC-BY-4.0) remains
+downloaded/checksummed and is never redistributed. FR-13 can still revisit the
+repo-wide licence choice for the public cleanup, but v1.0 itself is unambiguous.
+
+**Versioning, metadata and DOI.** `dataset_card` (`evals/benchmark/DATASET_CARD.md`),
+`CITATION.cff` (dataset, version `1.0`) and `LICENSE` ship inside `v1.0/` and
+are bound by `release.json`'s SHA-256 list like every data file. `release.json`
+gains `license`, `dataset_card`, `citation` and an optional `doi` validated as
+`10.<prefix>/<suffix>`; the builder accepts `--license-name`, `--dataset-card`,
+`--citation` and `--doi`, and copies the metadata files into the release so the
+evaluator's strict stray-file check still holds. Root `CITATION.cff` and
+`.zenodo.json` prepare the Zenodo deposit. **No DOI is fabricated**: minting
+requires the human Zenodo account/deposit, so `release.json` currently carries
+`doi: null` and the card says so; after the deposit mints the real DOI, record
+it in `CITATION.cff` and `release.json` without editing the data bytes, and
+consider that the v1.0 DOI is then immutable.
+
+**Alternatives.** MIT-only data was rejected because attribution is expected
+for a benchmark dataset; CC-BY-4.0-only code was rejected because the codebase
+is a software artifact and MIT matches its dependencies' practice. Keeping
+`uv run benchmark` on v0.1 was rejected: a stranger running the documented
+command should reproduce the release that the paper/README cites; the gate
+keeps its explicit v0.1 replay. Committing golden split text was rejected: its
+single reported number is frozen in `docs/19-golden-results.md` and the package
+already reproduces the dev benchmark without exposing another tuning surface.
+
+**Verified.** `uv run benchmark` verifies all 1,742 files of v1.0 and rebuilds
+`table.json`/`table.md` in ~13 s with no keys/cache; v0.1 still verifies in
+~2 s; `uv run pytest -q` and ruff check/format pass; `uv run eval gate` still
+replays v0.1 and passes (replay lock untouched). Files: `src/cdi/eval/benchmark.py`,
+`tests/test_benchmark_v1.py`, `evals/benchmark/v1.0/`, `evals/benchmark/DATASET_CARD.md`,
+`evals/benchmark/LICENSE`, `CITATION.cff`, `.zenodo.json`, root `LICENSE`, docs/README.

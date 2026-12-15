@@ -1,0 +1,331 @@
+{
+  "document_id": "syn-es-dc86d7ba97935a93",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 51,
+        "start": 19,
+        "text": "Paciente: Angela Garcia Trujillo"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Angela Garcia Trujillo"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 63,
+        "start": 52,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 89,
+        "start": 64,
+        "text": "F. nacimiento: 08/05/2001"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2001-05-08"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 179,
+        "start": 120,
+        "text": "revision de medicacion pendiente (activo, desde 08/05/2001)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revision de medicacion pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 179,
+        "start": 120,
+        "text": "revision de medicacion pendiente (activo, desde 08/05/2001)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 179,
+        "start": 120,
+        "text": "revision de medicacion pendiente (activo, desde 08/05/2001)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2001-05-08"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 243,
+        "start": 182,
+        "text": "no descartado cervicalgia crÃ³nica (activo, desde 13/06/2019)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "cervicalgia crÃ³nica"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 243,
+        "start": 182,
+        "text": "no descartado cervicalgia crÃ³nica (activo, desde 13/06/2019)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 243,
+        "start": 182,
+        "text": "no descartado cervicalgia crÃ³nica (activo, desde 13/06/2019)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2019-06-13"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 286,
+        "start": 246,
+        "text": "dolor cronico (activo, desde 13/06/2Ql9)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "dolor cronico"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 286,
+        "start": 246,
+        "text": "dolor cronico (activo, desde 13/06/2Ql9)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 286,
+        "start": 246,
+        "text": "dolor cronico (activo, desde 13/06/2Ql9)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2019-06-13"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 346,
+        "start": 287,
+        "text": "- niega educación universitaria (activo, desde 25/06/Z019)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "educación universitaria"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 345,
+        "start": 289,
+        "text": "niega educación universitaria (activo, desde 25/06/Z019)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 345,
+        "start": 289,
+        "text": "niega educación universitaria (activo, desde 25/06/Z019)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2019-06-25"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 411,
+        "start": 346,
+        "text": "- no presenta empleo a tiempo parcial (activo, desde 07/07/2020)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "empleo a tiempo parcial"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 410,
+        "start": 348,
+        "text": "no presenta empleo a tiempo parcial (activo, desde 07/07/2020)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 410,
+        "start": 348,
+        "text": "no presenta empleo a tiempo parcial (activo, desde 07/07/2020)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2020-07-07"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 470,
+        "start": 411,
+        "text": "- sin cistitis infecciosa a9uda (activo, desde 15/06/2022)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "cistitis infecciosa a9uda"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 469,
+        "start": 413,
+        "text": "sin cistitis infecciosa a9uda (activo, desde 15/06/2022)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 469,
+        "start": 413,
+        "text": "sin cistitis infecciosa a9uda (activo, desde 15/06/2022)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2022-06-15"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 532,
+        "start": 470,
+        "text": "- niega Normal pre9nancy (finding) (activo, desde 30/12/2025)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Normal pre9nancy (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 531,
+        "start": 472,
+        "text": "niega Normal pre9nancy (finding) (activo, desde 30/12/2025)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 531,
+        "start": 472,
+        "text": "niega Normal pre9nancy (finding) (activo, desde 30/12/2025)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-12-30"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 553,
+        "start": 536,
+        "text": "Errin Z8 Day Pack"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Errin Z8 Day Pack"
+    }
+  ],
+  "language": "es"
+}

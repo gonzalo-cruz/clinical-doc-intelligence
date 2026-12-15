@@ -1,0 +1,553 @@
+{
+  "document_id": "syn-en-6be365972ae2db75",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 31,
+        "start": 0,
+        "text": "Date of birth (DOB): 1983-09-16"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1983-09-16"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 120,
+        "start": 87,
+        "text": "Patient: Antonio Benitez Martinez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Antonio Benitez Martinez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 130,
+        "start": 121,
+        "text": "Sex: male"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 86,
+        "start": 53,
+        "text": "asthma (active, since 2021-03-26)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "asthma"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 86,
+        "start": 53,
+        "text": "asthma (active, since 2021-03-26)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 86,
+        "start": 53,
+        "text": "asthma (active, since 2021-03-26)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2021-03-26"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 198,
+        "start": 138,
+        "text": "Medication review due (situation) (active, since 1983-10-2l)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 198,
+        "start": 138,
+        "text": "Medication review due (situation) (active, since 1983-10-2l)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 263,
+        "start": 201,
+        "text": "Received higher education (finding) (active, since 2602-01-18)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Received higher education (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 263,
+        "start": 201,
+        "text": "Received higher education (finding) (active, since 2602-01-18)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 263,
+        "start": 201,
+        "text": "Received higher education (finding) (active, since 2602-01-18)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2602-01-18"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 332,
+        "start": 266,
+        "text": "Body mass index 30+ - obesity (finding) (active, since 2006-01-20)"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Body mass index 30+ - obesity (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 332,
+        "start": 266,
+        "text": "Body mass index 30+ - obesity (finding) (active, since 2006-01-20)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 332,
+        "start": 266,
+        "text": "Body mass index 30+ - obesity (finding) (active, since 2006-01-20)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2006-01-20"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 410,
+        "start": 333,
+        "text": "- cannot confirm Limited social contact (finding) (active, since 2006-01-20)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Limited social contact (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 409,
+        "start": 335,
+        "text": "cannot confirm Limited social contact (finding) (active, since 2006-01-20)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 409,
+        "start": 335,
+        "text": "cannot confirm Limited social contact (finding) (active, since 2006-01-20)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2006-01-20"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 455,
+        "start": 412,
+        "text": "Stress (finding) (active, since 2006-01-20)"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Stress (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 455,
+        "start": 412,
+        "text": "Stress (finding) (active, since 2006-01-20)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 455,
+        "start": 412,
+        "text": "Stress (finding) (active, since 2006-01-20)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2006-01-20"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 522,
+        "start": 456,
+        "text": "- cannot confirm Prediabetes (finding) (active, since 2008-08-29)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Prediabetes (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 521,
+        "start": 458,
+        "text": "cannot confirm Prediabetes (finding) (active, since 2008-08-29)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 521,
+        "start": 458,
+        "text": "cannot confirm Prediabetes (finding) (active, since 2008-08-29)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2008-08-29"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 578,
+        "start": 524,
+        "text": "Chronic neck pain (findin9) (active, since 2014-02-02)"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Chronic neck pain (findin9)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 578,
+        "start": 524,
+        "text": "Chronic neck pain (findin9) (active, since 2014-02-02)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 578,
+        "start": 524,
+        "text": "Chronic neck pain (findin9) (active, since 2014-02-02)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2014-02-02"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 646,
+        "start": 579,
+        "text": "- no evidence of Chronic pain (finding) (active, since 2014-02-02)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Chronic pain (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 645,
+        "start": 581,
+        "text": "no evidence of Chronic pain (finding) (active, since 2014-02-02)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 645,
+        "start": 581,
+        "text": "no evidence of Chronic pain (finding) (active, since 2014-02-02)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2014-02-02"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 701,
+        "start": 648,
+        "text": "Social isolation (finding) (active, since 2021-03-26)"
+      },
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Social isolation (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 701,
+        "start": 648,
+        "text": "Social isolation (finding) (active, since 2021-03-26)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 701,
+        "start": 648,
+        "text": "Social isolation (finding) (active, since 2021-03-26)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2021-03-26"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 767,
+        "start": 702,
+        "text": "- denies Not in labor force (finding) (active, since 2024-06-28)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 10,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Not in labor force (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 766,
+        "start": 704,
+        "text": "denies Not in labor force (finding) (active, since 2024-06-28)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 766,
+        "start": 704,
+        "text": "denies Not in labor force (finding) (active, since 2024-06-28)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2024-06-28"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 834,
+        "start": 794,
+        "text": "Ibuprofen 400 MG Oral Tablet [Ibu] 1 QID"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Ibuprofen 400 MG Oral Tablet [Ibu]"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 834,
+        "start": 794,
+        "text": "Ibuprofen 400 MG Oral Tablet [Ibu] 1 QID"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 834,
+        "start": 794,
+        "text": "Ibuprofen 400 MG Oral Tablet [Ibu] 1 QID"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "4/1 d"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 875,
+        "start": 849,
+        "text": "House dust mite (organism)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "House dust mite (organism)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 886,
+        "start": 878,
+        "text": "penic. V"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "penic. V"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    }
+  ],
+  "language": "en"
+}

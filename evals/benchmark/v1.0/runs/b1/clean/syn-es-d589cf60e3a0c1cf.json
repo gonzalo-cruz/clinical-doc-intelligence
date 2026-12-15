@@ -1,0 +1,106 @@
+{
+  "document_id": "syn-es-d589cf60e3a0c1cf",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 51,
+        "start": 19,
+        "text": "Paciente: Joan Gonzalez Gonzalez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Joan Gonzalez Gonzalez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 64,
+        "start": 52,
+        "text": "Sexo: hombre"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 96,
+        "start": 65,
+        "text": "Fecha de nacimiento: 08/08/2023"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2023-08-08"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 194,
+        "start": 135,
+        "text": "revisión de medicación pendiente (activo, desde 12/09/2023)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 194,
+        "start": 135,
+        "text": "revisión de medicación pendiente (activo, desde 12/09/2023)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 193,
+        "start": 177,
+        "text": "desde 12/09/2023"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2023-09-12"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 117,
+        "start": 108,
+        "text": "- Aspirin"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Aspirin"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    }
+  ],
+  "language": "es"
+}

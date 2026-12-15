@@ -1314,12 +1314,19 @@
     {
       "id": "FR-06",
       "title": "Model card + risk register",
-      "state": "doing",
+      "state": "done",
       "group": "FR",
       "deps": ["FR-05"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
       "desc": "Budget 4 h. Acceptance: intended use, limits, mitigations; EU AI Act framing.",
+      "notes": [
+        {
+          "at": "2026-12-15T08:05:57Z",
+          "by": "DeepSeek Volume",
+          "text": "Added docs/15-model-card.md (model card + risk register): EU AI Act high-risk framing with explicit non-compliance stance, system/data description, intended and out-of-scope use, measured dev/CodiEsp/local-vs-frontier performance, L-01–L-13 limits, M-01–M-12 mitigations, R-01–R-15 risk register, human oversight and change-control triggers. Recorded D81 in docs/03-decisions.md and linked the card from README. Verified: uv run pytest -q (1085 passed), uv run ruff check ., uv run ruff format --check ."
+        }
+      ],
       "started": {
         "at": "2026-12-15T07:55:15Z",
         "by": "DeepSeek Volume"
@@ -1328,57 +1335,122 @@
     {
       "id": "FR-07",
       "title": "Blind expert review: recruit coder + protocol",
-      "state": "todo",
+      "state": "done",
       "group": "FR",
       "deps": ["FR-06"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 4 h. Acceptance: protocol and rubric written before any field is shown."
+      "desc": "Budget 4 h. Acceptance: protocol and rubric written before any field is shown.",
+      "notes": [
+        {
+          "at": "2026-12-15T08:39:35Z",
+          "by": "DeepSeek Volume",
+          "text": "Wrote and locked the blind expert review protocol and harm-weight rubric before any field is shown: docs/16-blind-review-protocol.md (recruitment profile/conflict/consent/outreach, strict blinding, 44-instance dev-only sampling with seed 20260101 and no golden, modal 3-of-4 validated/corrected decision rule, weighted kappa, disagreement/deviations log, gate re-run on corrections), docs/17-harm-weight-rubric.md (three tier anchors, Unable to judge, confidence/rationale, response form + attestation), docs/blind-review-lock.json with SHA-256 hashes and fields_shown=false, D82 in docs/03-decisions.md and README docs index, and tests/test_blind_review_protocol.py checking the lock hashes and acceptance content. Verified: uv run pytest (1,089 passed), uv run ruff check ., uv run ruff format --check . all green; lock JSON valid."
+        }
+      ],
+      "started": {
+        "at": "2026-12-15T08:36:06Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "FR-08",
       "title": "Blind expert review: 30-50 fields, validate harm weights",
-      "state": "todo",
+      "state": "done",
       "group": "FR",
       "deps": ["FR-07"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 6 h. Acceptance: harm weights validated or corrected; disagreements recorded."
+      "desc": "Budget 6 h. Acceptance: harm weights validated or corrected; disagreements recorded.",
+      "notes": [
+        {
+          "at": "2026-12-15T08:43:42Z",
+          "by": "DeepSeek Volume",
+          "text": "Question: Blocked on two things before any rating can be produced. (1) FR-08 needs an independent clinical coder to rate 44 blinded field instances; no reviewer or response file exists (no data/blind-review/), and I cannot serve as the reviewer because I have already seen the catalogue tiers and model outputs, which the locked protocol forbids. (2) The locked protocol fixes 4 instances for each of the 11 catalogue paths, but AllergyIntolerance.reaction.manifestation has 0 present instances in clean_fields across dev, calibration, pool and golden (Synthea's ES locale emits no reaction), so 44 instances is arithmetically impossible without fabricating excerpts. Options: (A, recommended) I build the seeded packet generator and the locked analysis harness now, generate 40 instances over the 10 paths that have data, record the reaction.manifestation gap as a protocol deviation, and hand the packet off for you or a recruited coder to rate; FR-08 stays open until ratings arrive. (B) Same build, but I stop and wait until you confirm a coder is recruited. (C) You explicitly authorise a documented deviation where an LLM rates the 40 instances as a non-expert proxy, reported as 'reviewed, not clinically validated'; weights are not called clinician-endorsed. (D) Defer FR-08."
+        },
+        {
+          "at": "2026-12-15T08:45:57Z",
+          "by": "DeepSeek Volume",
+          "text": "Human decision: option C. Build the seeded packet and locked analysis harness; an LLM rates the 40 instances as a documented non-expert proxy. Report as reviewed, not clinically validated; never call the weights clinician-endorsed. Record the reaction.manifestation data gap as a protocol deviation."
+        },
+        {
+          "at": "2026-12-15T09:09:50Z",
+          "by": "DeepSeek Volume",
+          "text": "Implemented FR-08 as the authorised non-expert LLM proxy review and left the clinical weights unchanged.\n\nChanged:\n- Added src/cdi/eval/blind_review.py: seeded dev-then-pool sampling (never golden), neutral BR-### ids, 2 ES + 2 EN per path, blinded definitions/excerpts, coordinator-only document ids, locked 3-of-4 modal analysis, exact agreement, quadratic weighted kappa, disagreement log and correction proposals.\n- Added `uv run eval blind-review packet|rate|analyse` in src/cdi/eval/cli.py; packet/coordinator/responses stay in gitignored data/blind-review/.\n- Added docs/18-blind-review-results.md, D83 in docs/03-decisions.md, model-card L-04/R-07/M-12 updates, README docs/command entries, .gitignore entry, and tests/test_blind_review.py.\n\nResult: 40 instances over 10 reviewable paths. AllergyIntolerance.reaction.manifestation has zero present instances in clean_fields across dev, calibration, pool and golden (Synthea ES emits reaction: null), so the locked 44/4-per-path packet was impossible without fabricating an excerpt; recorded as a deviation. Proxy deepseek/deepseek-chat: exact 24/40 (0.600), QWK 0.669, no unable-to-judge; 6 paths' modal tier agrees with the catalogue and 4 corrections are proposed (birthDate important->contextual, Condition.code critical->important, onsetDateTime important->contextual, medication name important->critical), with 16 judged disagreements and rationales recorded.\n\nCatalogue unchanged on purpose: a non-clinical proxy cannot correct harm weights, and applying those tiers would move fields between Mondrian strata and invalidate benchmark v0.1's calibration, rebuildable table and gate replay lock. The four proposals are open until a clinical coder confirms; D83 records the revisit trigger (apply, refit calibration, cut the next benchmark release, re-pin the lock, re-baseline the gate). Report is explicitly \"reviewed, not clinically validated\".\n\nVerified: uv run pytest -q -> 1107 passed; uv run ruff check . and uv run ruff format --check . clean; uv run eval gate PASS (schema 93.75%, worst stratum 87.41%, weighted miss 11.98%); packet and report reproducible with seed 20260101. Not committed."
+        }
+      ],
+      "started": {
+        "at": "2026-12-15T08:40:38Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "FR-09",
       "title": "Final golden run (unsealed, once)",
-      "state": "todo",
+      "state": "done",
       "group": "FR",
       "deps": ["FR-08"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 5 h. Acceptance: the one reported number; no tuning afterwards."
+      "desc": "Budget 5 h. Acceptance: the one reported number; no tuning afterwards.",
+      "notes": [
+        {
+          "at": "2026-12-15T09:28:29Z",
+          "by": "DeepSeek Volume",
+          "text": "Final golden run completed once under a pre-registered frozen protocol (docs/19-golden-results.md, D84).\n\nChanged:\n- Added src/cdi/eval/golden.py and 'uv run eval golden': evaluates the fixed decoupled calibrated Mondrian policy (alpha_critical=0.0075, alpha_non_critical=0.10) with score/thresholds fitted only on calibration; refuses same/golden calibration split, requires degraded variant, writes golden.json/md with per-stratum cluster-bootstrap CIs, combined row and raw harness quality. Added tests/test_golden.py.\n- Ran golden extraction live once (llm-golden-deepseek-flash-v1: 225/240 valid, 331 calls, 0 provider failures, EUR 0.9078) and replayed offline (llm-golden-deepseek-flash-v1-replay: 331/331 cache hits, 0 live calls, EUR 0, byte-identical predictions).\n- Updated README, docs/03-decisions.md (D84), docs/15-model-card.md, and added docs/19-golden-results.md.\n\nResult (the one reported golden number, no tuning afterwards):\n- Degraded golden frozen policy: critical-field miss 0.8% (11/1,427) inside the <=2% target; review volume 39.2% of fields (2,228/5,682) and 100.0% of note variants (120/120).\n- Clean: 0.0% miss, 17.2% field review; combined: 0.4% miss, 28.2% field review.\n- Raw extraction: clean/degraded macro F1 98.8%/77.4%, degraded critical miss 42.7%, unsupported claims 5.3%.\n- Honest weak spot: degraded high/non_critical coverage 80.5% (95% CI 71.5-87.8%), below its 90% target and the 85% Gate 3 floor (frozen threshold 1.0); reported as measured and golden is never gated.\n\nVerified:\n- uv run pytest -q: 1113 passed.\n- uv run ruff check . and uv run ruff format --check .: clean.\n- uv run eval gate: PASS (schema 93.75%, worst stratum 87.41%, weighted miss 11.98%).\n- Golden replay byte-identical clean/degraded predictions; golden results cross-checked against pareto at fixed alpha 0.0075 (39.2% review, 0.8% miss). Not committed."
+        }
+      ],
+      "started": {
+        "at": "2026-12-15T09:11:45Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "FR-10",
       "title": "Benchmark v1.0: package, DOI, dataset card",
-      "state": "todo",
+      "state": "done",
       "group": "FR",
       "deps": ["FR-09"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 6 h. Acceptance: versioned, citable, licence clear."
+      "desc": "Budget 6 h. Acceptance: versioned, citable, licence clear.",
+      "notes": [
+        {
+          "at": "2026-12-15T09:44:50Z",
+          "by": "DeepSeek Volume",
+          "text": "Benchmark v1.0 packaged, versioned and licence-clear (D85).\n\nChanged:\n- Built evals/benchmark/v1.0/: full 200-patient / 400-document / 800-variant dev split (42 MB), frozen B1/B2 deepseek predictions, full-calibration Mondrian artifact, and B1-B3 table matching the full dev README numbers (degraded F1 46.1%/79.9%, B3 coverage 85.0%, critical miss 21.4%, review 22.4%). Default uv run benchmark now verifies v1.0 (1742 files, ~13 s, no keys/cache); frozen v0.1 slice remains for the fast CI gate (gate still PASS, replay lock untouched).\n- Added dataset card evals/benchmark/DATASET_CARD.md (composition, provenance, intended uses, limits, ethics, citation, versioning).\n- Added explicit licences: MIT root LICENSE for code; CC-BY-4.0 evals/benchmark/LICENSE for benchmark data (full legal text). Synthetic only, no PHI; CodiEsp never redistributed.\n- Added root CITATION.cff (version 1.0, CC-BY-4.0) and .zenodo.json deposit metadata. release.json now carries license/dataset_card/citation and an optional validated doi field; builder copies metadata files into the release and binds them by SHA-256. DOI is NOT fabricated: doi is null pending the human Zenodo deposit (no credentials here); after minting, record it via --doi and CITATION.cff.\n- Updated evals/benchmark/README.md, root README, model card references and docs/03-decisions.md D85. Added tests/test_benchmark_v1.py.\n\nVerified: uv run benchmark rebuilds v1.0 table byte-equal; uv run benchmark evals/benchmark/v0.1 still passes; uv run eval gate PASS; uv run pytest -q -> 1119 passed; uv run ruff check . and ruff format --check . clean. Not committed. Remaining human action: create Zenodo deposit to mint the real DOI."
+        }
+      ],
+      "started": {
+        "at": "2026-12-15T09:32:46Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "GT-04",
       "title": "Gate 4 - comparison holds and a stranger can run it",
-      "state": "proposed",
+      "state": "done",
       "group": "GT",
       "deps": ["FR-10", "FR-14"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "HUMAN GATE, not an agent task. Clean-room check: fresh container, documented command, baseline table reproduced. If the local model loses, report the gap."
+      "desc": "HUMAN GATE, not an agent task. Clean-room check: fresh container, documented command, baseline table reproduced. If the local model loses, report the gap.",
+      "notes": [
+        {
+          "at": "2026-12-15T09:45:36Z",
+          "by": "human",
+          "text": "Started in the board."
+        }
+      ],
+      "started": {
+        "at": "2026-12-15T09:45:36Z",
+        "by": "human"
+      }
     },
     {
       "id": "FR-11",
       "title": "Leaderboard, submissions and evaluator docs",
-      "state": "proposed",
+      "state": "todo",
       "group": "FR",
       "deps": ["GT-04"],
       "at": "2026-11-25T12:18:18Z",
@@ -2077,12 +2149,12 @@
     {
       "id": "FR-13",
       "title": "Public release cleanup: publication README, LICENSE, remove internal scaffolding",
-      "state": "proposed",
+      "state": "todo",
       "group": "FR",
       "deps": ["GT-04", "GT-05", "FO-13"],
       "at": "2026-12-10T17:04:31Z",
       "by": "gemini",
-      "desc": "Prepare the repository for public/recruiter presentation while keeping full offline reproducibility intact.\n\nWhat to do:\n- Rewrite README.md into a crisp, publication-grade front page (problem, architecture, hero figure, headline tables, live demo link, minimal quickstart, citation) with no internal sprint/Kanvas jargon.\n- Add an explicit LICENSE file (e.g. MIT or Apache-2.0, human choice).\n- Remove internal agent/planning scaffolding from the public repo: kanvas.json, .agents/, .claude/, AGENTS.md, .cursorignore, and internal planning docs (master plan, progress checklist, networking, personal notes), keeping only essential technical docs (architecture, evaluation design, model card/risk register, realism-gap report, ops runbook).\n- Verify a clean clone runs `uv sync && uv run pytest && uv run benchmark` cleanly with zero broken links or missing files.\n\nDone when:\n- Repo is recruiter- and publication-ready, LICENSE is in place, no internal agent/board artifacts remain, and all tests + offline benchmark reproduction pass from a fresh checkout.\n\nworker:tier1"
+      "desc": "Prepare the repository for public/recruiter presentation while keeping full offline reproducibility intact.\n\nWhat to do:\n- Rewrite README.md into a crisp, publication-grade front page (problem, architecture, hero figure, headline tables, live demo link, minimal quickstart, citation) with no internal sprint/Kanvas jargon.\n- Add an explicit LICENSE file (e.g. MIT or Apache-2.0, human choice).\n- Remove internal agent/planning scaffolding from the public repo: kanvas.json, .agents/, .claude/, AGENTS.md, .cursorignore, and internal planning docs (master plan, progress checklist, networking, personal notes, interview defense cheat sheet), keeping only essential technical docs (architecture, evaluation design, model card/risk register, realism-gap report, ops runbook).\n- Push the final release image to GHCR and update the live Azure Container App (`https://cdi-demo.calmstone-15cbb8f5.spaincentral.azurecontainerapps.io/`) so `GET /` serves the updated FO-13 editorial demo UI (not 404) and passes `scripts/smoke_deploy.py` end to end.\n- Verify a clean clone runs `uv sync && uv run pytest && uv run benchmark` cleanly with zero broken links or missing files.\n\nDone when:\n- Repo is recruiter- and publication-ready, LICENSE is in place, no internal agent/board artifacts remain, the live Azure URL serves the updated frontend cleanly at GET / and passes smoke_deploy.py, and all tests + offline benchmark reproduction pass from a fresh checkout.\n\nworker:tier1"
     },
     {
       "id": "FO-13",

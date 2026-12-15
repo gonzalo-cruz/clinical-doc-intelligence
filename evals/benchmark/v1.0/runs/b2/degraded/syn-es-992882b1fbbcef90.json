@@ -1,0 +1,333 @@
+{
+  "document_id": "syn-es-992882b1fbbcef90",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 73,
+        "start": 40,
+        "text": "Paciente: Luisa Hernandez Jimenez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Luisa Hernandez Jimenez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 85,
+        "start": 74,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 117,
+        "start": 86,
+        "text": "Fecha de nacimiento: 07/03/2004"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2004-03-07"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 471,
+        "start": 119,
+        "text": "Diagnósticos: sin revisión de medicaciÃ³n pendiente (activo, desde 07/0B/2004) | consumo de alcohol de riesgo (activo, desde 07/08/2022) | empleo a tiempo completo (activo, desde 67/08/2Q22) | educaciÃ³n universitaria (activo, desde 07/08/2022) | aislamiento social (activo, desde 30/07/20Z3) | sin cistitis infecciosa aguda (activo, desde 15/09/2023)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "revisión de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 197,
+        "start": 171,
+        "text": "(activo, desde 07/0B/2004)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 196,
+        "start": 180,
+        "text": "desde 07/0B/2004"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2004-08-07"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 228,
+        "start": 200,
+        "text": "consumo de alcohol de riesgo"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "consumo de alcohol de riesgo"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 255,
+        "start": 229,
+        "text": "(activo, desde 07/08/2022)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 254,
+        "start": 238,
+        "text": "desde 07/08/2022"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2022-08-07"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 282,
+        "start": 258,
+        "text": "empleo a tiempo completo"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "empleo a tiempo completo"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 309,
+        "start": 283,
+        "text": "(activo, desde 67/08/2Q22)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 336,
+        "start": 312,
+        "text": "educaciÃ³n universitaria"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "educaciÃ³n universitaria"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 255,
+        "start": 229,
+        "text": "(activo, desde 07/08/2022)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 254,
+        "start": 238,
+        "text": "desde 07/08/2022"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2022-08-07"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 384,
+        "start": 366,
+        "text": "aislamiento social"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "aislamiento social"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 411,
+        "start": 385,
+        "text": "(activo, desde 30/07/20Z3)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 471,
+        "start": 119,
+        "text": "Diagnósticos: sin revisión de medicaciÃ³n pendiente (activo, desde 07/0B/2004) | consumo de alcohol de riesgo (activo, desde 07/08/2022) | empleo a tiempo completo (activo, desde 67/08/2Q22) | educaciÃ³n universitaria (activo, desde 07/08/2022) | aislamiento social (activo, desde 30/07/20Z3) | sin cistitis infecciosa aguda (activo, desde 15/09/2023)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "cistitis infecciosa aguda"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 470,
+        "start": 444,
+        "text": "(activo, desde 15/09/2023)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 469,
+        "start": 453,
+        "text": "desde 15/09/2023"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2023-09-15"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 536,
+        "start": 495,
+        "text": "Penicillin V Potassium 256 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Penicillin V Potassium 256 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 556,
+        "start": 539,
+        "text": "Errin 23 Day Pack"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Errin 23 Day Pack"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    }
+  ],
+  "language": "es"
+}

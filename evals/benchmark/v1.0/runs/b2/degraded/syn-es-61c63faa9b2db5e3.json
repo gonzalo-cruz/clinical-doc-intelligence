@@ -1,0 +1,97 @@
+{
+  "document_id": "syn-es-61c63faa9b2db5e3",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 48,
+        "start": 19,
+        "text": "Paciente: Pedro Gomez A1varez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Pedro Gomez A1varez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 61,
+        "start": 49,
+        "text": "Sexo: hombre"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 84,
+        "start": 62,
+        "text": "Fecha nac.: 28/01/2008"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2008-01-28"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 163,
+        "start": 122,
+        "text": "Penicillin V Potassium 250 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Penicillin V Potassium 250 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 226,
+        "start": 167,
+        "text": "revisión de medicación pendiente (activo, desde 28/07/2008)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 226,
+        "start": 167,
+        "text": "revisión de medicación pendiente (activo, desde 28/07/2008)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 226,
+        "start": 167,
+        "text": "revisión de medicación pendiente (activo, desde 28/07/2008)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2008-07-28"
+    }
+  ],
+  "language": "es"
+}

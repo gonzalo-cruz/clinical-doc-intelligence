@@ -1,0 +1,145 @@
+{
+  "document_id": "syn-en-6cb6941d92b05c07",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 58,
+        "start": 19,
+        "text": "Patient: Maria Teresa Gonzalez Martinez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Maria Teresa Gonzalez Martinez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 70,
+        "start": 59,
+        "text": "Sex: female"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 102,
+        "start": 71,
+        "text": "Date of birth (DOB): 1996-03-23"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1996-03-23"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 126,
+        "start": 115,
+        "text": "- Ibuprofen"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Ibuprofen"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 201,
+        "start": 139,
+        "text": "- Medication review due (situation) (active, since 1996-03-23)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 201,
+        "start": 175,
+        "text": "(active, since 1996-03-23)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 200,
+        "start": 184,
+        "text": "since 1996-03-23"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1996-03-23"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 259,
+        "start": 202,
+        "text": "- Viral sinusitis (disorder) (resolved, since 2005-11-03)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Viral sinusitis (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 259,
+        "start": 231,
+        "text": "(resolved, since 2005-11-03)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "resolved"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 258,
+        "start": 242,
+        "text": "since 2005-11-03"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2005-11-03"
+    }
+  ],
+  "language": "en"
+}

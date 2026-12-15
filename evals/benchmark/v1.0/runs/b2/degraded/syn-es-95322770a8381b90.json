@@ -1,0 +1,58 @@
+{
+  "document_id": "syn-es-95322770a8381b90",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 62,
+        "start": 30,
+        "text": "Paciente: Angela Pacheco Heredia"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Angela Pacheco Heredia"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 74,
+        "start": 63,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 106,
+        "start": 75,
+        "text": "Fecha de nacimiento: 03/06/2025"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2025-06-03"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 136,
+        "start": 119,
+        "text": "- sin Lisinopril\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "Lisinopril"
+    }
+  ],
+  "language": "es"
+}

@@ -1,0 +1,539 @@
+{
+  "document_id": "syn-es-b684b1d393e3d989",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 58,
+        "start": 30,
+        "text": "Paciente: Victor Vega Molina"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Victor Vega Molina"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 71,
+        "start": 59,
+        "text": "Sexo: hombre"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 103,
+        "start": 72,
+        "text": "Fecha de nacimiento: 01/06/1969"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1969-06-01"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 157,
+        "start": 125,
+        "text": "- Allergic disposition (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Allergic disposition (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 172,
+        "start": 158,
+        "text": "- Penicillin V"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Penicillin V"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 261,
+        "start": 200,
+        "text": "- revisión de medicación pendiente (activo, desde 01/06/1969)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 261,
+        "start": 202,
+        "text": "revisión de medicación pendiente (activo, desde 01/06/1969)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 261,
+        "start": 202,
+        "text": "revisión de medicación pendiente (activo, desde 01/06/1969)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1969-06-01"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 298,
+        "start": 262,
+        "text": "- migraña (activo, desde 12/12/1984)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "migraña"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 298,
+        "start": 264,
+        "text": "migraña (activo, desde 12/12/1984)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 298,
+        "start": 264,
+        "text": "migraña (activo, desde 12/12/1984)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1984-12-12"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 351,
+        "start": 299,
+        "text": "- educación universitaria (activo, desde 06/09/1987)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "educación universitaria"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 351,
+        "start": 301,
+        "text": "educación universitaria (activo, desde 06/09/1987)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 351,
+        "start": 301,
+        "text": "educación universitaria (activo, desde 06/09/1987)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1987-09-06"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 405,
+        "start": 352,
+        "text": "- contacto social limitado (activo, desde 18/02/2001)"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "contacto social limitado"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 405,
+        "start": 354,
+        "text": "contacto social limitado (activo, desde 18/02/2001)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 405,
+        "start": 354,
+        "text": "contacto social limitado (activo, desde 18/02/2001)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2001-02-18"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 441,
+        "start": 406,
+        "text": "- estrés (activo, desde 13/06/2010)"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "estrés"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 441,
+        "start": 408,
+        "text": "estrés (activo, desde 13/06/2010)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 441,
+        "start": 408,
+        "text": "estrés (activo, desde 13/06/2010)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2010-06-13"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 489,
+        "start": 442,
+        "text": "- aislamiento social (activo, desde 25/03/2012)"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "aislamiento social"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 489,
+        "start": 444,
+        "text": "aislamiento social (activo, desde 25/03/2012)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 489,
+        "start": 444,
+        "text": "aislamiento social (activo, desde 25/03/2012)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2012-03-25"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 530,
+        "start": 490,
+        "text": "- prediabetes (activo, desde 14/02/2016)"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "prediabetes"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 530,
+        "start": 492,
+        "text": "prediabetes (activo, desde 14/02/2016)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 530,
+        "start": 492,
+        "text": "prediabetes (activo, desde 14/02/2016)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2016-02-14"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 566,
+        "start": 531,
+        "text": "- anemia (activo, desde 21/02/2016)"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "anemia"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 566,
+        "start": 533,
+        "text": "anemia (activo, desde 21/02/2016)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 566,
+        "start": 533,
+        "text": "anemia (activo, desde 21/02/2016)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2016-02-21"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 620,
+        "start": 567,
+        "text": "- empleo a tiempo completo (activo, desde 22/08/2021)"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "empleo a tiempo completo"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 620,
+        "start": 569,
+        "text": "empleo a tiempo completo (activo, desde 22/08/2021)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 620,
+        "start": 569,
+        "text": "empleo a tiempo completo (activo, desde 22/08/2021)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2021-08-22"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 686,
+        "start": 621,
+        "text": "- Acute viral pharyngitis (disorder) (resuelto, desde 06/08/2025)"
+      },
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Acute viral pharyngitis (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 686,
+        "start": 623,
+        "text": "Acute viral pharyngitis (disorder) (resuelto, desde 06/08/2025)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "resolved"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 686,
+        "start": 623,
+        "text": "Acute viral pharyngitis (disorder) (resuelto, desde 06/08/2025)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-08-06"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 757,
+        "start": 709,
+        "text": "- Chlorpheniramine Maleate 2 MG/ML Oral Solution"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Chlorpheniramine Maleate 2 MG/ML Oral Solution"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 786,
+        "start": 758,
+        "text": "- doxycycline hyclate 100 MG"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "doxycycline hyclate 100 MG"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 823,
+        "start": 787,
+        "text": "- Ibuprofen 400 MG Oral Tablet [Ibu]"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Ibuprofen 400 MG Oral Tablet [Ibu]"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 855,
+        "start": 824,
+        "text": "- topiramate 100 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "topiramate 100 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 887,
+        "start": 856,
+        "text": "- sumatriptan 50 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "sumatriptan 50 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 933,
+        "start": 888,
+        "text": "- propranolol hydrochloride 40 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "propranolol hydrochloride 40 MG Oral Tablet"
+    }
+  ],
+  "language": "es"
+}

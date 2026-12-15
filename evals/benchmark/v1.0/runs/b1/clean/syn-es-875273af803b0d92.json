@@ -1,0 +1,106 @@
+{
+  "document_id": "syn-es-875273af803b0d92",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 60,
+        "start": 30,
+        "text": "Paciente: Jorge Vasquez Prieto"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Jorge Vasquez Prieto"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 73,
+        "start": 61,
+        "text": "Sexo: hombre"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 105,
+        "start": 74,
+        "text": "Fecha de nacimiento: 04/03/2012"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2012-03-04"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 129,
+        "start": 117,
+        "text": "- Lisinopril"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Lisinopril"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 206,
+        "start": 145,
+        "text": "- revisión de medicación pendiente (activo, desde 17/06/2012)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 206,
+        "start": 147,
+        "text": "revisión de medicación pendiente (activo, desde 17/06/2012)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 206,
+        "start": 147,
+        "text": "revisión de medicación pendiente (activo, desde 17/06/2012)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2012-06-17"
+    }
+  ],
+  "language": "es"
+}

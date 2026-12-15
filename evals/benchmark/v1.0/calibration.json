@@ -1,0 +1,49 @@
+{
+  "alpha": 0.1,
+  "calibration_documents": 600,
+  "calibration_fields": 60478,
+  "calibration_run": "llm-calibration-deepseek-flash-v1",
+  "calibration_split": "calibration",
+  "non_critical_alpha": null,
+  "quality_proxy": "structure-damage-v1",
+  "quality_threshold": 0.8400000000000001,
+  "score_version": "heuristic-v1",
+  "strata": [
+    {
+      "accepted": 19500,
+      "allowed_errors": 1949,
+      "criticality": "critical",
+      "errors": 1448,
+      "fields": 19500,
+      "quality": "high",
+      "threshold": 1.0
+    },
+    {
+      "accepted": 24179,
+      "allowed_errors": 2417,
+      "criticality": "non_critical",
+      "errors": 1491,
+      "fields": 24179,
+      "quality": "high",
+      "threshold": 1.0
+    },
+    {
+      "accepted": 2686,
+      "allowed_errors": 703,
+      "criticality": "critical",
+      "errors": 648,
+      "fields": 7044,
+      "quality": "low",
+      "threshold": 0.30240153698366956
+    },
+    {
+      "accepted": 7929,
+      "allowed_errors": 974,
+      "criticality": "non_critical",
+      "errors": 932,
+      "fields": 9755,
+      "quality": "low",
+      "threshold": 0.30395569620253166
+    }
+  ]
+}

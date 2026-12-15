@@ -1,10 +1,10 @@
-# Benchmark v0.1 — baseline table
+# Benchmark v1.0 — baseline table
 
-A frozen, self-contained slice of the clinical document benchmark. One command
-reproduces the B1–B3 baseline table with **no API keys, no provider cache and no
-calibration split**. The evaluator checks every committed file against
-`release.json`, rebuilds the table and refuses to print a number if the rebuild
-differs from the published one.
+A frozen, self-contained release of the clinical document benchmark. One
+command reproduces the B1–B3 baseline table with **no API keys, no provider
+cache and no calibration split**. The evaluator checks every committed file
+against `release.json`, rebuilds the table and refuses to print a number if the
+rebuild differs from the published one.
 
 ```bash
 uv sync
@@ -12,14 +12,18 @@ uv run benchmark
 ```
 
 Equivalent if the console script is not installed: `uv run python
-evals/benchmark/evaluate.py`. Runtime is about two seconds. It prints a
-verification line on stderr (`verified benchmark 0.1: 178 files, 20 patients,
-40 documents; rebuilt table and Markdown match the published artifacts`) and
-the Markdown table on stdout; the committed copy is
-[`v0.1/table.md`](v0.1/table.md). The rebuilt
-table and Markdown are compared value-for-value with `v0.1/table.json` and
-`v0.1/table.md`, so formatting is not the contract; the numbers are. That
-comparison assumes the pinned Python 3.11 from `.python-version`.
+evals/benchmark/evaluate.py`. Runtime is about thirteen seconds for the full
+dev split. It prints a verification line on stderr (`verified benchmark 1.0:
+1742 files, 200 patients, 400 documents; rebuilt table and Markdown match the
+published artifacts`) and the Markdown table on stdout; the committed copy is
+[`v1.0/table.md`](v1.0/table.md). The rebuilt table and Markdown are compared
+value-for-value with `v1.0/table.json` and `v1.0/table.md`, so formatting is not
+the contract; the numbers are. That comparison assumes the pinned Python 3.11
+from `.python-version`.
+
+The earlier 20-patient packaging slice remains committed for the fast CI eval
+gate: `uv run benchmark evals/benchmark/v0.1` (about two seconds). It is frozen
+and is not edited when v1.0 ships.
 
 ## What the table measures
 
@@ -37,23 +41,33 @@ that survives the policy, and review volume. Intervals are 95 % percentile
 bootstrap over **documents**, not fields, so fields inside one note stay
 correlated.
 
-## What is in `v0.1/`
+## What is in `v1.0/`
 
 | Path | Contents |
 |---|---|
-| `release.json` | Version, metric configuration, provenance, and the SHA-256 of every file below |
-| `split/dev/` | 20 patients / 40 documents (ES + EN, clean + degraded), full labels and texts |
+| `release.json` | Version, licence, DOI slot, metric configuration, provenance, and the SHA-256 of every file below |
+| `split/dev/` | **Full** dev split: 200 patients / 400 documents (ES + EN, clean and degraded), full labels and texts |
 | `runs/b1/`, `runs/b2/` | Frozen deepseek predictions for exactly those documents |
 | `calibration.json` | Mondrian thresholds fitted on the **full** 600-document calibration split |
-| `table.json`, `table.md` | The published table for this slice |
+| `table.json`, `table.md` | The published table for this release |
+| `DATASET_CARD.md`, `LICENSE`, `CITATION.cff` | Dataset card, CC-BY-4.0 data licence and citation metadata |
 
-The slice is the first 20 patient ids in the dev manifest's sorted order. It is
-a packaging slice, not a shorter benchmark: with 40 documents the intervals are
-wide (±10 pp and more), and they are reported as measured. The full 200-patient
-dev table is in the root `README.md`; the slice's headline is close to it
-(degraded macro F1 44.1 % / 83.3 %, B3 coverage 88.8 %, critical miss 16.8 %,
-review volume 22.8 %), which is what makes it a useful offline check rather
-than a vanity sample.
+The v1.0 table is the full 200-patient dev table quoted in the root `README.md`:
+degraded macro F1 46.1 % (B1) / 79.9 % (B2), B3 coverage 85.0 %, critical miss
+21.4 %, review volume 22.4 %. The v0.1 slice is the first 20 patient ids in the
+dev manifest's sorted order: with 40 documents its intervals are wide (±10 pp
+and more), and its headline (degraded macro F1 44.1 % / 83.3 %, B3 coverage
+88.8 %, critical miss 16.8 %, review volume 22.8 %) is reported as measured.
+
+## Dataset card, licence and citation
+
+- **[`DATASET_CARD.md`](DATASET_CARD.md)** — composition, provenance, intended
+  use, limits, ethics, versioning and maintenance.
+- **Data licence:** CC-BY-4.0, full text in [`LICENSE`](LICENSE). Repository
+  **code licence:** MIT, root [`LICENSE`](../../LICENSE).
+- **Citation:** [`CITATION.cff`](../../CITATION.cff), version `1.0`. Zenodo
+  metadata is prepared in [`.zenodo.json`](../../.zenodo.json); the DOI is
+  recorded in `release.json` once the deposit mints it.
 
 ## Reproducing or changing the release
 
@@ -61,35 +75,37 @@ The builder needs the gitignored `data/splits/` tree and the prediction runs the
 release was cut from (see the root README for how to regenerate them):
 
 ```bash
-uv run python evals/benchmark/build.py --force
+uv run python evals/benchmark/build.py
 ```
 
-Defaults are the recorded artifacts: `data/splits/dev`,
+Defaults for v1.0 are the recorded artifacts: `data/splits/dev`,
 `data/splits/calibration`, `data/runs/b1-dev-deepseek-flash-v1`,
 `data/runs/llm-dev-deepseek-flash-v1-replay` and
-`data/runs/llm-calibration-deepseek-flash-v1`, with seed `20260101`, 1,000
-resamples and `alpha = 0.10`. The builder refuses to overwrite an existing
-release without `--force`.
+`data/runs/llm-calibration-deepseek-flash-v1`, with 200 patients, seed
+`20260101`, 1,000 resamples, `alpha = 0.10`, the dataset card, `LICENSE` and
+`CITATION.cff`. Use `--dest` to build elsewhere, `--benchmark 0.1 --patients 20`
+for a slice, and `--doi` when a deposited DOI is available. The builder refuses
+to overwrite an existing release without `--force`.
 
 Do not edit `table.json` by hand. A changed scorer, input or threshold means a
-new release directory (v0.2), so an old number always names the bytes that
-produced it.
+new release directory (v1.1 / v2.0), so an old number always names the bytes
+that produced it.
 
 ## Scoring an external system
 
 A submission is a prediction run: `manifest.json` plus one
 `DocumentExtraction` JSON per document under `clean/` and `degraded/` (the
-layout in `src/cdi/eval/predictions.py`). Submissions are not accepted in v0.1 —
-it reproduces the frozen baselines. The v1.0 package adds `submissions/` and
-leaderboard scoring (F4).
+layout in `src/cdi/eval/predictions.py`). Submissions and leaderboard scoring
+stay in the post-Gate-4 `FR-11` release step; v1.0 reproduces the frozen
+baselines.
 
-## Data and licence
+## Data and provenance
 
 Synthetic discharge summaries only, generated by `tietai-synthea==1.5.0` (Spain
 locale) with corpus seed `20260101`; no real patient data and no PHI. The
 degradation engine is the published `clinical-degradations` package. CodiEsp is
-downloaded and checksummed separately and is **never** redistributed here. The
-repo has no LICENSE file yet; add one before a public v1.0 release.
+downloaded and checksummed separately under CC-BY-4.0 and is **never**
+redistributed here.
 
 The corpus is a **controlled schema and degradation benchmark**, not realistic
 Spanish clinical prose: the measured gap against CodiEsp is in

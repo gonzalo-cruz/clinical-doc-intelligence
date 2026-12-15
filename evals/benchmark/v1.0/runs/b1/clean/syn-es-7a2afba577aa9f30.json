@@ -1,0 +1,176 @@
+{
+  "document_id": "syn-es-7a2afba577aa9f30",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 46,
+        "start": 19,
+        "text": "Paciente: Paola Conde Perez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Paola Conde Perez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 58,
+        "start": 47,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 90,
+        "start": 59,
+        "text": "Fecha de nacimiento: 15/03/2014"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2014-03-15"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 119,
+        "start": 102,
+        "text": "- Mold (organism)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Mold (organism)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 198,
+        "start": 155,
+        "text": "- Penicillin V Potassium 250 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Penicillin V Potassium 250 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 287,
+        "start": 226,
+        "text": "- revisión de medicación pendiente (activo, desde 15/03/2014)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 287,
+        "start": 228,
+        "text": "revisión de medicación pendiente (activo, desde 15/03/2014)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 287,
+        "start": 228,
+        "text": "revisión de medicación pendiente (activo, desde 15/03/2014)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2014-03-15"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 353,
+        "start": 288,
+        "text": "- Acute viral pharyngitis (disorder) (resuelto, desde 06/07/2025)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Acute viral pharyngitis (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 353,
+        "start": 290,
+        "text": "Acute viral pharyngitis (disorder) (resuelto, desde 06/07/2025)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "resolved"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 353,
+        "start": 290,
+        "text": "Acute viral pharyngitis (disorder) (resuelto, desde 06/07/2025)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-07-06"
+    }
+  ],
+  "language": "es"
+}

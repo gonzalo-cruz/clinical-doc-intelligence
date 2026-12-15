@@ -1,0 +1,201 @@
+{
+  "document_id": "syn-es-41335619704a528a",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 149,
+        "start": 118,
+        "text": "Paciente: Leonardo Lopez Garcia"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Leonardo Lopez Garcia"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 162,
+        "start": 150,
+        "text": "Sexo: hombre"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 194,
+        "start": 163,
+        "text": "Fecha de nacimiento: 11/02/1952"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1952-02-11"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 83,
+        "start": 53,
+        "text": "amoxicillin 500 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "amoxicillin 500 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 117,
+        "start": 86,
+        "text": "Azithromycin 25O MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Azithromycin 25O MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 238,
+        "start": 216,
+        "text": "- sin Mold (organism)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "Mold (organism)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 288,
+        "start": 246,
+        "text": "descartar revisión de medicación pendiente"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 296,
+        "start": 290,
+        "text": "activo"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 314,
+        "start": 298,
+        "text": "desde 24/03/1952"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1952-03-24"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 368,
+        "start": 316,
+        "text": "- sin conducta de riesgo (activo, desde 13/07/1964)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "conducta de riesgo"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 296,
+        "start": 290,
+        "text": "activo"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 366,
+        "start": 350,
+        "text": "desde 13/07/1964"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1964-07-13"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 390,
+        "start": 370,
+        "text": "Pneumonia (disorder)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Pneumonia (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 296,
+        "start": 290,
+        "text": "activo"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 416,
+        "start": 400,
+        "text": "desde 25/07/1969"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1969-07-25"
+    }
+  ],
+  "language": "es"
+}

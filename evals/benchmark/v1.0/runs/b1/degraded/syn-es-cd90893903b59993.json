@@ -1,0 +1,71 @@
+{
+  "document_id": "syn-es-cd90893903b59993",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 41,
+        "start": 19,
+        "text": "Fecha nac.: 10/08/2002"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2002-08-10"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 86,
+        "start": 42,
+        "text": "Paciente: Maria Inmaculada Dominguez Mendoza"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Maria Inmaculada Dominguez Mendoza"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 98,
+        "start": 87,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 134,
+        "start": 101,
+        "text": "Alergias: sin Aspirin | cefdinir\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "Aspirin"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 133,
+        "start": 125,
+        "text": "cefdinir"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "cefdinir"
+    }
+  ],
+  "language": "es"
+}

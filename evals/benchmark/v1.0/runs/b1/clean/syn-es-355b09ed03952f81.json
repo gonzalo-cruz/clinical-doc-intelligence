@@ -1,0 +1,184 @@
+{
+  "document_id": "syn-es-355b09ed03952f81",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 60,
+        "start": 30,
+        "text": "Paciente: Emilio Lopez Caceres"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Emilio Lopez Caceres"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 73,
+        "start": 61,
+        "text": "Sexo: hombre"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 105,
+        "start": 74,
+        "text": "Fecha de nacimiento: 24/09/2008"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2008-09-24"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 172,
+        "start": 113,
+        "text": "revisión de medicación pendiente (activo, desde 15/10/2008)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 172,
+        "start": 113,
+        "text": "revisión de medicación pendiente (activo, desde 15/10/2008)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 172,
+        "start": 113,
+        "text": "revisión de medicación pendiente (activo, desde 15/10/2008)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2008-10-15"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 220,
+        "start": 175,
+        "text": "conducta de riesgo (activo, desde 05/03/2025)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "conducta de riesgo"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 220,
+        "start": 175,
+        "text": "conducta de riesgo (activo, desde 05/03/2025)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 220,
+        "start": 175,
+        "text": "conducta de riesgo (activo, desde 05/03/2025)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-03-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 278,
+        "start": 223,
+        "text": "Viral sinusitis (disorder) (resuelto, desde 23/11/2025)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Viral sinusitis (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 278,
+        "start": 223,
+        "text": "Viral sinusitis (disorder) (resuelto, desde 23/11/2025)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "resolved"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 278,
+        "start": 223,
+        "text": "Viral sinusitis (disorder) (resuelto, desde 23/11/2025)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-11-23"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 304,
+        "start": 292,
+        "text": "Penicillin V"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Penicillin V"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    }
+  ],
+  "language": "es"
+}

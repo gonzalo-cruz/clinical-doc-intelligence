@@ -1,0 +1,214 @@
+{
+  "document_id": "syn-es-f40a1a0ac5b353f2",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 52,
+        "start": 19,
+        "text": "Paciente: Rosa Maria Bueno Ferrer"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Rosa Maria Bueno Ferrer"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 64,
+        "start": 53,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 96,
+        "start": 65,
+        "text": "Fecha de nacimiento: 20/08/Z008"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2008-08-20"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 135,
+        "start": 108,
+        "text": "- Animal dander (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Animal dander"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 168,
+        "start": 136,
+        "text": "- Allergic disposition (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Allergic disposition"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 250,
+        "start": 184,
+        "text": "- sin revisiÃ³n de medicación pendiente (activo, desde 20/08/2008)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "sin revisiÃ³n de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 250,
+        "start": 186,
+        "text": "sin revisiÃ³n de medicación pendiente (activo, desde 20/08/2008)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 250,
+        "start": 186,
+        "text": "sin revisiÃ³n de medicación pendiente (activo, desde 20/08/2008)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2008-08-20"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 297,
+        "start": 251,
+        "text": "- sinusitis crónica (activo, desde 30/03/2010)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "sinusitis crónica"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 297,
+        "start": 253,
+        "text": "sinusitis crónica (activo, desde 30/03/2010)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 297,
+        "start": 253,
+        "text": "sinusitis crónica (activo, desde 30/03/2010)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2010-03-30"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 352,
+        "start": 298,
+        "text": "- cistitis infecciosa aguda (activo, desde 25/09/2024)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "cistitis infecciosa aguda"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 352,
+        "start": 300,
+        "text": "cistitis infecciosa aguda (activo, desde 25/09/2024)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 352,
+        "start": 300,
+        "text": "cistitis infecciosa aguda (activo, desde 25/09/2024)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2024-09-25"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 445,
+        "start": 393,
+        "text": "- NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 479,
+        "start": 446,
+        "text": "- Loratadine 5 MG Chewable Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Loratadine 5 MG Chewable Tablet"
+    }
+  ],
+  "language": "es"
+}

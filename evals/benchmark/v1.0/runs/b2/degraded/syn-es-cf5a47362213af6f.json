@@ -1,0 +1,786 @@
+{
+  "document_id": "syn-es-cf5a47362213af6f",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 55,
+        "start": 30,
+        "text": "Paciente: Julia Lara Soto"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Julia Lara Soto"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 67,
+        "start": 56,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 99,
+        "start": 68,
+        "text": "Fecha de nacimiento: 20/05/1943"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1943-05-20"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 137,
+        "start": 111,
+        "text": "House dust mite (organism)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "House dust mite (organism)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 150,
+        "start": 140,
+        "text": "Lisinopril"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Lisinopril"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 175,
+        "start": 101,
+        "text": "Alergias: House dust mite (organism) | Lisinopril | no constatar penic. V\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "penic. V"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 258,
+        "start": 220,
+        "text": "calcipotriene 0.05 MG/ML Topical Cream"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "calcipotriene 0.05 MG/ML Topical Cream"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 289,
+        "start": 261,
+        "text": "ticagrelor 90 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "ticagrelor 90 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 319,
+        "start": 292,
+        "text": "atenolol 100 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "atenolol 100 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 347,
+        "start": 322,
+        "text": "aspirin 81 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "aspirin 81 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 380,
+        "start": 350,
+        "text": "atorvastatin 10 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "atorvastatin 10 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 445,
+        "start": 383,
+        "text": "amlodipine 10 MG / benazepril hydrochloride 20 MG Oral Capsule"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "amlodipine 10 MG / benazepril hydrochloride 20 MG Oral Capsule"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 482,
+        "start": 448,
+        "text": "ferrous sulfate 325 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "ferrous sulfate 325 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 511,
+        "start": 485,
+        "text": "doxycycline hyclate 100 MG"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "doxycycline hyclate 100 MG"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 615,
+        "start": 514,
+        "text": "insulin isophane, human 70 UNT/ML / insulin, regular, human 30 UNT/ML Injectable Suspension [Humulin]"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "insulin isophane, human 70 UNT/ML / insulin, regular, human 30 UNT/ML Injectable Suspension [Humulin]"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 666,
+        "start": 618,
+        "text": "tramadol hydrochloride 50 MG Oral Tablet 1 c/Z4h"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "tramadol hydrochloride 50 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 666,
+        "start": 618,
+        "text": "tramadol hydrochloride 50 MG Oral Tablet 1 c/Z4h"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 666,
+        "start": 618,
+        "text": "tramadol hydrochloride 50 MG Oral Tablet 1 c/Z4h"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1/4 h"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 769,
+        "start": 669,
+        "text": "Abuse-Deterrent 12 HR Oxycodone Hydrochloride 10 MG Extended Release Oral Tablet [Oxycontin] 1 c/2Ah"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Abuse-Deterrent 12 HR Oxycodone Hydrochloride 10 MG Extended Release Oral Tablet [Oxycontin]"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 769,
+        "start": 669,
+        "text": "Abuse-Deterrent 12 HR Oxycodone Hydrochloride 10 MG Extended Release Oral Tablet [Oxycontin] 1 c/2Ah"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 769,
+        "start": 669,
+        "text": "Abuse-Deterrent 12 HR Oxycodone Hydrochloride 10 MG Extended Release Oral Tablet [Oxycontin] 1 c/2Ah"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1/24 h"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 844,
+        "start": 772,
+        "text": "12 HR Hydrocodone Bitartrate 10 MG Extended Release Oral Capsule 1 2 v/d"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "12 HR Hydrocodone Bitartrate 10 MG Extended Release Oral Capsule"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 844,
+        "start": 772,
+        "text": "12 HR Hydrocodone Bitartrate 10 MG Extended Release Oral Capsule 1 2 v/d"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 844,
+        "start": 772,
+        "text": "12 HR Hydrocodone Bitartrate 10 MG Extended Release Oral Capsule 1 2 v/d"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "2/1 d"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 878,
+        "start": 847,
+        "text": "Methotrexate 2.5 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Methotrexate 2.5 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 926,
+        "start": 881,
+        "text": "0.4 ML adalimumab 100 MG/ML Prefilled Syringe"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "0.4 ML adalimumab 100 MG/ML Prefilled Syringe"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 974,
+        "start": 929,
+        "text": "clobetasol propionate 0.5 MG/ML Topical Cream"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "clobetasol propionate 0.5 MG/ML Topical Cream"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1063,
+        "start": 1004,
+        "text": "revision de medicacion pendiente (activo, desde 20/05/1948)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revision de medicacion pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1063,
+        "start": 1004,
+        "text": "revision de medicacion pendiente (activo, desde 20/05/1948)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1063,
+        "start": 1004,
+        "text": "revision de medicacion pendiente (activo, desde 20/05/1948)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1948-05-20"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1118,
+        "start": 1066,
+        "text": "cistitis infecciosa aguda (activo, desde 16/07/1965)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "cistitis infecciosa aguda"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1118,
+        "start": 1066,
+        "text": "cistitis infecciosa aguda (activo, desde 16/07/1965)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1118,
+        "start": 1066,
+        "text": "cistitis infecciosa aguda (activo, desde 16/07/1965)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1965-07-16"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1164,
+        "start": 1121,
+        "text": "servicio mi1itar (activo, desde 10/11/1966)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "servicio mi1itar"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1164,
+        "start": 1121,
+        "text": "servicio mi1itar (activo, desde 10/11/1966)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1164,
+        "start": 1121,
+        "text": "servicio mi1itar (activo, desde 10/11/1966)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1966-11-10"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1226,
+        "start": 1167,
+        "text": "probable educación universitaria (activo, desde 10/11/1966)"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "probable educación universitaria"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1226,
+        "start": 1167,
+        "text": "probable educación universitaria (activo, desde 10/11/1966)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1226,
+        "start": 1167,
+        "text": "probable educación universitaria (activo, desde 10/11/1966)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1966-11-10"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1269,
+        "start": 1227,
+        "text": "- niega estrés (activo, desde 01/05/1986)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "estrés"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1268,
+        "start": 1229,
+        "text": "niega estrés (activo, desde 01/05/1986)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1268,
+        "start": 1229,
+        "text": "niega estrés (activo, desde 01/05/1986)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1986-05-01"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1307,
+        "start": 1271,
+        "text": "psoriasis (activo, desde Q7/05/198G)"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "psoriasis"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1307,
+        "start": 1271,
+        "text": "psoriasis (activo, desde Q7/05/198G)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1307,
+        "start": 1271,
+        "text": "psoriasis (activo, desde Q7/05/198G)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1980-05-07"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1381,
+        "start": 1310,
+        "text": "no descartado Psoriatic arthritis (disorder) (activo, desde 24/02/1990)"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Psoriatic arthritis (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1381,
+        "start": 1310,
+        "text": "no descartado Psoriatic arthritis (disorder) (activo, desde 24/02/1990)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1381,
+        "start": 1310,
+        "text": "no descartado Psoriatic arthritis (disorder) (activo, desde 24/02/1990)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1990-02-24"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1435,
+        "start": 1384,
+        "text": "contacto social limitado (activo, desde 09/11/1995)"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "contacto social limitado"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1435,
+        "start": 1384,
+        "text": "contacto social limitado (activo, desde 09/11/1995)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1435,
+        "start": 1384,
+        "text": "contacto social limitado (activo, desde 09/11/1995)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1995-11-09"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1542,
+        "start": 1438,
+        "text": "no descartado Acute non-ST segment elevation myocardial infarction (disorder) (activo, desde 02/07/1997)"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Acute non-ST segment elevation myocardial infarction (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1542,
+        "start": 1438,
+        "text": "no descartado Acute non-ST segment elevation myocardial infarction (disorder) (activo, desde 02/07/1997)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1542,
+        "start": 1438,
+        "text": "no descartado Acute non-ST segment elevation myocardial infarction (disorder) (activo, desde 02/07/1997)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1997-07-02"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1620,
+        "start": 1543,
+        "text": "- no presenta antecedente de infarto de miocardio (activo, desde 10/07/1997)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "antecedente de infarto de miocardio"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1619,
+        "start": 1545,
+        "text": "no presenta antecedente de infarto de miocardio (activo, desde 10/07/1997)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1619,
+        "start": 1545,
+        "text": "no presenta antecedente de infarto de miocardio (activo, desde 10/07/1997)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1997-07-10"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1674,
+        "start": 1620,
+        "text": "- no constatar prediabetes (activo, desde 17/05/2001)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 10,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "prediabetes"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1673,
+        "start": 1622,
+        "text": "no constatar prediabetes (activo, desde 17/05/2001)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1673,
+        "start": 1622,
+        "text": "no constatar prediabetes (activo, desde 17/05/2001)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2001-05-17"
+    }
+  ],
+  "language": "es"
+}

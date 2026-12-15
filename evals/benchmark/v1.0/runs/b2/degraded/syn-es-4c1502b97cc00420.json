@@ -1,0 +1,730 @@
+{
+  "document_id": "syn-es-4c1502b97cc00420",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 49,
+        "start": 17,
+        "text": "Paciente: Nuria Fernandez Campos"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Nuria Fernandez Campos"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 61,
+        "start": 50,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 84,
+        "start": 62,
+        "text": "Fecha nac.: 04/04/1953"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1953-04-04"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 151,
+        "start": 92,
+        "text": "visiÃ³n de medicaciÃ³n pendiente (activo, desde 04/04/1953)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 151,
+        "start": 92,
+        "text": "visiÃ³n de medicaciÃ³n pendiente (activo, desde 04/04/1953)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 151,
+        "start": 92,
+        "text": "visiÃ³n de medicaciÃ³n pendiente (activo, desde 04/04/1953)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1953-04-04"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 911,
+        "start": 86,
+        "text": "Dx: revisiÃ³n de medicaciÃ³n pendiente (activo, desde 04/04/1953) | no presenta migraña (activo, desde 18/02/1970) | no presenta educacion universitaria (activo, desde 29/01/19T2) | no descartado cistitis infecciosa aguda (activo, desde 04/06/1972) | posible estrés (activo, desde 1I/08/1979) | molares incluidos (activo, desde 05/02/1990) | no presenta migraña crónica intratable sin aura (activo, desde 26/03/1990) | no presenta dolor crónico (activo, desde 13/05/1g92) | no constatar persona refu9iada (activo, desde 08/06/19g6) | descartar aislamiento social (activo, desde 07/04/2012) | antecedentes penales (activo, desde 14/04/2018) | no constatar contacto social limitado (activo, desde 18/0A/2020) | probable emp1eo a tiempo comp1eto (activo, desde 26/04/Z025) | probable dro9odependencia (activo, desde 16/08/2025)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "migraña"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 200,
+        "start": 154,
+        "text": "no presenta migraña (activo, desde 18/02/1970)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 200,
+        "start": 154,
+        "text": "no presenta migraña (activo, desde 18/02/1970)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1970-02-18"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 911,
+        "start": 86,
+        "text": "Dx: revisiÃ³n de medicaciÃ³n pendiente (activo, desde 04/04/1953) | no presenta migraña (activo, desde 18/02/1970) | no presenta educacion universitaria (activo, desde 29/01/19T2) | no descartado cistitis infecciosa aguda (activo, desde 04/06/1972) | posible estrés (activo, desde 1I/08/1979) | molares incluidos (activo, desde 05/02/1990) | no presenta migraña crónica intratable sin aura (activo, desde 26/03/1990) | no presenta dolor crónico (activo, desde 13/05/1g92) | no constatar persona refu9iada (activo, desde 08/06/19g6) | descartar aislamiento social (activo, desde 07/04/2012) | antecedentes penales (activo, desde 14/04/2018) | no constatar contacto social limitado (activo, desde 18/0A/2020) | probable emp1eo a tiempo comp1eto (activo, desde 26/04/Z025) | probable dro9odependencia (activo, desde 16/08/2025)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "educacion universitaria"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 265,
+        "start": 203,
+        "text": "no presenta educacion universitaria (activo, desde 29/01/19T2)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 334,
+        "start": 268,
+        "text": "no descartado cistitis infecciosa aguda (activo, desde 04/06/1972)"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "cistitis infecciosa aguda"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 334,
+        "start": 268,
+        "text": "no descartado cistitis infecciosa aguda (activo, desde 04/06/1972)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 334,
+        "start": 268,
+        "text": "no descartado cistitis infecciosa aguda (activo, desde 04/06/1972)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1972-06-04"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 378,
+        "start": 337,
+        "text": "posible estrés (activo, desde 1I/08/1979)"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "estrés"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 378,
+        "start": 337,
+        "text": "posible estrés (activo, desde 1I/08/1979)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 425,
+        "start": 381,
+        "text": "molares incluidos (activo, desde 05/02/1990)"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "molares incluidos"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 425,
+        "start": 381,
+        "text": "molares incluidos (activo, desde 05/02/1990)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 425,
+        "start": 381,
+        "text": "molares incluidos (activo, desde 05/02/1990)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1990-02-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 911,
+        "start": 86,
+        "text": "Dx: revisiÃ³n de medicaciÃ³n pendiente (activo, desde 04/04/1953) | no presenta migraña (activo, desde 18/02/1970) | no presenta educacion universitaria (activo, desde 29/01/19T2) | no descartado cistitis infecciosa aguda (activo, desde 04/06/1972) | posible estrés (activo, desde 1I/08/1979) | molares incluidos (activo, desde 05/02/1990) | no presenta migraña crónica intratable sin aura (activo, desde 26/03/1990) | no presenta dolor crónico (activo, desde 13/05/1g92) | no constatar persona refu9iada (activo, desde 08/06/19g6) | descartar aislamiento social (activo, desde 07/04/2012) | antecedentes penales (activo, desde 14/04/2018) | no constatar contacto social limitado (activo, desde 18/0A/2020) | probable emp1eo a tiempo comp1eto (activo, desde 26/04/Z025) | probable dro9odependencia (activo, desde 16/08/2025)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "migraña crónica intratable sin aura"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 502,
+        "start": 428,
+        "text": "no presenta migraña crónica intratable sin aura (activo, desde 26/03/1990)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 502,
+        "start": 428,
+        "text": "no presenta migraña crónica intratable sin aura (activo, desde 26/03/1990)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1990-03-26"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 911,
+        "start": 86,
+        "text": "Dx: revisiÃ³n de medicaciÃ³n pendiente (activo, desde 04/04/1953) | no presenta migraña (activo, desde 18/02/1970) | no presenta educacion universitaria (activo, desde 29/01/19T2) | no descartado cistitis infecciosa aguda (activo, desde 04/06/1972) | posible estrés (activo, desde 1I/08/1979) | molares incluidos (activo, desde 05/02/1990) | no presenta migraña crónica intratable sin aura (activo, desde 26/03/1990) | no presenta dolor crónico (activo, desde 13/05/1g92) | no constatar persona refu9iada (activo, desde 08/06/19g6) | descartar aislamiento social (activo, desde 07/04/2012) | antecedentes penales (activo, desde 14/04/2018) | no constatar contacto social limitado (activo, desde 18/0A/2020) | probable emp1eo a tiempo comp1eto (activo, desde 26/04/Z025) | probable dro9odependencia (activo, desde 16/08/2025)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "dolor crónico"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 557,
+        "start": 505,
+        "text": "no presenta dolor crónico (activo, desde 13/05/1g92)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 911,
+        "start": 86,
+        "text": "Dx: revisiÃ³n de medicaciÃ³n pendiente (activo, desde 04/04/1953) | no presenta migraña (activo, desde 18/02/1970) | no presenta educacion universitaria (activo, desde 29/01/19T2) | no descartado cistitis infecciosa aguda (activo, desde 04/06/1972) | posible estrés (activo, desde 1I/08/1979) | molares incluidos (activo, desde 05/02/1990) | no presenta migraña crónica intratable sin aura (activo, desde 26/03/1990) | no presenta dolor crónico (activo, desde 13/05/1g92) | no constatar persona refu9iada (activo, desde 08/06/19g6) | descartar aislamiento social (activo, desde 07/04/2012) | antecedentes penales (activo, desde 14/04/2018) | no constatar contacto social limitado (activo, desde 18/0A/2020) | probable emp1eo a tiempo comp1eto (activo, desde 26/04/Z025) | probable dro9odependencia (activo, desde 16/08/2025)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "persona refu9iada"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 617,
+        "start": 560,
+        "text": "no constatar persona refu9iada (activo, desde 08/06/19g6)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 675,
+        "start": 620,
+        "text": "descartar aislamiento social (activo, desde 07/04/2012)"
+      },
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "aislamiento social"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 675,
+        "start": 620,
+        "text": "descartar aislamiento social (activo, desde 07/04/2012)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 675,
+        "start": 620,
+        "text": "descartar aislamiento social (activo, desde 07/04/2012)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2012-04-07"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 725,
+        "start": 678,
+        "text": "antecedentes penales (activo, desde 14/04/2018)"
+      },
+      "field_path": "code",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "antecedentes penales"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 725,
+        "start": 678,
+        "text": "antecedentes penales (activo, desde 14/04/2018)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 725,
+        "start": 678,
+        "text": "antecedentes penales (activo, desde 14/04/2018)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2018-04-14"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 911,
+        "start": 86,
+        "text": "Dx: revisiÃ³n de medicaciÃ³n pendiente (activo, desde 04/04/1953) | no presenta migraña (activo, desde 18/02/1970) | no presenta educacion universitaria (activo, desde 29/01/19T2) | no descartado cistitis infecciosa aguda (activo, desde 04/06/1972) | posible estrés (activo, desde 1I/08/1979) | molares incluidos (activo, desde 05/02/1990) | no presenta migraña crónica intratable sin aura (activo, desde 26/03/1990) | no presenta dolor crónico (activo, desde 13/05/1g92) | no constatar persona refu9iada (activo, desde 08/06/19g6) | descartar aislamiento social (activo, desde 07/04/2012) | antecedentes penales (activo, desde 14/04/2018) | no constatar contacto social limitado (activo, desde 18/0A/2020) | probable emp1eo a tiempo comp1eto (activo, desde 26/04/Z025) | probable dro9odependencia (activo, desde 16/08/2025)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 11,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "contacto social limitado"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 792,
+        "start": 728,
+        "text": "no constatar contacto social limitado (activo, desde 18/0A/2020)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 11,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 855,
+        "start": 795,
+        "text": "probable emp1eo a tiempo comp1eto (activo, desde 26/04/Z025)"
+      },
+      "field_path": "code",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "emp1eo a tiempo comp1eto"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 855,
+        "start": 795,
+        "text": "probable emp1eo a tiempo comp1eto (activo, desde 26/04/Z025)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 12,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 910,
+        "start": 858,
+        "text": "probable dro9odependencia (activo, desde 16/08/2025)"
+      },
+      "field_path": "code",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "dro9odependencia"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 910,
+        "start": 858,
+        "text": "probable dro9odependencia (activo, desde 16/08/2025)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 910,
+        "start": 858,
+        "text": "probable dro9odependencia (activo, desde 16/08/2025)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-08-16"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1143,
+        "start": 1081,
+        "text": "- no constatar persona refugiada (resuelto, desde 08/06/1996)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 14,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "persona refugiada"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1142,
+        "start": 1083,
+        "text": "no constatar persona refugiada (resuelto, desde 08/06/1996)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "resolved"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1142,
+        "start": 1083,
+        "text": "no constatar persona refugiada (resuelto, desde 08/06/1996)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1996-06-08"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 969,
+        "start": 935,
+        "text": "Ibuprofen 400 MG Oral Tablet [Ibu]"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Ibuprofen 400 MG Oral Tablet [Ibu]"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1001,
+        "start": 972,
+        "text": "topiramate 100 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "topiramate 100 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1033,
+        "start": 1004,
+        "text": "sumatriptan 50 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "sumatriptan 50 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 2,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 2,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1079,
+        "start": 1036,
+        "text": "propranolol hydrochloride 40 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "propranolol hydrochloride 40 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 3,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 3,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    }
+  ],
+  "language": "es"
+}

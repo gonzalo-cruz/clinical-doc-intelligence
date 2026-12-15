@@ -1,0 +1,149 @@
+{
+  "document_id": "syn-en-61c63faa9b2db5e3",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 46,
+        "start": 18,
+        "text": "Patient: Pedro Gomez Alvarez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Pedro Gomez Alvarez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 56,
+        "start": 47,
+        "text": "Sex: male"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 82,
+        "start": 57,
+        "text": "Date of birth: 2008-01-28"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2008-01-28"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 183,
+        "start": 105,
+        "text": "- no evidence of Medication review due (situation) (active, since 2003-01-28)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 182,
+        "start": 156,
+        "text": "(active, since 2003-01-28)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 181,
+        "start": 165,
+        "text": "since 2003-01-28"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2003-01-28"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 251,
+        "start": 210,
+        "text": "Penicil1in V Potassium 250 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Penicil1in V Potassium 250 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 327,
+        "start": 262,
+        "text": "Treatment at discharge: Penicillin V Potassium 250 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Penicillin V Potassium 250 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 183,
+        "start": 105,
+        "text": "- no evidence of Medication review due (situation) (active, since 2003-01-28)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 408,
+        "start": 380,
+        "text": "(resolved, since 2008-01-28)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "resolved"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 407,
+        "start": 391,
+        "text": "since 2008-01-28"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2008-01-28"
+    }
+  ],
+  "language": "en"
+}

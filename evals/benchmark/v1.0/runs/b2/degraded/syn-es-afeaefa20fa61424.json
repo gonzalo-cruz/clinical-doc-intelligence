@@ -1,0 +1,184 @@
+{
+  "document_id": "syn-es-afeaefa20fa61424",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 70,
+        "start": 34,
+        "text": "Paciente: Maria Angeles Lorente Ruiz"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Maria Angeles Lorente Ruiz"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 82,
+        "start": 71,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 105,
+        "start": 83,
+        "text": "Fecha nac.: 22/02/2006"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2006-02-22"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 257,
+        "start": 190,
+        "text": "- sin revision de medicaciÃ³n pendiente (activo, desde 22/02/2006)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "revision de medicaciÃ³n pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 256,
+        "start": 192,
+        "text": "sin revision de medicaciÃ³n pendiente (activo, desde 22/02/2006)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 256,
+        "start": 192,
+        "text": "sin revision de medicaciÃ³n pendiente (activo, desde 22/02/2006)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2006-02-22"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 309,
+        "start": 259,
+        "text": "Bul1et wound (disorder) (activo, desde 11/09/202Z)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Bul1et wound (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 309,
+        "start": 259,
+        "text": "Bul1et wound (disorder) (activo, desde 11/09/202Z)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 344,
+        "start": 312,
+        "text": "posible Gunshot wound (disorder)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Gunshot wound (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 371,
+        "start": 312,
+        "text": "posible Gunshot wound (disorder) (activo, desde 17/09/2022)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 371,
+        "start": 312,
+        "text": "posible Gunshot wound (disorder) (activo, desde 17/09/2022)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2022-09-17"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 34,
+        "start": 17,
+        "text": "- sin Lisinopril\n"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "MedicationRequest",
+      "value": "Lisinopril"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 162,
+        "start": 153,
+        "text": "- Aspirin"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Aspirin"
+    }
+  ],
+  "language": "es"
+}

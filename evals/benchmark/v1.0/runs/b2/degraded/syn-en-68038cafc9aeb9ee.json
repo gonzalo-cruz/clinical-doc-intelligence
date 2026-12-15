@@ -1,0 +1,578 @@
+{
+  "document_id": "syn-en-68038cafc9aeb9ee",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 58,
+        "start": 19,
+        "text": "Patient: Maria 1sabel Marquez Rodriguez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Maria 1sabel Marquez Rodriguez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 70,
+        "start": 59,
+        "text": "Sex: female"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 102,
+        "start": 71,
+        "text": "Date of birth (DOB): 1986-04-11"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1986-04-11"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 138,
+        "start": 121,
+        "text": "- Mold (organism)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Mold (organism)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 159,
+        "start": 139,
+        "text": "- denies Lisinopril\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "Lisinopril"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 203,
+        "start": 162,
+        "text": "probable Limited social contact (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Limited social contact (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 230,
+        "start": 204,
+        "text": "(active, since 2024-10-25)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 229,
+        "start": 213,
+        "text": "since 2024-10-25"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2024-10-25"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 313,
+        "start": 235,
+        "text": "- no evidence of Medication review due (situation) (active, since 1986-05-23)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 312,
+        "start": 286,
+        "text": "(active, since 1986-05-23)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 311,
+        "start": 295,
+        "text": "since 1986-05-23"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1986-05-23"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 350,
+        "start": 315,
+        "text": "History of appendectomy (situation)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "History of appendectomy (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 377,
+        "start": 351,
+        "text": "(active, since 1997-01-27)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 376,
+        "start": 360,
+        "text": "since 1997-01-27"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1997-01-27"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 407,
+        "start": 380,
+        "text": "Bipolar disorder (disorder)"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Bipolar disorder (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 434,
+        "start": 408,
+        "text": "(active, since 2003-02-27)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 433,
+        "start": 417,
+        "text": "since 2003-02-27"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2003-02-27"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 515,
+        "start": 435,
+        "text": "- cannot confirm Received higher education (finding) (active, since 2004-10-08)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Received higher education (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 514,
+        "start": 488,
+        "text": "(active, since 2004-10-08)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 513,
+        "start": 497,
+        "text": "since 2004-10-08"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2004-10-08"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 552,
+        "start": 517,
+        "text": "Acute infective cystitis (disorder)"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Acute infective cystitis (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 579,
+        "start": 553,
+        "text": "(active, since 2005-02-05)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 578,
+        "start": 562,
+        "text": "since 2005-02-05"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2005-02-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 665,
+        "start": 580,
+        "text": "- no evidence of Bipolar I disorder, single manic episode (active, since 2006-05-QB)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Bipolar I disorder, single manic episode"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 664,
+        "start": 638,
+        "text": "(active, since 2006-05-QB)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 663,
+        "start": 647,
+        "text": "since 2006-05-QB"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2006-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 702,
+        "start": 667,
+        "text": "possible Social isolation (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Social isolation (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 729,
+        "start": 703,
+        "text": "(active, since 2008-05-16)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 728,
+        "start": 712,
+        "text": "since 2008-05-16"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2008-05-16"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 753,
+        "start": 732,
+        "text": "Prediabetes (findin9)"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Prediabetes (findin9)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 780,
+        "start": 754,
+        "text": "(active, since 2016-06-03)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 779,
+        "start": 763,
+        "text": "since 2016-06-03"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2016-06-03"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 813,
+        "start": 783,
+        "text": "Full-time employment (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Full-time employment (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 840,
+        "start": 814,
+        "text": "(active, since 2019-04-05)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 839,
+        "start": 823,
+        "text": "since 2019-04-05"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2019-04-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 859,
+        "start": 843,
+        "text": "Stress (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Stress (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 840,
+        "start": 814,
+        "text": "(active, since 2019-04-05)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 839,
+        "start": 823,
+        "text": "since 2019-04-05"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2019-04-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 906,
+        "start": 889,
+        "text": "Anemia (disorder)"
+      },
+      "field_path": "code",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Anemia (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 933,
+        "start": 907,
+        "text": "(active, since 2021-11-19)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 932,
+        "start": 916,
+        "text": "since 2021-11-19"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2021-11-19"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 988,
+        "start": 952,
+        "text": "lithium carbonate 300 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "lithium carbonate 300 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1021,
+        "start": 991,
+        "text": "lamotrigine 100 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "lamotrigine 100 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1175,
+        "start": 1146,
+        "text": "quetiapine 100 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "quetiapine 100 MG Oral Tablet"
+    }
+  ],
+  "language": "en"
+}

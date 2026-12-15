@@ -1,0 +1,1150 @@
+{
+  "document_id": "syn-en-52dea6369986aac1",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 61,
+        "start": 28,
+        "text": "Patient: Jose Luis Rico Dominguez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Jose Luis Rico Dominguez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 71,
+        "start": 62,
+        "text": "Sex: male"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 103,
+        "start": 72,
+        "text": "Date of birth (DOB): 1953-09-20"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1953-09-20"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 148,
+        "start": 116,
+        "text": "- Allergic disposition (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Allergic disposition (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 158,
+        "start": 149,
+        "text": "- Aspirin"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Aspirin"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 227,
+        "start": 184,
+        "text": "- Penicillin V Potassium 250 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Penicillin V Potassium 250 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 271,
+        "start": 228,
+        "text": "- Penicillin V Potassium 500 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Penicillin V Potassium 500 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 311,
+        "start": 272,
+        "text": "- Hydrocortisone 10 MG/ML Topical Cream"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Hydrocortisone 10 MG/ML Topical Cream"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 342,
+        "start": 312,
+        "text": "- Astemizole 10 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Astemizole 10 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 390,
+        "start": 343,
+        "text": "- lisinopril 10 MG Oral Tablet 1 every 24 hours"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "lisinopril 10 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 390,
+        "start": 345,
+        "text": "lisinopril 10 MG Oral Tablet 1 every 24 hours"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 390,
+        "start": 345,
+        "text": "lisinopril 10 MG Oral Tablet 1 every 24 hours"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1/24 h"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 447,
+        "start": 391,
+        "text": "- Hydrochlorothiazide 25 MG Oral Tablet 1 every 24 hours"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Hydrochlorothiazide 25 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 447,
+        "start": 393,
+        "text": "Hydrochlorothiazide 25 MG Oral Tablet 1 every 24 hours"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 447,
+        "start": 393,
+        "text": "Hydrochlorothiazide 25 MG Oral Tablet 1 every 24 hours"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1/24 h"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 551,
+        "start": 448,
+        "text": "- insulin isophane, human 70 UNT/ML / insulin, regular, human 30 UNT/ML Injectable Suspension [Humulin]"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "insulin isophane, human 70 UNT/ML / insulin, regular, human 30 UNT/ML Injectable Suspension [Humulin]"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 619,
+        "start": 557,
+        "text": "- Medication review due (situation) (active, since 1953-09-20)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 619,
+        "start": 559,
+        "text": "Medication review due (situation) (active, since 1953-09-20)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 619,
+        "start": 559,
+        "text": "Medication review due (situation) (active, since 1953-09-20)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1953-09-20"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 677,
+        "start": 620,
+        "text": "- Chronic sinusitis (disorder) (active, since 1961-02-14)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Chronic sinusitis (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 677,
+        "start": 622,
+        "text": "Chronic sinusitis (disorder) (active, since 1961-02-14)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 677,
+        "start": 622,
+        "text": "Chronic sinusitis (disorder) (active, since 1961-02-14)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1961-02-14"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 742,
+        "start": 678,
+        "text": "- Received higher education (finding) (active, since 1972-01-16)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Received higher education (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 742,
+        "start": 680,
+        "text": "Received higher education (finding) (active, since 1972-01-16)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 742,
+        "start": 680,
+        "text": "Received higher education (finding) (active, since 1972-01-16)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1972-01-16"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 798,
+        "start": 743,
+        "text": "- Social isolation (finding) (active, since 1975-11-09)"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Social isolation (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 798,
+        "start": 745,
+        "text": "Social isolation (finding) (active, since 1975-11-09)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 798,
+        "start": 745,
+        "text": "Social isolation (finding) (active, since 1975-11-09)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1975-11-09"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 882,
+        "start": 799,
+        "text": "- Disorder of kidney due to diabetes mellitus (disorder) (active, since 1987-12-06)"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Disorder of kidney due to diabetes mellitus (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 882,
+        "start": 801,
+        "text": "Disorder of kidney due to diabetes mellitus (disorder) (active, since 1987-12-06)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 882,
+        "start": 801,
+        "text": "Disorder of kidney due to diabetes mellitus (disorder) (active, since 1987-12-06)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1987-12-06"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 953,
+        "start": 883,
+        "text": "- Chronic kidney disease stage 1 (disorder) (active, since 1987-12-06)"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Chronic kidney disease stage 1 (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 953,
+        "start": 885,
+        "text": "Chronic kidney disease stage 1 (disorder) (active, since 1987-12-06)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 953,
+        "start": 885,
+        "text": "Chronic kidney disease stage 1 (disorder) (active, since 1987-12-06)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1987-12-06"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 999,
+        "start": 954,
+        "text": "- Refugee (person) (active, since 1987-12-06)"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Refugee (person)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 999,
+        "start": 956,
+        "text": "Refugee (person) (active, since 1987-12-06)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 999,
+        "start": 956,
+        "text": "Refugee (person) (active, since 1987-12-06)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1987-12-06"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1062,
+        "start": 1000,
+        "text": "- Essential hypertension (disorder) (active, since 1987-12-06)"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Essential hypertension (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1062,
+        "start": 1002,
+        "text": "Essential hypertension (disorder) (active, since 1987-12-06)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1062,
+        "start": 1002,
+        "text": "Essential hypertension (disorder) (active, since 1987-12-06)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1987-12-06"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1133,
+        "start": 1063,
+        "text": "- Chronic kidney disease stage 2 (disorder) (active, since 1991-01-06)"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Chronic kidney disease stage 2 (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1133,
+        "start": 1065,
+        "text": "Chronic kidney disease stage 2 (disorder) (active, since 1991-01-06)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1133,
+        "start": 1065,
+        "text": "Chronic kidney disease stage 2 (disorder) (active, since 1991-01-06)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1991-01-06"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1222,
+        "start": 1134,
+        "text": "- Microalbuminuria due to type 2 diabetes mellitus (disorder) (active, since 1991-01-06)"
+      },
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Microalbuminuria due to type 2 diabetes mellitus (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1222,
+        "start": 1136,
+        "text": "Microalbuminuria due to type 2 diabetes mellitus (disorder) (active, since 1991-01-06)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1222,
+        "start": 1136,
+        "text": "Microalbuminuria due to type 2 diabetes mellitus (disorder) (active, since 1991-01-06)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1991-01-06"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1291,
+        "start": 1223,
+        "text": "- Body mass index 30+ - obesity (finding) (active, since 2002-05-05)"
+      },
+      "field_path": "code",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Body mass index 30+ - obesity (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1291,
+        "start": 1225,
+        "text": "Body mass index 30+ - obesity (finding) (active, since 2002-05-05)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1291,
+        "start": 1225,
+        "text": "Body mass index 30+ - obesity (finding) (active, since 2002-05-05)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2002-05-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1346,
+        "start": 1292,
+        "text": "- Pyelonephritis (disorder) (active, since 2003-12-22)"
+      },
+      "field_path": "code",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Pyelonephritis (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1346,
+        "start": 1294,
+        "text": "Pyelonephritis (disorder) (active, since 2003-12-22)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1346,
+        "start": 1294,
+        "text": "Pyelonephritis (disorder) (active, since 2003-12-22)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2003-12-22"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1421,
+        "start": 1347,
+        "text": "- Unhealthy alcohol drinking behavior (finding) (active, since 2004-06-06)"
+      },
+      "field_path": "code",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Unhealthy alcohol drinking behavior (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1421,
+        "start": 1349,
+        "text": "Unhealthy alcohol drinking behavior (finding) (active, since 2004-06-06)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1421,
+        "start": 1349,
+        "text": "Unhealthy alcohol drinking behavior (finding) (active, since 2004-06-06)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2004-06-06"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1483,
+        "start": 1422,
+        "text": "- Limited social contact (finding) (active, since 2004-06-06)"
+      },
+      "field_path": "code",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Limited social contact (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1483,
+        "start": 1424,
+        "text": "Limited social contact (finding) (active, since 2004-06-06)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1483,
+        "start": 1424,
+        "text": "Limited social contact (finding) (active, since 2004-06-06)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2004-06-06"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1559,
+        "start": 1484,
+        "text": "- Awaiting transplantation of kidney (situation) (active, since 2005-01-23)"
+      },
+      "field_path": "code",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Awaiting transplantation of kidney (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1559,
+        "start": 1486,
+        "text": "Awaiting transplantation of kidney (situation) (active, since 2005-01-23)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1559,
+        "start": 1486,
+        "text": "Awaiting transplantation of kidney (situation) (active, since 2005-01-23)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2005-01-23"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1643,
+        "start": 1560,
+        "text": "- Proteinuria due to type 2 diabetes mellitus (disorder) (active, since 2006-03-26)"
+      },
+      "field_path": "code",
+      "occurrence_index": 15,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Proteinuria due to type 2 diabetes mellitus (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1643,
+        "start": 1562,
+        "text": "Proteinuria due to type 2 diabetes mellitus (disorder) (active, since 2006-03-26)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 15,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1643,
+        "start": 1562,
+        "text": "Proteinuria due to type 2 diabetes mellitus (disorder) (active, since 2006-03-26)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 15,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2006-03-26"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1714,
+        "start": 1644,
+        "text": "- Chronic kidney disease stage 4 (disorder) (active, since 2006-03-26)"
+      },
+      "field_path": "code",
+      "occurrence_index": 16,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Chronic kidney disease stage 4 (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1714,
+        "start": 1646,
+        "text": "Chronic kidney disease stage 4 (disorder) (active, since 2006-03-26)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 16,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1714,
+        "start": 1646,
+        "text": "Chronic kidney disease stage 4 (disorder) (active, since 2006-03-26)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 16,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2006-03-26"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1760,
+        "start": 1715,
+        "text": "- Stress (finding) (active, since 2006-03-26)"
+      },
+      "field_path": "code",
+      "occurrence_index": 17,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Stress (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1760,
+        "start": 1717,
+        "text": "Stress (finding) (active, since 2006-03-26)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 17,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1760,
+        "start": 1717,
+        "text": "Stress (finding) (active, since 2006-03-26)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 17,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2006-03-26"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1824,
+        "start": 1761,
+        "text": "- End-stage renal disease (disorder) (active, since 2008-01-06)"
+      },
+      "field_path": "code",
+      "occurrence_index": 18,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "End-stage renal disease (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1824,
+        "start": 1763,
+        "text": "End-stage renal disease (disorder) (active, since 2008-01-06)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 18,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1824,
+        "start": 1763,
+        "text": "End-stage renal disease (disorder) (active, since 2008-01-06)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 18,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2008-01-06"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1879,
+        "start": 1825,
+        "text": "- Polyp of colon (disorder) (active, since 2008-09-26)"
+      },
+      "field_path": "code",
+      "occurrence_index": 19,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Polyp of colon (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1879,
+        "start": 1827,
+        "text": "Polyp of colon (disorder) (active, since 2008-09-26)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 19,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1879,
+        "start": 1827,
+        "text": "Polyp of colon (disorder) (active, since 2008-09-26)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 19,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2008-09-26"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1955,
+        "start": 1880,
+        "text": "- Primary malignant neoplasm of colon (disorder) (active, since 2008-10-19)"
+      },
+      "field_path": "code",
+      "occurrence_index": 20,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Primary malignant neoplasm of colon (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1955,
+        "start": 1882,
+        "text": "Primary malignant neoplasm of colon (disorder) (active, since 2008-10-19)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 20,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1955,
+        "start": 1882,
+        "text": "Primary malignant neoplasm of colon (disorder) (active, since 2008-10-19)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 20,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2008-10-19"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2015,
+        "start": 1956,
+        "text": "- Full-time employment (finding) (active, since 2009-10-04)"
+      },
+      "field_path": "code",
+      "occurrence_index": 21,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Full-time employment (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2015,
+        "start": 1958,
+        "text": "Full-time employment (finding) (active, since 2009-10-04)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 21,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2015,
+        "start": 1958,
+        "text": "Full-time employment (finding) (active, since 2009-10-04)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 21,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2009-10-04"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2066,
+        "start": 2016,
+        "text": "- Prediabetes (finding) (active, since 2009-10-04)"
+      },
+      "field_path": "code",
+      "occurrence_index": 22,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Prediabetes (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2066,
+        "start": 2018,
+        "text": "Prediabetes (finding) (active, since 2009-10-04)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 22,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2066,
+        "start": 2018,
+        "text": "Prediabetes (finding) (active, since 2009-10-04)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 22,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2009-10-04"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2113,
+        "start": 2067,
+        "text": "- Anemia (disorder) (active, since 2009-10-11)"
+      },
+      "field_path": "code",
+      "occurrence_index": 23,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Anemia (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2113,
+        "start": 2069,
+        "text": "Anemia (disorder) (active, since 2009-10-11)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 23,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2113,
+        "start": 2069,
+        "text": "Anemia (disorder) (active, since 2009-10-11)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 23,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2009-10-11"
+    }
+  ],
+  "language": "en"
+}

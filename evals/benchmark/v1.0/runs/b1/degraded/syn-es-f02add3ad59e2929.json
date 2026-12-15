@@ -1,0 +1,1124 @@
+{
+  "document_id": "syn-es-f02add3ad59e2929",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 63,
+        "start": 30,
+        "text": "Paciente: Julia Rodriguez Sanchez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Julia Rodriguez Sanchez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 75,
+        "start": 64,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 107,
+        "start": 76,
+        "text": "Fecha de nacimiento: 07/07/1968"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1968-07-07"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 145,
+        "start": 119,
+        "text": "- niega Latex (substance)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "Latex"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 170,
+        "start": 147,
+        "text": "Glycine max (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Glycine max"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 199,
+        "start": 173,
+        "text": "House dust mite (or9anism)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "House dust mite"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 227,
+        "start": 202,
+        "text": "Animal dander (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Animal dander"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 252,
+        "start": 230,
+        "text": "Cow's milk (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Cow's milk"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 285,
+        "start": 255,
+        "text": "Allergic disposition (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Allergic disposition"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 311,
+        "start": 288,
+        "text": "Tree pol1en (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Tree pol1en"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 329,
+        "start": 314,
+        "text": "Mold (organism)"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Mold"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 420,
+        "start": 366,
+        "text": "albuterol 0.09 MG/ACTUAT Metered Dose Inhaler [ProAir]"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "albuterol 0.09 MG/ACTUAT Metered Dose Inhaler [ProAir]"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 503,
+        "start": 434,
+        "text": "fluticasone propionate 0.044 MG/ACTUAT Metered Dose Inhaler [Flovent]"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "fluticasone propionate 0.044 MG/ACTUAT Metered Dose Inhaler [Flovent]"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 552,
+        "start": 506,
+        "text": "Chlorpheniramine Maleate 2 MG/ML Oral Solution"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Chlorpheniramine Maleate 2 MG/ML Oral Solution"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 596,
+        "start": 555,
+        "text": "Penicillin V Potassium 250 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Penicillin V Potassium 250 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 640,
+        "start": 599,
+        "text": "Penicillin V Potassium 500 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Penicillin V Potassium 500 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 718,
+        "start": 643,
+        "text": "Acetaminophen 325 MG / Oxycodone Hydrochloride 10 MG Oral Tablet [Percocet]"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Acetaminophen 325 MG / Oxycodone Hydrochloride 10 MG Oral Tablet [Percocet]"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 741,
+        "start": 708,
+        "text": "[Percocet] 1 cuatro veces al dÃ­a"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 741,
+        "start": 719,
+        "text": "1 cuatro veces al dÃ­a"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "4/1 d"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 808,
+        "start": 744,
+        "text": "12 HR Hydrocodone Bitartrate 10 MG Extended Release Oral Capsule"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "12 HR Hydrocodone Bitartrate 10 MG Extended Release Oral Capsule"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 816,
+        "start": 796,
+        "text": "Oral Capsule 1 2 v/d"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 816,
+        "start": 809,
+        "text": "1 2 v/d"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "2/1 d"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 911,
+        "start": 819,
+        "text": "Abuse-Deterrent 12 HR Oxycodone Hydrochloride 10 MG Extended Release Oral Tablet [Oxycontin]"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Abuse-Deterrent 12 HR Oxycodone Hydrochloride 10 MG Extended Release Oral Tablet [Oxycontin]"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 919,
+        "start": 900,
+        "text": "[Oxycontin] 1 c/24h"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 919,
+        "start": 912,
+        "text": "1 c/24h"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1/24 h"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 967,
+        "start": 922,
+        "text": "72 HR Fentanyl 0.025 MG/HR Transdermal System"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "72 HR Fentanyl 0.025 MG/HR Transdermal System"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 981,
+        "start": 949,
+        "text": "Transdermal System 7 cada 3 días"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "7"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 981,
+        "start": 968,
+        "text": "7 cada 3 días"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1/3 d"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1081,
+        "start": 984,
+        "text": "24 HR Donepezil hydrochloride 10 MG / Memantine hydrochloride 28 MG Extended Release Oral Capsule"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "24 HR Donepezil hydrochloride 10 MG / Memantine hydrochloride 28 MG Extended Release Oral Capsule"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2082,
+        "start": 2023,
+        "text": "revisión de medicación pendiente (activo, desde 04/08/1968)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2082,
+        "start": 2023,
+        "text": "revisión de medicación pendiente (activo, desde 04/08/1968)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2082,
+        "start": 2023,
+        "text": "revisión de medicación pendiente (activo, desde 04/08/1968)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1968-08-04"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2154,
+        "start": 2085,
+        "text": "no descartado Atopic dermatitis (disorder) (activo, desde 20/12/1972)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Atopic dermatitis (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2154,
+        "start": 2099,
+        "text": "Atopic dermatitis (disorder) (activo, desde 20/12/1972)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2154,
+        "start": 2099,
+        "text": "Atopic dermatitis (disorder) (activo, desde 20/12/1972)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1972-12-20"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2209,
+        "start": 2157,
+        "text": "cistitis infecciosa aguda (activo, desde 08/10/1985)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "cistitis infecciosa aguda"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2209,
+        "start": 2157,
+        "text": "cistitis infecciosa aguda (activo, desde 08/10/1985)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2209,
+        "start": 2157,
+        "text": "cistitis infecciosa aguda (activo, desde 08/10/1985)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1985-10-08"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1310,
+        "start": 1279,
+        "text": "asma (activo, desde 08/02/1987)"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "asma"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1310,
+        "start": 1279,
+        "text": "asma (activo, desde 08/02/1987)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1310,
+        "start": 1279,
+        "text": "asma (activo, desde 08/02/1987)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1987-02-08"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2297,
+        "start": 2247,
+        "text": "ducaciÃ³n universitaria (activo, desde 08/02/1987)"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "educación universitaria"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2297,
+        "start": 2247,
+        "text": "ducaciÃ³n universitaria (activo, desde 08/02/1987)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2297,
+        "start": 2247,
+        "text": "ducaciÃ³n universitaria (activo, desde 08/02/1987)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1987-02-08"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2345,
+        "start": 2300,
+        "text": "aislamiento social (activo, desde 24/01/1988)"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "aislamiento social"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2345,
+        "start": 2300,
+        "text": "aislamiento social (activo, desde 24/01/1988)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2345,
+        "start": 2300,
+        "text": "aislamiento social (activo, desde 24/01/1988)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1988-01-24"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2399,
+        "start": 2348,
+        "text": "contacto social limitado (activo, desde 15/06/1997)"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "contacto social limitado"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2399,
+        "start": 2348,
+        "text": "contacto social limitado (activo, desde 15/06/1997)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2399,
+        "start": 2348,
+        "text": "contacto social limitado (activo, desde 15/06/1997)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1997-06-15"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1513,
+        "start": 1469,
+        "text": "persona refugiada (activo, desde 15/06/1997)"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "persona refugiada"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1513,
+        "start": 1469,
+        "text": "persona refugiada (activo, desde 15/06/1997)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1513,
+        "start": 1469,
+        "text": "persona refugiada (activo, desde 15/06/1997)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1997-06-15"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1580,
+        "start": 1514,
+        "text": "- niega víctima de violencia de pareja (activo, desde 28/09/2003)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "víctima de violencia de pareja"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1579,
+        "start": 1522,
+        "text": "víctima de violencia de pareja (activo, desde 28/09/2003)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1579,
+        "start": 1522,
+        "text": "víctima de violencia de pareja (activo, desde 28/09/2003)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2003-09-28"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1620,
+        "start": 1582,
+        "text": "prediabetes (activo, desde 01/10/2006)"
+      },
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "prediabetes"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1620,
+        "start": 1582,
+        "text": "prediabetes (activo, desde 01/10/2006)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1620,
+        "start": 1582,
+        "text": "prediabetes (activo, desde 01/10/2006)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2006-10-01"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2613,
+        "start": 2557,
+        "text": "posible antecedente de aborto (activo, desde 26/09/2007)"
+      },
+      "field_path": "code",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "antecedente de aborto"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2613,
+        "start": 2557,
+        "text": "posible antecedente de aborto (activo, desde 26/09/2007)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2613,
+        "start": 2557,
+        "text": "posible antecedente de aborto (activo, desde 26/09/2007)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2007-09-26"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1777,
+        "start": 1680,
+        "text": "- no constatar Familial Alzheimer's disease of early onset (disorder) (activo, desde 30/12/2012)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 11,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Familial Alzheimer's disease of early onset (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1776,
+        "start": 1695,
+        "text": "Familial Alzheimer's disease of early onset (disorder) (activo, desde 30/12/2012)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1776,
+        "start": 1695,
+        "text": "Familial Alzheimer's disease of early onset (disorder) (activo, desde 30/12/2012)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2012-12-30"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1812,
+        "start": 1779,
+        "text": "anemia (activo, desde 27/10/2013)"
+      },
+      "field_path": "code",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "anemia"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1812,
+        "start": 1779,
+        "text": "anemia (activo, desde 27/10/2013)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1812,
+        "start": 1779,
+        "text": "anemia (activo, desde 27/10/2013)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2013-10-27"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2793,
+        "start": 2749,
+        "text": "lumbalgia crónica (activo, desde 04/02/2014)"
+      },
+      "field_path": "code",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "lumbalgia crónica"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2793,
+        "start": 2749,
+        "text": "lumbalgia crónica (activo, desde 04/02/2014)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2793,
+        "start": 2749,
+        "text": "lumbalgia crónica (activo, desde 04/02/2014)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2014-02-04"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1910,
+        "start": 1861,
+        "text": "- niega dolor crónico (activo, desde 04/02/2014)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 14,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "dolor crónico"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1909,
+        "start": 1869,
+        "text": "dolor crónico (activo, desde 04/02/2014)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1909,
+        "start": 1869,
+        "text": "dolor crónico (activo, desde 04/02/2014)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2014-02-04"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1953,
+        "start": 1912,
+        "text": "posible estrés (activo, desde 18/10/2015)"
+      },
+      "field_path": "code",
+      "occurrence_index": 15,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "estrés"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1953,
+        "start": 1912,
+        "text": "posible estrés (activo, desde 18/10/2015)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 15,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1953,
+        "start": 1912,
+        "text": "posible estrés (activo, desde 18/10/2015)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 15,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2015-10-18"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2948,
+        "start": 2889,
+        "text": "posible empleo a tiempo completo (activo, desde 17/12/2023)"
+      },
+      "field_path": "code",
+      "occurrence_index": 16,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "empleo a tiempo completo"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2948,
+        "start": 2889,
+        "text": "posible empleo a tiempo completo (activo, desde 17/12/2023)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 16,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 2948,
+        "start": 2889,
+        "text": "posible empleo a tiempo completo (activo, desde 17/12/2023)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 16,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2023-12-17"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 3049,
+        "start": 2949,
+        "text": " - no constatar Familial Alzheimer's disease of early onset (disorder) (resuelto, desde 30/12/2012)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 17,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Familial Alzheimer's disease of early onset (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 3048,
+        "start": 2965,
+        "text": "Familial Alzheimer's disease of early onset (disorder) (resuelto, desde 30/12/2012)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 17,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "resolved"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 3048,
+        "start": 2965,
+        "text": "Familial Alzheimer's disease of early onset (disorder) (resuelto, desde 30/12/2012)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 17,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2012-12-30"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 3049,
+        "start": 2949,
+        "text": " - no constatar Familial Alzheimer's disease of early onset (disorder) (resuelto, desde 30/12/2012)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 18,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Familial Alzheimer's disease of early onset (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 3048,
+        "start": 2965,
+        "text": "Familial Alzheimer's disease of early onset (disorder) (resuelto, desde 30/12/2012)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 18,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "resolved"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 3048,
+        "start": 2965,
+        "text": "Familial Alzheimer's disease of early onset (disorder) (resuelto, desde 30/12/2012)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 18,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2012-12-30"
+    }
+  ],
+  "language": "es"
+}

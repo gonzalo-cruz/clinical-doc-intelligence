@@ -1,0 +1,435 @@
+{
+  "document_id": "syn-en-3cadae856fb02415",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 58,
+        "start": 19,
+        "text": "Patient: Maria Luisa Carrasco Hernandez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Maria Luisa Carrasco Hernandez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 70,
+        "start": 59,
+        "text": "Sex: female"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 102,
+        "start": 71,
+        "text": "Date of birth (DOB): 2001-10-23"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2001-10-23"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 146,
+        "start": 121,
+        "text": "- no evidence of Aspirin\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "Aspirin"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 228,
+        "start": 158,
+        "text": "- denies Medication review due (situation) (active, since 2001-10-23)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 227,
+        "start": 201,
+        "text": "(active, since 2001-10-23)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 226,
+        "start": 210,
+        "text": "since 2001-10-23"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2001-10-23"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 261,
+        "start": 230,
+        "text": "Chronic low back pain (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Chronic low back pain (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 288,
+        "start": 262,
+        "text": "(active, since 2019-11-28)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 287,
+        "start": 271,
+        "text": "since 2019-11-28"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2019-11-28"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 322,
+        "start": 291,
+        "text": "possible Chronic pain (findin9)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Chronic pain (findin9)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 288,
+        "start": 262,
+        "text": "(active, since 2019-11-28)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 287,
+        "start": 271,
+        "text": "since 2019-11-28"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2019-11-28"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 387,
+        "start": 352,
+        "text": "Received higher education (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Received higher education (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 414,
+        "start": 388,
+        "text": "(active, since 2020-02-18)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 413,
+        "start": 397,
+        "text": "since 2020-02-18"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2020-02-18"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 433,
+        "start": 417,
+        "text": "5tress (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "5tress (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 414,
+        "start": 388,
+        "text": "(active, since 2020-02-18)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 413,
+        "start": 397,
+        "text": "since 2020-02-18"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2020-02-18"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 536,
+        "start": 461,
+        "text": "- cannot confirm Part-time employment (finding) (active, since 2023-12-12)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Part-time employment (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 535,
+        "start": 509,
+        "text": "(active, since 2023-12-12)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 534,
+        "start": 518,
+        "text": "since 2023-12-12"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2023-12-12"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 604,
+        "start": 563,
+        "text": "Penicillin V Potassium 250 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Penicillin V Potassium 250 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 665,
+        "start": 607,
+        "text": "Acetaminophen 30O MG / Codeine Phosphate 15 MG 0ral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Acetaminophen 30O MG / Codeine Phosphate 15 MG 0ral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 684,
+        "start": 666,
+        "text": "1 four times dai1y"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 684,
+        "start": 668,
+        "text": "four times dai1y"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "4/1 d"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 729,
+        "start": 687,
+        "text": "Acetaminophen 325 MG Oral Tablet [Tylenol]"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Acetaminophen 325 MG Oral Tablet [Tylenol]"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 748,
+        "start": 730,
+        "text": "l four times daily"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 748,
+        "start": 732,
+        "text": "four times daily"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "4/1 d"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 826,
+        "start": 751,
+        "text": "Acetaminophen 325 MG / Oxycodone Hydrochloride 10 MG Oral Tablet [Percocet]"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Acetaminophen 325 MG / Oxycodone Hydrochloride 10 MG Oral Tablet [Percocet]"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 832,
+        "start": 827,
+        "text": "7 Q1D"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "7"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 832,
+        "start": 829,
+        "text": "Q1D"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1/1 d"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 857,
+        "start": 835,
+        "text": "Seasonique 91 Day Pack"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Seasonique 91 Day Pack"
+    }
+  ],
+  "language": "en"
+}

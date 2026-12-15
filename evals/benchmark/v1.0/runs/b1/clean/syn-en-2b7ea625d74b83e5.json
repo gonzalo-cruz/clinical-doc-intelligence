@@ -1,0 +1,193 @@
+{
+  "document_id": "syn-en-2b7ea625d74b83e5",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 57,
+        "start": 19,
+        "text": "Patient: Maria Angeles Gonzalez Ibañez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Maria Angeles Gonzalez Ibañez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 69,
+        "start": 58,
+        "text": "Sex: female"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 101,
+        "start": 70,
+        "text": "Date of birth (DOB): 2016-03-10"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2016-03-10"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 176,
+        "start": 116,
+        "text": "Medication review due (situation) (active, since 2016-04-14)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 176,
+        "start": 116,
+        "text": "Medication review due (situation) (active, since 2016-04-14)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 176,
+        "start": 116,
+        "text": "Medication review due (situation) (active, since 2016-04-14)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2016-04-14"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 233,
+        "start": 179,
+        "text": "Fracture of bone (disorder) (active, since 2025-11-12)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Fracture of bone (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 233,
+        "start": 179,
+        "text": "Fracture of bone (disorder) (active, since 2025-11-12)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 233,
+        "start": 179,
+        "text": "Fracture of bone (disorder) (active, since 2025-11-12)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-11-12"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 293,
+        "start": 236,
+        "text": "Fracture of forearm (disorder) (active, since 2025-11-12)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Fracture of forearm (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 293,
+        "start": 236,
+        "text": "Fracture of forearm (disorder) (active, since 2025-11-12)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 293,
+        "start": 236,
+        "text": "Fracture of forearm (disorder) (active, since 2025-11-12)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-11-12"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 349,
+        "start": 321,
+        "text": "Ibuprofen 100 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Ibuprofen 100 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    }
+  ],
+  "language": "en"
+}

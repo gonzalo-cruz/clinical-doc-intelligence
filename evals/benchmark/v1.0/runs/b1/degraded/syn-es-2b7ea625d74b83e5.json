@@ -1,0 +1,224 @@
+{
+  "document_id": "syn-es-2b7ea625d74b83e5",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 56,
+        "start": 17,
+        "text": "Paciente: Maria Angeles Gonzalez Ibañez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Maria Angeles Gonzalez Ibañez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 68,
+        "start": 57,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 91,
+        "start": 69,
+        "text": "Fecha nac.: 10/03/2016"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2016-03-10"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 169,
+        "start": 109,
+        "text": "revisión de medicaciÃ³n pendiente (activo, desde 14/04/2016)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicaciÃ³n pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 169,
+        "start": 109,
+        "text": "revisión de medicaciÃ³n pendiente (activo, desde 14/04/2016)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 169,
+        "start": 109,
+        "text": "revisión de medicaciÃ³n pendiente (activo, desde 14/04/2016)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2016-04-14"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 239,
+        "start": 170,
+        "text": "- no presenta Fracture of bone (disorder) (activo, desde 12/11/2025)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Fracture of bone (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 238,
+        "start": 172,
+        "text": "no presenta Fracture of bone (disorder) (activo, desde 12/11/2025)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 238,
+        "start": 172,
+        "text": "no presenta Fracture of bone (disorder) (activo, desde 12/11/2025)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-11-12"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 298,
+        "start": 241,
+        "text": "Fracture of forearm (disorder) (activo, desde 12/11/2025)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Fracture of forearm (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 298,
+        "start": 241,
+        "text": "Fracture of forearm (disorder) (activo, desde 12/11/2025)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 298,
+        "start": 241,
+        "text": "Fracture of forearm (disorder) (activo, desde 12/11/2025)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-11-12"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 351,
+        "start": 323,
+        "text": "Ibuprofen 100 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Ibuprofen 100 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 351,
+        "start": 323,
+        "text": "Ibuprofen 100 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Ibuprofen 100 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    }
+  ],
+  "language": "es"
+}

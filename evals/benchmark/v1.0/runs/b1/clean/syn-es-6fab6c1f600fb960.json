@@ -1,0 +1,776 @@
+{
+  "document_id": "syn-es-6fab6c1f600fb960",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 67,
+        "start": 30,
+        "text": "Paciente: Guillermo Caballero Navarro"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Guillermo Caballero Navarro"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 80,
+        "start": 68,
+        "text": "Sexo: hombre"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 103,
+        "start": 81,
+        "text": "Fecha nac.: 07/06/1990"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1990-06-07"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 134,
+        "start": 125,
+        "text": "- Aspirin"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Aspirin"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 200,
+        "start": 157,
+        "text": "- Penicillin V Potassium 250 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Penicillin V Potassium 250 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 228,
+        "start": 201,
+        "text": "- Diazepam 5 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Diazepam 5 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 309,
+        "start": 229,
+        "text": "- NDA020503 200 ACTUAT albuterol 0.09 MG/ACTUAT Metered Dose Inhaler [Proventil]"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "NDA020503 200 ACTUAT albuterol 0.09 MG/ACTUAT Metered Dose Inhaler [Proventil]"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 2,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 2,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 391,
+        "start": 310,
+        "text": "- 120 ACTUAT fluticasone propionate 0.11 MG/ACTUAT Metered Dose Inhaler [Flovent]"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "120 ACTUAT fluticasone propionate 0.11 MG/ACTUAT Metered Dose Inhaler [Flovent]"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 3,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 3,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 468,
+        "start": 407,
+        "text": "- revisión de medicación pendiente (activo, desde 07/06/1990)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 468,
+        "start": 409,
+        "text": "revisión de medicación pendiente (activo, desde 07/06/1990)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 468,
+        "start": 409,
+        "text": "revisión de medicación pendiente (activo, desde 07/06/1990)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1990-06-07"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 525,
+        "start": 469,
+        "text": "- Seizure disorder (disorder) (activo, desde 26/07/2001)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Seizure disorder (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 525,
+        "start": 471,
+        "text": "Seizure disorder (disorder) (activo, desde 26/07/2001)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 525,
+        "start": 471,
+        "text": "Seizure disorder (disorder) (activo, desde 26/07/2001)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2001-07-26"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 585,
+        "start": 526,
+        "text": "- History of seizure (situation) (activo, desde 26/07/2001)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "History of seizure (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 585,
+        "start": 528,
+        "text": "History of seizure (situation) (activo, desde 26/07/2001)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 585,
+        "start": 528,
+        "text": "History of seizure (situation) (activo, desde 26/07/2001)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2001-07-26"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 634,
+        "start": 586,
+        "text": "- Epilepsy (disorder) (activo, desde 26/07/2001)"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Epilepsy (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 634,
+        "start": 588,
+        "text": "Epilepsy (disorder) (activo, desde 26/07/2001)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 634,
+        "start": 588,
+        "text": "Epilepsy (disorder) (activo, desde 26/07/2001)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2001-07-26"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 681,
+        "start": 635,
+        "text": "- molares incluidos (activo, desde 08/10/2004)"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "molares incluidos"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 681,
+        "start": 637,
+        "text": "molares incluidos (activo, desde 08/10/2004)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 681,
+        "start": 637,
+        "text": "molares incluidos (activo, desde 08/10/2004)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2004-10-08"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 724,
+        "start": 682,
+        "text": "- dolor crónico (activo, desde 13/06/2005)"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "dolor crónico"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 724,
+        "start": 684,
+        "text": "dolor crónico (activo, desde 13/06/2005)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 724,
+        "start": 684,
+        "text": "dolor crónico (activo, desde 13/06/2005)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2005-06-13"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 789,
+        "start": 725,
+        "text": "- migraña crónica intratable sin aura (activo, desde 21/10/2006)"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "migraña crónica intratable sin aura"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 789,
+        "start": 727,
+        "text": "migraña crónica intratable sin aura (activo, desde 21/10/2006)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 789,
+        "start": 727,
+        "text": "migraña crónica intratable sin aura (activo, desde 21/10/2006)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2006-10-21"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 835,
+        "start": 790,
+        "text": "- drogodependencia (activo, desde 11/09/2008)"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "drogodependencia"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 835,
+        "start": 792,
+        "text": "drogodependencia (activo, desde 11/09/2008)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 835,
+        "start": 792,
+        "text": "drogodependencia (activo, desde 11/09/2008)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2008-09-11"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 888,
+        "start": 836,
+        "text": "- educación universitaria (activo, desde 19/03/2009)"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "educación universitaria"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 888,
+        "start": 838,
+        "text": "educación universitaria (activo, desde 19/03/2009)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 888,
+        "start": 838,
+        "text": "educación universitaria (activo, desde 19/03/2009)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2009-03-19"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 924,
+        "start": 889,
+        "text": "- estrés (activo, desde 19/03/2009)"
+      },
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "estrés"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 924,
+        "start": 891,
+        "text": "estrés (activo, desde 19/03/2009)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 924,
+        "start": 891,
+        "text": "estrés (activo, desde 19/03/2009)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2009-03-19"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 958,
+        "start": 925,
+        "text": "- asma (activo, desde 07/06/2011)"
+      },
+      "field_path": "code",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "asma"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 958,
+        "start": 927,
+        "text": "asma (activo, desde 07/06/2011)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 958,
+        "start": 927,
+        "text": "asma (activo, desde 07/06/2011)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2011-06-07"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1012,
+        "start": 959,
+        "text": "- empleo a tiempo completo (activo, desde 02/08/2018)"
+      },
+      "field_path": "code",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "empleo a tiempo completo"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1012,
+        "start": 961,
+        "text": "empleo a tiempo completo (activo, desde 02/08/2018)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1012,
+        "start": 961,
+        "text": "empleo a tiempo completo (activo, desde 02/08/2018)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2018-08-02"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1059,
+        "start": 1013,
+        "text": "- persona refugiada (activo, desde 02/08/2018)"
+      },
+      "field_path": "code",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "persona refugiada"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1059,
+        "start": 1015,
+        "text": "persona refugiada (activo, desde 02/08/2018)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1059,
+        "start": 1015,
+        "text": "persona refugiada (activo, desde 02/08/2018)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2018-08-02"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1114,
+        "start": 1060,
+        "text": "- cistitis infecciosa aguda (activo, desde 25/02/2021)"
+      },
+      "field_path": "code",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "cistitis infecciosa aguda"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1114,
+        "start": 1062,
+        "text": "cistitis infecciosa aguda (activo, desde 25/02/2021)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1114,
+        "start": 1062,
+        "text": "cistitis infecciosa aguda (activo, desde 25/02/2021)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2021-02-25"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1168,
+        "start": 1115,
+        "text": "- contacto social limitado (activo, desde 18/03/2021)"
+      },
+      "field_path": "code",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "contacto social limitado"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1168,
+        "start": 1117,
+        "text": "contacto social limitado (activo, desde 18/03/2021)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1168,
+        "start": 1117,
+        "text": "contacto social limitado (activo, desde 18/03/2021)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2021-03-18"
+    }
+  ],
+  "language": "es"
+}

@@ -1,0 +1,431 @@
+{
+  "document_id": "syn-es-3cadae856fb02415",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 70,
+        "start": 30,
+        "text": "Paciente: Maria Luisa Carrasco Hernandez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Maria Luisa Carrasco Hernandez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 82,
+        "start": 71,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 114,
+        "start": 83,
+        "text": "Fecha de nacimiento: 23/10/2001"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2001-10-23"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 135,
+        "start": 126,
+        "text": "- Aspirin"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Aspirin"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 212,
+        "start": 153,
+        "text": "revisión de medicación pendiente (activo, desde 23/10/2001)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 212,
+        "start": 153,
+        "text": "revisión de medicación pendiente (activo, desde 23/10/2001)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 212,
+        "start": 153,
+        "text": "revisión de medicación pendiente (activo, desde 23/10/2001)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2001-10-23"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 274,
+        "start": 213,
+        "text": "- no constatar lumbalgia crÃ³nica (activo, desde 28/11/201g)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "lumbalgia crÃ³nica"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 273,
+        "start": 215,
+        "text": "no constatar lumbalgia crÃ³nica (activo, desde 28/11/201g)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 273,
+        "start": 215,
+        "text": "no constatar lumbalgia crÃ³nica (activo, desde 28/11/201g)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2019-11-28"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 331,
+        "start": 274,
+        "text": "- no constatar dolor crÃ³nico (activo, desde 28/11/2019)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "dolor crÃ³nico"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 330,
+        "start": 276,
+        "text": "no constatar dolor crÃ³nico (activo, desde 28/11/2019)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 330,
+        "start": 276,
+        "text": "no constatar dolor crÃ³nico (activo, desde 28/11/2019)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2019-11-28"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 397,
+        "start": 331,
+        "text": "- no constatar educacion universitaria (activo, desde 18/02/2020)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "educacion universitaria"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 396,
+        "start": 333,
+        "text": "no constatar educacion universitaria (activo, desde 18/02/2020)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 396,
+        "start": 333,
+        "text": "no constatar educacion universitaria (activo, desde 18/02/2020)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2020-02-18"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 432,
+        "start": 399,
+        "text": "estrés (activo, desde 18/02/Z020)"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "estrés"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 432,
+        "start": 399,
+        "text": "estrés (activo, desde 18/02/Z020)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 432,
+        "start": 399,
+        "text": "estrés (activo, desde 18/02/Z020)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2020-02-18"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 485,
+        "start": 435,
+        "text": "emp1eo a tiempo parcial (activo, desde 12/12/2023)"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "emp1eo a tiempo parcial"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 485,
+        "start": 435,
+        "text": "emp1eo a tiempo parcial (activo, desde 12/12/2023)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 485,
+        "start": 435,
+        "text": "emp1eo a tiempo parcial (activo, desde 12/12/2023)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2023-12-12"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 542,
+        "start": 501,
+        "text": "Penicillin V Potassium 250 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Penicillin V Potassium 250 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 611,
+        "start": 545,
+        "text": "Acetaminophen 800 MG / Codeine Phosphate 15 MG Oral Tab1et 1 A v/d"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Acetaminophen 800 MG / Codeine Phosphate 15 MG Oral Tab1et"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 611,
+        "start": 545,
+        "text": "Acetaminophen 800 MG / Codeine Phosphate 15 MG Oral Tab1et 1 A v/d"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 611,
+        "start": 545,
+        "text": "Acetaminophen 800 MG / Codeine Phosphate 15 MG Oral Tab1et 1 A v/d"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1/1 d"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 678,
+        "start": 614,
+        "text": "Acetaminophen 325 MG Oral Tablet [Tylenol] 1 cuatro veces al dia"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Acetaminophen 325 MG Oral Tablet [Tylenol]"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 678,
+        "start": 614,
+        "text": "Acetaminophen 325 MG Oral Tablet [Tylenol] 1 cuatro veces al dia"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 678,
+        "start": 614,
+        "text": "Acetaminophen 325 MG Oral Tablet [Tylenol] 1 cuatro veces al dia"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "4/1 d"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 778,
+        "start": 681,
+        "text": "Acetaminophen 3Z5 MG / Oxycodone Hydrochloride 10 MG Oral Tablet [Percocet] I cuatro veces a1 dia"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Acetaminophen 3Z5 MG / Oxycodone Hydrochloride 10 MG Oral Tablet [Percocet]"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 3,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 778,
+        "start": 681,
+        "text": "Acetaminophen 3Z5 MG / Oxycodone Hydrochloride 10 MG Oral Tablet [Percocet] I cuatro veces a1 dia"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "4/1 d"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 803,
+        "start": 781,
+        "text": "Seasonique 91 Day Pack"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Seasonique 91 Day Pack"
+    }
+  ],
+  "language": "es"
+}

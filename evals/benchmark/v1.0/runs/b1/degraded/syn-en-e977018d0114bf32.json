@@ -1,0 +1,466 @@
+{
+  "document_id": "syn-en-e977018d0114bf32",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 47,
+        "start": 18,
+        "text": "Patient: Antonia Jimenez Diaz"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Antonia Jimenez Diaz"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 59,
+        "start": 48,
+        "text": "Sex: female"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 91,
+        "start": 60,
+        "text": "Date of birth (DOB): 2002-12-08"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2002-12-08"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 182,
+        "start": 129,
+        "text": "Ibuprofen 400 MG Oral Tab1et [Ibu] 1 four times daily"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Ibuprofen 400 MG Oral Tab1et [Ibu]"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 182,
+        "start": 129,
+        "text": "Ibuprofen 400 MG Oral Tab1et [Ibu] 1 four times daily"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 182,
+        "start": 164,
+        "text": "1 four times daily"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "4/1 d"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 230,
+        "start": 185,
+        "text": "omeprazole 20 MG Delayed Release Ora1 Capsule"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "omeprazole 20 MG Delayed Release Ora1 Capsule"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 313,
+        "start": 253,
+        "text": "Medication review due (situation) (active, since 2003-03-16)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 313,
+        "start": 253,
+        "text": "Medication review due (situation) (active, since 2003-03-16)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 312,
+        "start": 296,
+        "text": "since 2003-03-16"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2003-03-16"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 847,
+        "start": 232,
+        "text": "Principal diagnoses: Medication review due (situation) (active, since 2003-03-16) | without Chronic neck pain (findin9) (active, since 2021-01-I2) | no evidence of Chronic low back pain (finding) (active, since 2021-01-12) | Chronic pain (findin9) (active, since 2021-01-12) | without Full-time employment (finding) (active, since 202I-0g-05) | Received higher education (finding) (active, since 2021-09-05) | no evidence of Stress (finding) (active, since 2021-09-05) | possible Gastroesophagea1 reflux disease (disorder) (active, since 2024-08-05) | Acute infective cystitis (disorder) (active, since 2025-01-Q4)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Chronic neck pain (findin9)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 378,
+        "start": 324,
+        "text": "Chronic neck pain (findin9) (active, since 2021-01-I2)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 377,
+        "start": 361,
+        "text": "since 2021-01-I2"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2021-01-12"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 847,
+        "start": 232,
+        "text": "Principal diagnoses: Medication review due (situation) (active, since 2003-03-16) | without Chronic neck pain (findin9) (active, since 2021-01-I2) | no evidence of Chronic low back pain (finding) (active, since 2021-01-12) | Chronic pain (findin9) (active, since 2021-01-12) | without Full-time employment (finding) (active, since 202I-0g-05) | Received higher education (finding) (active, since 2021-09-05) | no evidence of Stress (finding) (active, since 2021-09-05) | possible Gastroesophagea1 reflux disease (disorder) (active, since 2024-08-05) | Acute infective cystitis (disorder) (active, since 2025-01-Q4)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Chronic low back pain (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 454,
+        "start": 396,
+        "text": "Chronic low back pain (finding) (active, since 2021-01-12)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 453,
+        "start": 437,
+        "text": "since 2021-01-12"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2021-01-12"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 506,
+        "start": 457,
+        "text": "Chronic pain (findin9) (active, since 2021-01-12)"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Chronic pain (findin9)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 506,
+        "start": 457,
+        "text": "Chronic pain (findin9) (active, since 2021-01-12)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 453,
+        "start": 437,
+        "text": "since 2021-01-12"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2021-01-12"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 847,
+        "start": 232,
+        "text": "Principal diagnoses: Medication review due (situation) (active, since 2003-03-16) | without Chronic neck pain (findin9) (active, since 2021-01-I2) | no evidence of Chronic low back pain (finding) (active, since 2021-01-12) | Chronic pain (findin9) (active, since 2021-01-12) | without Full-time employment (finding) (active, since 202I-0g-05) | Received higher education (finding) (active, since 2021-09-05) | no evidence of Stress (finding) (active, since 2021-09-05) | possible Gastroesophagea1 reflux disease (disorder) (active, since 2024-08-05) | Acute infective cystitis (disorder) (active, since 2025-01-Q4)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Full-time employment (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 574,
+        "start": 517,
+        "text": "Full-time employment (finding) (active, since 202I-0g-05)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 573,
+        "start": 557,
+        "text": "since 202I-0g-05"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2021-09-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 639,
+        "start": 577,
+        "text": "Received higher education (finding) (active, since 2021-09-05)"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Received higher education (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 639,
+        "start": 577,
+        "text": "Received higher education (finding) (active, since 2021-09-05)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 638,
+        "start": 622,
+        "text": "since 2021-09-05"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2021-09-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 847,
+        "start": 232,
+        "text": "Principal diagnoses: Medication review due (situation) (active, since 2003-03-16) | without Chronic neck pain (findin9) (active, since 2021-01-I2) | no evidence of Chronic low back pain (finding) (active, since 2021-01-12) | Chronic pain (findin9) (active, since 2021-01-12) | without Full-time employment (finding) (active, since 202I-0g-05) | Received higher education (finding) (active, since 2021-09-05) | no evidence of Stress (finding) (active, since 2021-09-05) | possible Gastroesophagea1 reflux disease (disorder) (active, since 2024-08-05) | Acute infective cystitis (disorder) (active, since 2025-01-Q4)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Stress (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 700,
+        "start": 657,
+        "text": "Stress (finding) (active, since 2021-09-05)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 638,
+        "start": 622,
+        "text": "since 2021-09-05"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2021-09-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 754,
+        "start": 703,
+        "text": "possible Gastroesophagea1 reflux disease (disorder)"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Gastroesophagea1 reflux disease (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 781,
+        "start": 712,
+        "text": "Gastroesophagea1 reflux disease (disorder) (active, since 2024-08-05)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 780,
+        "start": 764,
+        "text": "since 2024-08-05"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2024-08-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 846,
+        "start": 784,
+        "text": "Acute infective cystitis (disorder) (active, since 2025-01-Q4)"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Acute infective cystitis (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 846,
+        "start": 784,
+        "text": "Acute infective cystitis (disorder) (active, since 2025-01-Q4)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 845,
+        "start": 829,
+        "text": "since 2025-01-Q4"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-01-04"
+    }
+  ],
+  "language": "en"
+}

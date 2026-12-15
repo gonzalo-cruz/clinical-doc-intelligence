@@ -1,0 +1,119 @@
+{
+  "document_id": "syn-es-2621d93f0fd12426",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 60,
+        "start": 30,
+        "text": "Paciente: Yassine Perez Lazaro"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Yassine Perez Lazaro"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 73,
+        "start": 61,
+        "text": "Sexo: hombre"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 105,
+        "start": 74,
+        "text": "Fecha de nacimiento: 14/07/2024"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2024-07-14"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 181,
+        "start": 121,
+        "text": "revisiÃ³n de medicación pendiente (activo, desde 14/07/20Z4)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisiÃ³n de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 181,
+        "start": 121,
+        "text": "revisiÃ³n de medicación pendiente (activo, desde 14/07/20Z4)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "Condition",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 247,
+        "start": 185,
+        "text": "revisión de medicaciÃ³n pendiente (resuelto, desde 14/07/2024)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicaciÃ³n pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 247,
+        "start": 185,
+        "text": "revisión de medicaciÃ³n pendiente (resuelto, desde 14/07/2024)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "resolved"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 247,
+        "start": 185,
+        "text": "revisión de medicaciÃ³n pendiente (resuelto, desde 14/07/2024)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2024-07-14"
+    }
+  ],
+  "language": "es"
+}

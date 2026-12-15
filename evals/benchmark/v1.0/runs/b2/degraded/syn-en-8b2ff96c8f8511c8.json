@@ -1,0 +1,201 @@
+{
+  "document_id": "syn-en-8b2ff96c8f8511c8",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 53,
+        "start": 28,
+        "text": "Date of birth: 2018-07-27"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2018-07-27"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 81,
+        "start": 54,
+        "text": "Patient: Alan Diaz Gonzalez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Alan Diaz Gonzalez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 91,
+        "start": 82,
+        "text": "Sex: male"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 136,
+        "start": 110,
+        "text": "- no evidence of cefdinir\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "cefdinir"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 192,
+        "start": 150,
+        "text": "possible Medication review due (situation)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 219,
+        "start": 193,
+        "text": "(active, since 2018-07-27)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 218,
+        "start": 202,
+        "text": "since 2018-07-27"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2018-07-27"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 247,
+        "start": 222,
+        "text": "Childhood asma (disorder)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Childhood asma (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 274,
+        "start": 248,
+        "text": "(active, since 2021-06-27)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 273,
+        "start": 257,
+        "text": "since 2021-06-27"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2021-06-27"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 668,
+        "start": 461,
+        "text": "Diagnoses: possible Medication review due (situation) (active, since 2018-07-27) | Childhood asma (disorder) (active, since 2021-06-27) | cannot confirm Viral sinusitis (disorder) (active, since 2025-12-17)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Viral sinusitis (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 345,
+        "start": 319,
+        "text": "(active, since 2025-12-17)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 344,
+        "start": 328,
+        "text": "since 2025-12-17"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-12-17"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 416,
+        "start": 373,
+        "text": "budesonide 0.25 MG/ML Inhalation Suspension"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "budesonide 0.25 MG/ML Inhalation Suspension"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 459,
+        "start": 419,
+        "text": "albuterol 0.83 MG/ML Inha1ation Solution"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "albuterol 0.83 MG/ML Inha1ation Solution"
+    }
+  ],
+  "language": "en"
+}

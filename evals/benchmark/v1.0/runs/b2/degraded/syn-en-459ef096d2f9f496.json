@@ -1,0 +1,695 @@
+{
+  "document_id": "syn-en-459ef096d2f9f496",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 75,
+        "start": 45,
+        "text": "Patient: Jose Luis Costa Nuñez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Jose Luis Costa Nuñez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 44,
+        "start": 19,
+        "text": "Date of birth: 1g96-10-19"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1996-10-19"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 85,
+        "start": 76,
+        "text": "Sex: male"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 132,
+        "start": 98,
+        "text": "rule out Eggs (edible) (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Eggs (edible) (substance)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 374,
+        "start": 87,
+        "text": "Allergies: rule out Eggs (edible) (substance) | cannot confirm Latex (substance) | Grass pollen (substance) | Animal dander (substance) | rule out Allergic disposition (finding) | denies Shellfish (substance) | Fish (substance) | Tree pollen (substance) | no evidence of Mold (organism)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "Latex (substance)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 194,
+        "start": 170,
+        "text": "Grass pollen (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Grass pollen (substance)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 222,
+        "start": 197,
+        "text": "Animal dander (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Animal dander (substance)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 264,
+        "start": 225,
+        "text": "rule out Allergic disposition (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Allergic disposition (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 374,
+        "start": 87,
+        "text": "Allergies: rule out Eggs (edible) (substance) | cannot confirm Latex (substance) | Grass pollen (substance) | Animal dander (substance) | rule out Allergic disposition (finding) | denies Shellfish (substance) | Fish (substance) | Tree pollen (substance) | no evidence of Mold (organism)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "Shellfish (substance)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 314,
+        "start": 298,
+        "text": "Fish (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Fish (substance)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 340,
+        "start": 317,
+        "text": "Tree pollen (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Tree pollen (substance)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 374,
+        "start": 87,
+        "text": "Allergies: rule out Eggs (edible) (substance) | cannot confirm Latex (substance) | Grass pollen (substance) | Animal dander (substance) | rule out Allergic disposition (finding) | denies Shellfish (substance) | Fish (substance) | Tree pollen (substance) | no evidence of Mold (organism)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "Mold (organism)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 431,
+        "start": 398,
+        "text": "Medication review due (situation)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Medication review due (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 458,
+        "start": 398,
+        "text": "Medication review due (situation) (active, since 1996-12-07)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 457,
+        "start": 441,
+        "text": "since 1996-12-07"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1996-12-07"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 524,
+        "start": 459,
+        "text": "- without Chronic neck pain (finding) (active, since 2014-11-24)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Chronic neck pain (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 523,
+        "start": 461,
+        "text": "without Chronic neck pain (finding) (active, since 2014-11-24)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 522,
+        "start": 506,
+        "text": "since 2014-11-24"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2014-11-24"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 557,
+        "start": 526,
+        "text": "Chronic low back pain (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Chronic low back pain (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 584,
+        "start": 526,
+        "text": "Chronic low back pain (finding) (active, since 2014-11-24)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 522,
+        "start": 506,
+        "text": "since 2014-11-24"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2014-11-24"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 644,
+        "start": 585,
+        "text": "- denies Chronic pain (finding) (active, since 2014-11-Z4)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Chronic pain (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 643,
+        "start": 587,
+        "text": "denies Chronic pain (finding) (active, since 2014-11-Z4)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 642,
+        "start": 626,
+        "text": "since 2014-11-Z4"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2014-11-24"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 663,
+        "start": 646,
+        "text": "Asthma (disorder)"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Asthma (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 690,
+        "start": 646,
+        "text": "Asthma (disorder) (active, since 2015-02-21)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 689,
+        "start": 673,
+        "text": "since 2015-02-21"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2015-02-21"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 771,
+        "start": 691,
+        "text": "- no evidence of Received higher education (finding) (active, since 2015-02-21)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Received higher education (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 770,
+        "start": 693,
+        "text": "no evidence of Received higher education (finding) (active, since 2015-02-21)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 689,
+        "start": 673,
+        "text": "since 2015-02-21"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2015-02-21"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 803,
+        "start": 773,
+        "text": "Full-time employment (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Full-time employment (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 830,
+        "start": 773,
+        "text": "Full-time employment (finding) (active, since 20Z2-02-05)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 829,
+        "start": 813,
+        "text": "since 20Z2-02-05"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2022-02-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 894,
+        "start": 831,
+        "text": "- denies Social iso1ation (findin9) (active, since 2022-02-05)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Social iso1ation (findin9)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 893,
+        "start": 833,
+        "text": "denies Social iso1ation (findin9) (active, since 2022-02-05)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 892,
+        "start": 876,
+        "text": "since 2022-02-05"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2022-02-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 912,
+        "start": 896,
+        "text": "Stress (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Stress (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 939,
+        "start": 896,
+        "text": "Stress (finding) (active, since 2022-02-05)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 892,
+        "start": 876,
+        "text": "since 2022-02-05"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2022-02-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1008,
+        "start": 940,
+        "text": "- cannot confirm Misuses drugs (findin9) (active, since 2024-12-21)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Misuses drugs (findin9)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1007,
+        "start": 942,
+        "text": "cannot confirm Misuses drugs (findin9) (active, since 2024-12-21)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1006,
+        "start": 990,
+        "text": "since 2024-12-21"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2024-12-21"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1055,
+        "start": 1010,
+        "text": "not excluded Limited social contact (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Limited social contact (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1082,
+        "start": 1010,
+        "text": "not excluded Limited social contact (finding) (active, since 2024-12-21)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1006,
+        "start": 990,
+        "text": "since 2024-12-21"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2024-12-21"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1156,
+        "start": 1083,
+        "text": "- no evidence of Vira1 sinusitis (disorder) (resolved, since 2025-05-03)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 11,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Vira1 sinusitis (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1155,
+        "start": 1085,
+        "text": "no evidence of Vira1 sinusitis (disorder) (resolved, since 2025-05-03)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "resolved"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1154,
+        "start": 1138,
+        "text": "since 2025-05-03"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-05-03"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1230,
+        "start": 1180,
+        "text": "NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1277,
+        "start": 1233,
+        "text": "Fexofenadine hydrochloride 30 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Fexofenadine hydrochloride 30 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1355,
+        "start": 1280,
+        "text": "NDA021457 200 ACTUAT albuterol 0.09 MG/ACTUAT Metered Dose Inhaler [ProAir]"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "NDA021457 200 ACTUAT albuterol 0.09 MG/ACTUAT Metered Dose Inhaler [ProAir]"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1437,
+        "start": 1358,
+        "text": "120 ACTUAT fluticasone propionate 0.11 MG/ACTUAT Metered Dose Inhaler [Flovent]"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "120 ACTUAT fluticasone propionate 0.11 MG/ACTUAT Metered Dose Inhaler [Flovent]"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1481,
+        "start": 1440,
+        "text": "Penicillin V Potassium 260 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Penicillin V Potassium 260 MG Oral Tablet"
+    }
+  ],
+  "language": "en"
+}

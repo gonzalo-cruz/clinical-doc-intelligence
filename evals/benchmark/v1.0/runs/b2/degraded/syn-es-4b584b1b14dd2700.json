@@ -1,0 +1,630 @@
+{
+  "document_id": "syn-es-4b584b1b14dd2700",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 41,
+        "start": 17,
+        "text": "Paciente: Alba Vila Puig"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Alba Vila Puig"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 53,
+        "start": 42,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 79,
+        "start": 54,
+        "text": "F. nacimiento: 21/04/1989"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1989-04-21"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 183,
+        "start": 110,
+        "text": "no descartado revisión de medicación pendiente (activo, desde 05/05/1989)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 183,
+        "start": 124,
+        "text": "revisión de medicación pendiente (activo, desde 05/05/1989)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 183,
+        "start": 124,
+        "text": "revisión de medicación pendiente (activo, desde 05/05/1989)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1989-05-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 226,
+        "start": 186,
+        "text": "dolor cronico (activo, desde 20/09/2003)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "dolor cronico"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 226,
+        "start": 186,
+        "text": "dolor cronico (activo, desde 20/09/2003)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 226,
+        "start": 186,
+        "text": "dolor cronico (activo, desde 20/09/2003)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2003-09-20"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 305,
+        "start": 227,
+        "text": "- no constatar migrana crónica intratable sin aura (activo, desde 30/11/2003)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "migrana crónica intratable sin aura"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 304,
+        "start": 242,
+        "text": "migrana crónica intratable sin aura (activo, desde 30/11/2003)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 304,
+        "start": 242,
+        "text": "migrana crónica intratable sin aura (activo, desde 30/11/2003)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2003-11-30"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 351,
+        "start": 307,
+        "text": "mo1ares incluidos (activo, desde 05/09/2004)"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "mo1ares incluidos"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 351,
+        "start": 307,
+        "text": "mo1ares incluidos (activo, desde 05/09/2004)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 351,
+        "start": 307,
+        "text": "mo1ares incluidos (activo, desde 05/09/2004)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2004-09-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 406,
+        "start": 354,
+        "text": "cistitis infecciosa a9uda (activo, desde 13/04/2005)"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "cistitis infecciosa a9uda"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 406,
+        "start": 354,
+        "text": "cistitis infecciosa a9uda (activo, desde 13/04/2005)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 406,
+        "start": 354,
+        "text": "cistitis infecciosa a9uda (activo, desde 13/04/2005)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2005-04-13"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 454,
+        "start": 409,
+        "text": "conducta de riesgo (activo, desde 20/10/2006)"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "conducta de riesgo"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 454,
+        "start": 409,
+        "text": "conducta de riesgo (activo, desde 20/10/2006)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 454,
+        "start": 409,
+        "text": "conducta de riesgo (activo, desde 20/10/2006)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2006-10-20"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 500,
+        "start": 457,
+        "text": "drogodependencia (activo, desde 15/06/2007)"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "drogodependencia"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 500,
+        "start": 457,
+        "text": "drogodependencia (activo, desde 15/06/2007)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 500,
+        "start": 457,
+        "text": "drogodependencia (activo, desde 15/06/2007)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2007-06-15"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 553,
+        "start": 503,
+        "text": "educación universitaria (activo, desde 07/09/2007)"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "educación universitaria"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 553,
+        "start": 503,
+        "text": "educación universitaria (activo, desde 07/09/2007)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 553,
+        "start": 503,
+        "text": "educación universitaria (activo, desde 07/09/2007)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2007-09-07"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 611,
+        "start": 556,
+        "text": "consumo de alcohol de riesgo (activo, desde 31/10/2008)"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "consumo de alcohol de riesgo"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 611,
+        "start": 556,
+        "text": "consumo de alcohol de riesgo (activo, desde 31/10/2008)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 611,
+        "start": 556,
+        "text": "consumo de alcohol de riesgo (activo, desde 31/10/2008)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2008-10-31"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 680,
+        "start": 614,
+        "text": "Malignant neoplasm of breast (disorder) (activo, desde 21/09/2009)"
+      },
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Malignant neoplasm of breast (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 680,
+        "start": 614,
+        "text": "Malignant neoplasm of breast (disorder) (activo, desde 21/09/2009)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 680,
+        "start": 614,
+        "text": "Malignant neoplasm of breast (disorder) (activo, desde 21/09/2009)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2009-09-21"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 716,
+        "start": 683,
+        "text": "estrés (activo, desde 03/02/2012)"
+      },
+      "field_path": "code",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "estrés"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 716,
+        "start": 683,
+        "text": "estrés (activo, desde 03/02/2012)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 716,
+        "start": 683,
+        "text": "estrés (activo, desde 03/02/2012)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2012-02-03"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 764,
+        "start": 719,
+        "text": "ais1amiento socia1 (activo, desde 19/06/2015)"
+      },
+      "field_path": "code",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "ais1amiento socia1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 764,
+        "start": 719,
+        "text": "ais1amiento socia1 (activo, desde 19/06/2015)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 764,
+        "start": 719,
+        "text": "ais1amiento socia1 (activo, desde 19/06/2015)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2015-06-19"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 805,
+        "start": 767,
+        "text": "prediabetes (activo, desde 04/06/2021)"
+      },
+      "field_path": "code",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "prediabetes"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 805,
+        "start": 767,
+        "text": "prediabetes (activo, desde 04/06/2021)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 805,
+        "start": 767,
+        "text": "prediabetes (activo, desde 04/06/2021)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2021-06-04"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 865,
+        "start": 806,
+        "text": "- niega empleo a tiempo parcial (activo, desde 05/04/2024)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 13,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "empleo a tiempo parcial"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 864,
+        "start": 814,
+        "text": "empleo a tiempo parcial (activo, desde 05/04/2024)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 864,
+        "start": 814,
+        "text": "empleo a tiempo parcial (activo, desde 05/04/2024)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2024-04-05"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 937,
+        "start": 869,
+        "text": "Malignant neoplasm of breast (disorder) (resuelto, desde 21/09/2009)"
+      },
+      "field_path": "code",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Malignant neoplasm of breast (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 937,
+        "start": 869,
+        "text": "Malignant neoplasm of breast (disorder) (resuelto, desde 21/09/2009)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "resolved"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 937,
+        "start": 869,
+        "text": "Malignant neoplasm of breast (disorder) (resuelto, desde 21/09/2009)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2009-09-21"
+    }
+  ],
+  "language": "es"
+}

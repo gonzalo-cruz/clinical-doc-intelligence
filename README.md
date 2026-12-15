@@ -3,7 +3,7 @@
 Unstructured ES/EN clinical discharge summaries to validated FHIR R4 resources and CIE-10-ES codes, with a **per-stratum conformal coverage guarantee** (Mondrian Conformal Risk Control + online ACI) and a **human-in-the-loop review policy**.
 
 > **Status: Phases F1–F3 complete (`Gate 1`, `Gate 2`, and `Gate 3` passed; 857 tests green).**
-> The synthetic corpus, 7-class degradation engine (extracted as standalone `clinical-degradations`), LLM extraction with mandatory evidence spans + FHIR validation + self-correction, CIE-10-ES retrieval/reranking, replay cache, MLflow tracking (`FO-01`), reconciled local trace ledger + optional Langfuse mirror (`FO-02`), Mondrian CRC over four observable strata, calibrated nonconformity score, decoupled critical/non-critical error budgets, online ACI, review queue, and the offline **Benchmark v0.1** release (`F3-13`, `uv run benchmark`) are implemented and verified.
+> The synthetic corpus, 7-class degradation engine (extracted as standalone `clinical-degradations`), LLM extraction with mandatory evidence spans + FHIR validation + self-correction, CIE-10-ES retrieval/reranking, replay cache, MLflow tracking (`FO-01`), reconciled local trace ledger + optional Langfuse mirror (`FO-02`), Mondrian CRC over four observable strata, calibrated nonconformity score, decoupled critical/non-critical error budgets, online ACI, review queue, and the offline **Benchmark v1.0** release (`FR-10`, full 200-patient dev split, dataset card, CC-BY-4.0/MIT licences, `uv run benchmark`; the frozen v0.1 slice stays for the CI gate) are implemented and verified.
 > **Next:** MLOps & evaluation hardening (`FO-07`–`FO-12`: Prometheus/Grafana and proven drift/coverage alerts, live deploy, Helm/Terraform), and real-text OOD evaluation on CodiEsp (`F4`).
 
 Scope: **one document type** (Discharge Summary, ES/EN) and **four FHIR R4 resources** (`Patient`, `Condition`, `MedicationRequest`, `AllergyIntolerance`).
@@ -52,12 +52,24 @@ On `clean` notes, B2/B3 hit **99.8%** Macro F1, **0.0%** critical miss, and **0.
 - **Gate 3 (Mondrian CRC per-stratum coverage ≥ 85% at `α = 0.10`):** all four strata pass (`93.2%`, `93.9%`, `89.0%`, `88.7%`); degradation-class diagnostic (`F3-02`) maps residual blind spots (`capture` 37.6%, `encoding` 50.7%, `lexical` 62.0%, `negation` 75.3%) — **PASS**.
 - **Online ACI (`F3-05`, shifted degraded-only stream, 5 × 400 docs = 94,590 fields):** adapts `α_t: 0.100 → 0.030` from review + 10% audit labels alone, holding **94.9%** second-half coverage (`4/4` strata ≥ 90%, `55.3%` review under the stress shift).
 
+### 4. Final golden read (`FR-09`, unsealed once, 240 variants)
+
+Frozen protocol locked before the read; calibration-only score/thresholds; same decoupled `α_crit = 0.0075`, `α_non = 0.10`.
+
+| Variant | Macro F1 | Critical miss after policy | Field review | Note-variant review |
+|---|---:|---:|---:|---:|
+| clean | 98.8% | 0.0% *(0/1,598)* | 17.2% | 96.7% |
+| **degraded** | **77.4%** | **0.8%** *(11/1,427)* | **39.2%** | **100.0%** |
+| combined | — | 0.4% *(11/3,025)* | 28.2% | 98.3% |
+
+Raw degraded extraction: 107/120 valid, macro F1 77.4%, critical miss 42.7%, unsupported claims 5.3%; live cost **€0.9078**, replay 331/331 cache hits, 0 live calls, byte-identical. Honest caveat: degraded `high/non_critical` coverage is **80.5%** (95% CI 71.5–87.8%), below its 90% target, because the frozen threshold is 1.0; golden is never gated and nothing was tuned afterwards. Full protocol, strata and caveats: [docs/19-golden-results.md](docs/19-golden-results.md).
+
 ## Gotchas & Declared Limitations
 
 - **Synthetic corpus, not real Spanish clinical prose:** Notes are short, list-shaped Synthea summaries (`125` median tokens vs `334` in CodiEsp; `70.5%` bullet lines vs `8.5%`; US English medication product names). See [docs/10-realism-gap.md](docs/10-realism-gap.md). Real-text coding is measured on CodiEsp (dev: 91.9% table coverage, 70.0% lexical evidencing, 46.3% reranked top-1 of evidenced, 29.8% end to end with an oracle mention) in [docs/13-codesp-ood.md](docs/13-codesp-ood.md).
 - **Simulated perfect reviewer:** F3 coverage, Pareto, and ACI assume an escalated field is resolved correctly by the reviewer; real reviewer error lowers coverage outside this model.
 - **DeepSeek V4.1 Flash reasoning overhead:** `deepseek/deepseek-flash` defaults to `reasoning=high`, which bloats schema-bound JSON outputs and can hit token caps. Pass `--reasoning off` when running `eval extract`.
-- **`golden` split is sealed:** All tuning, ablations, and gates run on `dev` / `calibration`. `golden` (60 patients / 120 docs) is evaluated once at the end (`FR-09`).
+- **`golden` split was unsealed once (`FR-09`):** All tuning, ablations, and gates run on `dev` / `calibration`; `golden` (60 patients / 120 docs) was read once with the frozen protocol and is never gated. Result and caveats: [docs/19-golden-results.md](docs/19-golden-results.md).
 - **No real patient data:** Synthetic (Synthea) only. Never commit `.env` or PHI.
 
 ## Architecture
@@ -70,7 +82,7 @@ document (Discharge Summary, ES / EN)
   ├─ [F3 · done]  calibrated nonconformity score → Mondrian CRC (4 observable strata) + ACI → human review queue
   ├─ [F4 · plan]  CodiEsp OOD coding · local 7–13B vs frontier · golden run · Benchmark v1.0
   │
-  ├─ [measurement plane]  uv run eval (splits, score, coding, codiesp, extract, conformal, ablation, pareto, aci, review)
+  ├─ [measurement plane]  uv run eval (splits, score, coding, codiesp, extract, conformal, ablation, pareto, aci, review, blind-review, golden)
   └─ [observation plane]  MLflow tracking + @production bundle registry (FO-01, FO-03 done) · local trace ledger + Langfuse (FO-02 done) · FastAPI serving + review API + replay demo (FO-04 done) · Compose stack + CI eval gate + GHCR CD (FO-05, FO-06 done) · Prometheus / Grafana / deploy (FO-07–12 next)
 ```
 
@@ -115,8 +127,9 @@ uv run python scripts/baseline_table.py \
   --b2-run data/runs/llm-dev-deepseek-flash-v1-replay \
   --calibration-run data/runs/llm-calibration-deepseek-flash-v1
 
-# Benchmark v0.1: verify the committed release and rebuild its table offline
-uv run benchmark        # no keys, no cache; see evals/benchmark/README.md
+# Benchmark v1.0: verify the committed release and rebuild its table offline
+uv run benchmark        # full dev release, no keys, no cache; see evals/benchmark/README.md
+uv run benchmark evals/benchmark/v0.1   # frozen 20-patient CI slice
 ```
 
 ### 2. LLM extraction, replay cache & tracing
@@ -176,6 +189,12 @@ uv run eval aci \
   --predictions data/runs/llm-dev-deepseek-flash-v1-replay \
   --calibration-predictions data/runs/llm-calibration-deepseek-flash-v1 \
   --variant degraded --epochs 5
+
+# Once-only golden read with calibration-frozen score and thresholds (FR-09)
+uv run eval golden \
+  --split-dir data/splits/golden \
+  --predictions data/runs/llm-golden-deepseek-flash-v1-replay \
+  --calibration-predictions data/runs/llm-calibration-deepseek-flash-v1
 
 # Single-document human review queue (accept / edit / reject -> review.{json,md})
 uv run eval review \
@@ -502,7 +521,7 @@ src/cdi/
   eval/        # Splits, ground-truth scoring, Gate 1 checks, MLflow tracking, CLI (`uv run eval`), baseline table & release evaluator
 packages/
   clinical-degradations/  # Standalone pydantic-only 7-class degradation package
-evals/benchmark/         # Benchmark v0.1: frozen slice, evaluator (`uv run benchmark`), release manifest
+evals/benchmark/         # Benchmark v1.0 (full dev) + frozen v0.1 CI slice, dataset card, evaluator (`uv run benchmark`)
 evals/smoke/   # Degraded note + replay cache + demo bundle for the Compose smoke test
 evals/replay/  # Benchmark-calibrated replay bundle and committed 50-note fixture (FO-07)
 evals/deploy/  # Two degraded ES/EN notes, replay cache and bundle shipped in the image (FO-09)
@@ -516,7 +535,7 @@ infra/azure/     # Azure Container Apps deploy script and manifest (FO-09)
 scripts/       # generate_data.py, realism_gap.py, build_coding_index.py, gate2_cis.py, baseline_table.py, sampling_study.py, smoke_compose.py, smoke_deploy.py, start_deploy.py, prepare_deploy_fixture.py, replay_telemetry.py, local_model_setup.py
 notebooks/     # Colab notebook for the self-hosted model measurement (FR-03)
 tests/         # Unit & integration test suite (pytest)
-docs/          # Spec, evaluation design, decision log (D01–D78), realism-gap study, figures
+docs/          # Spec, evaluation design, decision log (D01–D83), realism-gap study, figures
 ```
 
 ## Documentation
@@ -528,7 +547,22 @@ docs/          # Spec, evaluation design, decision log (D01–D78), realism-gap 
 | [docs/10-realism-gap.md](docs/10-realism-gap.md) | Pre- and post-fix synthetic vs CodiEsp surface comparison |
 | [docs/13-codesp-ood.md](docs/13-codesp-ood.md) | CodiEsp out-of-distribution coding: coverage, evidencing, top-1/top-5, synthetic delta |
 | [docs/14-local-model.md](docs/14-local-model.md) | Self-hosted 7B baseline: model, quantization, VRAM and tokens/s measurement |
-| [docs/03-decisions.md](docs/03-decisions.md) | Architecture and methodology decision log (`D01`–`D78`) |
+| [docs/15-model-card.md](docs/15-model-card.md) | Model card, risk register, limitations/mitigations, EU AI Act framing |
+| [docs/16-blind-review-protocol.md](docs/16-blind-review-protocol.md) | Blind expert review: recruitment, blinding, sampling and locked decision rules |
+| [docs/17-harm-weight-rubric.md](docs/17-harm-weight-rubric.md) | Harm-weight rubric and response form for the blind clinical-coder review |
+| [docs/18-blind-review-results.md](docs/18-blind-review-results.md) | FR-08 results: proxy ratings, agreement, disagreements and unapplied corrections |
+| [docs/19-golden-results.md](docs/19-golden-results.md) | FR-09 final golden run: frozen protocol, once-only numbers, strata and caveats |
+| [docs/03-decisions.md](docs/03-decisions.md) | Architecture and methodology decision log (`D01`–`D84`) |
 | [docs/00-master-plan.md](docs/00-master-plan.md) | Roadmap, phases, and milestones |
 | [docs/04-progress.md](docs/04-progress.md) | Phase-by-phase checklist |
-| [evals/benchmark/README.md](evals/benchmark/README.md) | Benchmark v0.1 release: what it contains and how to run the table |
+| [evals/benchmark/README.md](evals/benchmark/README.md) | Benchmark v1.0 release: what it contains and how to run the table |
+| [evals/benchmark/DATASET_CARD.md](evals/benchmark/DATASET_CARD.md) | Benchmark v1.0 dataset card: composition, provenance, limits, licence, citation |
+
+## Citation and licence
+
+If you use the benchmark, cite `CITATION.cff` (Benchmark v1.0, Gonzalo Cruz,
+2026, data CC-BY-4.0). Synthetic benchmark data is CC-BY-4.0
+([`evals/benchmark/LICENSE`](evals/benchmark/LICENSE)); repository code is MIT
+([`LICENSE`](LICENSE)). Zenodo deposit metadata is prepared in `.zenodo.json`;
+the DOI is recorded in `CITATION.cff` and `evals/benchmark/v1.0/release.json`
+once the deposit mints it.

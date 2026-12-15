@@ -1,0 +1,737 @@
+{
+  "document_id": "syn-es-e26dacbb608f6bc7",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 57,
+        "start": 30,
+        "text": "Paciente: Nuria Perez Marin"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Nuria Perez Marin"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 95,
+        "start": 70,
+        "text": "F. nacimiento: 28/10/1972"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1972-10-28"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 69,
+        "start": 58,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 134,
+        "start": 107,
+        "text": "- Animal dander (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Animal dander (substance)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 221,
+        "start": 170,
+        "text": "- albuterol 5 MG/ML Inhalation Solution 1 cada 24 h"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "albuterol 5 MG/ML Inhalation Solution"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 221,
+        "start": 172,
+        "text": "albuterol 5 MG/ML Inhalation Solution 1 cada 24 h"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 221,
+        "start": 210,
+        "text": "1 cada 24 h"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1/24 h"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 318,
+        "start": 222,
+        "text": "- 60 ACTUAT Fluticasone propionate 0.25 MG/ACTUAT / salmeterol 0.05 MG/ACTUAT Dry Powder Inhaler"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "60 ACTUAT Fluticasone propionate 0.25 MG/ACTUAT / salmeterol 0.05 MG/ACTUAT Dry Powder Inhaler"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 350,
+        "start": 319,
+        "text": "- FLUoxetine 20 MG Oral Capsule"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "FLUoxetine 20 MG Oral Capsule"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 2,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 2,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 382,
+        "start": 351,
+        "text": "- Sertraline 100 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Sertraline 100 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 3,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 3,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 415,
+        "start": 383,
+        "text": "- escitalopram 10 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "escitalopram 10 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 4,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 4,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 492,
+        "start": 431,
+        "text": "- revisión de medicación pendiente (activo, desde 28/10/1972)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 492,
+        "start": 433,
+        "text": "revisión de medicación pendiente (activo, desde 28/10/1972)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 492,
+        "start": 433,
+        "text": "revisión de medicación pendiente (activo, desde 28/10/1972)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1972-10-28"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 547,
+        "start": 493,
+        "text": "- cistitis infecciosa aguda (activo, desde 08/08/1988)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "cistitis infecciosa aguda"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 547,
+        "start": 495,
+        "text": "cistitis infecciosa aguda (activo, desde 08/08/1988)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 547,
+        "start": 495,
+        "text": "cistitis infecciosa aguda (activo, desde 08/08/1988)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1988-08-08"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 600,
+        "start": 548,
+        "text": "- educación universitaria (activo, desde 26/10/1991)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "educación universitaria"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 600,
+        "start": 550,
+        "text": "educación universitaria (activo, desde 26/10/1991)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 600,
+        "start": 550,
+        "text": "educación universitaria (activo, desde 26/10/1991)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1991-10-26"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 660,
+        "start": 601,
+        "text": "- víctima de violencia de pareja (activo, desde 31/10/1992)"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "víctima de violencia de pareja"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 660,
+        "start": 603,
+        "text": "víctima de violencia de pareja (activo, desde 31/10/1992)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 660,
+        "start": 603,
+        "text": "víctima de violencia de pareja (activo, desde 31/10/1992)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1992-10-31"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 696,
+        "start": 661,
+        "text": "- estrés (activo, desde 02/03/1996)"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "estrés"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 696,
+        "start": 663,
+        "text": "estrés (activo, desde 02/03/1996)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 696,
+        "start": 663,
+        "text": "estrés (activo, desde 02/03/1996)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1996-03-02"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 756,
+        "start": 697,
+        "text": "- Pulmonary emphysema (disorder) (activo, desde 31/10/2000)"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Pulmonary emphysema (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 756,
+        "start": 699,
+        "text": "Pulmonary emphysema (disorder) (activo, desde 31/10/2000)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 756,
+        "start": 699,
+        "text": "Pulmonary emphysema (disorder) (activo, desde 31/10/2000)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2000-10-31"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 811,
+        "start": 757,
+        "text": "- trastorno depresivo mayor (activo, desde 24/03/2001)"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "trastorno depresivo mayor"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 811,
+        "start": 759,
+        "text": "trastorno depresivo mayor (activo, desde 24/03/2001)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 811,
+        "start": 759,
+        "text": "trastorno depresivo mayor (activo, desde 24/03/2001)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2001-03-24"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 859,
+        "start": 812,
+        "text": "- riesgo de suicidio (activo, desde 16/12/2002)"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "riesgo de suicidio"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 859,
+        "start": 814,
+        "text": "riesgo de suicidio (activo, desde 16/12/2002)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 859,
+        "start": 814,
+        "text": "riesgo de suicidio (activo, desde 16/12/2002)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2002-12-16"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 907,
+        "start": 860,
+        "text": "- aislamiento social (activo, desde 21/06/2008)"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "aislamiento social"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 907,
+        "start": 862,
+        "text": "aislamiento social (activo, desde 21/06/2008)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 907,
+        "start": 862,
+        "text": "aislamiento social (activo, desde 21/06/2008)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2008-06-21"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 961,
+        "start": 908,
+        "text": "- contacto social limitado (activo, desde 20/10/2018)"
+      },
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "contacto social limitado"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 961,
+        "start": 910,
+        "text": "contacto social limitado (activo, desde 20/10/2018)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 961,
+        "start": 910,
+        "text": "contacto social limitado (activo, desde 20/10/2018)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2018-10-20"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1015,
+        "start": 962,
+        "text": "- empleo a tiempo completo (activo, desde 15/03/2025)"
+      },
+      "field_path": "code",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "empleo a tiempo completo"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1015,
+        "start": 964,
+        "text": "empleo a tiempo completo (activo, desde 15/03/2025)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1015,
+        "start": 964,
+        "text": "empleo a tiempo completo (activo, desde 15/03/2025)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-03-15"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1056,
+        "start": 1016,
+        "text": "- prediabetes (activo, desde 15/03/2025)"
+      },
+      "field_path": "code",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "prediabetes"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1056,
+        "start": 1018,
+        "text": "prediabetes (activo, desde 15/03/2025)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1056,
+        "start": 1018,
+        "text": "prediabetes (activo, desde 15/03/2025)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-03-15"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1092,
+        "start": 1057,
+        "text": "- anemia (activo, desde 22/03/2025)"
+      },
+      "field_path": "code",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "anemia"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1092,
+        "start": 1059,
+        "text": "anemia (activo, desde 22/03/2025)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1092,
+        "start": 1059,
+        "text": "anemia (activo, desde 22/03/2025)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2025-03-22"
+    }
+  ],
+  "language": "es"
+}

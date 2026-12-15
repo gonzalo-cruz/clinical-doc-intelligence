@@ -1,0 +1,1182 @@
+{
+  "document_id": "syn-es-beecb6c3fc111fe9",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 42,
+        "start": 17,
+        "text": "Paciente: Mia Diaz Martin"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Mia Diaz Martin"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 86,
+        "start": 55,
+        "text": "Fecha de nacimiento: Q6/11/1945"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "1945-11-06"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 54,
+        "start": 43,
+        "text": "Sexo: mujer"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "female"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 484,
+        "start": 417,
+        "text": "posible revisión de medicación pendiente (activo, desde 04/12/1945)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "posible revisión de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 484,
+        "start": 417,
+        "text": "posible revisión de medicación pendiente (activo, desde 04/12/1945)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 484,
+        "start": 417,
+        "text": "posible revisión de medicación pendiente (activo, desde 04/12/1945)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1945-12-04"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 551,
+        "start": 487,
+        "text": "Aortic valve regurgitation (disorder) (activo, desde 06/11/1947)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Aortic valve regurgitation (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 551,
+        "start": 487,
+        "text": "Aortic valve regurgitation (disorder) (activo, desde 06/11/1947)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 551,
+        "start": 487,
+        "text": "Aortic valve regurgitation (disorder) (activo, desde 06/11/1947)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1947-11-06"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1770,
+        "start": 391,
+        "text": "Diagnósticos principales: posible revisión de medicación pendiente (activo, desde 04/12/1945) | Aortic valve regurgitation (disorder) (activo, desde 06/11/1947) | no presenta cistitis infecciosa aguda (activo, desde 19/03/1962) | educaciÃ³n universitaria (activo, desde 07/04/1964) | sinusitis crónica (activo, desde 17/04/1970) | prediabetes (activo, desde 09/03/1971) | sin HTA (activo, desde 04/12/1973) | contacto social limitado (activo, desde 23/11/1976) | nefropatía diabética (activo, desde 18/09/1979) | ERC estadio 2 (activo, desde 18/09/1979) | microalbuminuria por diabetes tipo 2 (activo, desde 18/09/1979) | probable estrés (activo, desde 29/12/1987) | dolor crónico (activo, desde 02/05/1990) | obesidad (activo, desde 28/01/1992) | descartar drogodependencia (activo, desde 21/04/1992) | no constatar cardiopatía isquémica (activo, desde 06/07/1997) | sin síndrome metabolico (activo, desde 27/01/1998) | hallazgos anormales en imagen cardiaca y coronaria (activo, desde 12/02/1998) | no descartado History of aortic valve replacement (situation) (activo, desde 29/02/2000) | artrosis de rodilla (activo, desde 26/11/2001) | Proteinuria due to DM2 (disorder) (activo, desde 25/05/2004) | aislamiento social (activo, desde 25/05/2004) | sin Chronic kidney disease stage 3 (disorder) (activo, desde 25/05/2004) | empleo a tiempo completo (activo, desde 23/04/2024)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "cistitis infecciosa aguda"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 618,
+        "start": 554,
+        "text": "no presenta cistitis infecciosa aguda (activo, desde 19/03/1962)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 618,
+        "start": 554,
+        "text": "no presenta cistitis infecciosa aguda (activo, desde 19/03/1962)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1962-03-19"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 672,
+        "start": 621,
+        "text": "educaciÃ³n universitaria (activo, desde 07/04/1964)"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "educaciÃ³n universitaria"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 672,
+        "start": 621,
+        "text": "educaciÃ³n universitaria (activo, desde 07/04/1964)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 672,
+        "start": 621,
+        "text": "educaciÃ³n universitaria (activo, desde 07/04/1964)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1964-04-07"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 719,
+        "start": 675,
+        "text": "sinusitis crónica (activo, desde 17/04/1970)"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "sinusitis crónica"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 719,
+        "start": 675,
+        "text": "sinusitis crónica (activo, desde 17/04/1970)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 719,
+        "start": 675,
+        "text": "sinusitis crónica (activo, desde 17/04/1970)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1970-04-17"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 760,
+        "start": 722,
+        "text": "prediabetes (activo, desde 09/03/1971)"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "prediabetes"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 760,
+        "start": 722,
+        "text": "prediabetes (activo, desde 09/03/1971)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 760,
+        "start": 722,
+        "text": "prediabetes (activo, desde 09/03/1971)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 5,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1971-03-09"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1770,
+        "start": 391,
+        "text": "Diagnósticos principales: posible revisión de medicación pendiente (activo, desde 04/12/1945) | Aortic valve regurgitation (disorder) (activo, desde 06/11/1947) | no presenta cistitis infecciosa aguda (activo, desde 19/03/1962) | educaciÃ³n universitaria (activo, desde 07/04/1964) | sinusitis crónica (activo, desde 17/04/1970) | prediabetes (activo, desde 09/03/1971) | sin HTA (activo, desde 04/12/1973) | contacto social limitado (activo, desde 23/11/1976) | nefropatía diabética (activo, desde 18/09/1979) | ERC estadio 2 (activo, desde 18/09/1979) | microalbuminuria por diabetes tipo 2 (activo, desde 18/09/1979) | probable estrés (activo, desde 29/12/1987) | dolor crónico (activo, desde 02/05/1990) | obesidad (activo, desde 28/01/1992) | descartar drogodependencia (activo, desde 21/04/1992) | no constatar cardiopatía isquémica (activo, desde 06/07/1997) | sin síndrome metabolico (activo, desde 27/01/1998) | hallazgos anormales en imagen cardiaca y coronaria (activo, desde 12/02/1998) | no descartado History of aortic valve replacement (situation) (activo, desde 29/02/2000) | artrosis de rodilla (activo, desde 26/11/2001) | Proteinuria due to DM2 (disorder) (activo, desde 25/05/2004) | aislamiento social (activo, desde 25/05/2004) | sin Chronic kidney disease stage 3 (disorder) (activo, desde 25/05/2004) | empleo a tiempo completo (activo, desde 23/04/2024)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "HTA"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 797,
+        "start": 763,
+        "text": "sin HTA (activo, desde 04/12/1973)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 797,
+        "start": 763,
+        "text": "sin HTA (activo, desde 04/12/1973)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 6,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1973-12-04"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 851,
+        "start": 800,
+        "text": "contacto social limitado (activo, desde 23/11/1976)"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "contacto social limitado"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 851,
+        "start": 800,
+        "text": "contacto social limitado (activo, desde 23/11/1976)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 851,
+        "start": 800,
+        "text": "contacto social limitado (activo, desde 23/11/1976)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1976-11-23"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 901,
+        "start": 854,
+        "text": "nefropatía diabética (activo, desde 18/09/1979)"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "nefropatía diabética"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 901,
+        "start": 854,
+        "text": "nefropatía diabética (activo, desde 18/09/1979)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 901,
+        "start": 854,
+        "text": "nefropatía diabética (activo, desde 18/09/1979)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1979-09-18"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 944,
+        "start": 904,
+        "text": "ERC estadio 2 (activo, desde 18/09/1979)"
+      },
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "ERC estadio 2"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 944,
+        "start": 904,
+        "text": "ERC estadio 2 (activo, desde 18/09/1979)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 944,
+        "start": 904,
+        "text": "ERC estadio 2 (activo, desde 18/09/1979)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1979-09-18"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1010,
+        "start": 947,
+        "text": "microalbuminuria por diabetes tipo 2 (activo, desde 18/09/1979)"
+      },
+      "field_path": "code",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "microalbuminuria por diabetes tipo 2"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1010,
+        "start": 947,
+        "text": "microalbuminuria por diabetes tipo 2 (activo, desde 18/09/1979)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1010,
+        "start": 947,
+        "text": "microalbuminuria por diabetes tipo 2 (activo, desde 18/09/1979)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 10,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1979-09-18"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1055,
+        "start": 1013,
+        "text": "probable estrés (activo, desde 29/12/1987)"
+      },
+      "field_path": "code",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "probable estrés"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1055,
+        "start": 1013,
+        "text": "probable estrés (activo, desde 29/12/1987)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1055,
+        "start": 1013,
+        "text": "probable estrés (activo, desde 29/12/1987)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1987-12-29"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1098,
+        "start": 1058,
+        "text": "dolor crónico (activo, desde 02/05/1990)"
+      },
+      "field_path": "code",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "dolor crónico"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1098,
+        "start": 1058,
+        "text": "dolor crónico (activo, desde 02/05/1990)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1098,
+        "start": 1058,
+        "text": "dolor crónico (activo, desde 02/05/1990)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1990-05-02"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1136,
+        "start": 1101,
+        "text": "obesidad (activo, desde 28/01/1992)"
+      },
+      "field_path": "code",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "obesidad"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1136,
+        "start": 1101,
+        "text": "obesidad (activo, desde 28/01/1992)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1136,
+        "start": 1101,
+        "text": "obesidad (activo, desde 28/01/1992)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 13,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1992-01-28"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1192,
+        "start": 1139,
+        "text": "descartar drogodependencia (activo, desde 21/04/1992)"
+      },
+      "field_path": "code",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "descartar drogodependencia"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1192,
+        "start": 1139,
+        "text": "descartar drogodependencia (activo, desde 21/04/1992)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1192,
+        "start": 1139,
+        "text": "descartar drogodependencia (activo, desde 21/04/1992)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 14,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1992-04-21"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1770,
+        "start": 391,
+        "text": "Diagnósticos principales: posible revisión de medicación pendiente (activo, desde 04/12/1945) | Aortic valve regurgitation (disorder) (activo, desde 06/11/1947) | no presenta cistitis infecciosa aguda (activo, desde 19/03/1962) | educaciÃ³n universitaria (activo, desde 07/04/1964) | sinusitis crónica (activo, desde 17/04/1970) | prediabetes (activo, desde 09/03/1971) | sin HTA (activo, desde 04/12/1973) | contacto social limitado (activo, desde 23/11/1976) | nefropatía diabética (activo, desde 18/09/1979) | ERC estadio 2 (activo, desde 18/09/1979) | microalbuminuria por diabetes tipo 2 (activo, desde 18/09/1979) | probable estrés (activo, desde 29/12/1987) | dolor crónico (activo, desde 02/05/1990) | obesidad (activo, desde 28/01/1992) | descartar drogodependencia (activo, desde 21/04/1992) | no constatar cardiopatía isquémica (activo, desde 06/07/1997) | sin síndrome metabolico (activo, desde 27/01/1998) | hallazgos anormales en imagen cardiaca y coronaria (activo, desde 12/02/1998) | no descartado History of aortic valve replacement (situation) (activo, desde 29/02/2000) | artrosis de rodilla (activo, desde 26/11/2001) | Proteinuria due to DM2 (disorder) (activo, desde 25/05/2004) | aislamiento social (activo, desde 25/05/2004) | sin Chronic kidney disease stage 3 (disorder) (activo, desde 25/05/2004) | empleo a tiempo completo (activo, desde 23/04/2024)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 15,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "cardiopatía isquémica"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1256,
+        "start": 1195,
+        "text": "no constatar cardiopatía isquémica (activo, desde 06/07/1997)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 15,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1256,
+        "start": 1195,
+        "text": "no constatar cardiopatía isquémica (activo, desde 06/07/1997)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 15,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1997-07-06"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1770,
+        "start": 391,
+        "text": "Diagnósticos principales: posible revisión de medicación pendiente (activo, desde 04/12/1945) | Aortic valve regurgitation (disorder) (activo, desde 06/11/1947) | no presenta cistitis infecciosa aguda (activo, desde 19/03/1962) | educaciÃ³n universitaria (activo, desde 07/04/1964) | sinusitis crónica (activo, desde 17/04/1970) | prediabetes (activo, desde 09/03/1971) | sin HTA (activo, desde 04/12/1973) | contacto social limitado (activo, desde 23/11/1976) | nefropatía diabética (activo, desde 18/09/1979) | ERC estadio 2 (activo, desde 18/09/1979) | microalbuminuria por diabetes tipo 2 (activo, desde 18/09/1979) | probable estrés (activo, desde 29/12/1987) | dolor crónico (activo, desde 02/05/1990) | obesidad (activo, desde 28/01/1992) | descartar drogodependencia (activo, desde 21/04/1992) | no constatar cardiopatía isquémica (activo, desde 06/07/1997) | sin síndrome metabolico (activo, desde 27/01/1998) | hallazgos anormales en imagen cardiaca y coronaria (activo, desde 12/02/1998) | no descartado History of aortic valve replacement (situation) (activo, desde 29/02/2000) | artrosis de rodilla (activo, desde 26/11/2001) | Proteinuria due to DM2 (disorder) (activo, desde 25/05/2004) | aislamiento social (activo, desde 25/05/2004) | sin Chronic kidney disease stage 3 (disorder) (activo, desde 25/05/2004) | empleo a tiempo completo (activo, desde 23/04/2024)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 16,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "síndrome metabolico"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1309,
+        "start": 1259,
+        "text": "sin síndrome metabolico (activo, desde 27/01/1998)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 16,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1309,
+        "start": 1259,
+        "text": "sin síndrome metabolico (activo, desde 27/01/1998)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 16,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1998-01-27"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1389,
+        "start": 1312,
+        "text": "hallazgos anormales en imagen cardiaca y coronaria (activo, desde 12/02/1998)"
+      },
+      "field_path": "code",
+      "occurrence_index": 17,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "hallazgos anormales en imagen cardiaca y coronaria"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1389,
+        "start": 1312,
+        "text": "hallazgos anormales en imagen cardiaca y coronaria (activo, desde 12/02/1998)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 17,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1389,
+        "start": 1312,
+        "text": "hallazgos anormales en imagen cardiaca y coronaria (activo, desde 12/02/1998)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 17,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1998-02-12"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1480,
+        "start": 1392,
+        "text": "no descartado History of aortic valve replacement (situation) (activo, desde 29/02/2000)"
+      },
+      "field_path": "code",
+      "occurrence_index": 18,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "History of aortic valve replacement (situation)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1480,
+        "start": 1392,
+        "text": "no descartado History of aortic valve replacement (situation) (activo, desde 29/02/2000)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 18,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1480,
+        "start": 1392,
+        "text": "no descartado History of aortic valve replacement (situation) (activo, desde 29/02/2000)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 18,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2000-02-29"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1529,
+        "start": 1483,
+        "text": "artrosis de rodilla (activo, desde 26/11/2001)"
+      },
+      "field_path": "code",
+      "occurrence_index": 19,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "artrosis de rodilla"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1529,
+        "start": 1483,
+        "text": "artrosis de rodilla (activo, desde 26/11/2001)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 19,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1529,
+        "start": 1483,
+        "text": "artrosis de rodilla (activo, desde 26/11/2001)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 19,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2001-11-26"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1592,
+        "start": 1532,
+        "text": "Proteinuria due to DM2 (disorder) (activo, desde 25/05/2004)"
+      },
+      "field_path": "code",
+      "occurrence_index": 20,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Proteinuria due to DM2 (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1592,
+        "start": 1532,
+        "text": "Proteinuria due to DM2 (disorder) (activo, desde 25/05/2004)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 20,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1592,
+        "start": 1532,
+        "text": "Proteinuria due to DM2 (disorder) (activo, desde 25/05/2004)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 20,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2004-05-25"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1640,
+        "start": 1595,
+        "text": "aislamiento social (activo, desde 25/05/2004)"
+      },
+      "field_path": "code",
+      "occurrence_index": 21,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "aislamiento social"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1640,
+        "start": 1595,
+        "text": "aislamiento social (activo, desde 25/05/2004)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 21,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1640,
+        "start": 1595,
+        "text": "aislamiento social (activo, desde 25/05/2004)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 21,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2004-05-25"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1770,
+        "start": 391,
+        "text": "Diagnósticos principales: posible revisión de medicación pendiente (activo, desde 04/12/1945) | Aortic valve regurgitation (disorder) (activo, desde 06/11/1947) | no presenta cistitis infecciosa aguda (activo, desde 19/03/1962) | educaciÃ³n universitaria (activo, desde 07/04/1964) | sinusitis crónica (activo, desde 17/04/1970) | prediabetes (activo, desde 09/03/1971) | sin HTA (activo, desde 04/12/1973) | contacto social limitado (activo, desde 23/11/1976) | nefropatía diabética (activo, desde 18/09/1979) | ERC estadio 2 (activo, desde 18/09/1979) | microalbuminuria por diabetes tipo 2 (activo, desde 18/09/1979) | probable estrés (activo, desde 29/12/1987) | dolor crónico (activo, desde 02/05/1990) | obesidad (activo, desde 28/01/1992) | descartar drogodependencia (activo, desde 21/04/1992) | no constatar cardiopatía isquémica (activo, desde 06/07/1997) | sin síndrome metabolico (activo, desde 27/01/1998) | hallazgos anormales en imagen cardiaca y coronaria (activo, desde 12/02/1998) | no descartado History of aortic valve replacement (situation) (activo, desde 29/02/2000) | artrosis de rodilla (activo, desde 26/11/2001) | Proteinuria due to DM2 (disorder) (activo, desde 25/05/2004) | aislamiento social (activo, desde 25/05/2004) | sin Chronic kidney disease stage 3 (disorder) (activo, desde 25/05/2004) | empleo a tiempo completo (activo, desde 23/04/2024)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 22,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Chronic kidney disease stage 3 (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1715,
+        "start": 1643,
+        "text": "sin Chronic kidney disease stage 3 (disorder) (activo, desde 25/05/2004)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 22,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1715,
+        "start": 1643,
+        "text": "sin Chronic kidney disease stage 3 (disorder) (activo, desde 25/05/2004)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 22,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2004-05-25"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1769,
+        "start": 1718,
+        "text": "empleo a tiempo completo (activo, desde 23/04/2024)"
+      },
+      "field_path": "code",
+      "occurrence_index": 23,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "empleo a tiempo completo"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1769,
+        "start": 1718,
+        "text": "empleo a tiempo completo (activo, desde 23/04/2024)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 23,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1769,
+        "start": 1718,
+        "text": "empleo a tiempo completo (activo, desde 23/04/2024)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 23,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2024-04-23"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1804,
+        "start": 1773,
+        "text": "asma (activo, desde 18/09/1979)"
+      },
+      "field_path": "code",
+      "occurrence_index": 24,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "asma"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1804,
+        "start": 1773,
+        "text": "asma (activo, desde 18/09/1979)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 24,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1804,
+        "start": 1773,
+        "text": "asma (activo, desde 18/09/1979)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 24,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "1979-09-18"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 152,
+        "start": 112,
+        "text": "lisinopril 10 MG Oral Tab1et 1 cada 24 h"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "lisinopril 10 MG Oral Tab1et"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 152,
+        "start": 112,
+        "text": "lisinopril 10 MG Oral Tab1et 1 cada 24 h"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 152,
+        "start": 112,
+        "text": "lisinopril 10 MG Oral Tab1et 1 cada 24 h"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1/1 d"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 256,
+        "start": 155,
+        "text": "insulin isophane, human 70 UNT/ML / insulin, regular, human 30 UNT/ML Injectable Suspension [Humulin]"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "insulin isophane, human 70 UNT/ML / insulin, regular, human 30 UNT/ML Injectable Suspension [Humulin]"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 1,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 297,
+        "start": 259,
+        "text": "aspirin 81 MG Oral Capsule 7 cada 24 h"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "aspirin 81 MG Oral Capsule"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 297,
+        "start": 259,
+        "text": "aspirin 81 MG Oral Capsule 7 cada 24 h"
+      },
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "7"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 297,
+        "start": 259,
+        "text": "aspirin 81 MG Oral Capsule 7 cada 24 h"
+      },
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "1/1 d"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 334,
+        "start": 300,
+        "text": "Naproxen sodium 220 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Naproxen sodium 220 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.doseAndRate.doseQuantity",
+      "occurrence_index": 3,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "dosageInstruction.timing",
+      "occurrence_index": 3,
+      "presence": "absent",
+      "resource_type": "MedicationRequest",
+      "value": null
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 389,
+        "start": 358,
+        "text": "Sulfamethoxazole / Trimethoprim"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Sulfamethoxazole / Trimethoprim"
+    },
+    {
+      "conflict_present": false,
+      "evidence": null,
+      "field_path": "reaction.manifestation",
+      "occurrence_index": 0,
+      "presence": "absent",
+      "resource_type": "AllergyIntolerance",
+      "value": null
+    }
+  ],
+  "language": "es"
+}

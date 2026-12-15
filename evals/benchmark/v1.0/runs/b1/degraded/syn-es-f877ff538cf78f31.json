@@ -1,0 +1,422 @@
+{
+  "document_id": "syn-es-f877ff538cf78f31",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 61,
+        "start": 30,
+        "text": "Paciente: Jesus Serrano Montoya"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Jesus Serrano Montoya"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 74,
+        "start": 62,
+        "text": "Sexo: hombre"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 106,
+        "start": 75,
+        "text": "Fecha de nacimiento: 29/04/2010"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2010-04-29"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 184,
+        "start": 124,
+        "text": "revisiÃ³n de medicación pendiente (activo, desde 29/04/2010)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisiÃ³n de medicación pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 184,
+        "start": 124,
+        "text": "revisiÃ³n de medicación pendiente (activo, desde 29/04/2010)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 184,
+        "start": 124,
+        "text": "revisiÃ³n de medicación pendiente (activo, desde 29/04/2010)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2010-04-29"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 249,
+        "start": 185,
+        "text": "- niega Atopic dermatitis (disorder) (activo, desde 11/01/2013)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "negated",
+      "resource_type": "Condition",
+      "value": "Atopic dermatitis (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 248,
+        "start": 187,
+        "text": "niega Atopic dermatitis (disorder) (activo, desde 11/01/2013)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 248,
+        "start": 187,
+        "text": "niega Atopic dermatitis (disorder) (activo, desde 11/01/2013)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2013-01-11"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 340,
+        "start": 251,
+        "text": "Perennial allergic rhinitis with seasonal variation (disorder) (activo, desde 30/04/2016)"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "Perennial allergic rhinitis with seasonal variation (disorder)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 340,
+        "start": 251,
+        "text": "Perennial allergic rhinitis with seasonal variation (disorder) (activo, desde 30/04/2016)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 340,
+        "start": 251,
+        "text": "Perennial allergic rhinitis with seasonal variation (disorder) (activo, desde 30/04/2016)"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2016-04-30"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 672,
+        "start": 631,
+        "text": "cetirizine hydrochloride 5 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "cetirizine hydrochloride 5 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 725,
+        "start": 675,
+        "text": "NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 769,
+        "start": 728,
+        "text": "Penicillin V Potassium 250 MG Oral Tablet"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 2,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Penicillin V Potassium 250 MG Oral Tablet"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 389,
+        "start": 364,
+        "text": "Eggs (edible) (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Eggs (edible) (substance)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 416,
+        "start": 392,
+        "text": "Grass pollen (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 1,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Grass pollen (substance)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 459,
+        "start": 417,
+        "text": "- no constatar House dust mite (organism)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 2,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "House dust mite (organism)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 500,
+        "start": 461,
+        "text": "no descartado Animal dander (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 3,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Animal dander (substance)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 533,
+        "start": 503,
+        "text": "Allergic disposition (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 4,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Allergic disposition (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 566,
+        "start": 534,
+        "text": "- niega Tree pol1en (substance)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 5,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "Tree pol1en (substance)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 597,
+        "start": 566,
+        "text": "- no constatar Mold (organism)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 6,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "Mold (organism)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 606,
+        "start": 599,
+        "text": "Aspirin"
+      },
+      "field_path": "code",
+      "occurrence_index": 7,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Aspirin"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 389,
+        "start": 364,
+        "text": "Eggs (edible) (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 8,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Eggs (edible) (substance)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 416,
+        "start": 392,
+        "text": "Grass pollen (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 9,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Grass pollen (substance)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 459,
+        "start": 417,
+        "text": "- no constatar House dust mite (organism)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 10,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "House dust mite (organism)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 500,
+        "start": 461,
+        "text": "no descartado Animal dander (substance)"
+      },
+      "field_path": "code",
+      "occurrence_index": 11,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Animal dander (substance)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 533,
+        "start": 503,
+        "text": "Allergic disposition (finding)"
+      },
+      "field_path": "code",
+      "occurrence_index": 12,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Allergic disposition (finding)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 995,
+        "start": 963,
+        "text": "- niega Tree pollen (substance)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 13,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "Tree pollen (substance)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 597,
+        "start": 566,
+        "text": "- no constatar Mold (organism)\n"
+      },
+      "field_path": "code",
+      "occurrence_index": 14,
+      "presence": "negated",
+      "resource_type": "AllergyIntolerance",
+      "value": "Mold (organism)"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 606,
+        "start": 599,
+        "text": "Aspirin"
+      },
+      "field_path": "code",
+      "occurrence_index": 15,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "Aspirin"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 1049,
+        "start": 1039,
+        "text": "penicilina"
+      },
+      "field_path": "code",
+      "occurrence_index": 16,
+      "presence": "present",
+      "resource_type": "AllergyIntolerance",
+      "value": "penicilina"
+    }
+  ],
+  "language": "es"
+}

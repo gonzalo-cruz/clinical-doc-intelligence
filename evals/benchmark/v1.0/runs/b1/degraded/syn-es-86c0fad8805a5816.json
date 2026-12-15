@@ -1,0 +1,97 @@
+{
+  "document_id": "syn-es-86c0fad8805a5816",
+  "fields": [
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 51,
+        "start": 19,
+        "text": "Paciente: Carlos Perez Rodriguez"
+      },
+      "field_path": "name",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "Carlos Perez Rodriguez"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 64,
+        "start": 52,
+        "text": "Sexo: hombre"
+      },
+      "field_path": "gender",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "male"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 96,
+        "start": 65,
+        "text": "Fecha de nacimiento: 17/11/2018"
+      },
+      "field_path": "birthDate",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Patient",
+      "value": "2018-11-17"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 187,
+        "start": 127,
+        "text": "revisión de medicaciÃ³n pendiente (activo, desde 08/I2/2018)"
+      },
+      "field_path": "code",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "revisión de medicaciÃ³n pendiente"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 187,
+        "start": 127,
+        "text": "revisión de medicaciÃ³n pendiente (activo, desde 08/I2/2018)"
+      },
+      "field_path": "clinicalStatus",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "active"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 186,
+        "start": 170,
+        "text": "desde 08/I2/2018"
+      },
+      "field_path": "onsetDateTime",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "Condition",
+      "value": "2018-12-08"
+    },
+    {
+      "conflict_present": false,
+      "evidence": {
+        "end": 198,
+        "start": 191,
+        "text": "Aspirin"
+      },
+      "field_path": "medicationCodeableConcept",
+      "occurrence_index": 0,
+      "presence": "present",
+      "resource_type": "MedicationRequest",
+      "value": "Aspirin"
+    }
+  ],
+  "language": "es"
+}
