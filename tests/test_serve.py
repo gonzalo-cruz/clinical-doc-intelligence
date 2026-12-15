@@ -910,7 +910,7 @@ def test_demo_notes_loads_v2_prose_fixture_with_aemps_names(tmp_path: Path) -> N
 def test_demo_notes_returns_preloaded_degraded_and_clean_replay_fixtures(
     tmp_path: Path,
 ) -> None:
-    """GET /v1/demo-notes surfaces degraded + clean ES/EN synthetic fixtures."""
+    """GET /v1/demo-notes surfaces degraded + clean + prose synthetic fixtures."""
     deploy_cache = (
         Path(__file__).resolve().parents[1] / "evals" / "deploy" / "cache" / "llm"
     )
@@ -932,6 +932,7 @@ def test_demo_notes_returns_preloaded_degraded_and_clean_replay_fixtures(
         ("en", "degraded"),
         ("es", "clean"),
         ("en", "clean"),
+        ("es", "prose"),
     ]
     assert all(note["domain"] == "synthetic" for note in notes)
     assert all(note["cached"] is True for note in notes)
