@@ -6,7 +6,9 @@ The study compares surface statistics of two Spanish text samples:
   unannotated ``background`` split is used, so no labels enter the comparison.
   The archive is downloaded, checksummed and kept out of git; it is never
   redistributed.
-- **Synthetic**, the current ES renderer over the seeded FHIR corpus.
+- **Synthetic**, the current ES renderer over the seeded FHIR corpus. The
+  default ``--style prose`` is the V2-08 free-prose paragraph renderer; pass
+  ``--style template`` to measure the legacy bullet layout.
 
 The metrics describe *how the text is written* (prose vs list, lexical
 diversity, code density, negation cues, measurement density, language mixing),
@@ -42,7 +44,7 @@ from cdi.ingest import (
 from cdi.ingest import (
     record_from_bundle as _episode_record,
 )
-from cdi.render import RenderedNote, render_document
+from cdi.render import RenderedNote, RenderStyle, render_document
 
 CODIESP_DOI = "10.5281/zenodo.3837305"
 CODIESP_URL = "https://zenodo.org/records/3837305/files/codiesp.zip?download=1"
@@ -316,7 +318,10 @@ def mask_condition_labels(note: RenderedNote) -> str:
 
 
 def load_synthetic_samples(
-    paths: Sequence[Path], seed: int, language: Language = Language.ES
+    paths: Sequence[Path],
+    seed: int,
+    language: Language = Language.ES,
+    style: RenderStyle | str = RenderStyle.PROSE,
 ) -> list[Sample]:
     """Render one synthetic note per bundle with the current ES renderer."""
     samples: list[Sample] = []
@@ -327,6 +332,7 @@ def load_synthetic_samples(
             flatten_record(record, path.stem),
             language,
             seed=seed,
+            style=style,
         )
         samples.append(
             Sample(
@@ -741,6 +747,15 @@ def build_parser() -> argparse.ArgumentParser:
         help=f"synthetic corpus digest (default {DEFAULT_CORPUS_CHECKSUM})",
     )
     parser.add_argument(
+        "--style",
+        choices=tuple(style.value for style in RenderStyle),
+        default=RenderStyle.PROSE.value,
+        help=(
+            "synthetic renderer layout: free prose or legacy bullet templates "
+            f"(default {RenderStyle.PROSE.value})"
+        ),
+    )
+    parser.add_argument(
         "--print-json",
         action="store_true",
         help="print the metrics JSON instead of the Markdown table",
@@ -774,7 +789,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
 
     codiesp_samples = load_codiesp_samples(codiesp_paths)
-    synthetic_samples = load_synthetic_samples(synthetic_paths, args.seed)
+    synthetic_samples = load_synthetic_samples(
+        synthetic_paths, args.seed, style=args.style
+    )
 
     real = summarise([document_metrics(sample.text) for sample in codiesp_samples])
     synthetic = summarise(
@@ -793,6 +810,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "study": "realism-gap",
         "sample_size": args.sample_size,
         "synthetic_seed": args.seed,
+        "synthetic_style": args.style,
         "codiesp": {
             "archive_sha256": digests["sha256"],
             "sample_sha256": checksum["text_sample"]["sha256"],

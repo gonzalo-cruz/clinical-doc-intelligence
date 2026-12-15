@@ -4231,3 +4231,70 @@ routes, Bearer auth, health staying open, fail-closed live mode without keys,
 call, zero cap, restart persistence and replay staying available under a zero
 cap, with secret keys absent from every response. `uv run pytest` (1125 passed,
 14 skipped), `ruff check .` and `ruff format --check .` pass.
+
+
+## D91 — Spanish AEMPS/CIMA medication lexicon and seeded prose renderer (V2-08)
+
+**Decided 2026-12-15.** Post-v1 realism work maps Synthea's US English
+medication product strings to Spanish generic names (AEMPS/CIMA naming style)
+and adds a seeded free-prose paragraph style (`RenderStyle.PROSE`) alongside
+the existing bullet templates. The default `render_document` stays the bullet
+template so splits, Gate 1 and frozen benchmark predictions keep their
+contract; `scripts/realism_gap.py` opts into prose by default, with
+`--style template` preserving the legacy comparison.
+
+**Why.** The post-fix realism table still had two structural artefacts that
+were cheap to fix without PHI or real-text redistribution: 70.5% of synthetic
+lines were bullets with no sentence punctuation, and 34.0 English pharmacy
+terms per 1,000 leaked from `Amoxicillin 250 MG / Clavulanate ... Oral Tablet`
+style names into Spanish notes. Translating medication display names follows
+the same principle as D30's diagnosis display terms: the source record stays
+canonical metadata, the rendered note prints a language-appropriate human
+label. The prose style is deterministic from the existing render seed and
+samples only scaffolding (prose leads, headings, section order), never field
+values, so every span and critical-form check still holds.
+
+**What changed.**
+
+- `src/cdi/render/medications.py` maps English ingredient/brand aliases to
+  Spanish generic names (combinations preserve source order, salts and US
+  dosage forms are dropped); all 153 unique medication strings in the seeded
+  620-patient corpus map, and an unknown string falls back unchanged rather
+  than guessing.
+- `render_document(..., style="prose")` writes title/patient/clinical sections
+  as sentence-punctuated paragraphs with no bullets. `style` accepts
+  `RenderStyle` or its string value; the existing default remains `template`.
+- `src/cdi/eval/harness.py` scores a Spanish medication against the generic
+  display when the variant's label span actually prints it, and keeps the raw
+  source value for frozen legacy spans, so released benchmark metrics are
+  unchanged.
+- `scripts/realism_gap.py` defaults to prose, records `synthetic_style`, and
+  keeps `--style template`; `data/realism-gap-metrics.json` and
+  `docs/10-realism-gap.md` carry the new rerun.
+
+**Result.** On the unchanged CodiEsp sample and corpus (seed 20260101):
+bullet-list lines **70.5% → 0.0%** (CodiEsp 8.5%), English pharmacy terms
+**34.0 → 0.0 per 1,000** (CodiEsp 0.0), sentence-ending punctuation **0.00 →
+3.74 per 100 tokens** (CodiEsp 4.19), notes with a ≥40-token line **0% → 80%**
+(CodiEsp 98%). Median note length is still **116** vs CodiEsp 334 (2.9×
+shorter). Measurement tokens fall from 31.1 to 0.0 because the old count was
+mostly strength text inside US product names, not clinical measurement prose;
+the report says so rather than claiming an improvement. Label-masked negation
+stays 0.0 per 1,000; raw text still counts 9.5 from the fixed diagnosis
+labels. B0 dev Gate 1 is **clean 100.0% → degraded 80.1%, ΔF1 19.9 pp (95% CI
+18.6–21.1)**, passing the ≥10 pp gate.
+
+**Alternatives.** Keeping US drug strings and only changing the prose layout
+was rejected because it left 34 per 1,000 English pharmacy terms; bundling
+prose into the default split renderer was rejected because it would invalidate
+frozen benchmark predictions and turn a surface-study change into a full
+benchmark release; adding narrative negation/abbreviations was rejected as
+FC-07's job through the degradation engine.
+
+**Revisit.** If V2-10 measures prose-mode extraction/coding, evaluate it as its
+own declared variant; do not pool its surface metrics with the bullet template
+or treat prose skeleton text as real clinical narrative. Files:
+`src/cdi/render/medications.py`, `src/cdi/render/templates.py`,
+`src/cdi/eval/harness.py`, `scripts/realism_gap.py`,
+`tests/test_medications.py`, `docs/10-realism-gap.md`,
+`data/realism-gap-metrics.json`, `evals/gate/replay.lock`.
