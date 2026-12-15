@@ -1,0 +1,53 @@
+name: Publish leaderboard
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "evals/benchmark/**"
+      - "src/cdi/eval/leaderboard.py"
+      - "src/cdi/eval/baseline_table.py"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.11"
+          enable-cache: true
+      - name: Install dependencies
+        run: uv sync --locked
+      - name: Verify the committed leaderboard is current
+        run: uv run eval leaderboard --check
+      - name: Build the Pages artifact
+        run: uv run eval leaderboard --out _site
+      - uses: actions/configure-pages@v5
+        with:
+          # First run can enable Pages and switch its source to GitHub Actions.
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -91,13 +91,30 @@ Do not edit `table.json` by hand. A changed scorer, input or threshold means a
 new release directory (v1.1 / v2.0), so an old number always names the bytes
 that produced it.
 
-## Scoring an external system
+## Scoring an external system and leaderboard
 
-A submission is a prediction run: `manifest.json` plus one
-`DocumentExtraction` JSON per document under `clean/` and `degraded/` (the
-layout in `src/cdi/eval/predictions.py`). Submissions and leaderboard scoring
-stay in the post-Gate-4 `FR-11` release step; v1.0 reproduces the frozen
-baselines.
+A submission is a prediction run (`manifest.json` plus one `DocumentExtraction`
+JSON per document under `clean/` and `degraded/`) with a strict
+`submission.json` metadata file, placed under
+[`submissions/<slug>/`](submissions/). The workflow is verified end to end:
+
+```bash
+# Validate and score one submission against v1.0
+uv run eval submit evals/benchmark/submissions/<slug>
+
+# Rebuild the public leaderboard (v1.0 baselines + submissions)
+uv run eval leaderboard
+uv run eval leaderboard --check
+```
+
+The scored leaderboard is committed under
+[`leaderboard/`](leaderboard/) (`leaderboard.json`, `leaderboard.md`,
+`index.html`) and published by `.github/workflows/pages.yml` on `main`:
+<https://gonzalo-cruz.github.io/clinical-doc-intelligence/>.
+The full contract — submission schema, metric definitions, frozen-policy
+scoring, ranking and failure modes — is in
+[`EVALUATOR.md`](EVALUATOR.md); submission instructions are in
+[`submissions/README.md`](submissions/README.md).
 
 ## Data and provenance
 

@@ -1,0 +1,184 @@
+{
+  "alpha": 0.1,
+  "benchmark": "1.0",
+  "confidence": 0.95,
+  "documents": 400,
+  "entries": [
+    {
+      "adds": "+ Mondrian review policy",
+      "id": "baseline-b3",
+      "kind": "baseline",
+      "missing": {
+        "clean": 0,
+        "degraded": 43
+      },
+      "name": "B3",
+      "predictor": "litellm:deepseek/deepseek-flash",
+      "rank": 1,
+      "review_policy": true,
+      "run_id": "benchmark-1.0-b2",
+      "variants": {
+        "clean": {
+          "coverage": {
+            "ci_high": 0.9989730051890843,
+            "ci_low": 0.9973767164953072,
+            "estimate": 0.99824524088057
+          },
+          "critical_miss": {
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0
+          },
+          "macro_f1": null,
+          "review_volume": {
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0
+          }
+        },
+        "degraded": {
+          "coverage": {
+            "ci_high": 0.8694139691996554,
+            "ci_low": 0.8269507783634692,
+            "estimate": 0.8496669838249287
+          },
+          "critical_miss": {
+            "ci_high": 0.24071904085604048,
+            "ci_low": 0.18909629198825903,
+            "estimate": 0.21395833333333333
+          },
+          "macro_f1": null,
+          "review_volume": {
+            "ci_high": 0.2597620092498433,
+            "ci_low": 0.19250705683715574,
+            "estimate": 0.22407231208372977
+          }
+        }
+      }
+    },
+    {
+      "adds": "+ validation and self-correction",
+      "id": "baseline-b2",
+      "kind": "baseline",
+      "missing": {
+        "clean": 0,
+        "degraded": 43
+      },
+      "name": "B2",
+      "predictor": "litellm:deepseek/deepseek-flash",
+      "rank": 2,
+      "review_policy": false,
+      "run_id": "benchmark-1.0-b2",
+      "variants": {
+        "clean": {
+          "coverage": {
+            "ci_high": 0.9989730051890843,
+            "ci_low": 0.9973767164953072,
+            "estimate": 0.99824524088057
+          },
+          "critical_miss": {
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0
+          },
+          "macro_f1": {
+            "ci_high": 0.9985989382961998,
+            "ci_low": 0.9963584534509285,
+            "estimate": 0.9975669351904308
+          },
+          "review_volume": {
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0
+          }
+        },
+        "degraded": {
+          "coverage": {
+            "ci_high": 0.7762448308364698,
+            "ci_low": 0.7132334783154644,
+            "estimate": 0.7469605666560947
+          },
+          "critical_miss": {
+            "ci_high": 0.3949427802090358,
+            "ci_low": 0.33048465390729265,
+            "estimate": 0.36083333333333334
+          },
+          "macro_f1": {
+            "ci_high": 0.8164732486419989,
+            "ci_low": 0.778204216221989,
+            "estimate": 0.798849142746777
+          },
+          "review_volume": {
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0
+          }
+        }
+      }
+    },
+    {
+      "adds": "zero-shot LLM, one call",
+      "id": "baseline-b1",
+      "kind": "baseline",
+      "missing": {
+        "clean": 1,
+        "degraded": 223
+      },
+      "name": "B1",
+      "predictor": "litellm:deepseek/deepseek-flash",
+      "rank": 3,
+      "review_policy": false,
+      "run_id": "benchmark-1.0-b1",
+      "variants": {
+        "clean": {
+          "coverage": {
+            "ci_high": 0.998846527853544,
+            "ci_low": 0.9937244743790814,
+            "estimate": 0.9968627033925342
+          },
+          "critical_miss": {
+            "ci_high": 0.004179208538978414,
+            "ci_low": 0.0,
+            "estimate": 0.0013482280431432975
+          },
+          "macro_f1": {
+            "ci_high": 0.9984647633707091,
+            "ci_low": 0.9950936988808234,
+            "estimate": 0.9969580458223095
+          },
+          "review_volume": {
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0
+          }
+        },
+        "degraded": {
+          "coverage": {
+            "ci_high": 0.34536392555055434,
+            "ci_low": 0.2545463851702935,
+            "estimate": 0.30069555912252544
+          },
+          "critical_miss": {
+            "ci_high": 0.8073431812387808,
+            "ci_low": 0.7268976126331762,
+            "estimate": 0.76625
+          },
+          "macro_f1": {
+            "ci_high": 0.5089380077318063,
+            "ci_low": 0.41020647322884346,
+            "estimate": 0.46125606741647907
+          },
+          "review_volume": {
+            "ci_high": 0.0,
+            "ci_low": 0.0,
+            "estimate": 0.0
+          }
+        }
+      }
+    }
+  ],
+  "resamples": 1000,
+  "schema_version": 1,
+  "seed": 20260101,
+  "split": "dev"
+}
