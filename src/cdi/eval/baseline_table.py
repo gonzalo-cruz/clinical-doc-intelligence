@@ -620,6 +620,147 @@ def build_table(
     }
 
 
+def score_prediction_run(
+    split_dir: Path,
+    run_dir: Path,
+    *,
+    calibration_artifact: MondrianCalibration,
+    alpha: float = ALPHA,
+    resamples: int = RESAMPLES,
+    seed: int = SEED,
+    name: str = "submission",
+    adds: str = "submitted system",
+) -> dict[str, Any]:
+    """Score one prediction run against the frozen review policy.
+
+    Macro F1 is measured on the raw extraction, because the review policy
+    never changes extraction. Field coverage, critical miss and review volume
+    are measured *after* the policy, using ``calibration_artifact`` exactly as
+    B3 does. The result has the same row shape as one entry in the baseline
+    table, with macro F1 carried from the submitted predictions.
+
+    Args:
+        split_dir: Evaluated split directory (the release's slice).
+        run_dir: Prediction run or submission directory.
+        calibration_artifact: Frozen Mondrian calibration to apply.
+        alpha: Accepted-error budget; must match the artifact.
+        resamples: Bootstrap resamples over documents.
+        seed: Fixed bootstrap seed.
+        name: Display name for the row.
+        adds: One-line description for the row.
+
+    Returns:
+        A JSON-serialisable row with ``variants``, ``missing`` and provenance.
+
+    Raises:
+        ValueError: If ``alpha`` does not match the artifact or the run holds no
+            scoreable variant.
+    """
+    if calibration_artifact.alpha != alpha:
+        raise ValueError(
+            f"artifact alpha {calibration_artifact.alpha} does not match alpha {alpha}"
+        )
+    ground_truth = load_split_ground_truth(split_dir)
+    raw = _load_row(
+        name,
+        adds,
+        split_dir,
+        run_dir,
+        ground_truth,
+        calibration_artifact,
+        review_policy=False,
+    )
+    policy = _load_row(
+        name,
+        adds,
+        split_dir,
+        run_dir,
+        ground_truth,
+        calibration_artifact,
+        review_policy=True,
+    )
+    ids = [entry.document_id for entry in ground_truth.manifest.documents]
+    variants = tuple(
+        variant
+        for variant in VARIANTS
+        if variant in raw.macro and variant in policy.stats
+    )
+    if not variants:
+        raise ValueError("prediction run holds no scoreable variant")
+    field_universe = sorted(
+        {
+            key
+            for variant in variants
+            for document in raw.macro[variant].values()
+            for key in document
+        },
+        key=lambda key: (key.resource_type.value, key.field_path),
+    )
+    columns = {
+        variant: _field_columns(raw.macro[variant], ids, field_universe)
+        for variant in variants
+    }
+    metric_names = ("coverage", "critical_miss", "review_volume", "macro_f1")
+    sampled: dict[Variant, dict[str, list[float | None]]] = {
+        variant: {metric: [] for metric in metric_names} for variant in variants
+    }
+    rng = random.Random(seed)
+    size = len(ids)
+    for _ in range(resamples):
+        weights = [0] * size
+        for _ in range(size):
+            weights[rng.randrange(size)] += 1
+        for variant in variants:
+            raw_metrics = _metrics(
+                raw, variant, ids, weights, field_universe, columns[variant]
+            )
+            policy_metrics = _metrics(
+                policy, variant, ids, weights, field_universe, columns[variant]
+            )
+            for metric in metric_names:
+                value = (
+                    raw_metrics[metric]
+                    if metric == "macro_f1"
+                    else policy_metrics[metric]
+                )
+                sampled[variant][metric].append(value)
+
+    result_variants: dict[str, Any] = {}
+    point_weights = [1] * size
+    for variant in variants:
+        point_raw = _metrics(
+            raw, variant, ids, point_weights, field_universe, columns[variant]
+        )
+        point_policy = _metrics(
+            policy, variant, ids, point_weights, field_universe, columns[variant]
+        )
+        variant_row: dict[str, Any] = {}
+        for metric in metric_names:
+            estimate = (
+                point_raw[metric] if metric == "macro_f1" else point_policy[metric]
+            )
+            if estimate is None:
+                variant_row[metric] = None
+                continue
+            interval = _interval(sampled[variant][metric], estimate)
+            variant_row[metric] = {
+                "estimate": interval.estimate,
+                "ci_low": interval.low,
+                "ci_high": interval.high,
+            }
+        result_variants[variant.value] = variant_row
+
+    return {
+        "name": name,
+        "adds": adds,
+        "run_id": raw.run_id,
+        "predictor": raw.predictor,
+        "review_policy": True,
+        "missing": dict(raw.missing),
+        "variants": result_variants,
+    }
+
+
 def _deltas(
     rows: Sequence[RowInput],
     sampled: Mapping[tuple[str, Variant], Mapping[str, Sequence[float | None]]],

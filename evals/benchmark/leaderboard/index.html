@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CDI Benchmark 1.0 — Leaderboard</title>
+  <style>
+    :root { color-scheme: light dark; --fg: #161616; --bg: #faf9f6; --muted: #666; --line: #d8d5ce; --accent: #b42318; }
+    @media (prefers-color-scheme: dark) { :root { --fg: #ecebe6; --bg: #151515; --muted: #a5a39c; --line: #34332f; --accent: #ff7b6b; } }
+    body { margin: 0; padding: 2rem; background: var(--bg); color: var(--fg); font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+    main { max-width: 1280px; margin: 0 auto; }
+    h1 { font: 700 clamp(1.6rem, 3vw, 2.4rem)/1.1 ui-serif, Georgia, serif; margin: 0 0 .4rem; }
+    p.lead { color: var(--muted); max-width: 80ch; }
+    a { color: var(--accent); }
+    .wrap { overflow-x: auto; border-top: 2px solid var(--fg); border-bottom: 1px solid var(--line); }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th, td { padding: .55rem .6rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); white-space: nowrap; }
+    td.num, th.num { text-align: right; white-space: nowrap; }
+    td.rank { color: var(--muted); width: 3rem; }
+    td.name { font-weight: 600; }
+    .meta { display: block; color: var(--muted); font-size: .78rem; font-weight: 400; }
+    .ci { display: block; color: var(--muted); font-size: .72rem; }
+    footer { margin-top: 1.5rem; color: var(--muted); font-size: .82rem; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Clinical Document Intelligence Benchmark 1.0 — Leaderboard</h1>
+  <p class="lead">Dev split (dev, 400 clean/degraded document pairs). Submissions are scored against the frozen release and Mondrian CRC policy at alpha 0.10; intervals are 95% document-bootstrap (1000 resamples, seed 20260101). Ranking uses degraded critical miss, then coverage, then review volume. Review is modelled as a perfect reviewer.</p>
+  <div class="wrap">
+  <table>
+    <thead><tr><th class="rank">#</th><th>Entry</th><th>Kind</th><th>Predictor</th><th class="num">Degraded macro F1</th><th class="num">Degraded coverage</th><th class="num">Degraded critical miss</th><th class="num">Degraded review</th><th class="num">Clean macro F1</th><th class="num">Missing C/D</th></tr></thead>
+    <tbody>
+      <tr><td class="rank">1</td><td class="name">B3<span class="meta">+ Mondrian review policy</span></td><td>baseline</td><td>litellm:deepseek/deepseek-flash</td><td class="num">= B2</td><td class="num">85.0%<span class="ci">82.7–86.9</span></td><td class="num">21.4%<span class="ci">18.9–24.1</span></td><td class="num">22.4%<span class="ci">19.3–26.0</span></td><td class="num">= B2</td><td class="num">0 / 43</td></tr>
+      <tr><td class="rank">2</td><td class="name">B2<span class="meta">+ validation and self-correction</span></td><td>baseline</td><td>litellm:deepseek/deepseek-flash</td><td class="num">79.9%<span class="ci">77.8–81.6</span></td><td class="num">74.7%<span class="ci">71.3–77.6</span></td><td class="num">36.1%<span class="ci">33.0–39.5</span></td><td class="num">0.0%<span class="ci">0.0–0.0</span></td><td class="num">99.8%<span class="ci">99.6–99.9</span></td><td class="num">0 / 43</td></tr>
+      <tr><td class="rank">3</td><td class="name">B1<span class="meta">zero-shot LLM, one call</span></td><td>baseline</td><td>litellm:deepseek/deepseek-flash</td><td class="num">46.1%<span class="ci">41.0–50.9</span></td><td class="num">30.1%<span class="ci">25.5–34.5</span></td><td class="num">76.6%<span class="ci">72.7–80.7</span></td><td class="num">0.0%<span class="ci">0.0–0.0</span></td><td class="num">99.7%<span class="ci">99.5–99.8</span></td><td class="num">1 / 223</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <footer>
+    <p><a href="https://github.com/gonzalo-cruz/clinical-doc-intelligence">Repository</a> · <a href="https://github.com/gonzalo-cruz/clinical-doc-intelligence/blob/main/evals/benchmark/EVALUATOR.md">Evaluator docs</a> · <a href="https://github.com/gonzalo-cruz/clinical-doc-intelligence/blob/main/evals/benchmark/DATASET_CARD.md">Dataset card</a> · <a href="https://github.com/gonzalo-cruz/clinical-doc-intelligence/blob/main/evals/benchmark/submissions/README.md">Submit a system</a></p>
+  </footer>
+</main>
+</body>
+</html>

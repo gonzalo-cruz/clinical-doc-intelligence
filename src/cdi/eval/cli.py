@@ -114,6 +114,13 @@ from cdi.eval.golden import (
     write_golden_report,
 )
 from cdi.eval.harness import HarnessError, evaluate, load_split_ground_truth
+from cdi.eval.leaderboard import (
+    LEADERBOARD_DIR,
+    SUBMISSIONS_DIR,
+    LeaderboardError,
+    build_leaderboard,
+    score_submission,
+)
 from cdi.eval.local_compare import (
     DEFAULT_GPU_EUR_PER_HOUR,
     DEFAULT_HARDWARE_PATH,
@@ -1685,6 +1692,78 @@ def build_parser() -> argparse.ArgumentParser:
         help="Logging verbosity (default INFO).",
     )
 
+    submit = subparsers.add_parser(
+        "submit",
+        help="Validate and score an external benchmark submission.",
+        description=(
+            "Verify a submission directory (submission.json plus a prediction "
+            "run for the benchmark split) against the frozen release and print "
+            "its scored leaderboard entry as JSON."
+        ),
+    )
+    submit.add_argument(
+        "submission",
+        type=Path,
+        help="Submission directory with submission.json, manifest.json and variants.",
+    )
+    submit.add_argument(
+        "--release",
+        type=Path,
+        default=Path("evals/benchmark/v1.0"),
+        help="Verified benchmark release (default evals/benchmark/v1.0).",
+    )
+    submit.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="Write the scored entry JSON to this path as well as stdout.",
+    )
+    submit.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=("DEBUG", "INFO", "WARNING", "ERROR"),
+        help="Logging verbosity (default INFO).",
+    )
+
+    leaderboard = subparsers.add_parser(
+        "leaderboard",
+        help="Score submissions and build or verify the public leaderboard.",
+        description=(
+            "Score every directory under submissions/ against the verified "
+            "benchmark release, rank the release baselines and submissions, "
+            "and write leaderboard.json, leaderboard.md and index.html."
+        ),
+    )
+    leaderboard.add_argument(
+        "--release",
+        type=Path,
+        default=Path("evals/benchmark/v1.0"),
+        help="Verified benchmark release (default evals/benchmark/v1.0).",
+    )
+    leaderboard.add_argument(
+        "--submissions",
+        type=Path,
+        default=SUBMISSIONS_DIR,
+        help=f"Submissions directory (default {SUBMISSIONS_DIR}).",
+    )
+    leaderboard.add_argument(
+        "--out",
+        type=Path,
+        default=LEADERBOARD_DIR,
+        help=f"Output directory (default {LEADERBOARD_DIR}).",
+    )
+    leaderboard.add_argument(
+        "--check",
+        action="store_true",
+        help="Fail if the committed leaderboard files are missing or stale.",
+    )
+    leaderboard.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=("DEBUG", "INFO", "WARNING", "ERROR"),
+        help="Logging verbosity (default INFO).",
+    )
+
     bundle = subparsers.add_parser(
         "bundle",
         help="Package, register, promote or inspect immutable pipeline bundles.",
@@ -2528,6 +2607,48 @@ def _run_golden(args: argparse.Namespace) -> int:
         primary.document_variants,
     )
     logger.info("wrote %s and %s", json_path, markdown_path)
+    return 0
+
+
+def _run_submit(args: argparse.Namespace) -> int:
+    """Validate and score one external submission, printing JSON."""
+    try:
+        scored = score_submission(args.submission, args.release)
+    except LeaderboardError as exc:
+        logger.error("eval submit: %s", exc)
+        return 1
+    text = json.dumps(scored, indent=2, sort_keys=True) + "\n"
+    sys.stdout.write(text)
+    if args.out is not None:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(text, encoding="utf-8")
+    return 0
+
+
+def _run_leaderboard(args: argparse.Namespace) -> int:
+    """Build or check the public leaderboard."""
+    try:
+        payload = build_leaderboard(
+            args.release,
+            args.submissions,
+            args.out,
+            check=args.check,
+        )
+    except LeaderboardError as exc:
+        logger.error("eval leaderboard: %s", exc)
+        return 1
+    if args.check:
+        logger.info(
+            "leaderboard is current: %d entries in %s",
+            len(payload["entries"]),
+            args.out,
+        )
+    else:
+        logger.info(
+            "wrote leaderboard: %d entries in %s",
+            len(payload["entries"]),
+            args.out,
+        )
     return 0
 
 
@@ -3691,6 +3812,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _run_golden(parsed)
     if parsed.command == "gate":
         return _run_gate(parsed)
+    if parsed.command == "submit":
+        return _run_submit(parsed)
+    if parsed.command == "leaderboard":
+        return _run_leaderboard(parsed)
     if parsed.command == "pareto":
         return _run_pareto(parsed)
     if parsed.command == "ablation":

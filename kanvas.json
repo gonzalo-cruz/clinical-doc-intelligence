@@ -1450,12 +1450,23 @@
     {
       "id": "FR-11",
       "title": "Leaderboard, submissions and evaluator docs",
-      "state": "todo",
+      "state": "review",
       "group": "FR",
       "deps": ["GT-04"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 6 h. Acceptance: leaderboard live, submissions workflow verified, evaluator docs published (after Gate 4)."
+      "desc": "Budget 6 h. Acceptance: leaderboard live, submissions workflow verified, evaluator docs published (after Gate 4).",
+      "notes": [
+        {
+          "at": "2026-12-15T10:06:05Z",
+          "by": "DeepSeek Volume",
+          "text": "Added Benchmark v1.0 submissions and leaderboard (FR-11). New strict submission contract (submission.json + prediction run) and scoring via cdi.eval.leaderboard / score_prediction_run, scored like frozen-policy B3; eval submit and eval leaderboard/--check CLI commands. Generated committed leaderboard (json/md/self-contained html) under evals/benchmark/leaderboard/ incl. B1-B3, plus submissions README/template. Published evaluator contract in evals/benchmark/EVALUATOR.md, updated benchmark/root READMEs and D86. Added .github/workflows/pages.yml to verify and deploy the static leaderboard to GitHub Pages on main (live URL https://gonzalo-cruz.github.io/clinical-doc-intelligence/ activates on push/merge; no push performed here). Verified: uv run pytest = 1130 passed, ruff check + format --check clean, eval leaderboard --check passes, uv run benchmark rebuilds v1.0 table, eval gate PASS (schema 93.75%, worst stratum 87.41%, weighted miss 11.98%). v0.1 submission fixture reproduces published B2/B3 rows and rejection/determinism/HTML-escaping tests pass."
+        }
+      ],
+      "started": {
+        "at": "2026-12-15T09:53:59Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "FR-12",
@@ -2149,12 +2160,16 @@
     {
       "id": "FR-13",
       "title": "Public release cleanup: publication README, LICENSE, remove internal scaffolding",
-      "state": "todo",
+      "state": "doing",
       "group": "FR",
       "deps": ["GT-04", "GT-05", "FO-13"],
       "at": "2026-12-10T17:04:31Z",
       "by": "gemini",
-      "desc": "Prepare the repository for public/recruiter presentation while keeping full offline reproducibility intact.\n\nWhat to do:\n- Rewrite README.md into a crisp, publication-grade front page (problem, architecture, hero figure, headline tables, live demo link, minimal quickstart, citation) with no internal sprint/Kanvas jargon.\n- Add an explicit LICENSE file (e.g. MIT or Apache-2.0, human choice).\n- Remove internal agent/planning scaffolding from the public repo: kanvas.json, .agents/, .claude/, AGENTS.md, .cursorignore, and internal planning docs (master plan, progress checklist, networking, personal notes, interview defense cheat sheet), keeping only essential technical docs (architecture, evaluation design, model card/risk register, realism-gap report, ops runbook).\n- Push the final release image to GHCR and update the live Azure Container App (`https://cdi-demo.calmstone-15cbb8f5.spaincentral.azurecontainerapps.io/`) so `GET /` serves the updated FO-13 editorial demo UI (not 404) and passes `scripts/smoke_deploy.py` end to end.\n- Verify a clean clone runs `uv sync && uv run pytest && uv run benchmark` cleanly with zero broken links or missing files.\n\nDone when:\n- Repo is recruiter- and publication-ready, LICENSE is in place, no internal agent/board artifacts remain, the live Azure URL serves the updated frontend cleanly at GET / and passes smoke_deploy.py, and all tests + offline benchmark reproduction pass from a fresh checkout.\n\nworker:tier1"
+      "desc": "Prepare the repository for public/recruiter presentation while keeping full offline reproducibility intact.\n\nWhat to do:\n- Rewrite README.md into a crisp, publication-grade front page (problem, architecture, hero figure, headline tables, live demo link, minimal quickstart, citation) with no internal sprint/Kanvas jargon.\n- Add an explicit LICENSE file (e.g. MIT or Apache-2.0, human choice).\n- Remove internal agent/planning scaffolding from the public repo: kanvas.json, .agents/, .claude/, AGENTS.md, .cursorignore, and internal planning docs (master plan, progress checklist, networking, personal notes, interview defense cheat sheet), keeping only essential technical docs (architecture, evaluation design, model card/risk register, realism-gap report, ops runbook).\n- Push the final release image to GHCR and update the live Azure Container App (`https://cdi-demo.calmstone-15cbb8f5.spaincentral.azurecontainerapps.io/`) so `GET /` serves the updated FO-13 editorial demo UI (not 404) and passes `scripts/smoke_deploy.py` end to end.\n- Verify a clean clone runs `uv sync && uv run pytest && uv run benchmark` cleanly with zero broken links or missing files.\n\nDone when:\n- Repo is recruiter- and publication-ready, LICENSE is in place, no internal agent/board artifacts remain, the live Azure URL serves the updated frontend cleanly at GET / and passes smoke_deploy.py, and all tests + offline benchmark reproduction pass from a fresh checkout.\n\nworker:tier1",
+      "started": {
+        "at": "2026-12-15T10:04:39Z",
+        "by": "Worker Tier 1"
+      }
     },
     {
       "id": "FO-13",
@@ -2216,17 +2231,21 @@
     {
       "id": "V2-01",
       "title": "Hybrid dense+BM25 CIE-10-ES retrieval, contextual reranker and 2020-2026 crosswalk",
-      "state": "proposed",
+      "state": "doing",
       "group": "V2",
       "deps": ["GT-04", "FR-14"],
       "at": "2026-12-13T14:55:28Z",
       "by": "gemini",
-      "desc": "Post-v1. Attack the FR-14 lexical coding wall (20.0% exact F1 on CodiEsp dev): add hybrid BM25 + multilingual/biomedical dense retrieval (e.g. bge-m3 or clinical SapBERT) over the 74k CIE-10-ES table, add a contextual top-20 candidate reranker (cross-encoder or batched LLM rerank using the surrounding sentence), and add a CIE-10-ES 2020<->2026 retired-code crosswalk (recovering the 8.1% vintage gap). Acceptance: measured CodiEsp dev end-to-end F1 gain reported with paired document bootstrap CIs over the FR-14 20.0% baseline.\n\nworker:tier1 (DeepSeek Volume)"
+      "desc": "Post-v1. Attack the FR-14 lexical coding wall (20.0% exact F1 on CodiEsp dev): add hybrid BM25 + multilingual/biomedical dense retrieval (e.g. bge-m3 or clinical SapBERT) over the 74k CIE-10-ES table, add a contextual top-20 candidate reranker (cross-encoder or batched LLM rerank using the surrounding sentence), and add a CIE-10-ES 2020<->2026 retired-code crosswalk (recovering the 8.1% vintage gap). Acceptance: measured CodiEsp dev end-to-end F1 gain reported with paired document bootstrap CIs over the FR-14 20.0% baseline.\n\nworker:tier1 (DeepSeek Volume)",
+      "started": {
+        "at": "2026-12-15T10:04:44Z",
+        "by": "Worker Tier 1"
+      }
     },
     {
       "id": "V2-02",
       "title": "Mention-level partial grounding and template-free quality proxy",
-      "state": "proposed",
+      "state": "todo",
       "group": "V2",
       "deps": ["GT-04", "FR-14"],
       "at": "2026-12-13T14:55:28Z",
@@ -2236,27 +2255,41 @@
     {
       "id": "V2-03",
       "title": "Domain-agnostic calibrated scorer (coder margin, semantic alignment, logprobs)",
-      "state": "proposed",
+      "state": "todo",
       "group": "V2",
       "deps": ["V2-01", "V2-02"],
       "at": "2026-12-13T14:55:28Z",
       "by": "gemini",
-      "desc": "Post-v1. Fix the FR-14 OOD scorer collapse (AUC 0.921 synthetic -> 0.458 CodiEsp) by replacing formatting-only cues with domain-agnostic uncertainty features: top1-top2 retrieval/reranker margin, top-k candidate entropy, mention-to-description embedding cosine similarity, and LLM logprobs or N=2-3 self-consistency on critical fields. Fit out-of-fold with patient-grouped CV and report both synthetic and zero-shot CodiEsp OOD AUC/Brier.\n\nworker:tier1 (DeepSeek Volume)"
+      "desc": "Post-v1. Fix the FR-14 OOD scorer collapse (AUC 0.921 synthetic -> 0.458 CodiEsp) by replacing formatting-only cues with domain-agnostic uncertainty features: top1-top2 retrieval/reranker margin, top-k candidate entropy, mention-to-description embedding cosine similarity, and LLM logprobs or N=2-3 self-consistency on critical fields. Fit out-of-fold with patient-grouped CV and report both synthetic and zero-shot CodiEsp OOD AUC/Brier.\n\nworker:tier1 (DeepSeek Volume)",
+      "notes": [
+        {
+          "at": "2026-12-15T10:04:31Z",
+          "by": "dispatcher",
+          "text": "Auto-approved: worker:tier1."
+        }
+      ]
     },
     {
       "id": "V2-04",
       "title": "OOD recalibration loop (CodiEsp train), per-stratum ACI and reviewer-error bound",
-      "state": "proposed",
+      "state": "todo",
       "group": "V2",
       "deps": ["V2-03"],
       "at": "2026-12-13T14:55:28Z",
       "by": "gemini",
-      "desc": "Post-v1. Close the production OOD recovery loop: (1) trigger-driven refit of the calibrated scorer + Mondrian CRC thresholds on 100-200 labelled CodiEsp train notes (strictly disjoint from dev/test) promoted via MLflow Registry, turning 99.9% fail-safe review into selective automation on real prose; (2) independent per-stratum alpha_{t,g} in ACI so a drifting stratum does not over-review healthy strata; (3) incorporate empirical reviewer error rate e_r into the coverage bound. Acceptance: CodiEsp dev Pareto curve + per-stratum coverage verified offline.\n\nworker:tier1 (DeepSeek Volume)"
+      "desc": "Post-v1. Close the production OOD recovery loop: (1) trigger-driven refit of the calibrated scorer + Mondrian CRC thresholds on 100-200 labelled CodiEsp train notes (strictly disjoint from dev/test) promoted via MLflow Registry, turning 99.9% fail-safe review into selective automation on real prose; (2) independent per-stratum alpha_{t,g} in ACI so a drifting stratum does not over-review healthy strata; (3) incorporate empirical reviewer error rate e_r into the coverage bound. Acceptance: CodiEsp dev Pareto curve + per-stratum coverage verified offline.\n\nworker:tier1 (DeepSeek Volume)",
+      "notes": [
+        {
+          "at": "2026-12-15T10:04:31Z",
+          "by": "dispatcher",
+          "text": "Auto-approved: worker:tier1."
+        }
+      ]
     },
     {
       "id": "V2-05",
       "title": "Persistent review queue and ACI state (SQLite/Postgres, multi-replica HPA)",
-      "state": "proposed",
+      "state": "todo",
       "group": "V2",
       "deps": ["GT-04"],
       "at": "2026-12-13T14:57:58Z",
@@ -2266,7 +2299,7 @@
     {
       "id": "V2-06",
       "title": "API auth, rate limiting and daily EUR spend circuit breaker for live mode",
-      "state": "proposed",
+      "state": "todo",
       "group": "V2",
       "deps": ["GT-04"],
       "at": "2026-12-13T14:57:58Z",
@@ -2276,17 +2309,24 @@
     {
       "id": "V2-07",
       "title": "Wire hybrid CIE-10-ES coder and SpanKind.CODE into live /v1/extract",
-      "state": "proposed",
+      "state": "todo",
       "group": "V2",
       "deps": ["V2-01"],
       "at": "2026-12-13T14:57:58Z",
       "by": "gemini",
-      "desc": "Post-v1. Wire V2-01's hybrid CIE-10-ES coder into POST /v1/extract (returning ranked CIE-10-ES codes beside extracted Condition mentions) and attach the reserved SpanKind.CODE span (FO-02/D49) so traces.json and Langfuse show the complete segment -> extract -> validate -> retry -> code hierarchy. Acceptance: live/replay API tests and trace reconciliation pass.\n\nworker:tier1 (DeepSeek Volume)"
+      "desc": "Post-v1. Wire V2-01's hybrid CIE-10-ES coder into POST /v1/extract (returning ranked CIE-10-ES codes beside extracted Condition mentions) and attach the reserved SpanKind.CODE span (FO-02/D49) so traces.json and Langfuse show the complete segment -> extract -> validate -> retry -> code hierarchy. Acceptance: live/replay API tests and trace reconciliation pass.\n\nworker:tier1 (DeepSeek Volume)",
+      "notes": [
+        {
+          "at": "2026-12-15T10:04:31Z",
+          "by": "dispatcher",
+          "text": "Auto-approved: worker:tier1."
+        }
+      ]
     },
     {
       "id": "V2-08",
       "title": "Spanish AEMPS/CIMA medication lexicon and prose-paragraph renderer",
-      "state": "proposed",
+      "state": "todo",
       "group": "V2",
       "deps": ["GT-04"],
       "at": "2026-12-13T14:57:58Z",
@@ -2296,22 +2336,36 @@
     {
       "id": "V2-09",
       "title": "PDF and scanned-image OCR ingestion front-end",
-      "state": "proposed",
+      "state": "todo",
       "group": "V2",
       "deps": ["V2-02"],
       "at": "2026-12-13T14:57:58Z",
       "by": "gemini",
-      "desc": "Post-v1. Add an optional PDF/image ingestion stage in cdi.ingest (e.g. pypdf/Docling/Tesseract) plus POST /v1/extract/file so the pipeline accepts synthetic scanned discharge-summary PDFs directly, feeding OCR confidence into V2-02's template-free quality proxy. Acceptance: offline synthetic PDF fixture runs end to end through extract -> review -> FHIR.\n\nworker:tier1 (DeepSeek Volume)"
+      "desc": "Post-v1. Add an optional PDF/image ingestion stage in cdi.ingest (e.g. pypdf/Docling/Tesseract) plus POST /v1/extract/file so the pipeline accepts synthetic scanned discharge-summary PDFs directly, feeding OCR confidence into V2-02's template-free quality proxy. Acceptance: offline synthetic PDF fixture runs end to end through extract -> review -> FHIR.\n\nworker:tier1 (DeepSeek Volume)",
+      "notes": [
+        {
+          "at": "2026-12-15T10:04:31Z",
+          "by": "dispatcher",
+          "text": "Auto-approved: worker:tier1."
+        }
+      ]
     },
     {
       "id": "V2-10",
       "title": "V2 vs V1 head-to-head benchmark (synthetic dev + CodiEsp dev)",
-      "state": "proposed",
+      "state": "todo",
       "group": "V2",
       "deps": ["V2-04", "V2-07", "V2-08", "V2-09"],
       "at": "2026-12-13T14:59:33Z",
       "by": "gemini",
-      "desc": "Post-v1. Run a controlled head-to-head V2 vs V1 comparison on the exact same documents (synthetic dev 400 docs + CodiEsp dev 250 real Spanish case reports) using paired document bootstrap 95% CIs, reusing cached V1 baselines and recording V2 into the replay cache.\n\nWhat to compare (V1 vs V2):\n- CodiEsp dev end-to-end CIE-10-ES F1 (exact & hierarchy-aware) vs V1's 20.0% / 23.9% baseline.\n- CodiEsp OOD calibrated scorer AUC & Brier vs V1's 0.458 / 0.639 collapse.\n- CodiEsp dev Pareto curve & review volume at <=2% critical miss / alpha=0.10 (selective automation vs V1's 99.9% fail-safe / 21.4% static collapse).\n- Synthetic dev (clean + degraded + prose) Macro F1, critical miss, per-stratum coverage, and cost/latency per document.\n\nDone when:\n- Reproducible report + updated Pareto figure written, paired bootstrap deltas recorded in docs/03-decisions.md and docs/13-codesp-ood.md, and pytest + ruff pass.\n\nworker:tier1 (DeepSeek Volume)"
+      "desc": "Post-v1. Run a controlled head-to-head V2 vs V1 comparison on the exact same documents (synthetic dev 400 docs + CodiEsp dev 250 real Spanish case reports) using paired document bootstrap 95% CIs, reusing cached V1 baselines and recording V2 into the replay cache.\n\nWhat to compare (V1 vs V2):\n- CodiEsp dev end-to-end CIE-10-ES F1 (exact & hierarchy-aware) vs V1's 20.0% / 23.9% baseline.\n- CodiEsp OOD calibrated scorer AUC & Brier vs V1's 0.458 / 0.639 collapse.\n- CodiEsp dev Pareto curve & review volume at <=2% critical miss / alpha=0.10 (selective automation vs V1's 99.9% fail-safe / 21.4% static collapse).\n- Synthetic dev (clean + degraded + prose) Macro F1, critical miss, per-stratum coverage, and cost/latency per document.\n\nDone when:\n- Reproducible report + updated Pareto figure written, paired bootstrap deltas recorded in docs/03-decisions.md and docs/13-codesp-ood.md, and pytest + ruff pass.\n\nworker:tier1 (DeepSeek Volume)",
+      "notes": [
+        {
+          "at": "2026-12-15T10:04:31Z",
+          "by": "dispatcher",
+          "text": "Auto-approved: worker:tier1."
+        }
+      ]
     }
   ]
 }

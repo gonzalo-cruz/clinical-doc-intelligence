@@ -130,7 +130,16 @@ uv run python scripts/baseline_table.py \
 # Benchmark v1.0: verify the committed release and rebuild its table offline
 uv run benchmark        # full dev release, no keys, no cache; see evals/benchmark/README.md
 uv run benchmark evals/benchmark/v0.1   # frozen 20-patient CI slice
+
+# Validate/score an external submission and rebuild the public leaderboard
+uv run eval submit evals/benchmark/submissions/<slug>
+uv run eval leaderboard --check
 ```
+
+The benchmark leaderboard is published at
+<https://gonzalo-cruz.github.io/clinical-doc-intelligence/> (rebuilt by
+`.github/workflows/pages.yml` on `main`); the submission and scoring contract
+is in [evals/benchmark/EVALUATOR.md](evals/benchmark/EVALUATOR.md).
 
 ### 2. LLM extraction, replay cache & tracing
 
@@ -521,7 +530,7 @@ src/cdi/
   eval/        # Splits, ground-truth scoring, Gate 1 checks, MLflow tracking, CLI (`uv run eval`), baseline table & release evaluator
 packages/
   clinical-degradations/  # Standalone pydantic-only 7-class degradation package
-evals/benchmark/         # Benchmark v1.0 (full dev) + frozen v0.1 CI slice, dataset card, evaluator (`uv run benchmark`)
+evals/benchmark/         # Benchmark v1.0 (full dev) + frozen v0.1 CI slice, dataset card, evaluator (`uv run benchmark`), submissions/ and leaderboard/
 evals/smoke/   # Degraded note + replay cache + demo bundle for the Compose smoke test
 evals/replay/  # Benchmark-calibrated replay bundle and committed 50-note fixture (FO-07)
 evals/deploy/  # Two degraded ES/EN notes, replay cache and bundle shipped in the image (FO-09)
@@ -557,6 +566,8 @@ docs/          # Spec, evaluation design, decision log (D01–D83), realism-gap 
 | [docs/04-progress.md](docs/04-progress.md) | Phase-by-phase checklist |
 | [evals/benchmark/README.md](evals/benchmark/README.md) | Benchmark v1.0 release: what it contains and how to run the table |
 | [evals/benchmark/DATASET_CARD.md](evals/benchmark/DATASET_CARD.md) | Benchmark v1.0 dataset card: composition, provenance, limits, licence, citation |
+| [evals/benchmark/EVALUATOR.md](evals/benchmark/EVALUATOR.md) | Evaluator contract: submission format, metrics, frozen-policy scoring, leaderboard ranking |
+| [evals/benchmark/submissions/README.md](evals/benchmark/submissions/README.md) | How to submit an external system |
 
 ## Citation and licence
 

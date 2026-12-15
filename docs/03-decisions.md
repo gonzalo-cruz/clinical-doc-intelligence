@@ -4005,3 +4005,59 @@ already reproduces the dev benchmark without exposing another tuning surface.
 replays v0.1 and passes (replay lock untouched). Files: `src/cdi/eval/benchmark.py`,
 `tests/test_benchmark_v1.py`, `evals/benchmark/v1.0/`, `evals/benchmark/DATASET_CARD.md`,
 `evals/benchmark/LICENSE`, `CITATION.cff`, `.zenodo.json`, root `LICENSE`, docs/README.
+
+## D86 — Submissions are prediction runs with strict metadata, and the leaderboard is regenerated deterministically from the verified release (FR-11)
+
+**Decided 2026-12-15.** External systems are scored on Benchmark v1.0 by
+adding `evals/benchmark/submissions/<slug>/`: a strict `submission.json`
+(`name`, `authors`, `description` required; optional contact/links/licence,
+`extra="forbid"`) beside a prediction run laid out exactly like B1/B2
+(`manifest.json`, `clean/*.json`, `degraded/*.json`, `DocumentExtraction`
+schema). `uv run eval submit <dir>` verifies the release and the submission,
+applies the release's frozen Mondrian calibration, and emits the scored entry
+as JSON. Unknown documents, malformed JSON, wrong split, missing metadata and
+missing variants fail loudly; omitted documents stay allowed and are reported
+as `missing` and scored as failures, matching B1/B2.
+
+**Scoring contract.** A submission is scored as B2's extraction behind B3's
+frozen policy: `macro_f1` comes from the raw extraction (the policy does not
+change extraction), while `coverage`, `critical_miss` and `review_volume` are
+measured after the release's `calibration.json` policy with the perfect-reviewer
+model and 95 % document bootstrap (`1000` resamples, seed `20260101`). The new
+`score_prediction_run` in `src/cdi/eval/baseline_table.py` reuses the existing
+row loader and bootstrap, so a submission built from the frozen B2 run
+reproduces the published B2 macro F1 and B3 policy numbers (pinned by
+`tests/test_leaderboard.py`).
+
+**Leaderboard is code, not a hosted service.** `uv run eval leaderboard`
+combines the release's verified B1–B3 rows with every scored submission and
+writes deterministic `leaderboard.json`, `leaderboard.md` and a self-contained
+`index.html` under `evals/benchmark/leaderboard/`. Ranking is degraded critical
+miss (ascending), degraded coverage (descending), degraded review volume
+(ascending), then id, so ties are stable. `--check` compares against the
+committed files so a submission PR cannot publish stale numbers;
+`.github/workflows/pages.yml` runs the check, builds `_site` and deploys GitHub
+Pages on `main`. No API keys, provider cache, split tree or network access are
+needed because the release carries the split, calibration and baselines.
+
+**Docs and alternatives.** `evals/benchmark/EVALUATOR.md` is the evaluator
+contract (verification, submission format, metric formulas, frozen policy,
+ranking, failure modes, limits); `evals/benchmark/submissions/README.md` and
+`TEMPLATE.json` are the contributor path. Serving the leaderboard from the
+FastAPI extraction service was rejected: it would couple the benchmark site to
+the clinical-extraction deployment and make public reads depend on that demo.
+Trusting self-reported scores was rejected: the workflow rescoring from
+submitted predictions is what makes the numbers comparable and reproducible.
+
+**Verified.** `uv run eval leaderboard` generated the committed v1.0 page from
+the verified release; `uv run eval leaderboard --check` passes; the v0.1
+submission test reproduces the published B2/B3 rows, rejects bad metadata/split/
+variants/JSON/unknown docs, ranks deterministically and escapes HTML metadata;
+`uv run pytest` and `uv run ruff check .` / `uv run ruff format --check .` pass.
+The Pages deployment itself runs on the next push to `main` (no push in this
+task; enable Pages with GitHub Actions as the source if the repository has not
+done so yet). Files: `src/cdi/eval/leaderboard.py`,
+`src/cdi/eval/baseline_table.py`, `src/cdi/eval/cli.py`,
+`evals/benchmark/EVALUATOR.md`, `evals/benchmark/submissions/`,
+`evals/benchmark/leaderboard/`, `.github/workflows/pages.yml`,
+`tests/test_leaderboard.py`.
