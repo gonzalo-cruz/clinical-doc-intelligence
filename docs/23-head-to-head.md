@@ -1,6 +1,6 @@
 # V2 vs V1 head-to-head benchmark
 
-- Created: 2026-12-15T16:14:45+00:00
+- Created: 2026-12-15T17:01:17+00:00
 - CodiEsp split: `dev` (250 case reports)
 - Paired document bootstrap: 2000 resamples, seed 20260101, 95% percentile interval
 - Corpus digest: `100c9f16dfcd9bd4a549bf9bc369f5232acea6d736ea8ce9f6421c1e4d3693ba`
@@ -25,23 +25,27 @@ Mention top-1: V1 20.2 % → V2 29.5 %.
 | coder-v2 (V2-03, synthetic OOF, zero-shot) | 3184 | 70.5 % | 0.693 | 0.202 | 0.708 |
 | coder-v2 (V2-04, CodiEsp train OOF) | 3184 | 70.5 % | 0.895 | 0.119 | 0.346 |
 | V2-04 CodiEsp-train OOF | 2200 | 70.5 % | 0.884 | 0.125 | 0.359 |
+| coder-v2 (V2-03, coded mentions only — non-abstained) | 1813 | 48.2 % | 0.648 | 0.288 | 1.006 |
+| coder-v2 (V2-04, coded mentions only — non-abstained) | 1813 | 48.2 % | 0.730 | 0.209 | 0.607 |
 
-Paired document-bootstrap deltas (exact correctness; a positive AUC delta is better, a negative Brier delta is better):
+Abstention split on V2 dev mentions: 1813 coded (56.9 %) vs 1371 abstained (43.1 %). The coded-only rows exclude reranker abstentions (`selected_code=None`) so AUC/Brier measure discrimination on emitted codes without the deterministic abstention signal.
 
-| Metric | V1 | V2 | Δ | 95% CI | p(Δ≤0) |
-|---|---:|---:|---:|---|---:|
-| auc_exact | 0.445 | 0.693 | +0.248 | [+0.213, +0.282] | 0.0000 |
-| brier_exact | 0.755 | 0.202 | -0.553 | [-0.578, -0.526] | 0.0000 |
-| auc_exact | 0.445 | 0.895 | +0.450 | [+0.422, +0.480] | 0.0000 |
-| brier_exact | 0.755 | 0.119 | -0.636 | [-0.659, -0.611] | 0.0000 |
-| auc_hierarchy_ancestor | 0.452 | 0.681 | +0.229 | [+0.196, +0.264] | 0.0000 |
-| brier_hierarchy_ancestor | 0.742 | 0.211 | -0.530 | [-0.557, -0.504] | 0.0000 |
-| auc_hierarchy_ancestor | 0.452 | 0.900 | +0.448 | [+0.420, +0.477] | 0.0000 |
-| brier_hierarchy_ancestor | 0.742 | 0.120 | -0.622 | [-0.646, -0.598] | 0.0000 |
-| auc_hierarchy_block3 | 0.472 | 0.676 | +0.204 | [+0.171, +0.235] | 0.0000 |
-| brier_hierarchy_block3 | 0.672 | 0.236 | -0.435 | [-0.464, -0.407] | 0.0000 |
-| auc_hierarchy_block3 | 0.472 | 0.915 | +0.443 | [+0.416, +0.470] | 0.0000 |
-| brier_hierarchy_block3 | 0.672 | 0.132 | -0.540 | [-0.566, -0.514] | 0.0000 |
+Paired document-bootstrap deltas (exact, ancestor, and 3-char correctness; a positive AUC delta is better, a negative Brier delta is better):
+
+| Model | Metric | V1 | V2 | Δ | 95% CI | p(Δ≤0) |
+|---|---|---:|---:|---:|---|---:|
+| V2-03 zero-shot | auc_exact | 0.445 | 0.693 | +0.248 | [+0.213, +0.282] | 0.0000 |
+| V2-03 zero-shot | brier_exact | 0.755 | 0.202 | -0.553 | [-0.578, -0.526] | 0.0000 |
+| V2-04 recalibrated | auc_exact | 0.445 | 0.895 | +0.450 | [+0.422, +0.480] | 0.0000 |
+| V2-04 recalibrated | brier_exact | 0.755 | 0.119 | -0.636 | [-0.659, -0.611] | 0.0000 |
+| V2-03 zero-shot | auc_hierarchy_ancestor | 0.452 | 0.681 | +0.229 | [+0.196, +0.264] | 0.0000 |
+| V2-03 zero-shot | brier_hierarchy_ancestor | 0.742 | 0.211 | -0.530 | [-0.557, -0.504] | 0.0000 |
+| V2-04 recalibrated | auc_hierarchy_ancestor | 0.452 | 0.900 | +0.448 | [+0.420, +0.477] | 0.0000 |
+| V2-04 recalibrated | brier_hierarchy_ancestor | 0.742 | 0.120 | -0.622 | [-0.646, -0.598] | 0.0000 |
+| V2-03 zero-shot | auc_hierarchy_block3 | 0.472 | 0.676 | +0.204 | [+0.171, +0.235] | 0.0000 |
+| V2-03 zero-shot | brier_hierarchy_block3 | 0.672 | 0.236 | -0.435 | [-0.464, -0.407] | 0.0000 |
+| V2-04 recalibrated | auc_hierarchy_block3 | 0.472 | 0.915 | +0.443 | [+0.416, +0.470] | 0.0000 |
+| V2-04 recalibrated | brier_hierarchy_block3 | 0.672 | 0.132 | -0.540 | [-0.566, -0.514] | 0.0000 |
 
 ## 3. CodiEsp dev review policy and Pareto curve
 
@@ -53,6 +57,14 @@ Paired document-bootstrap deltas (exact correctness; a positive AUC delta is bet
 | V2 least-review point at <=2% critical miss (alpha=0.025) | 3184 | 89.0 % | 61 | 1.92 % | 98.08 % |
 | V2 alpha=0.10, e_r=0.02 (alpha=0.1) | 3184 | 73.6 % | 240 | 9.01 % | 90.99 % |
 | V2 alpha=0.10, e_r=0.05 (alpha=0.1) | 3184 | 78.6 % | 167 | 9.18 % | 90.82 % |
+
+Coded-only decomposition (non-abstained V2 mentions; abstentions routed separately):
+
+| Policy | Fields | Review volume | Accepted errors | Critical miss | Coverage |
+|---|---:|---:|---:|---:|---:|
+| V2 deployed policy on coded mentions only (all-mention thresholds) (alpha=0.1) | 1813 | 50.1 % | 273 | 15.06 % | 84.94 % |
+| V2 coded-only Mondrian CRC (alpha=0.10, abstentions routed separately) (alpha=0.1) | 1813 | 63.3 % | 158 | 8.71 % | 91.29 % |
+| V2 coded-only least-review point at <=2% critical miss (alpha=0.025) | 1813 | 89.6 % | 25 | 1.38 % | 98.62 % |
 
 V2 per-stratum coverage at alpha=0.10 (reviewer error rate 0.000):
 
@@ -112,18 +124,18 @@ V2 synthetic per-stratum coverage (deployed decoupled policy):
 
 | Variant | Stratum | Fields | Review volume | Coverage | Target |
 |---|---|---:|---:|---:|---|
-| clean | high/critical | 7662 | 0.0 % | 100.0 % | pass |
-| clean | high/non_critical | 9996 | 0.0 % | 99.7 % | pass |
-| clean | low/critical | 574 | 100.0 % | 100.0 % | pass |
-| clean | low/non_critical | 574 | 0.0 % | 99.3 % | pass |
-| degraded | high/critical | 568 | 0.0 % | 69.4 % | FAIL |
-| degraded | high/non_critical | 898 | 0.0 % | 70.3 % | FAIL |
-| degraded | low/critical | 7733 | 99.9 % | 100.0 % | pass |
-| degraded | low/non_critical | 9719 | 0.0 % | 76.6 % | FAIL |
-| clean | high/critical | 7673 | 0.0 % | 100.0 % | pass |
-| clean | high/non_critical | 10034 | 0.0 % | 99.9 % | pass |
-| clean | low/critical | 563 | 100.0 % | 100.0 % | pass |
-| clean | low/non_critical | 536 | 0.0 % | 100.0 % | pass |
+| template clean | high/critical | 7662 | 0.0 % | 100.0 % | pass |
+| template clean | high/non_critical | 9996 | 0.0 % | 99.7 % | pass |
+| template clean | low/critical | 574 | 100.0 % | 100.0 % | pass |
+| template clean | low/non_critical | 574 | 0.0 % | 99.3 % | pass |
+| template degraded | high/critical | 568 | 0.0 % | 69.4 % | FAIL |
+| template degraded | high/non_critical | 898 | 0.0 % | 70.3 % | FAIL |
+| template degraded | low/critical | 7733 | 99.9 % | 100.0 % | pass |
+| template degraded | low/non_critical | 9719 | 0.0 % | 76.6 % | FAIL |
+| prose clean | high/critical | 7673 | 0.0 % | 100.0 % | pass |
+| prose clean | high/non_critical | 10034 | 0.0 % | 99.9 % | pass |
+| prose clean | low/critical | 563 | 100.0 % | 100.0 % | pass |
+| prose clean | low/non_critical | 536 | 0.0 % | 100.0 % | pass |
 
 Synthetic cost/latency per document:
 
@@ -140,4 +152,5 @@ Synthetic cost/latency per document:
 - The paired bootstrap resamples documents, never mentions. V1 and V2 draw the same document on each resample.
 - The reviewer-error sensitivity rows calibrate the same V2 score at `e_r = 0.02` and `0.05`; review volume itself becomes error exposure.
 - Synthetic clean/degraded predictions are the frozen V1 run replayed byte-for-byte: the extraction prompt did not change in V2. The prose row is the V2-08 declared renderer variant.
+- Coded-only rows condition on mentions where the V2-01 LLM reranker emitted a code (`selected_code is not None`), separating reranker abstentions from coded-mention risk control.
 

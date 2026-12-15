@@ -407,6 +407,13 @@ Brier **0.119**, with train OOF AUC `0.884` / Brier `0.125`.
 | V2-03 coder scorer (synthetic OOF, zero-shot) | 3,184 | 70.5 % | 0.693 | 0.202 | 0.708 |
 | V2-04 coder scorer (CodiEsp-train OOF) | 3,184 | 70.5 % | **0.895** | **0.119** | 0.346 |
 | V2-04 CodiEsp-train OOF | 2,200 | 70.5 % | 0.884 | 0.125 | 0.359 |
+| V2-03 coder scorer (coded mentions only — non-abstained) | 1,813 | 48.2 % | 0.648 | 0.288 | 1.006 |
+| V2-04 coder scorer (coded mentions only — non-abstained) | 1,813 | 48.2 % | **0.730** | **0.209** | 0.607 |
+
+Abstention split on V2 dev mentions: **1,813 coded (56.9 %)** vs **1,371
+abstained (43.1 %)**. Excluding reranker abstentions (`selected_code=None`)
+removes the deterministic abstention signal; V2-04 still reaches AUC **0.730** /
+Brier **0.209** on emitted codes alone.
 
 Paired document-bootstrap deltas (exact correctness): V2-03 vs V1 AUC
 **+0.248** [+0.213, +0.282], Brier **−0.553** [−0.578, −0.526]; V2-04 vs V1
@@ -423,6 +430,9 @@ interval excludes zero; the full ancestor/block3 rows are in the report.
 | V2 least-review point at ≤2 % miss (alpha 0.025) | 3,184 | **89.0 %** | 61 | **1.92 %** | 98.08 % |
 | V2 alpha 0.10, `e_r = 0.02` | 3,184 | 73.6 % | 240 | 9.01 % | 90.99 % |
 | V2 alpha 0.10, `e_r = 0.05` | 3,184 | 78.6 % | 167 | 9.18 % | 90.82 % |
+| V2 deployed policy on coded mentions only (`alpha=0.10`) | 1,813 | 50.1 % | 273 | 15.06 % | 84.94 % |
+| V2 coded-only Mondrian CRC (`alpha=0.10`, abstentions routed separately) | 1,813 | **63.3 %** | 158 | 8.71 % | **91.29 %** |
+| V2 coded-only least-review at ≤2 % miss (`alpha=0.025`) | 1,813 | 89.6 % | 25 | **1.38 %** | 98.62 % |
 
 The V1 static policy reproduces the collapse: it reviews 0.1 % of mentions and
 accepts 79.76 % of them wrong (coverage 20.24 %). The fail-safe reference is

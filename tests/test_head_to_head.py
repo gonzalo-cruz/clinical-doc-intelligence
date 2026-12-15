@@ -149,3 +149,26 @@ def test_cli_exposes_head_to_head_with_replay_defaults() -> None:
     assert args.replay_only is True
     assert args.resamples == DEFAULT_RESAMPLES
     assert args.split == "dev"
+
+
+def test_paired_auc_brier_preserves_model_label() -> None:
+    """Optional model label is stored on BootstrapComparison for markdown tables."""
+    baseline = [
+        _row("d1", score=0.2, correct=False),
+        _row("d2", score=0.8, correct=True),
+    ]
+    v2 = [
+        _row("d1", score=0.8, correct=False),
+        _row("d2", score=0.2, correct=True),
+    ]
+    result = _paired_auc_brier(
+        baseline,
+        v2,
+        mode="exact",
+        metric="auc",
+        resamples=100,
+        seed=20260101,
+        confidence=0.95,
+        label="V2-04 recalibrated",
+    )
+    assert result.label == "V2-04 recalibrated"

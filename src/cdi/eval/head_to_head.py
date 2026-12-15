@@ -94,6 +94,7 @@ from cdi.eval.codiesp_recalibration import (
     build_codiesp_pareto,
     coverage_summary,
     fit_recalibrated_coder,
+    samples_from_scored_rows,
     select_train_cases,
 )
 from cdi.eval.hybrid_coding import (
@@ -149,6 +150,7 @@ class BootstrapComparison(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     metric: str = Field(min_length=1)
+    label: str = ""
     direction: str = Field(pattern=r"^(higher|lower)_is_better$")
     baseline: float
     v2: float
@@ -247,6 +249,10 @@ class ScorerComparison(BaseModel):
     v2_zero_shot: ScorerMetrics
     v2_recalibrated: ScorerMetrics
     v2_train_oof: ScorerMetrics
+    v2_coded_mentions: int = Field(default=0, ge=0)
+    v2_abstained_mentions: int = Field(default=0, ge=0)
+    v2_zero_shot_coded_only: ScorerMetrics | None = None
+    v2_recalibrated_coded_only: ScorerMetrics | None = None
     comparisons: tuple[BootstrapComparison, ...]
 
 
@@ -275,6 +281,9 @@ class CoverageSection(BaseModel):
     v1_fail_safe: CoveragePoint
     v2_alpha_0_10: CoveragePoint
     v2_at_target: CoveragePoint
+    v2_coded_only_deployed_alpha_0_10: CoveragePoint | None = None
+    v2_coded_only_alpha_0_10: CoveragePoint | None = None
+    v2_coded_only_at_target: CoveragePoint | None = None
     v2_reviewer_error_sensitivity: tuple[CoveragePoint, ...] = ()
     v2_coverage: CodiEspCoverageSummary
     v2_pareto: CodiEspParetoCurve
@@ -782,6 +791,7 @@ def _paired_auc_brier(
     resamples: int,
     seed: int,
     confidence: float,
+    label: str = "",
 ) -> BootstrapComparison:
     """Paired document bootstrap for AUC or Brier across two row populations."""
     by_doc_base: dict[str, list[MentionScoreRow]] = defaultdict(list)
@@ -830,6 +840,7 @@ def _paired_auc_brier(
         p_le = float(np.mean(np.asarray(deltas) <= 0.0))
     return BootstrapComparison(
         metric=f"{metric}_{mode}",
+        label=label,
         direction=direction,
         baseline=float(baseline_point),
         v2=float(v2_point),
@@ -1231,6 +1242,7 @@ def run_codiesp_head_to_head(
                     resamples=resamples,
                     seed=seed,
                     confidence=confidence,
+                    label="V2-03 zero-shot",
                 )
             )
         for metric in ("auc", "brier"):
@@ -1243,14 +1255,38 @@ def run_codiesp_head_to_head(
                     resamples=resamples,
                     seed=seed,
                     confidence=confidence,
+                    label="V2-04 recalibrated",
                 )
             )
+
+    v2_selections, _ = _rerank_lookup(v2_artifact)
+    coded_indices = [
+        index
+        for index, item in enumerate(v2_mentions)
+        if (selection := v2_selections.get((item.document_id, item.occurrence_index)))
+        is not None
+        and selection.selected_code is not None
+    ]
+    abstained_count = len(v2_mentions) - len(coded_indices)
+    coded_rows = [v2_rows[index] for index in coded_indices]
+    coded_v2_scores = [v2_scores[index] for index in coded_indices]
+    coded_zero_scores = [zero_shot_scores[index] for index in coded_indices]
 
     zero_metrics = _metric_summary(zero_shot_scores, [row.correct for row in v2_rows])
     v2_metrics = _metric_summary(v2_scores, [row.correct for row in v2_rows])
     v1_metrics = _metric_summary(
         [row.score for row in v1_score_rows],
         [row.correct_exact for row in v1_score_rows],
+    )
+    zero_coded_metrics = (
+        _metric_summary(coded_zero_scores, [row.correct for row in coded_rows])
+        if coded_rows
+        else None
+    )
+    v2_coded_metrics = (
+        _metric_summary(coded_v2_scores, [row.correct for row in coded_rows])
+        if coded_rows
+        else None
     )
     scorer = ScorerComparison(
         v1_name="calibrated-lr-v1 (FR-14, zero-shot)",
@@ -1260,6 +1296,10 @@ def run_codiesp_head_to_head(
         v2_zero_shot=zero_metrics,
         v2_recalibrated=v2_metrics,
         v2_train_oof=train_oof,
+        v2_coded_mentions=len(coded_rows),
+        v2_abstained_mentions=abstained_count,
+        v2_zero_shot_coded_only=zero_coded_metrics,
+        v2_recalibrated_coded_only=v2_coded_metrics,
         comparisons=tuple(comparisons),
     )
 
@@ -1343,11 +1383,79 @@ def run_codiesp_head_to_head(
                 target_critical_miss=target_critical_miss,
             )
         )
+    train_selections, _ = _rerank_lookup(train_artifact)
+    coded_train_indices = [
+        index
+        for index, item in enumerate(train_mentions)
+        if (
+            selection := train_selections.get((item.document_id, item.occurrence_index))
+        )
+        is not None
+        and selection.selected_code is not None
+    ]
+    v2_coded_deployed_alpha: CoveragePoint | None = None
+    v2_coded_alpha: CoveragePoint | None = None
+    v2_coded_at_target: CoveragePoint | None = None
+    if coded_rows and coded_train_indices:
+        coded_train_rows = [train_rows[index] for index in coded_train_indices]
+        coded_train_oof = [_oof_scores[index] for index in coded_train_indices]
+        coded_train_samples = samples_from_scored_rows(
+            coded_train_rows, coded_train_oof
+        )
+        v2_coded_deployed_alpha = _coverage_point(
+            coded_rows,
+            coded_v2_scores,
+            v2_calibration,
+            policy="V2 deployed policy on coded mentions only (all-mention thresholds)",
+            threshold_source=v2_calibration.calibration_run,
+        )
+        coded_calibration = _calibrate_at(
+            coded_train_samples,
+            alpha=DEFAULT_ALPHA,
+            quality_threshold=quality_threshold,
+            quality_proxy=quality_proxy,
+            calibration_run=f"{v2_calibration.calibration_run}-coded-only",
+            calibration_documents=len(train_cases),
+            reviewer_error_rate=0.0,
+        )
+        v2_coded_alpha = _coverage_point(
+            coded_rows,
+            coded_v2_scores,
+            coded_calibration,
+            policy="V2 coded-only Mondrian CRC (alpha=0.10, abstentions routed separately)",
+            threshold_source=coded_calibration.calibration_run,
+        )
+        coded_pareto = build_codiesp_pareto(
+            coded_rows,
+            coded_v2_scores,
+            coded_train_samples,
+            quality_threshold=quality_threshold,
+            calibration_run=coded_calibration.calibration_run,
+            calibration_documents=len(train_cases),
+            operating_alpha=DEFAULT_ALPHA,
+            target_critical_miss=target_critical_miss,
+        )
+        if coded_pareto.at_target is not None:
+            coded_target = coded_pareto.at_target
+            v2_coded_at_target = CoveragePoint(
+                policy="V2 coded-only least-review point at <=2% critical miss",
+                alpha=coded_target.alpha,
+                fields=coded_target.fields,
+                review_volume=coded_target.review_volume,
+                accepted_errors=coded_target.accepted_errors,
+                critical_miss=coded_target.critical_miss,
+                coverage=coded_target.coverage,
+                threshold_source=coded_calibration.calibration_run,
+            )
+
     coverage = CoverageSection(
         v1_static=v1_static,
         v1_fail_safe=v1_fail_safe,
         v2_alpha_0_10=v2_alpha,
         v2_at_target=v2_at_target,
+        v2_coded_only_deployed_alpha_0_10=v2_coded_deployed_alpha,
+        v2_coded_only_alpha_0_10=v2_coded_alpha,
+        v2_coded_only_at_target=v2_coded_at_target,
         v2_reviewer_error_sensitivity=tuple(sensitivity),
         v2_coverage=coverage_summary(
             v2_rows,
@@ -1862,30 +1970,62 @@ def render_head_to_head_markdown(report: HeadToHeadReport) -> str:
             "|---|---:|---:|---:|---:|---:|",
         ]
     )
-    for label, metrics in (
+    scorer_rows: list[tuple[str, ScorerMetrics]] = [
         (c.scorer.v1_name, c.scorer.v1),
         (c.scorer.v2_zero_shot_name, c.scorer.v2_zero_shot),
         (c.scorer.v2_recalibrated_name, c.scorer.v2_recalibrated),
         ("V2-04 CodiEsp-train OOF", c.scorer.v2_train_oof),
-    ):
+    ]
+    if c.scorer.v2_zero_shot_coded_only is not None:
+        scorer_rows.append(
+            (
+                "coder-v2 (V2-03, coded mentions only — non-abstained)",
+                c.scorer.v2_zero_shot_coded_only,
+            )
+        )
+    if c.scorer.v2_recalibrated_coded_only is not None:
+        scorer_rows.append(
+            (
+                "coder-v2 (V2-04, coded mentions only — non-abstained)",
+                c.scorer.v2_recalibrated_coded_only,
+            )
+        )
+    for label, metrics in scorer_rows:
         lines.append(
             f"| {label} | {metrics.rows} | {_pct(metrics.wrong_rate)} | "
             f"{metrics.auc:.3f} | {metrics.brier:.3f} | {metrics.log_loss:.3f} |"
         )
+    if c.scorer.v2_coded_mentions or c.scorer.v2_abstained_mentions:
+        total_v2 = c.scorer.v2_coded_mentions + c.scorer.v2_abstained_mentions
+        abstain_share = _safe_ratio(c.scorer.v2_abstained_mentions, total_v2)
+        lines.extend(
+            [
+                "",
+                f"Abstention split on V2 dev mentions: {c.scorer.v2_coded_mentions} "
+                f"coded ({_pct(1.0 - abstain_share)}) vs "
+                f"{c.scorer.v2_abstained_mentions} abstained ({_pct(abstain_share)}). "
+                "The coded-only rows exclude reranker abstentions (`selected_code=None`) "
+                "so AUC/Brier measure discrimination on emitted codes without the "
+                "deterministic abstention signal.",
+            ]
+        )
     lines.extend(
         [
             "",
-            "Paired document-bootstrap deltas (exact correctness; a positive "
-            "AUC delta is better, a negative Brier delta is better):",
+            "Paired document-bootstrap deltas (exact, ancestor, and 3-char "
+            "correctness; a positive AUC delta is better, a negative Brier delta "
+            "is better):",
             "",
-            "| Metric | V1 | V2 | Δ | 95% CI | p(Δ≤0) |",
-            "|---|---:|---:|---:|---|---:|",
+            "| Model | Metric | V1 | V2 | Δ | 95% CI | p(Δ≤0) |",
+            "|---|---|---:|---:|---:|---|---:|",
         ]
     )
     for item in c.scorer.comparisons:
+        model_label = item.label or "V2"
         lines.append(
-            f"| {item.metric} | {item.baseline:.3f} | {item.v2:.3f} | "
-            f"{item.delta:+.3f} | [{item.ci_low:+.3f}, {item.ci_high:+.3f}] | "
+            f"| {model_label} | {item.metric} | {item.baseline:.3f} | "
+            f"{item.v2:.3f} | {item.delta:+.3f} | "
+            f"[{item.ci_low:+.3f}, {item.ci_high:+.3f}] | "
             f"{item.p_delta_le_zero:.4f} |"
         )
     cov = c.coverage
@@ -1911,6 +2051,33 @@ def render_head_to_head_markdown(report: HeadToHeadReport) -> str:
             f"{_pct(point.review_volume)} | {point.accepted_errors} | "
             f"{_pct(point.critical_miss, 2)} | {_pct(point.coverage, 2)} |"
         )
+    coded_points = [
+        point
+        for point in (
+            cov.v2_coded_only_deployed_alpha_0_10,
+            cov.v2_coded_only_alpha_0_10,
+            cov.v2_coded_only_at_target,
+        )
+        if point is not None
+    ]
+    if coded_points:
+        lines.extend(
+            [
+                "",
+                "Coded-only decomposition (non-abstained V2 mentions; abstentions "
+                "routed separately):",
+                "",
+                "| Policy | Fields | Review volume | Accepted errors | Critical miss | Coverage |",
+                "|---|---:|---:|---:|---:|---:|",
+            ]
+        )
+        for point in coded_points:
+            alpha = "" if point.alpha is None else f" (alpha={point.alpha:g})"
+            lines.append(
+                f"| {point.policy}{alpha} | {point.fields} | "
+                f"{_pct(point.review_volume)} | {point.accepted_errors} | "
+                f"{_pct(point.critical_miss, 2)} | {_pct(point.coverage, 2)} |"
+            )
     lines.extend(
         [
             "",
@@ -2015,6 +2182,8 @@ def render_head_to_head_markdown(report: HeadToHeadReport) -> str:
         ]
     )
     for synthetic_row in s.v2:
+        surface = "prose" if "prose" in synthetic_row.source.casefold() else "template"
+        variant_label = f"{surface} {synthetic_row.variant}"
         for stratum in synthetic_row.strata:
             verdict = (
                 "—"
@@ -2022,7 +2191,7 @@ def render_head_to_head_markdown(report: HeadToHeadReport) -> str:
                 else ("pass" if stratum.meets_target else "FAIL")
             )
             lines.append(
-                f"| {synthetic_row.variant} | {stratum.label} | "
+                f"| {variant_label} | {stratum.label} | "
                 f"{stratum.fields} | {_pct(stratum.review_volume)} | "
                 f"{_pct(stratum.coverage)} | {verdict} |"
             )
@@ -2060,6 +2229,9 @@ def render_head_to_head_markdown(report: HeadToHeadReport) -> str:
             "- Synthetic clean/degraded predictions are the frozen V1 run replayed "
             "byte-for-byte: the extraction prompt did not change in V2. The prose "
             "row is the V2-08 declared renderer variant.",
+            "- Coded-only rows condition on mentions where the V2-01 LLM reranker "
+            "emitted a code (`selected_code is not None`), separating reranker "
+            "abstentions from coded-mention risk control.",
             "",
         ]
     )

@@ -4539,13 +4539,22 @@ interval excludes zero.
 AUC **0.693** / Brier **0.202** (+0.248 AUC [+0.213, +0.282], -0.553 Brier
 [-0.578, -0.526]); the V2-04 train refit reaches AUC **0.895** / Brier
 **0.119** (+0.450 AUC [+0.422, +0.480], -0.636 Brier [-0.659, -0.611]). The
-recalibrated model does not read dev/test labels.
+recalibrated model does not read dev/test labels. Because 1,371/3,184 (43.1 %)
+V2 mentions are reranker abstentions (`selected_code=None`), `docs/23-head-to-head.md`
+also reports coded-only (non-abstained, 1,813 rows, 48.2 % wrong) metrics:
+V2-03 reaches AUC **0.648** / Brier **0.288** and V2-04 reaches AUC **0.730** /
+Brier **0.209**, proving discrimination on emitted codes without the
+deterministic abstention signal.
 
 **Result — review policy.** V1's static synthetic thresholds review 0.1 % and
 accept 79.76 % of mentions wrong (coverage 20.24 %); the fail-safe reference is
 100.0 % review. V2 at alpha 0.10 reviews **71.6 %** at **8.57 %** critical miss
 and **91.43 %** coverage; reaching the <=2 % target costs **89.0 %** review at
-**1.92 %** miss (alpha 0.025). Reviewer-error sensitivity keeps coverage above
+**1.92 %** miss (alpha 0.025). On the 1,813 coded mentions alone, the deployed
+policy reviews **50.1 %** (auto-accepting 49.9 % at 69.8 % exact precision),
+and coded-only Mondrian CRC (routing abstentions separately) achieves **91.29 %**
+coverage at **63.3 %** review (`alpha=0.10`) and **1.38 %** miss at **89.6 %**
+review (`alpha=0.025`). Reviewer-error sensitivity keeps coverage above
 90 % at `e_r = 0.02` (90.99 %) and `e_r = 0.05` (90.82 %) only because review
 volume also rises to 73.6 % / 78.6 %. Per-stratum V2 coverage passes both
 populated critical strata (high/critical 91.3 %, low/critical 92.6 %); CodiEsp
@@ -4577,17 +4586,33 @@ was rejected because 89.0 % review is the actual cost; the alpha 0.10 row is
 shown beside it. Treating prose as another template surface was rejected
 (D91): it is its own declared variant.
 
-**Verified.** `uv run eval head-to-head --resamples 2000 --replay-only` wrote
-the report with 0 live calls; the V2 train extraction/rerank and dev rerank are
-in the replay cache (`data/cache/llm`), the dev V2 extraction is a 250/250
-replay, and the prose run is a 401-call cached run. `uv run pytest -q`,
-`uv run ruff check .` and `uv run ruff format --check .` pass. Files:
+**Verified.** `uv run --no-sync eval head-to-head --resamples 2000 --replay-only`
+(with `requirements-dense.txt` installed) wrote the report with 0 live calls;
+the V2 train extraction/rerank and dev rerank are in the replay cache
+(`data/cache/llm`), the dev V2 extraction is a 250/250 replay, and the prose
+run is a 401-call cached run. Targeted `pytest` batches (409+ tests across
+`head_to_head`, CLI, CodiEsp, conformal/Pareto, coding, harness, and golden;
+full suite skipped locally to avoid OOM), `uv run ruff check .`, and
+`uv run ruff format --check .` pass. Files:
 `src/cdi/eval/head_to_head.py`, `src/cdi/eval/cli.py`,
 `tests/test_head_to_head.py`, `docs/23-head-to-head.md`,
 `docs/figures/codesp-pareto.svg`, `docs/13-codesp-ood.md`.
 
 **Revisit.** High/critical ACI at one epoch misses by 0.1 pp; a longer stream or
-a slightly lower `alpha` floor would fix the finite-sample verdict. The 89.0 %
-review at the 2 % target is the main product cost: a better OOD score (not a
-new retrieval encoder) is the highest-ROI lever. Measure degraded prose when a
+a slightly lower `alpha` floor would fix the finite-sample verdict. With 70.5 %
+raw error on all mentions (43.1 % abstentions), even an oracle scorer faces a
+60.5 % review floor at `alpha=0.10` (68.5 % at `<=2 %` miss): further review
+reduction requires higher end-to-end coding recall (`32.3 %` today) or routing
+abstentions separately from coded-mention CRC. Measure degraded prose when a
 cached run exists, and supply a measured clinical reviewer error rate.
+
+## D97 — Freeze V2 after V2-10 audit and move to public v2.0 release (`V2-11`)
+
+**Decided 2026-12-15.** Human Go/No-Go gate (`V2-11`) freezes the V2 pipeline
+for `V2-12` (public v2.0 release + merge `v2 -> main`) and F5 paper drafting
+(`FP-01..FP-07`). The V2-10 audit verified zero train/dev leakage (150 vs 250
+disjoint articles), paired bootstrap gains excluding zero across all coding and
+OOD-scorer rows, and added the coded-only (`1,813` non-abstained mentions)
+AUC/Brier and Mondrian CRC decomposition offline (`--replay-only`, EUR 0.0000)
+along with table-label fixes in `docs/23-head-to-head.md`. Further recall or
+degraded-prose iterations are deferred post-v2.0 as diminishing-ROI scope.
