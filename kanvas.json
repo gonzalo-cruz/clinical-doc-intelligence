@@ -2513,7 +2513,7 @@
     {
       "id": "V2-11",
       "title": "Review V2 vs V1 results & Go/No-Go (propose high-ROI fixes or freeze V2)",
-      "state": "review",
+      "state": "done",
       "group": "V2",
       "deps": ["V2-10"],
       "at": "2026-12-15T15:03:03Z",
@@ -2554,7 +2554,7 @@
     {
       "id": "V2-12",
       "title": "Public v2.0 release: publication README, cleanup, updated demo/frontend & merge v2 -> main",
-      "state": "todo",
+      "state": "review",
       "group": "V2",
       "deps": ["V2-11"],
       "at": "2026-12-15T15:03:03Z",
@@ -2570,8 +2570,36 @@
           "at": "2026-12-15T16:02:25Z",
           "by": "gemini",
           "text": "Frontend & live demo refresh checklist (must be part of V2-12):\n\n1. Update src/cdi/serve/static/index.html (keep editorial design taste; no generic AI cards/gradients):\n   - Replace stale V1 stats/copy with the final V2 vs V1 head-to-head results from V2-10 (CodiEsp dev end-to-end F1, OOD AUC/Brier, recalibrated Pareto / selective automation, 250/250 grounded docs).\n   - Render ExtractResponse.coding (V2-07) ranked CIE-10-ES candidates (code, official Spanish description, score) beside extracted Condition mentions, plus trace_id.\n   - Wire PDF / scanned-image upload UI to POST /v1/extract/file (V2-09), displaying ExtractResponse.ingestion (source_format, engine, scanned flag, ocr_confidence -> quality score).\n   - Include a V2-08 Spanish prose / AEMPS-CIMA demo note in the preloaded demo selector, and verify all demo flows work cleanly in public CDI_DEMO_MODE=replay (no API key required).\n2. Smoke-test the updated UI locally (GET /, /v1/demo-notes, /v1/extract, /v1/extract/file, /v1/review) and update/redeploy the live Azure Container App image (or provide the exact Cloud Shell redeploy command if Azure login is blocked locally) so the live URL shows V2."
+        },
+        {
+          "at": "2026-12-15T17:07:01Z",
+          "by": "gemini",
+          "text": "README clarity & report structure note:\n- Make the public README.md a crisp, self-contained executive summary so any visitor (recruiter, engineer, or reviewer) understands in 2 minutes: what problem CDI solves, how the end-to-end pipeline works, the V1 -> V2 results (synthetic + CodiEsp end-to-end + coded-only honesty note), how to try the live demo, and how to reproduce locally.\n- Keep PROJECT_REPORT.md (produced by V2-13) in the public-branch keep-list so it is NOT stripped by public-release cleanup, and link to it from README.md as the full end-to-end technical report (distinct from the focused F5 workshop paper)."
+        },
+        {
+          "at": "2026-12-15T17:17:42Z",
+          "by": "Worker Tier 2",
+          "text": "Prepared public v2.0 release on kanvas/V2-12-r1 (commit 0663cb3): updated README.md with V2 vs V1 CodiEsp head-to-head tables, OOD scorer & selective-automation breakdown, codesp-pareto.svg, and leaderboard/demo links; refreshed src/cdi/serve/static/index.html, app.py (source_text on file uploads), variants.py (prose SplitVariant), and prepare_deploy_fixture.py (--include-prose) for V2 stats, CIE-10-ES coding candidates, trace_id, and POST /v1/extract/file PDF/OCR upload; stripped .agents/skills/kanvas, kanvas.json, AGENTS.md, .cursorignore, stray 'on', and working docs (00/02/04/05/06/07/09/12) while keeping benchmark artifacts, V2 reports, and model card. Verified: uv run pytest -q (1225 passed, 14 skipped), ruff check & format clean, uv run eval gate PASS (schema 93.75%, stratum 87.43%, weighted miss 12.06%) + --regress-drop 9 exit 1, uv run benchmark (1742 files verified), eval leaderboard --check, and local deploy smoke (GET /, /v1/variants, /v1/demo-notes, /v1/extract, /v1/extract/file PDF OCR 0.93, /v1/review moving alpha_t -> 0.0893). Human next steps before/at merge: optionally run 'uv run python scripts/prepare_deploy_fixture.py --include-prose' from main checkout (data/ absent in worktree), merge v2 -> main, tag v2.0, and redeploy Azure Container App in Cloud Shell once GHCR publishes the main SHA image."
         }
-      ]
+      ],
+      "started": {
+        "at": "2026-12-15T17:05:20Z",
+        "by": "Worker Tier 2"
+      }
+    },
+    {
+      "id": "V2-13",
+      "title": "Full Technical Project Report (architecture, F1-FO-F4-V2 narrative, D01-D97 decisions & lessons)",
+      "state": "doing",
+      "group": "V2",
+      "deps": ["V2-11"],
+      "at": "2026-12-15T17:07:01Z",
+      "by": "gemini",
+      "desc": "Write a comprehensive, self-contained technical project report (PROJECT_REPORT.md at repo root so it survives public-release docs/ cleanup and can be linked directly from README.md; also mirror a copy to ~/AI-vault/01-Projects/). Distinct from the F5 workshop paper (which focuses narrowly on conformal risk control and OOD clinical coding transfer), this report documents the entire project end-to-end for technical reviewers, recruiters, and thesis/portfolio readers:\n\n1. Problem statement & system architecture (end-to-end data flow from PDF/OCR/text -> extraction -> FHIR validation -> CIE-10-ES hybrid coding -> conformal routing -> human review -> online ACI).\n2. Complete chronological evolution across all phases:\n   - F1 Corpus & Realism Gap (Synthea ES/EN, episode filtering, Spanish diagnosis display terms, pre/post realism-gap measurement, V2-08 AEMPS/CIMA prose renderer).\n   - F2 Extraction & Grounding (schema-bound LLM extraction, bounded retries, replay cache & cost ledger, local quantized Qwen comparison).\n   - F3 Conformal Contract (oracle bound negative result, Mondrian CRC, calibrated scorer, decoupled alpha_crit/alpha_noncrit, Pareto frontier, online ACI).\n   - FO Production & MLOps (MLflow tracking/registry, Langfuse tracing + SpanKind.CODE, Prometheus/Grafana + proven-red alerts, CI/CD, Docker/Compose, Helm/kind HPA + Postgres, Terraform + Azure Container Apps live demo, API auth/rate-limit/spend-breaker, editorial frontend).\n   - F4 Real-Text OOD, Golden & Benchmark Release (CodiEsp OOD failure diagnosis, single unsealed golden read, blind human review, Benchmark v1.0 & public leaderboard).\n   - V2 Real-Text & Hybrid Coding (V2-01..V2-11: partial grounding 250/250, template-free quality proxy, hybrid BM25+dense+crosswalk+batched LLM reranker 20.0% -> 40.8% exact F1, domain-agnostic scorer 0.445 -> 0.693 zero-shot / 0.895 recalibrated [0.730 coded-only], recalibrated Pareto & e_r sensitivity, per-stratum ACI).\n3. Consolidated architecture decision log (key decisions from D01-D97 grouped by theme with rationale and rejected alternatives).\n4. Honest negative results, declared limitations, cost accounting, and reproducibility guide.\n\nworker:tier2 (Hydrogen)",
+      "started": {
+        "at": "2026-12-15T17:16:17Z",
+        "by": "Worker Tier 2"
+      }
     }
   ]
 }
