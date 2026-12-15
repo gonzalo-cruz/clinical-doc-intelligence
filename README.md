@@ -253,7 +253,7 @@ CDI_DEMO_MODE=replay CDI_CACHE_DIR=data/cache/llm \
 
 | Endpoint | Purpose |
 |---|---|
-| `POST /v1/extract` | Note → validated extraction + FHIR record + review ticket + `alpha_t` |
+| `POST /v1/extract` | Note → validated extraction + FHIR record + ranked CIE-10-ES `coding` + review ticket + `alpha_t` (traced `segment → extract → validate → retry → code`) |
 | `GET /v1/review` | Pending queue (`?status=pending\|completed\|all`) |
 | `GET /v1/review/{id}` | One ticket with its escalated fields and calibration |
 | `POST /v1/review` | Accept/edit/reject verdicts → `review.json` + online ACI update |
@@ -318,8 +318,11 @@ The tracing profile publishes the same Langfuse ports as the standalone
 `ops/langfuse` stack, so run one or the other (or override its `*_PORT`
 variables). The root profile uses project `cdi` and `cdi_langfuse_*` volumes;
 the standalone `-f` commands use project `langfuse`, so pick one for a given
-dataset instead of expecting shared state. The API itself does not emit
-Langfuse spans; this profile is for the `uv run eval` traces from `FO-02`.
+dataset instead of expecting shared state. The API mirrors its per-request
+`segment → extract → validate → retry → code` spans to Langfuse when
+`LANGFUSE_*` keys are set and always merges the local reconciled ledger into
+`<CDI_STATE_DIR>/traces.json`; the same profile also receives `uv run eval`
+traces from `FO-02`.
 
 `docker compose down` keeps all named volumes; `down -v` is the explicit reset.
 Prometheus scrapes `api:8000/metrics` and Grafana boots both CDI dashboards from
@@ -522,6 +525,8 @@ Copy `.env.example` to `.env` (loaded automatically by `uv run eval`; exported e
 | `CDI_DAILY_SPEND_CAP_EUR` | Hard daily live EUR spend cap from the FE-08 ledger (default `10`; `0` refuses live calls) | Active (`V2-06`) |
 | `CDI_REVIEW_DIR` / `CDI_STATE_DIR` | Completed review artifacts / default SQLite state and daily spend store (defaults `data/reviews`, `data/serve`) | Active (`FO-04`) |
 | `CDI_DATABASE_URL` | Shared transactional store for pending reviews and `alpha_t` (SQLite or Postgres); blank uses SQLite under `CDI_STATE_DIR` | Active (`V2-05`) |
+| `CDI_CODING_INDEX` | CIE-10-ES terminology index for `/v1/extract` coding (`CDI_TERMINOLOGY_PATH` / `CDI_CODE_INDEX` aliases); default `data/external/cie10es/cie10es-2026-index.json` | Active (`V2-07`) |
+| `CDI_CODING_TOP_K` / `CDI_TRACE_FILE` | Ranked codes returned per Condition mention (default `5`) / override the local API `traces.json` path (default `<CDI_STATE_DIR>/traces.json`) | Active (`V2-07`) |
 | `API_PORT` / `MLFLOW_PORT` / `PROMETHEUS_PORT` / `GRAFANA_PORT` | Host ports for the Compose stack (defaults `8000`, `5000`, `9092`, `3002`) | Active (`FO-05`) |
 | `CDI_CACHE_DIR_HOST` | Host cache directory the API container mounts read-only (default `evals/smoke/cache/llm`; the replay override defaults to `data/replay/cache/llm`) | Active (`FO-07`) |
 | `GRAFANA_ADMIN_USER` / `GRAFANA_ADMIN_PASSWORD` | Local Grafana login (default `admin`/`admin`; never use on a public host) | Active (`FO-05`) |

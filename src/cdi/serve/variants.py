@@ -45,6 +45,7 @@ from cdi.extract.llm import (
     extraction_json_schema,
     parse_payload,
 )
+from cdi.observe.trace import SpanKind, record_calls, stage_span
 from cdi.review import ReviewQueue, build_queue_with_signals
 from cdi.review.queue import FieldScorer
 from cdi.serve.settings import ServiceSettings
@@ -500,23 +501,27 @@ def run_variant_extraction(
     """Execute the requested extractor variant in full or diagnosis-only mode."""
     started = perf_counter()
     if resolved_variant.extractor == "b0":
-        extraction = extract_b0(document_id, language, text)
-        if extraction_mode == "diagnosis_only":
-            extraction = DocumentExtraction(
-                document_id=extraction.document_id,
-                language=extraction.language,
-                fields=[
-                    field
-                    for field in extraction.fields
-                    if field.resource_type is ResourceType.CONDITION
-                ],
-            )
-            record = None
-        else:
-            try:
-                record = validate_extraction(extraction)
-            except ClinicalValidationError:
+        with (
+            stage_span("extract", SpanKind.EXTRACT, attempt=0),
+            stage_span("validate", SpanKind.VALIDATE),
+        ):
+            extraction = extract_b0(document_id, language, text)
+            if extraction_mode == "diagnosis_only":
+                extraction = DocumentExtraction(
+                    document_id=extraction.document_id,
+                    language=extraction.language,
+                    fields=[
+                        field
+                        for field in extraction.fields
+                        if field.resource_type is ResourceType.CONDITION
+                    ],
+                )
                 record = None
+            else:
+                try:
+                    record = validate_extraction(extraction)
+                except ClinicalValidationError:
+                    record = None
         attempt = Attempt(index=0, issues=(), elapsed_seconds=perf_counter() - started)
         return CorrectionOutcome(
             document_id=document_id,
@@ -530,15 +535,19 @@ def run_variant_extraction(
             settings, document_id=document_id, text=text
         )
         if precomputed is not None:
-            cond_only = DocumentExtraction(
-                document_id=document_id,
-                language=language,
-                fields=[
-                    field
-                    for field in precomputed.fields
-                    if field.resource_type is ResourceType.CONDITION
-                ],
-            )
+            with (
+                stage_span("extract", SpanKind.EXTRACT, attempt=0),
+                stage_span("validate", SpanKind.VALIDATE),
+            ):
+                cond_only = DocumentExtraction(
+                    document_id=document_id,
+                    language=language,
+                    fields=[
+                        field
+                        for field in precomputed.fields
+                        if field.resource_type is ResourceType.CONDITION
+                    ],
+                )
             attempt = Attempt(
                 index=0, issues=(), elapsed_seconds=perf_counter() - started
             )
@@ -548,38 +557,47 @@ def run_variant_extraction(
                 record=None,
                 attempts=(attempt,),
             )
+        with stage_span("extract", SpanKind.EXTRACT, attempt=0) as span:
+            calls_before = len(client.ledger.calls)
+            try:
+                raw = client.complete(
+                    messages=build_messages(text, language),
+                    response_schema=extraction_json_schema(),
+                    schema_name=SCHEMA_NAME,
+                )
+            except ExtractionError as exc:
+                record_calls(client.ledger, calls_before)
+                if span is not None:
+                    span.set_error(str(exc))
+                attempt = Attempt(
+                    index=0,
+                    issues=(str(exc),),
+                    elapsed_seconds=perf_counter() - started,
+                    transport_failure=True,
+                )
+                return CorrectionOutcome(document_id, None, None, (attempt,))
+            record_calls(client.ledger, calls_before)
         try:
-            raw = client.complete(
-                messages=build_messages(text, language),
-                response_schema=extraction_json_schema(),
-                schema_name=SCHEMA_NAME,
-            )
+            with stage_span("validate", SpanKind.VALIDATE):
+                parsed = build_extraction(
+                    document_id, language, text, parse_payload(raw)
+                )
+                cond_only = DocumentExtraction(
+                    document_id=parsed.document_id,
+                    language=parsed.language,
+                    fields=[
+                        field
+                        for field in parsed.fields
+                        if field.resource_type is ResourceType.CONDITION
+                    ],
+                )
         except ExtractionError as exc:
             attempt = Attempt(
                 index=0,
                 issues=(str(exc),),
                 elapsed_seconds=perf_counter() - started,
-                transport_failure=True,
             )
             return CorrectionOutcome(document_id, None, None, (attempt,))
-        try:
-            parsed = build_extraction(document_id, language, text, parse_payload(raw))
-        except ExtractionError as exc:
-            attempt = Attempt(
-                index=0,
-                issues=(str(exc),),
-                elapsed_seconds=perf_counter() - started,
-            )
-            return CorrectionOutcome(document_id, None, None, (attempt,))
-        cond_only = DocumentExtraction(
-            document_id=parsed.document_id,
-            language=parsed.language,
-            fields=[
-                field
-                for field in parsed.fields
-                if field.resource_type is ResourceType.CONDITION
-            ],
-        )
         attempt = Attempt(index=0, issues=(), elapsed_seconds=perf_counter() - started)
         return CorrectionOutcome(document_id, cond_only, None, (attempt,))
 

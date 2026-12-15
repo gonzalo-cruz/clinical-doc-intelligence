@@ -26,6 +26,13 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
+from cdi.code import (
+    CodeEntry,
+    TableSource,
+    Terminology,
+    build_coder,
+    write_artifact,
+)
 from cdi.conformal.quality import QUALITY_PROXY_VERSION, QualityBucket
 from cdi.conformal.scores import SCORE_VERSION
 from cdi.extract import CriticalityStratum, DocumentExtraction, Language
@@ -285,6 +292,8 @@ def _app(
     *,
     client: Any = _DEFAULT_CLIENT,
     loader: Any = None,
+    coder: Any = None,
+    trace_sink: Any = None,
     threshold: float = THRESHOLD,
     model_id: str = MODEL_ID,
     send_api_key: bool = True,
@@ -305,6 +314,8 @@ def _app(
         loader=loader
         or StaticLoader(_loaded(_bundle(threshold=threshold, model_id=model_id))),
         client=injected,
+        coder=coder,
+        trace_sink=trace_sink,
     )
     headers: dict[str, str] = {}
     keys = settings["api_keys"]
@@ -1590,6 +1601,203 @@ def test_replay_mode_is_not_blocked_by_the_live_spend_cap(tmp_path: Path) -> Non
     ) as client:
         response = _extract(client)
         assert response.status_code == 200, response.text
+
+
+_CODING_SOURCE = TableSource(
+    name="test table",
+    edition="test",
+    url="https://example.test/table.xlsx",
+    sha256="0" * 64,
+    sheet="test",
+    license="test fixture",
+)
+_CODING_ENTRIES = [
+    CodeEntry("I10", "Hipertensión esencial (primaria)"),
+    CodeEntry("E11.9", "Diabetes mellitus tipo 2, sin complicaciones"),
+]
+
+
+def _coding_index(tmp_path: Path) -> Path:
+    """Write the fixture CIE-10-ES index for serving coding tests."""
+    path = tmp_path / "cie10es-index.json"
+    write_artifact(Terminology(_CODING_ENTRIES, _CODING_SOURCE), path)
+    return path
+
+
+class _RetryThenValidClient(ScriptedClient):
+    """Reject the first attempt, then return the valid fixture payload."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.responses = 0
+
+    def complete(
+        self,
+        *,
+        messages: Any,
+        response_schema: Any,
+        schema_name: str,
+    ) -> str:
+        self.responses += 1
+        self.calls += 1
+        self.ledger.record(CallUsage(model=self.model, milliseconds=1.0))
+        if self.responses == 1:
+            return "{}"
+        return self.payload
+
+
+def test_extract_returns_ranked_cie10es_codes_and_reconciled_trace(
+    tmp_path: Path,
+) -> None:
+    """Live /v1/extract codes mentions, traces code stage and reconciles."""
+    with _app(
+        tmp_path,
+        coding_index_path=_coding_index(tmp_path),
+    ) as client:
+        response = _extract(client)
+
+        assert response.status_code == 200, response.text
+        body = response.json()
+        coding = body["coding"]
+        assert [row["mention"] for row in coding] == [
+            "hipertensión arterial esencial",
+            "diabetes mellitus tipo 2",
+        ]
+        assert [row["top_code"] for row in coding] == ["I10", "E11.9"]
+        assert coding[0]["candidates"][0]["code"] == "I10"
+        assert coding[0]["codes"] == [
+            candidate["code"] for candidate in coding[0]["candidates"]
+        ]
+        assert coding[0]["candidates"][0]["description"] == (
+            "Hipertensión esencial (primaria)"
+        )
+        assert body["trace_id"]
+
+        traces = json.loads(
+            (tmp_path / "state" / "traces.json").read_text(encoding="utf-8")
+        )
+        assert traces["reconciliation"]["ok"] is True
+        trace = traces["traces"][0]
+        kinds = [span["kind"] for span in trace["spans"]]
+        assert kinds == [
+            "document",
+            "segment",
+            "extract",
+            "llm_call",
+            "validate",
+            "code",
+        ]
+        root = trace["spans"][0]
+        code_span = trace["spans"][-1]
+        assert code_span["parent_id"] == root["span_id"]
+        assert code_span["status"] == "ok"
+        assert code_span["attributes"]["mentions"] == 2
+        assert code_span["attributes"]["candidates"] == 2
+
+
+def test_extract_retry_trace_keeps_complete_hierarchy(tmp_path: Path) -> None:
+    """A recovered document shows retry -> validate -> code in one trace."""
+    with _app(
+        tmp_path,
+        client=_RetryThenValidClient(),
+        coding_index_path=_coding_index(tmp_path),
+    ) as client:
+        response = _extract(client)
+
+        assert response.status_code == 200, response.text
+        assert response.json()["extraction_attempts"] == 2
+        traces = json.loads(
+            (tmp_path / "state" / "traces.json").read_text(encoding="utf-8")
+        )
+        assert traces["reconciliation"]["ok"] is True
+        kinds = [span["kind"] for span in traces["traces"][0]["spans"]]
+        assert kinds == [
+            "document",
+            "segment",
+            "extract",
+            "llm_call",
+            "validate",
+            "retry",
+            "llm_call",
+            "validate",
+            "code",
+        ]
+
+
+def test_replay_extract_codes_the_same_and_marks_the_trace_cache_hit(
+    tmp_path: Path,
+) -> None:
+    """Replay serves ranked codes with zero live calls and a cached trace."""
+    cache_dir = tmp_path / "cache"
+    key = cache_key(
+        model=MODEL_ID,
+        messages=build_messages(TEXT, Language.ES),
+        response_schema=extraction_json_schema(),
+        schema_name=SCHEMA_NAME,
+        temperature=0.0,
+    )
+    ReplayCache(directory=cache_dir).write(key, PAYLOAD)
+    app = create_app(
+        settings=_settings(
+            tmp_path,
+            demo_mode="replay",
+            cache_dir=cache_dir,
+            coding_index_path=_coding_index(tmp_path),
+        ),
+        loader=StaticLoader(_loaded(_bundle())),
+    )
+    with TestClient(app) as client:
+        response = _extract(client)
+
+        assert response.status_code == 200, response.text
+        body = response.json()
+        assert body["demo_mode"] == "replay"
+        assert [row["top_code"] for row in body["coding"]] == ["I10", "E11.9"]
+
+    traces = json.loads(
+        (tmp_path / "state" / "traces.json").read_text(encoding="utf-8")
+    )
+    assert traces["reconciliation"]["ok"] is True
+    assert traces["totals"]["live_calls"] == 0
+    assert traces["totals"]["cache_hit_calls"] == 1
+    trace = traces["traces"][0]
+    assert trace["cache_hit"] is True
+    assert all(span["cache_hit"] for span in trace["spans"])
+    assert "code" in [span["kind"] for span in trace["spans"]]
+
+
+def test_extract_mirrors_segment_extract_validate_code_to_langfuse(
+    tmp_path: Path,
+) -> None:
+    """The injected trace sink receives every pipeline stage including code."""
+    calls: list[dict[str, Any]] = []
+
+    class Sink:
+        enabled = True
+
+        def open(self, span: Any) -> Any:
+            calls.append({"name": span.name, "kind": span.kind.value})
+            from contextlib import nullcontext
+
+            return nullcontext()
+
+        def flush(self) -> None:
+            pass
+
+    with _app(
+        tmp_path,
+        coder=build_coder(_coding_index(tmp_path)),
+        trace_sink=Sink(),
+    ) as client:
+        response = _extract(client)
+
+    assert response.status_code == 200, response.text
+    kinds = [row["kind"] for row in calls]
+    assert kinds[0] == "document"
+    assert "segment" in kinds
+    assert "extract" in kinds
+    assert "validate" in kinds
+    assert kinds[-1] == "code"
 
 
 def test_daily_spend_cap_survives_a_restart(tmp_path: Path) -> None:

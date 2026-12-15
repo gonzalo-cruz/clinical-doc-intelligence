@@ -35,6 +35,14 @@ LOG_LEVEL_ENV = "CDI_LOG_LEVEL"
 LOG_JSON_ENV = "CDI_LOG_JSON"
 POLICIES_PATH_ENV = "CDI_POLICIES_PATH"
 REAL_FIXTURE_ENV = "CDI_REAL_FIXTURE"
+CODING_INDEX_ENV = "CDI_CODING_INDEX"
+CODING_INDEX_ENV_ALIASES = (
+    "CDI_CODING_INDEX",
+    "CDI_TERMINOLOGY_PATH",
+    "CDI_CODE_INDEX",
+)
+CODING_TOP_K_ENV = "CDI_CODING_TOP_K"
+TRACE_FILE_ENV = "CDI_TRACE_FILE"
 API_KEYS_ENV = "CDI_API_KEYS"
 API_KEY_ENV = "CDI_API_KEY"
 RATE_LIMIT_REQUESTS_ENV = "CDI_RATE_LIMIT_REQUESTS"
@@ -50,6 +58,7 @@ DEFAULT_LOG_LEVEL = "INFO"
 DEFAULT_RATE_LIMIT_REQUESTS = 60
 DEFAULT_RATE_LIMIT_WINDOW_SECONDS = 60.0
 DEFAULT_DAILY_SPEND_CAP_EUR = 10.0
+DEFAULT_CODING_TOP_K = 5
 
 DemoMode = Literal["live", "replay"]
 DEMO_MODES: tuple[DemoMode, ...] = ("live", "replay")
@@ -65,6 +74,15 @@ def _optional_path_from_env(name: str) -> Path | None:
     """Return an optional path from the environment, or ``None`` if unset."""
     raw = os.environ.get(name, "").strip()
     return Path(raw) if raw else None
+
+
+def _optional_path_from_env_aliases(names: tuple[str, ...]) -> Path | None:
+    """Return the first non-blank path among ``names``, or ``None``."""
+    for name in names:
+        raw = os.environ.get(name, "").strip()
+        if raw:
+            return Path(raw)
+    return None
 
 
 def _optional_url_from_env(names: tuple[str, ...]) -> str | None:
@@ -200,6 +218,12 @@ class ServiceSettings:
         rate_limit_window_seconds: Length of the rate-limit window.
         daily_spend_cap_eur: Hard daily EUR cap for live provider spend
             (``CDI_DAILY_SPEND_CAP_EUR``); zero refuses all live calls.
+        coding_index_path: CIE-10-ES terminology index used by the coding
+            stage (``CDI_CODING_INDEX``); ``None`` uses the default artifact
+            when present.
+        coding_top_k: Ranked codes returned per Condition mention.
+        trace_file: Local trace ledger path for API requests; defaults to
+            ``<state_dir>/traces.json``.
     """
 
     demo_mode: DemoMode = field(default_factory=demo_mode_from_env)
@@ -241,6 +265,17 @@ class ServiceSettings:
     real_fixture_path: Path | None = field(
         default_factory=lambda: _optional_path_from_env(REAL_FIXTURE_ENV)
     )
+    coding_index_path: Path | None = field(
+        default_factory=lambda: _optional_path_from_env_aliases(
+            CODING_INDEX_ENV_ALIASES
+        )
+    )
+    coding_top_k: int = field(
+        default_factory=lambda: _int_from_env(CODING_TOP_K_ENV, DEFAULT_CODING_TOP_K)
+    )
+    trace_file: Path | None = field(
+        default_factory=lambda: _optional_path_from_env(TRACE_FILE_ENV)
+    )
     api_keys: tuple[str, ...] = field(
         default_factory=api_keys_from_env,
         repr=False,
@@ -277,7 +312,11 @@ class ServiceSettings:
 __all__ = [
     "API_KEYS_ENV",
     "API_KEY_ENV",
+    "CODING_INDEX_ENV",
+    "CODING_INDEX_ENV_ALIASES",
+    "CODING_TOP_K_ENV",
     "DAILY_SPEND_CAP_ENV",
+    "DEFAULT_CODING_TOP_K",
     "DEFAULT_DAILY_SPEND_CAP_EUR",
     "DEFAULT_LLM_TIMEOUT",
     "DEFAULT_MAX_DOCUMENT_CHARS",
@@ -301,6 +340,7 @@ __all__ = [
     "REQUEST_TIMEOUT_ENV",
     "REVIEW_DIR_ENV",
     "STATE_DIR_ENV",
+    "TRACE_FILE_ENV",
     "DemoMode",
     "ServiceSettings",
     "api_keys_from_env",
