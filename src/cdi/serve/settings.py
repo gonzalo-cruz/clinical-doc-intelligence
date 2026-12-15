@@ -20,10 +20,13 @@ from typing import Literal
 
 from cdi.extract.cache import cache_dir_from_env
 from cdi.observe.registry import BUNDLE_ALIAS_ENV, PRODUCTION_ALIAS
+from cdi.serve.database import DEFAULT_DATABASE_FILE
 
 DEMO_MODE_ENV = "CDI_DEMO_MODE"
 REVIEW_DIR_ENV = "CDI_REVIEW_DIR"
 STATE_DIR_ENV = "CDI_STATE_DIR"
+DATABASE_URL_ENV = "CDI_DATABASE_URL"
+DATABASE_URL_ENV_ALIASES = ("CDI_DATABASE_URL", "CDI_STATE_DB_URL")
 REQUEST_TIMEOUT_ENV = "CDI_REQUEST_TIMEOUT"
 LLM_TIMEOUT_ENV = "CDI_LLM_TIMEOUT"
 MAX_DOCUMENT_CHARS_ENV = "CDI_MAX_DOCUMENT_CHARS"
@@ -53,6 +56,15 @@ def _optional_path_from_env(name: str) -> Path | None:
     """Return an optional path from the environment, or ``None`` if unset."""
     raw = os.environ.get(name, "").strip()
     return Path(raw) if raw else None
+
+
+def _optional_url_from_env(names: tuple[str, ...]) -> str | None:
+    """Return the first non-blank URL among ``names``."""
+    for name in names:
+        raw = os.environ.get(name, "").strip()
+        if raw:
+            return raw
+    return None
 
 
 def _float_from_env(name: str, default: float) -> float:
@@ -127,7 +139,9 @@ class ServiceSettings:
         bundle_alias: Registry alias the service serves.
         cache_dir: Replay cache root (``CDI_CACHE_DIR``).
         review_dir: Root where completed review artifacts are written.
-        state_dir: Root for the persisted online-ACI state.
+        state_dir: Root for the default SQLite state store.
+        database_url: SQLAlchemy URL for the shared transactional store
+            (``CDI_DATABASE_URL``); ``None`` uses SQLite under ``state_dir``.
         request_timeout: Wall-clock budget of one extraction request.
         llm_timeout: Per-provider-call timeout passed to LiteLLM.
         max_document_chars: Largest document the endpoint accepts.
@@ -149,6 +163,9 @@ class ServiceSettings:
     )
     state_dir: Path = field(
         default_factory=lambda: _path_from_env(STATE_DIR_ENV, DEFAULT_STATE_DIR)
+    )
+    database_url: str | None = field(
+        default_factory=lambda: _optional_url_from_env(DATABASE_URL_ENV_ALIASES)
     )
     request_timeout: float = field(
         default_factory=lambda: _float_from_env(
@@ -181,6 +198,13 @@ class ServiceSettings:
         """Return whether the service is in offline replay mode."""
         return self.demo_mode == "replay"
 
+    @property
+    def state_database_url(self) -> str:
+        """Return the configured URL or the default SQLite file."""
+        if self.database_url:
+            return self.database_url
+        return f"sqlite:///{self.state_dir / DEFAULT_DATABASE_FILE}"
+
 
 __all__ = [
     "DEFAULT_LLM_TIMEOUT",
@@ -188,6 +212,8 @@ __all__ = [
     "DEFAULT_REQUEST_TIMEOUT",
     "DEFAULT_REVIEW_DIR",
     "DEFAULT_STATE_DIR",
+    "DATABASE_URL_ENV",
+    "DATABASE_URL_ENV_ALIASES",
     "DEMO_MODE_ENV",
     "DEMO_MODES",
     "LLM_TIMEOUT_ENV",

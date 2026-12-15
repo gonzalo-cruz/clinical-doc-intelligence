@@ -1,8 +1,7 @@
 {{- /*
-HPA for the API. Off by default: the review queue and the online ACI state are
-in process memory (D67), so more than one replica would split both. Enable it
-after moving that state behind a shared service; the CI render validates this
-template with `autoscaling.enabled=true`.
+HPA for the API. Pending review tickets and alpha_t live in the shared
+transactional store (V2-05), so replicas can scale horizontally without
+splitting the queue or the budget.
 */ -}}
 {{- if .Values.autoscaling.enabled }}
 apiVersion: autoscaling/v2

@@ -47,6 +47,8 @@ properties:
             value: /var/lib/cdi/state
           - name: CDI_REVIEW_DIR
             value: /var/lib/cdi/reviews
+          # Optional shared Postgres: deploy.sh adds CDI_DATABASE_URL with
+          # --set-env-vars when that environment variable is supplied.
           - name: CDI_LOG_JSON
             value: "1"
         probes:

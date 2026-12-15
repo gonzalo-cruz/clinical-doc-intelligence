@@ -5,8 +5,9 @@
 # `image.repository`/`image.tag` for a registry image, or use values-kind.yaml
 # for a locally built image loaded into kind.
 
-# One replica is a correctness constraint, not a cost choice: pending review
-# tickets live in process memory (D67), so a second pod would split the queue.
+# Fallback replica count used only when autoscaling.enabled=false. With the
+# HPA on (default), the API can scale horizontally because pending tickets and
+# alpha_t live in the shared database (V2-05).
 replicaCount: 1
 
 image:
@@ -57,6 +58,10 @@ config:
   trackingUri: sqlite:////var/lib/cdi/mlflow/mlflow.db
   stateDir: /var/lib/cdi/state
   reviewDir: /var/lib/cdi/reviews
+  # Explicit SQLAlchemy URL for the shared store. Leave empty to use the
+  # chart-managed Postgres below, or set postgres.enabled=false to fall back to
+  # a local SQLite file (single replica only).
+  databaseUrl: ""
   logLevel: INFO
   logJson: true
   requestTimeout: 90
@@ -82,8 +87,9 @@ service:
   annotations: {}
 
 # Writable scratch for the unprivileged runtime user. The image root filesystem
-# is read-only; reviews, alpha_t and the seeded SQLite registry live in
-# /var/lib/cdi. State is ephemeral by design, matching the Azure demo.
+# is read-only; the seeded SQLite registry always lives here, and the local
+# SQLite fallback store does too. Set config.databaseUrl to Postgres for durable
+# multi-replica state.
 volumes:
   data:
     sizeLimit: 1Gi
@@ -111,16 +117,40 @@ probes:
     timeoutSeconds: 5
     failureThreshold: 6
 
-# Disabled by default because scaling this service horizontally splits the
-# in-memory review queue (D67). Enable only after moving ticket state to a
-# shared store; the template is validated with `autoscaling.enabled=true` in CI.
+# Horizontally scalable because pending review tickets and online ACI alpha_t
+# are stored in the shared transactional database (V2-05). Keep a Postgres
+# URL configured (chart-managed or managed cloud) whenever maxReplicas > 1.
 autoscaling:
-  enabled: false
+  enabled: true
   minReplicas: 1
-  maxReplicas: 2
+  maxReplicas: 3
   targetCPUUtilizationPercentage: 70
   targetMemoryUtilizationPercentage: null
   behavior: {}
+
+# Chart-managed Postgres for the shared queue/ACI store. For a durable cluster
+# point config.databaseUrl at a managed Postgres and set postgres.enabled=false.
+postgres:
+  enabled: true
+  image:
+    repository: postgres
+    tag: "16-alpine"
+    pullPolicy: IfNotPresent
+  auth:
+    username: cdi
+    password: cdi-demo-password
+    database: cdi
+  persistence:
+    enabled: false
+    size: 1Gi
+    storageClass: ""
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
 
 # Requires the Prometheus Operator CRDs (kube-prometheus-stack or
 # prometheus-operator). Label it with whatever selector your Prometheus
@@ -150,6 +180,6 @@ affinity: {}
 topologySpreadConstraints: []
 
 # Spread replicas across nodes when replicaCount > 1. Useless on the
-# single-node kind cluster and irrelevant while the queue is in process memory.
+# single-node kind cluster but useful on a multi-node cluster.
 podAntiAffinity:
   enabled: false

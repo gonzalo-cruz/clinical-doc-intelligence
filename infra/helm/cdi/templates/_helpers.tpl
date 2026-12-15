@@ -56,3 +56,21 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- printf "%s:%s" .Values.image.repository (default .Chart.AppVersion .Values.image.tag) }}
 {{- end }}
 {{- end }}
+
+{{- define "cdi.databaseUrl" -}}
+{{- if .Values.config.databaseUrl }}
+{{- .Values.config.databaseUrl }}
+{{- else if .Values.postgres.enabled }}
+{{- printf "postgresql+psycopg://%s:%s@%s-postgres:5432/%s" .Values.postgres.auth.username .Values.postgres.auth.password (include "cdi.fullname" .) .Values.postgres.auth.database }}
+{{- end }}
+{{- end }}
+
+{{- define "cdi.postgresName" -}}
+{{- printf "%s-postgres" (include "cdi.fullname" .) | trunc 63 | trimSuffix "-" }}
+{{- end }}
+
+{{- define "cdi.postgresSelectorLabels" -}}
+app.kubernetes.io/name: {{ include "cdi.postgresName" . }}
+app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/component: postgres
+{{- end }}

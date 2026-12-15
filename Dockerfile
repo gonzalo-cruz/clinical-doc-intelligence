@@ -43,7 +43,12 @@ RUN groupadd --gid 10001 cdi \
 
 WORKDIR /app
 
+COPY --from=ghcr.io/astral-sh/uv:0.12.5 /uv /uvx /bin/
 COPY --from=builder /app/.venv /app/.venv
+# Postgres is an optional deployment driver (CDI_DATABASE_URL). Installing it in
+# the runtime stage keeps pyproject/uv.lock and the FO-06 replay fingerprint
+# untouched while the self-contained image can still run multi-replica Postgres.
+RUN uv pip install --python /app/.venv/bin/python --no-cache "psycopg[binary]>=3.2,<4"
 COPY --from=builder /app/src /app/src
 # The editable installs point at these two trees; without them the venv
 # resolves .pth entries to paths that do not exist in the runtime stage.
@@ -63,6 +68,7 @@ EXPOSE 8000
 HEALTHCHECK --interval=5s --timeout=3s --start-period=10s --retries=20 \
     CMD ["python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=2).status == 200 else 1)"]
 
-# One worker: pending review tickets live in process memory (D67), and the
-# online ACI state has no cross-process lock. Scale out only with a shared queue.
-CMD ["uvicorn", "cdi.serve.app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--no-access-log"]
+# Review tickets and alpha_t live in the shared transactional store
+# (CDI_DATABASE_URL, or SQLite under /var/lib/cdi/state). CDI_WORKERS lets one
+# container run several uvicorn workers against that store; default stays 1.
+CMD ["sh", "-c", "exec uvicorn cdi.serve.app:app --host 0.0.0.0 --port 8000 --workers ${CDI_WORKERS:-1} --no-access-log"]

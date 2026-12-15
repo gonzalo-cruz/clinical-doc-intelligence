@@ -61,7 +61,7 @@ variable "min_replicas" {
 }
 
 variable "max_replicas" {
-  description = "Maximum replicas."
+  description = "Maximum replicas; use >1 with a shared Postgres database_url (V2-05)."
   type        = number
   default     = 1
 }
@@ -101,4 +101,11 @@ variable "tags" {
   description = "Tags applied to the app."
   type        = map(string)
   default     = {}
+}
+
+variable "database_url" {
+  description = "Optional shared transactional store URL (CDI_DATABASE_URL). Empty keeps the container-local SQLite fallback."
+  type        = string
+  default     = ""
+  sensitive   = true
 }

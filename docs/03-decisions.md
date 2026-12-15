@@ -4062,7 +4062,6 @@ done so yet). Files: `src/cdi/eval/leaderboard.py`,
 `evals/benchmark/leaderboard/`, `.github/workflows/pages.yml`,
 `tests/test_leaderboard.py`.
 
-
 ## D87 — Mention-level partial grounding and a template-free quality proxy (V2-02)
 
 **Decided 2026-12-15.** Two structural bottlenecks exposed by FR-14 on real
@@ -4141,3 +4140,59 @@ language detection, proxy sensitivity to confidence, the offline fixture
 running `POST /v1/extract/file -> review -> FHIR`, and 422 handling. Full
 `uv run pytest -q` (1,126 passed, 14 skipped), `uv run ruff check .` and
 `uv run ruff format --check .` pass.
+
+
+## D89 — Review tickets and online ACI state share a transactional SQLite/Postgres store (V2-05)
+
+**Decided 2026-12-15.** Pending review tickets and the online `alpha_t` window
+history leave process memory for `cdi.serve.database`. The store uses SQLAlchemy
+Core with two tables: `review_tickets` (queue JSON, note text, status, completed
+review JSON, timestamps) and `aci_state` (one row per bundle version with
+`alpha`, `target_alpha`, `gamma` and the last 200 windows). The default is a
+SQLite file under `CDI_STATE_DIR` (`cdi_state.sqlite3`); setting
+`CDI_DATABASE_URL` (alias `CDI_STATE_DB_URL`) to a Postgres URL such as
+`postgresql+psycopg://user:password@host:5432/cdi` shares the same state across
+container replicas. `CDI_DATABASE_URL` is read once in `ServiceSettings` and
+normalised to the psycopg3 driver. SQLAlchemy is already in the locked
+environment through MLflow, and the runtime image installs `psycopg[binary]`
+separately so adding the Postgres driver does not change the FO-06 replay
+fingerprint (`pyproject.toml`/`uv.lock`).
+
+**Concurrency is transactional, not last-writer-wins.** SQLite opens every
+transaction with `BEGIN IMMEDIATE` plus WAL/busy-timeout pragmas; Postgres uses
+`SELECT ... FOR UPDATE` on the ACI row and ticket row. `ReviewStore.complete`
+locks the ticket, refuses a second completion with `ReviewConflictError`, updates
+status/review atomically and writes the existing `review.json`/`review.md`
+artifacts in the same unit of work (a write failure rolls the status back).
+`OnlineACI.observe` reads the current row inside the transaction, computes the
+next `alpha_t` and window, and writes it before commit, so concurrent reviews
+on different workers never lose a window or step from a stale budget. Read
+endpoints call `OnlineACI.refresh()` so every replica reports the shared
+`alpha_t`; the old JSON snapshot is still mirrored for compatibility and a
+legacy `aci_state.json` is imported once if no database row exists.
+
+**Deployment contract.** `scripts/start_deploy.py` honours `CDI_WORKERS`
+(fallback `WEB_CONCURRENCY`, default 1), and the Dockerfile uses the same
+variable. The Helm chart enables the HPA by default (`minReplicas: 1`,
+`maxReplicas: 3`) and ships a chart-managed Postgres Service/Deployment (with an
+opt-in PVC) wired to `CDI_DATABASE_URL`; setting `config.databaseUrl` points at
+a managed Postgres instead. `infra/azure/containerapp.yaml`/`deploy.sh` and the
+Terraform `database_url` input expose the same URL, while a blank value keeps
+the container-local SQLite fallback (single replica, ephemeral across
+scale-to-zero). Azure scale-to-zero durability and Helm multi-replica scaling
+therefore require Postgres; nothing in the API silently splits state.
+
+**Verified.** `tests/test_serve.py` adds restart persistence, two-replica
+concurrent review submission (one 200, one 409), concurrent ACI updates without
+lost windows, and a multi-process subprocess test exercising both ticket races
+and shared ACI windows. `helm lint --strict` and `helm template` render the
+default and full-feature charts with the HPA, Postgres and ConfigMap database
+URL; kubeconform validates all 19 rendered resources. `uv run pytest`
+(1,120 passed, 14 skipped), `uv run ruff check .` and
+`uv run ruff format --check .` pass.
+
+**Alternatives.** Keeping the JSON file with file locks was rejected: it has no
+transactional read-modify-write and breaks across nodes. A ReadWriteMany PVC
+for SQLite was rejected: not portable across clusters and still single-writer.
+SQLAlchemy Core over raw drivers was chosen because one schema and one row-lock
+pattern cover both SQLite and Postgres with the drivers already in the lockfile.

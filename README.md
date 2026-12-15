@@ -307,10 +307,10 @@ Langfuse spans; this profile is for the `uv run eval` traces from `FO-02`.
 
 `docker compose down` keeps all named volumes; `down -v` is the explicit reset.
 Prometheus scrapes `api:8000/metrics` and Grafana boots both CDI dashboards from
-`ops/grafana/dashboards/` with no click (FO-07). Pending review tickets stay
-in process memory by design (D67), so `docker compose restart api` clears the
-pending queue while completed reviews and `alpha_t` remain on disk. The stack
-runs one API worker for that reason.
+`ops/grafana/dashboards/` with no click (FO-07). Pending review tickets and
+`alpha_t` live in the persistent transactional store under the `cdi-data`
+volume, so `docker compose restart api` keeps both; set `CDI_DATABASE_URL` to
+Postgres for multiple API workers or replicas.
 
 ### 8. CI eval gate & GHCR publishing (FO-06)
 
@@ -408,9 +408,10 @@ escalates the low-quality ones, so the public URL exercises both the review
 queue and `alpha_t` without a provider key. Readiness (`/health/ready`) gates
 traffic, liveness is `/health/live`, and `minReplicas: 0` keeps an idle demo at
 EUR 0/month on the Container Apps free grant (`--logs-destination none`, no
-Log Analytics workspace). State is ephemeral across scale-to-zero; the deploy
-is a demo, not a durable review store. Full commands and the Portal fallback are
-in [`infra/azure/README.md`](infra/azure/README.md).
+Log Analytics workspace). Set `CDI_DATABASE_URL` to a managed Postgres to keep
+reviews and `alpha_t` across scale-to-zero restarts; the blank default keeps a
+container-local SQLite fallback. Full commands and the Portal fallback are in
+[`infra/azure/README.md`](infra/azure/README.md).
 
 ### 11. Kubernetes Helm chart on kind (FO-10)
 
@@ -435,14 +436,14 @@ kubectl -n cdi port-forward svc/cdi 8000:8000
 curl -fsS http://127.0.0.1:8000/health/ready
 ```
 
-The chart runs one replica on purpose: pending review tickets and `alpha_t` live
-in process memory (D67), so horizontal scaling would split both. The HPA
-template ships disabled for that reason, and `serviceMonitor.enabled` needs the
-Prometheus Operator CRDs. CI lints the chart and validates both the default and
-the full-feature render with `kubeconform` against Kubernetes 1.31 schemas plus
-the CRDs catalog; the kind run is local because it needs Docker. Values and
-upgrade/rollback details are in
-[`infra/helm/cdi/README.md`](infra/helm/cdi/README.md).
+The chart enables the HPA by default: pending review tickets and `alpha_t` live
+in the shared transactional store (a chart-managed Postgres by default, or
+`config.databaseUrl` for a managed one), so replicas share the queue and the
+budget. `serviceMonitor.enabled` still needs the Prometheus Operator CRDs. CI
+lints the chart and validates both the default and the full-feature render with
+`kubeconform` against Kubernetes 1.31 schemas plus the CRDs catalog; the kind
+run is local because it needs Docker. Values and upgrade/rollback details are
+in [`infra/helm/cdi/README.md`](infra/helm/cdi/README.md).
 
 ### 12. Self-hosted model baseline (FR-03)
 
@@ -500,7 +501,8 @@ Copy `.env.example` to `.env` (loaded automatically by `uv run eval`; exported e
 | `LANGFUSE_HOST` / `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` | Optional Langfuse trace mirror (`traces.json` always writes locally) | Active (`FO-02`) |
 | `CDI_BUNDLE_ALIAS` | Registry alias the service resolves (default `production`) | Active (`FO-03`) |
 | `CDI_DEMO_MODE` | Serving mode: `live` calls the provider, `replay` serves the cache only | Active (`FO-04`) |
-| `CDI_REVIEW_DIR` / `CDI_STATE_DIR` | Completed review artifacts / persisted `alpha_t` (defaults `data/reviews`, `data/serve`) | Active (`FO-04`) |
+| `CDI_REVIEW_DIR` / `CDI_STATE_DIR` | Completed review artifacts / default SQLite state store (defaults `data/reviews`, `data/serve`) | Active (`FO-04`) |
+| `CDI_DATABASE_URL` | Shared transactional store for pending reviews and `alpha_t` (SQLite or Postgres); blank uses SQLite under `CDI_STATE_DIR` | Active (`V2-05`) |
 | `API_PORT` / `MLFLOW_PORT` / `PROMETHEUS_PORT` / `GRAFANA_PORT` | Host ports for the Compose stack (defaults `8000`, `5000`, `9092`, `3002`) | Active (`FO-05`) |
 | `CDI_CACHE_DIR_HOST` | Host cache directory the API container mounts read-only (default `evals/smoke/cache/llm`; the replay override defaults to `data/replay/cache/llm`) | Active (`FO-07`) |
 | `GRAFANA_ADMIN_USER` / `GRAFANA_ADMIN_PASSWORD` | Local Grafana login (default `admin`/`admin`; never use on a public host) | Active (`FO-05`) |

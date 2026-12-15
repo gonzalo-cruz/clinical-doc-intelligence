@@ -120,6 +120,14 @@ else
     --only-show-errors
 fi
 
+if [ -n "${CDI_DATABASE_URL:-}" ]; then
+  az containerapp update \
+    --name "${APP_NAME}" \
+    --resource-group "${RESOURCE_GROUP}" \
+    --set-env-vars "CDI_DATABASE_URL=${CDI_DATABASE_URL}" \
+    --only-show-errors >/dev/null
+fi
+
 FQDN="$(
   az containerapp show \
     --name "${APP_NAME}" \

@@ -49,6 +49,7 @@ module "app" {
   min_replicas                 = var.min_replicas
   max_replicas                 = var.max_replicas
   environment_variables        = local.environment_variables
+  database_url                 = var.database_url
   ghcr_username                = var.ghcr_username
   ghcr_token                   = var.ghcr_token
   tags                         = var.tags
