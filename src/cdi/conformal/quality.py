@@ -6,7 +6,9 @@ document template: real clinical prose has no Synthea section headers. This
 module combines three cheap textual signals that are measurable on any note:
 
 - **OCR noise** — share of tokens mixing letters and digits (``Atria1``,
-  ``mi9rana``), which is what a character-confusion OCR pass leaves behind;
+  ``mi9rana``), which is what a character-confusion OCR pass leaves behind,
+  raised to at least ``1 - ocr_confidence`` when the ingestion stage reports
+  per-document OCR confidence;
 - **character noise** — share of mojibake, replacement and C1 control
   characters, scaled to a severity in ``[0, 1]``;
 - **perplexity** — a byte-level compression perplexity: a less predictable
@@ -131,10 +133,14 @@ class QualitySignals:
 
     Attributes:
         ocr_noise: OCR mixed-token severity in ``[0, 1]``; higher is noisier.
+            When OCR confidence is supplied, this is the maximum of the
+            text-only mixed-token severity and ``1 - ocr_confidence``.
         character_noise: Encoding/control damage severity in ``[0, 1]``.
         perplexity: Compression-perplexity penalty in ``[0, 1]``.
         duplicate_sections: Repeated long lines beyond their first occurrence.
         score: The weighted quality score in ``[0, 1]``; higher means cleaner.
+        ocr_confidence: Mean OCR confidence from the ingestion stage in
+            ``[0, 1]``, or ``None`` for native text.
     """
 
     ocr_noise: float
@@ -142,6 +148,7 @@ class QualitySignals:
     perplexity: float
     duplicate_sections: int
     score: float
+    ocr_confidence: float | None = None
 
 
 def _damage_rate(text: str) -> float:
@@ -184,18 +191,33 @@ def _duplicate_lines(text: str) -> int:
     return sum(count - 1 for count in counts.values() if count > 1)
 
 
-def quality_signals(text: str, language: Language) -> QualitySignals:
+def quality_signals(
+    text: str,
+    language: Language,
+    *,
+    ocr_confidence: float | None = None,
+) -> QualitySignals:
     """Measure the observable quality components of one note.
 
     Args:
         text: The note as extracted, clean or degraded.
         language: Declared language; kept for API stability across proxies.
+        ocr_confidence: Optional mean OCR confidence in ``[0, 1]`` reported by
+            the ingestion front-end. Low confidence raises the OCR-noise
+            severity to at least ``1 - ocr_confidence``; omitted for native
+            text so the existing calibrated scores are unchanged.
 
     Returns:
         The components and their weighted score.
     """
     del language
-    ocr_noise = min(_ocr_mixed_token_rate(text) * _OCR_SCALE, 1.0)
+    confidence = (
+        None if ocr_confidence is None else max(0.0, min(1.0, float(ocr_confidence)))
+    )
+    mixed_token_noise = min(_ocr_mixed_token_rate(text) * _OCR_SCALE, 1.0)
+    ocr_noise = mixed_token_noise
+    if confidence is not None:
+        ocr_noise = max(ocr_noise, 1.0 - confidence)
     character_noise = min(_damage_rate(text) * _CHARACTER_SCALE, 1.0)
     if len(text) < PERPLEXITY_MIN_CHARS:
         perplexity = 0.0
@@ -219,12 +241,18 @@ def quality_signals(text: str, language: Language) -> QualitySignals:
         perplexity=perplexity,
         duplicate_sections=duplicate_sections,
         score=max(0.0, min(1.0, score)),
+        ocr_confidence=confidence,
     )
 
 
-def quality_score(text: str, language: Language) -> float:
+def quality_score(
+    text: str,
+    language: Language,
+    *,
+    ocr_confidence: float | None = None,
+) -> float:
     """Return the quality proxy of one note, in ``[0, 1]`` (higher is better)."""
-    return quality_signals(text, language).score
+    return quality_signals(text, language, ocr_confidence=ocr_confidence).score
 
 
 def quality_bucket(score: float, threshold: float) -> QualityBucket:

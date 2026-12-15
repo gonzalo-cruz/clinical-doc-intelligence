@@ -4111,3 +4111,33 @@ proxy's headerless-prose / OCR / mojibake behavior; `uv run pytest -q`
 (1,132 passed, 1 skipped), `uv run ruff check .`, `uv run ruff format --check .`,
 `uv run eval gate`, and the CodiEsp dev replay
 (`--replay-only`, 250 hits / 0 live calls) all pass.
+
+
+## D88 — Optional PDF/OCR ingestion feeds OCR confidence into the quality proxy (V2-09)
+
+**Decided 2026-12-15.** The pipeline now accepts uploaded text, PDF and scanned
+image files through `cdi.ingest.ingest_document` and `POST /v1/extract/file`
+without adding a mandatory third-party dependency. A small pure-Python PDF
+extractor handles Flate/uncompressed content streams and OCR text layers, with
+optional `pypdf` and Tesseract backends when available; image/scan OCR returns
+mean word confidence. The offline fixture
+`tests/fixtures/scanned_discharge_summary_es.pdf` carries an image XObject, an
+invisible OCR text layer and a `CDIOCRConfidence` marker (0.93).
+
+**Quality integration.** `quality_signals` accepts optional `ocr_confidence`;
+when supplied, the OCR-noise severity becomes `max(mixed-token noise,
+1 - ocr_confidence)` before the existing `ocr-noise-perplexity-v2` weights are
+applied. Omitting confidence leaves every calibrated score unchanged. The
+value is threaded through `build_queue_with_signals` / `build_variant_queue`
+into the review queue and exposed in `ExtractResponse.ingestion`; a clean
+fixture at confidence 0.93 scores ~0.9755 instead of 1.0.
+
+The replay-lock fingerprint was refreshed because `src/cdi/ingest`,
+`pyproject.toml` and `uv.lock` are prediction-path inputs; text predictions and
+committed metrics are unchanged.
+
+**Verified.** New tests cover PDF text/confidence extraction, corrupt uploads,
+language detection, proxy sensitivity to confidence, the offline fixture
+running `POST /v1/extract/file -> review -> FHIR`, and 422 handling. Full
+`uv run pytest -q` (1,126 passed, 14 skipped), `uv run ruff check .` and
+`uv run ruff format --check .` pass.
