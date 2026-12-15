@@ -4512,3 +4512,82 @@ real review stream exists; evaluate the refit on the FR-14 LLM-extracted
 mentions once a CodiEsp-train extraction run is cached; wire per-stratum
 `alpha_{t,g}` into serving's `OnlineACI` when online multi-stratum budgets are
 promoted.
+
+## D96 — V2 beats V1 end to end on CodiEsp but still pays 71.6 % review to certify 91.4 % coverage (V2-10)
+
+**Decided 2026-12-15.** Post-v1 `V2-10` runs one controlled V2 vs V1 comparison
+on the same documents, with paired document bootstraps (2,000 resamples, seed
+`20260101`, 95 %). V1 is the frozen FR-14 run
+(`codiesp-dev-deepseek-flash-v1-replay`, 223/250 valid, BM25 + lexical +
+`calibrated-lr-v1`). V2 is V2-02 partial grounding (250/250 valid) -> V2-01
+hybrid BM25+dense RRF + official crosswalk + batched LLM candidate reranker ->
+V2-03/V2-04 domain-agnostic coder scorer and Mondrian CRC, with the scorer
+refit only on 150 CodiEsp `train` notes (article-id disjoint from dev/test).
+`uv run eval head-to-head --replay-only` assembles the report from cached
+artifacts and makes no provider call. Full report: `docs/23-head-to-head.md`;
+figure: `docs/figures/codesp-pareto.svg`.
+
+**Result — coding.** End-to-end exact micro F1 rises **20.0 % -> 40.8 %**
+(+20.79 pp, 95 % CI [+18.82, +22.72], p(Delta<=0)=0.0000; macro +19.03 pp
+[+16.78, +21.26]). Ancestor micro is +20.11 pp [+18.19, +22.04] and 3-char
+micro +21.58 pp [+19.74, +23.47]; mention top-1 rises 20.2 % -> 29.5 %. Every
+interval excludes zero.
+
+**Result — OOD scorer.** V1 `calibrated-lr-v1` reproduces its collapse: AUC
+**0.445**, Brier **0.755** on its own 2,796 mentions (the task brief's
+`0.458 / 0.639` is not reproduced on this checkout). V2-03 zero-shot reaches
+AUC **0.693** / Brier **0.202** (+0.248 AUC [+0.213, +0.282], -0.553 Brier
+[-0.578, -0.526]); the V2-04 train refit reaches AUC **0.895** / Brier
+**0.119** (+0.450 AUC [+0.422, +0.480], -0.636 Brier [-0.659, -0.611]). The
+recalibrated model does not read dev/test labels.
+
+**Result — review policy.** V1's static synthetic thresholds review 0.1 % and
+accept 79.76 % of mentions wrong (coverage 20.24 %); the fail-safe reference is
+100.0 % review. V2 at alpha 0.10 reviews **71.6 %** at **8.57 %** critical miss
+and **91.43 %** coverage; reaching the <=2 % target costs **89.0 %** review at
+**1.92 %** miss (alpha 0.025). Reviewer-error sensitivity keeps coverage above
+90 % at `e_r = 0.02` (90.99 %) and `e_r = 0.05` (90.82 %) only because review
+volume also rises to 73.6 % / 78.6 %. Per-stratum V2 coverage passes both
+populated critical strata (high/critical 91.3 %, low/critical 92.6 %); CodiEsp
+has no non-critical gold, so those strata stay fail-safe.
+
+**Result — ACI.** V1's single-budget loop needs five epochs for 98.4 % exact
+long-run coverage at 87.0 % review; one epoch is 89.8 % and fails. V2's
+per-stratum loop reaches 90.4 % exact long-run coverage at 70.8 % review in one
+epoch and 90.4 % at 70.3 % in five; ancestor and 3-char pass in both. At one
+epoch the high/critical stratum is 89.9 %, a 0.1 pp finite-sample near-miss, so
+the strict stratum verdict is FAIL and the five-epoch run passes.
+
+**Synthetic dev.** V1 Benchmark 1.0 B3 keeps clean 99.8 % macro F1 / 0.0 %
+critical miss and degraded 79.9 % / 16.0 %; the V2 current policy on the same
+template predictions lowers degraded critical miss to **1.7 %** at 40.8 %
+review but covers 85.6 % versus 88.1 %, an honest trade. The V2-08 prose mirror
+(clean, 400 documents) gets 99.9 % macro F1 / 0.0 % critical miss / 99.9 %
+coverage at 3.0 % review. Cost per document: V1 CodiEsp extraction EUR 0.00066
+(3,174 ms/doc) and rerank EUR 0.00149 (1,068 ms/doc); V2 extraction EUR 0.0000
+(250/250 cache replay) and rerank EUR 0.00026 (38 live + 212 cache, 228 ms/doc);
+synthetic V1 live EUR 0.00310/doc (16,855 ms/doc), V2 prose EUR 0.00122/doc
+(4,658 ms/doc).
+
+**Alternatives.** Pooling the CodiEsp lexical-oracle row with the end-to-end
+headline was rejected: the task requires no oracle mentions. Reusing the
+synthetic-fitted thresholds on real prose was rejected for the same reason
+V2-04 exists: they collapse to 20.2 % coverage. Reporting only the <=2 % target
+was rejected because 89.0 % review is the actual cost; the alpha 0.10 row is
+shown beside it. Treating prose as another template surface was rejected
+(D91): it is its own declared variant.
+
+**Verified.** `uv run eval head-to-head --resamples 2000 --replay-only` wrote
+the report with 0 live calls; the V2 train extraction/rerank and dev rerank are
+in the replay cache (`data/cache/llm`), the dev V2 extraction is a 250/250
+replay, and the prose run is a 401-call cached run. `uv run pytest -q`,
+`uv run ruff check .` and `uv run ruff format --check .` pass. Files:
+`src/cdi/eval/head_to_head.py`, `src/cdi/eval/cli.py`,
+`tests/test_head_to_head.py`, `docs/23-head-to-head.md`,
+`docs/figures/codesp-pareto.svg`, `docs/13-codesp-ood.md`.
+
+**Revisit.** High/critical ACI at one epoch misses by 0.1 pp; a longer stream or
+a slightly lower `alpha` floor would fix the finite-sample verdict. The 89.0 %
+review at the 2 % target is the main product cost: a better OOD score (not a
+new retrieval encoder) is the highest-ROI lever. Measure degraded prose when a
+cached run exists, and supply a measured clinical reviewer error rate.

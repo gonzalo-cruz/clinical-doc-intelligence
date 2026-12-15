@@ -361,3 +361,129 @@ uv run eval codiesp-llm --split dev --model deepseek/deepseek-flash \
 
 The decision behind the FR-14 OOD protocol is D77; the V2-02 partial-grounding
 and quality-proxy decision is D87.
+
+---
+
+# V2 vs V1 head-to-head on CodiEsp dev (V2-10)
+
+**Task:** V2-10. **Measured:** 2026-12-15. **Sample:** the same 250 CodiEsp dev
+case reports and 2,677 annotated diagnosis codes; paired document bootstrap,
+2,000 resamples, seed `20260101`, 95 % percentile interval. **Fit:** the V2-04
+coder scorer and Mondrian thresholds use only the 150 sampled CodiEsp `train`
+notes (article-id disjoint from dev/test); dev/test labels never enter the fit.
+**Reproduce:** `uv run eval head-to-head --resamples 2000 --replay-only`.
+Full report: `docs/23-head-to-head.md`; figure:
+`docs/figures/codesp-pareto.svg`.
+
+## 1. End-to-end CIE-10-ES coding
+
+V1 is the frozen FR-14 run (`codiesp-dev-deepseek-flash-v1-replay`: 223/250
+valid documents, 2,796 present mentions, BM25 + lexical reranker). V2 is the
+V2-02 partial-grounding run (`codiesp-dev-deepseek-flash-v2`: **250/250**
+valid documents, 3,184 present mentions) coded by V2-01 hybrid BM25+dense +
+crosswalk + batched LLM candidate reranker.
+
+| Gold scope | Match | V1 micro F1 | V2 micro F1 | Δ micro (95 % CI) | p(Δ≤0) | V1 macro F1 | V2 macro F1 | Δ macro (95 % CI) |
+|---|---|---:|---:|---|---:|---:|---:|---|
+| All gold | Exact | 20.0 % | **40.8 %** | **+20.79 pp** [+18.82, +22.72] | 0.0000 | 17.6 % | **36.6 %** | **+19.03 pp** [+16.78, +21.26] |
+| All gold | Ancestor | 20.7 % | **40.8 %** | **+20.11 pp** [+18.19, +22.04] | 0.0000 | 18.3 % | **36.6 %** | **+18.36 pp** [+16.23, +20.56] |
+| All gold | 3-char block | 23.9 % | **45.4 %** | **+21.58 pp** [+19.74, +23.47] | 0.0000 | 21.3 % | **41.6 %** | **+20.29 pp** [+18.29, +22.39] |
+
+Mention top-1 rises from 20.2 % to 29.5 %. The paired interval excludes zero on
+every coding row.
+
+## 2. OOD scorer AUC / Brier
+
+The V1 collapse is reproduced on its own 2,796 mentions (AUC `0.445`, Brier
+`0.755`; the task brief quoted `0.458 / 0.639` from an earlier read). V2-03's
+domain-agnostic scorer, still fitted only on the synthetic calibration split,
+reaches AUC **0.693** / Brier **0.202** zero-shot on the V2 population. The
+V2-04 refit on real LLM-extracted CodiEsp-train mentions reaches AUC **0.895** /
+Brier **0.119**, with train OOF AUC `0.884` / Brier `0.125`.
+
+| Population | Rows | Wrong | AUC | Brier | Log loss |
+|---|---:|---:|---:|---:|---:|
+| V1 `calibrated-lr-v1` (FR-14, zero-shot) | 2,796 | 79.8 % | 0.445 | 0.755 | 3.336 |
+| V2-03 coder scorer (synthetic OOF, zero-shot) | 3,184 | 70.5 % | 0.693 | 0.202 | 0.708 |
+| V2-04 coder scorer (CodiEsp-train OOF) | 3,184 | 70.5 % | **0.895** | **0.119** | 0.346 |
+| V2-04 CodiEsp-train OOF | 2,200 | 70.5 % | 0.884 | 0.125 | 0.359 |
+
+Paired document-bootstrap deltas (exact correctness): V2-03 vs V1 AUC
+**+0.248** [+0.213, +0.282], Brier **−0.553** [−0.578, −0.526]; V2-04 vs V1
+AUC **+0.450** [+0.422, +0.480], Brier **−0.636** [−0.659, −0.611]. Every
+interval excludes zero; the full ancestor/block3 rows are in the report.
+
+## 3. Review policy and Pareto curve
+
+| Policy | Fields | Review volume | Accepted errors | Critical miss | Coverage |
+|---|---:|---:|---:|---:|---:|
+| V1 fail-safe (no CodiEsp threshold; review every mention) | 2,796 | 100.0 % | 0 | 0.00 % | 100.00 % |
+| V1 static `calibrated-lr-v1` (alpha 0.10, synthetic thresholds) | 2,796 | 0.1 % | 2,230 | 79.76 % | 20.24 % |
+| V2 recalibrated coder + Mondrian CRC (alpha 0.10) | 3,184 | 71.6 % | 273 | 8.57 % | **91.43 %** |
+| V2 least-review point at ≤2 % miss (alpha 0.025) | 3,184 | **89.0 %** | 61 | **1.92 %** | 98.08 % |
+| V2 alpha 0.10, `e_r = 0.02` | 3,184 | 73.6 % | 240 | 9.01 % | 90.99 % |
+| V2 alpha 0.10, `e_r = 0.05` | 3,184 | 78.6 % | 167 | 9.18 % | 90.82 % |
+
+The V1 static policy reproduces the collapse: it reviews 0.1 % of mentions and
+accepts 79.76 % of them wrong (coverage 20.24 %). The fail-safe reference is
+100.0 % review, not 99.9 %. V2 at alpha 0.10 reviews 71.6 % at 8.57 % miss and
+91.43 % coverage. Reaching the ≤2 % critical-miss target still costs 89.0 %
+review, so selective automation is real but expensive on this OOD population.
+At `e_r = 0.02`/`0.05` the reviewer's own error consumes part of the budget;
+coverage stays just above 90 % only because review volume also rises.
+
+Per-stratum V2 coverage at alpha 0.10: high/critical 91.3 % at 72.4 % review
+and low/critical 92.6 % at 64.9 % review. CodiEsp carries no non-critical gold,
+so the two non-critical strata are uncalibrated and every field escalates.
+
+## 4. Online ACI
+
+V1's historical single-budget ACI needs five epochs to reach 98.4 % long-run
+exact coverage at 87.0 % review; one epoch reaches 89.8 % and misses the 90 %
+target. V2's per-stratum ACI reaches 90.4 % long-run exact coverage at 70.8 %
+review in one epoch and 90.4 % at 70.3 % in five; ancestor and 3-char rows pass
+in both. At one epoch the high/critical stratum lands at 89.9 %, a 0.1-point
+miss; the low/critical stratum is 93.3 %. This is a finite-sample near-miss, not
+a different policy.
+
+## 5. Synthetic dev: template and V2-08 prose
+
+| Version | Variant | Documents | Macro F1 | Critical miss | Review volume | Coverage |
+|---|---|---:|---:|---:|---:|---:|
+| V1 Benchmark 1.0 B3 (Mondrian) | clean | 400 | 99.8 % | 0.0 % | 1.6 % | 99.8 % |
+| V1 Benchmark 1.0 B3 (Mondrian) | degraded | 357 | 79.9 % | 16.0 % | 33.6 % | 88.1 % |
+| V2 current policy (template replay) | clean | 400 | 99.8 % | 0.0 % | 3.1 % | 99.8 % |
+| V2 current policy (template replay) | degraded | 357 | 79.9 % | **1.7 %** | 40.8 % | 85.6 % |
+| V2-08 prose renderer (V2 policy) | clean | 400 | 99.9 % | 0.0 % | 3.0 % | 99.9 % |
+
+The extraction prompt/model did not change, so the clean/degraded predictions
+are the frozen V1 run replayed byte-for-byte; the V2 row differs in the scoring
+and conformal policy. The prose row is a declared V2-08 variant, never pooled
+with the template surface. V2's degraded policy trades 7.2 pp more review for a
+14.3-point lower critical miss; its overall coverage is 2.5 pp lower than the
+V1 B3 row, which is reported rather than hidden. The per-stratum rows in
+`docs/23-head-to-head.md` are harsher than the pooled number: degraded
+high/critical is 69.4 %, high/non-critical 70.3 % and low/non-critical 76.6 %,
+while low/critical is 100.0 %. The pooled 85.6 % is not a per-stratum pass.
+
+Cost/latency per document: V1 CodiEsp extraction EUR 0.00066/doc (3,174 ms/doc),
+V1 rerank EUR 0.00149/doc (1,068 ms/doc); V2 extraction was a 250/250 cache
+replay (EUR 0.0000), V2 rerank EUR 0.00026/doc with 38 live calls and 212 cache
+hits (228 ms/doc). Synthetic dev V1 live extraction was EUR 0.00310/doc
+(16,855 ms/doc); V2 prose extraction was EUR 0.00122/doc (4,658 ms/doc).
+
+## Honest limits
+
+- **No oracle mentions.** Both sides are extraction → coding end to end; V1's
+  27 failed documents stay empty, V2's 250/250 enter the comparison.
+- **V2 review volume is high.** 71.6 % at alpha 0.10 and 89.0 % at the 2 %
+  target. The scorer is better ordered, but the acceptable-error budget cannot
+  certify more automation on this shift.
+- **Finite-sample ACI near-miss.** V2 exact one-epoch long-run coverage is
+  90.4 % pooled but high/critical is 89.9 %, so the stratum verdict fails by
+  0.1 pp; five epochs pass.
+- **Prose is clean-only.** V2-08 prose mode is measured on the clean variant as
+  its own row; no degraded-prose or real-prose claim is made.
+- **V1 reference numbers drift slightly by re-measurement.** The task brief's
+  `0.458 / 0.639` and `99.9 % / 21.4 %` are not reproduced on this checkout;
+  the measured values (0.445 / 0.755 and 100.0 % / 20.24 %) are reported.

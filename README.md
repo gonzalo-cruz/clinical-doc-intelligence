@@ -588,7 +588,10 @@ docs/          # Spec, evaluation design, decision log (D01–D83), realism-gap 
 | [docs/18-blind-review-results.md](docs/18-blind-review-results.md) | FR-08 results: proxy ratings, agreement, disagreements and unapplied corrections |
 | [docs/19-golden-results.md](docs/19-golden-results.md) | FR-09 final golden run: frozen protocol, once-only numbers, strata and caveats |
 | [docs/20-hybrid-codesp.md](docs/20-hybrid-codesp.md) | V2-01 hybrid dense+BM25, ONNX contextual signal, batched LLM candidate reranker and 2020↔2026 crosswalk on CodiEsp dev (+18.10 pp F1, paired CI) |
-| [docs/03-decisions.md](docs/03-decisions.md) | Architecture and methodology decision log (`D01`–`D84`) |
+| [docs/21-coder-scorer.md](docs/21-coder-scorer.md) | V2-03 domain-agnostic coder scorer: zero-shot OOD AUC/Brier and feature design |
+| [docs/22-codesp-recalibration.md](docs/22-codesp-recalibration.md) | V2-04 CodiEsp-train recalibration, per-stratum ACI and reviewer-error bound |
+| [docs/23-head-to-head.md](docs/23-head-to-head.md) | V2-10 paired CodiEsp + synthetic V2 vs V1 report (F1, AUC/Brier, Pareto, ACI, cost); figure `docs/figures/codesp-pareto.svg` |
+| [docs/03-decisions.md](docs/03-decisions.md) | Architecture and methodology decision log (`D01`–`D96`) |
 | [docs/00-master-plan.md](docs/00-master-plan.md) | Roadmap, phases, and milestones |
 | [docs/04-progress.md](docs/04-progress.md) | Phase-by-phase checklist |
 | [evals/benchmark/README.md](evals/benchmark/README.md) | Benchmark v1.0 release: what it contains and how to run the table |
