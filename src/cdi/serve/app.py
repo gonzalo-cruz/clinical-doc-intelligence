@@ -633,7 +633,9 @@ def create_app(
                 text=payload.text,
                 language=payload.language.value,
                 quality_score=signals.score,
-                section_drop=signals.section_drop,
+                ocr_noise=signals.ocr_noise,
+                character_noise=signals.character_noise,
+                perplexity=signals.perplexity,
                 quality_threshold=resolved_variant.calibration.quality_threshold,
             )
         )

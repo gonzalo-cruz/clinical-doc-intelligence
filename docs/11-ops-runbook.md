@@ -95,13 +95,13 @@ sum by (stratum) (rate(cdi_coverage_fields_total[10m]))
 ### 2.2 `QualityProxyDrift` (page, component `drift`)
 
 ```promql
-cdi_drift_ks{feature=~"quality_score|low_bucket|section_drop|token_length|es_share"}
+cdi_drift_ks{feature=~"quality_score|low_bucket|token_length|ocr_noise|character_noise|perplexity|es_share"}
 ```
 
 The alert names the feature. `quality_score` is the proxy itself; `low_bucket`
 is the share of low-quality notes; `token_length` tracks note length;
-`section_drop` tracks lost discharge-summary sections; `es_share` is the ES/EN
-mix.
+`ocr_noise`, `character_noise` and `perplexity` track the template-free quality
+components; `es_share` is the ES/EN mix.
 
 1. Check whether the input changed by design: a new document type, a new
    language mix, a new degradation class or a longer note template.

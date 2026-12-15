@@ -133,14 +133,16 @@ def test_queue_with_signals_segments_the_note_once(monkeypatch) -> None:
 
     assert len(calls) == 1
     assert signals.score == queue.quality_score
-    assert 0 <= signals.section_drop <= 5
+    assert 0.0 <= signals.ocr_noise <= 1.0
+    assert 0.0 <= signals.character_noise <= 1.0
+    assert 0.0 <= signals.perplexity <= 1.0
 
 
 def test_build_queue_partitions_on_the_calibrated_threshold() -> None:
     """A field is escalated by the F3-01 policy, not by a second rule."""
     queue = _queue(threshold=0.25)
 
-    assert queue.quality_bucket is QualityBucket.LOW
+    assert queue.quality_bucket is QualityBucket.HIGH
     assert queue.escalated and queue.auto_accepted
     assert all(item.escalated for item in queue.escalated)
     assert all(not item.escalated for item in queue.auto_accepted)
@@ -167,7 +169,7 @@ def test_uncalibrated_stratum_escalates_every_field() -> None:
     rows = []
     for row in calibration.strata:
         if (
-            row.quality is QualityBucket.LOW
+            row.quality is QualityBucket.HIGH
             and row.criticality is CriticalityStratum.CRITICAL
         ):
             row = row.model_copy(update={"threshold": None})

@@ -62,9 +62,9 @@ def test_gate_is_green_on_the_committed_release(green: GateResult) -> None:
         == load_replay_lock(DEFAULT_REPLAY_LOCK).fingerprint_sha256
     )
     assert green.metrics.schema_valid == pytest.approx(75 / 80)
-    assert green.metrics.min_stratum_coverage == pytest.approx(0.8740849194729137)
+    assert green.metrics.min_stratum_coverage == pytest.approx(0.8742949234488316)
     assert green.metrics.harm_weighted_miss_degraded == pytest.approx(
-        0.11980033277870217
+        0.12063227953410982
     )
     assert [check.name for check in green.checks] == [
         "schema_valid",

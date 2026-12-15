@@ -11,7 +11,7 @@
 |---|---|---|---|---|---|---|
 | B1 | zero-shot LLM, one call | 99.7% (98.9–100.0) | 99.9% (99.6–100.0) | 0.0% (0.0–0.0) | 0.0% (0.0–0.0) | 0 |
 | B2 | + validation and self-correction | 99.7% (98.9–100.0) | 99.9% (99.6–100.0) | 0.0% (0.0–0.0) | 0.0% (0.0–0.0) | 0 |
-| B3 | + Mondrian review policy | = B2 | 99.9% (99.6–100.0) | 0.0% (0.0–0.0) | 0.0% (0.0–0.0) | 0 |
+| B3 | + Mondrian review policy | = B2 | 99.9% (99.6–100.0) | 0.0% (0.0–0.0) | 0.5% (0.0–1.3) | 0 |
 
 ## Degraded
 
@@ -19,7 +19,7 @@
 |---|---|---|---|---|---|---|
 | B1 | zero-shot LLM, one call | 44.1% (28.6–57.8) | 28.9% (16.1–43.0) | 78.0% (66.5–88.7) | 0.0% (0.0–0.0) | 23 |
 | B2 | + validation and self-correction | 83.3% (77.0–88.1) | 75.1% (65.0–84.5) | 34.1% (24.1–44.8) | 0.0% (0.0–0.0) | 5 |
-| B3 | + Mondrian review policy | = B2 | 88.8% (84.9–92.2) | 16.8% (11.2–22.1) | 22.8% (13.2–33.9) | 5 |
+| B3 | + Mondrian review policy | = B2 | 85.7% (78.2–91.9) | 15.1% (9.6–20.5) | 30.6% (25.0–37.9) | 5 |
 
 ## Paired deltas
 
@@ -30,8 +30,8 @@ Positive is an improvement after the metric's direction is applied: macro F1 and
 | B1 → B2 | macro_f1 | +0.0 pp (+0.0 to +0.0) | +39.2 pp (+25.3 to +55.1) |
 | B1 → B2 | coverage | +0.0 pp (+0.0 to +0.0) | +46.2 pp (+30.3 to +60.0) |
 | B1 → B2 | critical_miss | +0.0 pp (+0.0 to +0.0) | -44.0 pp (-56.7 to -30.0) |
-| B2 → B3 | coverage | +0.0 pp (+0.0 to +0.0) | +13.7 pp (+5.2 to +23.9) |
-| B2 → B3 | critical_miss | +0.0 pp (+0.0 to +0.0) | -17.3 pp (-29.4 to -7.1) |
+| B2 → B3 | coverage | +0.0 pp (+0.0 to +0.0) | +10.6 pp (+5.4 to +18.1) |
+| B2 → B3 | critical_miss | +0.0 pp (+0.0 to +0.0) | -18.9 pp (-29.1 to -11.1) |
 
 ## Method notes
 

@@ -6,24 +6,26 @@ signal: if the traffic stops looking like the calibration split, the conformal
 thresholds and the quality buckets are being asked a question they were not
 calibrated for.
 
-Five features are tracked, all computable from the request text:
+Seven features are tracked, all computable from the request text:
 
-- ``quality_score`` — the structure-damage proxy in ``[0, 1]`` (F3).
+- ``quality_score`` — the template-free OCR/noise/perplexity proxy in ``[0, 1]``.
 - ``low_bucket`` — ``1`` when the note falls in the low quality bucket. Its mean
   is the low-bucket share, so its drift is the drift of that share.
 - ``token_length`` — whitespace tokens, a monotone proxy for the provider token
   count without paying for a tokenizer in the request path.
-- ``section_drop`` — expected discharge-summary sections the note lost.
+- ``ocr_noise`` — OCR mixed-token severity in ``[0, 1]``.
+- ``character_noise`` — encoding/control damage severity in ``[0, 1]``.
+- ``perplexity`` — compression-perplexity penalty in ``[0, 1]``.
 - ``es_share`` — ``1`` for a Spanish note. Its mean is the ES/EN mix.
 
 Two statistics are exported per feature, because they fail differently. The
 two-sample **Kolmogorov-Smirnov** distance is the one the alert uses: it is
 distribution-free, needs no binning version to agree on, and its 95 % critical
 value at a 50-note window against a 600-note reference is about 0.20
-(``1.358 * sqrt((n + m) / (n * m))``), so the alert sits at 0.25. Five features
-are evaluated per scrape, which makes a nominal crossing more likely than one
-statistic alone; the 0.25 line plus ``for: 5m`` and the measured 0.14 nominal
-margin are what keep that from paging. **PSI** is exported for the dashboard
+(``1.358 * sqrt((n + m) / (n * m))``), so the alert sits at 0.25. Seven
+features are evaluated per scrape, which makes a nominal crossing more likely
+than one statistic alone; the 0.25 line plus ``for: 5m`` and the measured
+nominal margin are what keep that from paging. **PSI** is exported for the dashboard
 and for readers used to the credit-risk convention. It is deliberately *not*
 the alert trigger at this window size: with five bins and 50 observations the
 null PSI is around 0.08 and its tail reaches the conventional 0.25 threshold
@@ -70,7 +72,9 @@ FEATURES: Final = (
     "quality_score",
     "low_bucket",
     "token_length",
-    "section_drop",
+    "ocr_noise",
+    "character_noise",
+    "perplexity",
     "es_share",
 )
 
@@ -84,17 +88,21 @@ class InferenceFeatures:
     """The observable features of one inference request.
 
     Attributes:
-        quality_score: Structure-damage proxy in ``[0, 1]``, higher is cleaner.
+        quality_score: Template-free quality proxy in ``[0, 1]``, higher is cleaner.
         low_bucket: ``1.0`` when the note is in the low quality bucket.
         token_length: Whitespace token count of the note.
-        section_drop: Expected sections the note no longer contains.
+        ocr_noise: OCR mixed-token severity in ``[0, 1]``.
+        character_noise: Encoding/control damage severity in ``[0, 1]``.
+        perplexity: Compression-perplexity penalty in ``[0, 1]``.
         es_share: ``1.0`` for Spanish, ``0.0`` for English.
     """
 
     quality_score: float
     low_bucket: float
     token_length: float
-    section_drop: float
+    ocr_noise: float
+    character_noise: float
+    perplexity: float
     es_share: float
 
     def values(self) -> dict[str, float]:
@@ -103,7 +111,9 @@ class InferenceFeatures:
             "quality_score": self.quality_score,
             "low_bucket": self.low_bucket,
             "token_length": self.token_length,
-            "section_drop": self.section_drop,
+            "ocr_noise": self.ocr_noise,
+            "character_noise": self.character_noise,
+            "perplexity": self.perplexity,
             "es_share": self.es_share,
         }
 
@@ -233,7 +243,9 @@ def observable_features(
     text: str,
     language: str,
     quality_score: float,
-    section_drop: int,
+    ocr_noise: float,
+    character_noise: float,
+    perplexity: float,
     quality_threshold: float,
 ) -> InferenceFeatures:
     """Build the feature vector of one request from plain observable values.
@@ -244,8 +256,10 @@ def observable_features(
     Args:
         text: The note as received.
         language: ``es`` or ``en``.
-        quality_score: Structure-damage proxy of the note.
-        section_drop: Expected sections the note lost.
+        quality_score: Template-free quality proxy of the note.
+        ocr_noise: OCR mixed-token noise severity.
+        character_noise: Encoding/control damage severity.
+        perplexity: Compression-perplexity penalty.
         quality_threshold: Calibrated bucket cutoff.
 
     Returns:
@@ -255,7 +269,9 @@ def observable_features(
         quality_score=float(quality_score),
         low_bucket=1.0 if quality_score < quality_threshold else 0.0,
         token_length=float(len(text.split())),
-        section_drop=float(section_drop),
+        ocr_noise=float(ocr_noise),
+        character_noise=float(character_noise),
+        perplexity=float(perplexity),
         es_share=1.0 if language == "es" else 0.0,
     )
 

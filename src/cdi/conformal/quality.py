@@ -1,57 +1,71 @@
-"""Observable quality proxy: a note's parse/structure confidence.
+"""Template-free observable quality proxy: OCR, character noise and perplexity.
 
 Production never learns whether a note was degraded (D19). The quality bucket
-must therefore come from the text itself. This module uses the cheapest signal
-the pipeline already computes: whether the note still segments into the
-discharge-summary scaffolding (title, patient header, three clinical sections),
-plus a damage rate for mojibake and control characters. Segmentation is part of
-extraction (F2), so the proxy costs no extra model call.
+must therefore come from the text itself and must not depend on a synthetic
+document template: real clinical prose has no Synthea section headers. This
+module combines three cheap textual signals that are measurable on any note:
 
-The score is deliberately simple and hand-tuned, like the harm weights. It is
-fixed before calibration so the risk-controlled thresholds stay valid; F3-08
-compares it with a calibrated alternative. A bucket is a threshold on the score,
-chosen on the calibration split and stored with the thresholds.
+- **OCR noise** — share of tokens mixing letters and digits (``Atria1``,
+  ``mi9rana``), which is what a character-confusion OCR pass leaves behind;
+- **character noise** — share of mojibake, replacement and C1 control
+  characters, scaled to a severity in ``[0, 1]``;
+- **perplexity** — a byte-level compression perplexity: a less predictable
+  stream compresses into more bits per character. Very short notes are left
+  neutral because the deflate estimate is unstable below
+  :data:`PERPLEXITY_MIN_CHARS`.
 
-This proxy is *not* the degradation class. Lexical, negation and redundancy
-damage can leave the structure intact, so those notes land in the high bucket
-and the diagnostic (F3-02) is what exposes the residual coverage break.
+Repeated long lines are still counted (template-free) as ``duplicate_sections``
+so the calibrated score keeps its duplicate feature. The score is a fixed,
+hand-set weighting of the three noise quantities, in ``[0, 1]`` where higher is
+cleaner. A bucket is a threshold on the score, chosen on the calibration split
+and stored with the thresholds.
 """
 
 from __future__ import annotations
 
 import re
+import zlib
+from collections import Counter
 from dataclasses import dataclass
 from enum import StrEnum
 
 from cdi.extract import Language
-from cdi.ingest.segment import (
-    CLINICAL_SECTION_KINDS,
-    SectionKind,
-    SegmentationError,
-    segment_document,
-)
 
-QUALITY_PROXY_VERSION = "structure-damage-v1"
+QUALITY_PROXY_VERSION = "ocr-noise-perplexity-v2"
 
-# How much each observable component moves the score. Structural loss is the
-# dominant signal: a note that no longer segments is one the extractor cannot
-# read section by section. Damage is a tie-breaker, not a proxy of its own.
-_STRUCTURAL_WEIGHT = 0.8
-_CLEANLINESS_WEIGHT = 0.2
+# Weights of the noise severities in [0, 1]; each component is a penalty, so
+# the score starts at 1.0 and subtracts them. OCR and encoding damage are the
+# primary signals; compression perplexity is a broad regularity tie-breaker.
+_OCR_WEIGHT = 0.35
+_CHARACTER_WEIGHT = 0.35
+_PERPLEXITY_WEIGHT = 0.30
 _DUPLICATE_SECTION_PENALTY = 0.05
-# A damaged character per fifty is enough to call the text fully damaged. The
-# captured notes sit around 0.1 % (roughly one marker per thousand characters).
-_DAMAGE_SCALE = 50.0
 
-_EXPECTED_KINDS = frozenset(
-    {
-        SectionKind.TITLE,
-        SectionKind.PATIENT,
-        SectionKind.CONDITIONS,
-        SectionKind.ALLERGIES,
-        SectionKind.MEDICATIONS,
-    }
-)
+# A mixed-token share of ~6.7 % counts as fully OCR-damaged; the captured
+# corpus sits around 4 % on degraded notes and under 1 % on clean prose.
+_OCR_SCALE = 15.0
+# A damaged character per fifty is enough to call the text fully damaged. The
+# captured notes sit around 0.1 % (roughly one marker per hundred characters).
+_CHARACTER_SCALE = 50.0
+# Raw-deflate bits per character: ~3.5 is highly predictable text, +3 bits is
+# treated as maximally unpredictable. Notes shorter than the minimum are too
+# short for a stable compression estimate and receive no perplexity penalty.
+_PERPLEXITY_BASE_BITS = 3.5
+_PERPLEXITY_SPAN_BITS = 3.0
+PERPLEXITY_MIN_CHARS = 400
+
+# Mojibake prefixes and the replacement/control characters degradation leaves
+# behind. Accented Spanish letters are legitimate and deliberately absent.
+# U+FFFD is counted by ``_C1_CONTROLS``' companion check, not by this pattern,
+# so one replacement character is one damaged character.
+_DAMAGE_MARKERS = re.compile("[\u00c3\u00c2\u00e2]")
+_C1_CONTROLS = frozenset(chr(code) for code in range(0x80, 0xA0))
+_MIXED_TOKEN = re.compile(r"(?<!\w)(?=\w*[^\W\d_])(?=\w*\d)\w+(?!\w)", re.UNICODE)
+# Clinical code tokens such as I10, E11 or E11.9 are legitimately letter+digit
+# and must not read as OCR damage. The pattern requires the letters first and
+# no mixed case; OCR damage like "l10" or "25O" still counts.
+_CODE_TOKEN = re.compile(r"^[A-Z]{1,3}\d+(?:[.,]\d+)?$")
+_DUPLICATE_MIN_CHARS = 12
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,37 +78,44 @@ class QualityProxyConfig:
     from drifting.
 
     Attributes:
-        version: Stable proxy name, e.g. ``structure-damage-v1``.
-        structural_weight: Weight of the segmentation score.
-        cleanliness_weight: Weight of the damage-free share.
-        duplicate_section_penalty: Penalty per repeated clinical section.
-        damage_scale: Damage rate that counts as fully damaged.
+        version: Stable proxy name, e.g. ``ocr-noise-perplexity-v2``.
+        ocr_weight: Weight of the OCR mixed-token noise severity.
+        character_weight: Weight of the encoding/control noise severity.
+        perplexity_weight: Weight of the compression-perplexity penalty.
+        duplicate_section_penalty: Penalty per repeated long line, capped at 2.
+        ocr_scale: Mixed-token share that counts as fully OCR-damaged.
+        character_scale: Damaged-character share that counts as fully damaged.
+        perplexity_base_bits: Bits per character with zero perplexity penalty.
+        perplexity_span_bits: Extra bits per character for a full penalty.
+        perplexity_min_chars: Minimum note length for the perplexity signal.
     """
 
     version: str
-    structural_weight: float
-    cleanliness_weight: float
+    ocr_weight: float
+    character_weight: float
+    perplexity_weight: float
     duplicate_section_penalty: float
-    damage_scale: float
+    ocr_scale: float
+    character_scale: float
+    perplexity_base_bits: float
+    perplexity_span_bits: float
+    perplexity_min_chars: int
 
 
 def quality_proxy_config() -> QualityProxyConfig:
     """Return the version and weights behind :func:`quality_score`."""
     return QualityProxyConfig(
         version=QUALITY_PROXY_VERSION,
-        structural_weight=_STRUCTURAL_WEIGHT,
-        cleanliness_weight=_CLEANLINESS_WEIGHT,
+        ocr_weight=_OCR_WEIGHT,
+        character_weight=_CHARACTER_WEIGHT,
+        perplexity_weight=_PERPLEXITY_WEIGHT,
         duplicate_section_penalty=_DUPLICATE_SECTION_PENALTY,
-        damage_scale=_DAMAGE_SCALE,
+        ocr_scale=_OCR_SCALE,
+        character_scale=_CHARACTER_SCALE,
+        perplexity_base_bits=_PERPLEXITY_BASE_BITS,
+        perplexity_span_bits=_PERPLEXITY_SPAN_BITS,
+        perplexity_min_chars=PERPLEXITY_MIN_CHARS,
     )
-
-
-# Mojibake prefixes and the replacement/control characters degradation leaves
-# behind. Accented Spanish letters are legitimate and deliberately absent.
-# U+FFFD is counted by ``_C1_CONTROLS``' companion check, not by this pattern,
-# so one replacement character is one damaged character.
-_DAMAGE_MARKERS = re.compile("[\u00c3\u00c2\u00e2]")
-_C1_CONTROLS = frozenset(chr(code) for code in range(0x80, 0xA0))
 
 
 class QualityBucket(StrEnum):
@@ -109,23 +130,18 @@ class QualitySignals:
     """The observable components behind a quality score.
 
     Attributes:
-        segmentation_ok: The note segmented into the discharge-summary schema.
-        structural: Share of the five expected section kinds the segmentation
-            found, in ``[0, 1]``. Zero when segmentation failed.
-        cleanliness: ``1`` minus the scaled damage rate, in ``[0, 1]``.
-        duplicate_sections: Clinical sections that appeared more than once.
-        score: The weighted score in ``[0, 1]``; higher means cleaner.
-        section_drop: Expected section kinds the note no longer contains, in
-            ``[0, 5]``. The drift monitor watches it directly instead of
-            re-deriving it from the rounded structural share.
+        ocr_noise: OCR mixed-token severity in ``[0, 1]``; higher is noisier.
+        character_noise: Encoding/control damage severity in ``[0, 1]``.
+        perplexity: Compression-perplexity penalty in ``[0, 1]``.
+        duplicate_sections: Repeated long lines beyond their first occurrence.
+        score: The weighted quality score in ``[0, 1]``; higher means cleaner.
     """
 
-    segmentation_ok: bool
-    structural: float
-    cleanliness: float
+    ocr_noise: float
+    character_noise: float
+    perplexity: float
     duplicate_sections: int
     score: float
-    section_drop: int
 
 
 def _damage_rate(text: str) -> float:
@@ -138,44 +154,71 @@ def _damage_rate(text: str) -> float:
     return damaged / len(text)
 
 
+def _ocr_mixed_token_rate(text: str) -> float:
+    """Return the share of whitespace tokens mixing letters and digits."""
+    tokens = text.split()
+    if not tokens:
+        return 0.0
+    mixed = [
+        token
+        for token in _MIXED_TOKEN.findall(text)
+        if not _CODE_TOKEN.fullmatch(token)
+    ]
+    return len(mixed) / len(tokens)
+
+
+def _compressed_bits_per_char(text: str) -> float:
+    """Return raw-deflate bits per UTF-8 byte as a compression perplexity."""
+    encoded = text.encode("utf-8")
+    if not encoded:
+        return 0.0
+    compressor = zlib.compressobj(level=9, method=zlib.DEFLATED, wbits=-15)
+    compressed = compressor.compress(encoded) + compressor.flush()
+    return 8.0 * len(compressed) / len(encoded)
+
+
+def _duplicate_lines(text: str) -> int:
+    """Return repeated long lines, a template-free duplicate-section signal."""
+    lines = (" ".join(line.split()).casefold() for line in text.splitlines())
+    counts = Counter(line for line in lines if len(line) >= _DUPLICATE_MIN_CHARS)
+    return sum(count - 1 for count in counts.values() if count > 1)
+
+
 def quality_signals(text: str, language: Language) -> QualitySignals:
     """Measure the observable quality components of one note.
 
     Args:
         text: The note as extracted, clean or degraded.
-        language: Declared language; the segmenter needs it to read headings.
+        language: Declared language; kept for API stability across proxies.
 
     Returns:
         The components and their weighted score.
     """
-    duplicate_sections = 0
-    try:
-        segmented = segment_document(text, language)
-    except SegmentationError:
-        structural = 0.0
-        missing = len(_EXPECTED_KINDS)
+    del language
+    ocr_noise = min(_ocr_mixed_token_rate(text) * _OCR_SCALE, 1.0)
+    character_noise = min(_damage_rate(text) * _CHARACTER_SCALE, 1.0)
+    if len(text) < PERPLEXITY_MIN_CHARS:
+        perplexity = 0.0
     else:
-        kinds = frozenset(section.kind for section in segmented.sections)
-        found = kinds & _EXPECTED_KINDS
-        structural = len(found) / len(_EXPECTED_KINDS)
-        missing = len(_EXPECTED_KINDS) - len(found)
-        duplicate_sections = sum(
-            1 for kind in CLINICAL_SECTION_KINDS if len(segmented.all(kind)) > 1
+        bits = _compressed_bits_per_char(text)
+        perplexity = min(
+            max((bits - _PERPLEXITY_BASE_BITS) / _PERPLEXITY_SPAN_BITS, 0.0),
+            1.0,
         )
-
-    cleanliness = 1.0 - min(_damage_rate(text) * _DAMAGE_SCALE, 1.0)
+    duplicate_sections = _duplicate_lines(text)
     score = (
-        _STRUCTURAL_WEIGHT * structural
-        + _CLEANLINESS_WEIGHT * cleanliness
+        1.0
+        - _OCR_WEIGHT * ocr_noise
+        - _CHARACTER_WEIGHT * character_noise
+        - _PERPLEXITY_WEIGHT * perplexity
         - _DUPLICATE_SECTION_PENALTY * min(duplicate_sections, 2)
     )
     return QualitySignals(
-        segmentation_ok=structural > 0.0,
-        structural=structural,
-        cleanliness=cleanliness,
+        ocr_noise=ocr_noise,
+        character_noise=character_noise,
+        perplexity=perplexity,
         duplicate_sections=duplicate_sections,
         score=max(0.0, min(1.0, score)),
-        section_drop=missing,
     )
 
 

@@ -40,7 +40,9 @@ def _features(score: float = 0.9) -> InferenceFeatures:
         quality_score=score,
         low_bucket=0.0,
         token_length=120.0,
-        section_drop=1.0,
+        ocr_noise=0.0,
+        character_noise=0.0,
+        perplexity=0.0,
         es_share=1.0,
     )
 
@@ -139,7 +141,9 @@ def test_the_window_discards_the_oldest_observations() -> None:
                 quality_score=0.05,
                 low_bucket=1.0,
                 token_length=5.0,
-                section_drop=5.0,
+                ocr_noise=1.0,
+                character_noise=1.0,
+                perplexity=1.0,
                 es_share=0.0,
             )
         )
@@ -159,14 +163,18 @@ def test_observable_features_read_the_proxy_and_the_language() -> None:
         text=document["text"],
         language=document["language"],
         quality_score=signals.score,
-        section_drop=signals.section_drop,
-        quality_threshold=0.84,
+        ocr_noise=signals.ocr_noise,
+        character_noise=signals.character_noise,
+        perplexity=signals.perplexity,
+        quality_threshold=0.8881042171739846,
     )
 
     assert 0.0 <= features.quality_score <= 1.0
-    assert features.low_bucket == (1.0 if signals.score < 0.84 else 0.0)
+    assert features.low_bucket == (1.0 if signals.score < 0.8881042171739846 else 0.0)
     assert features.token_length == len(document["text"].split())
-    assert 0 <= features.section_drop <= 5
+    assert 0.0 <= features.ocr_noise <= 1.0
+    assert 0.0 <= features.character_noise <= 1.0
+    assert 0.0 <= features.perplexity <= 1.0
     assert features.es_share == (1.0 if document["language"] == "es" else 0.0)
 
 

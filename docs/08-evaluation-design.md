@@ -156,7 +156,7 @@ field can be both OCR-damaged and negated — and never sum to the pooled total.
 (1−α−0.05) are reported, so a class that clears the Gate 3 tolerance while missing the deployed claim is visible.
 Measured on dev (D56): every class misses 90 %; capture, encoding, lexical and negation also miss the 85 % floor on the
 point estimate, while the four observable strata pass it (D55). OCR confusions and lost accents evade the structural
-quality proxy (mojibake
+quality proxy (partially addressed by the template-free `ocr-noise-perplexity-v2` proxy in V2-02) (mojibake
 is only partly visible), which is the mechanism behind the break; the table reports unreadable exclusions per class so
 the row is read as conditioned on surviving damage.
 

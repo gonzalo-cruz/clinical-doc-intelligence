@@ -59,7 +59,7 @@ EXTRACTION = DocumentExtraction.model_validate(
 MODEL_ID = "scripted/test-model"
 BUNDLE_VERSION = "7"
 ALPHA = 0.1
-THRESHOLD = 0.25
+THRESHOLD = 0.05
 _DEFAULT_CLIENT = object()
 
 
@@ -115,10 +115,15 @@ def _bundle(
         quality_proxy_config=QualityProxyConfig(
             version=QUALITY_PROXY_VERSION,
             threshold=0.5,
-            structural_weight=0.5,
-            cleanliness_weight=0.5,
-            duplicate_section_penalty=0.1,
-            damage_scale=1.0,
+            ocr_weight=0.35,
+            character_weight=0.35,
+            perplexity_weight=0.30,
+            duplicate_section_penalty=0.05,
+            ocr_scale=15.0,
+            character_scale=50.0,
+            perplexity_base_bits=3.5,
+            perplexity_span_bits=3.0,
+            perplexity_min_chars=400,
         ),
         package_version="0.1.0",
         calibration_run="test-run",
