@@ -11,6 +11,32 @@ synthetic corpus's SNOMED vocabulary to CIE-10-ES gold codes (declared partial).
 the mention; it never creates a candidate.
 """
 
+from cdi.code.coder import (
+    ClinicalCoder,
+    CoderError,
+    HybridCoder,
+    MentionCoding,
+    build_coder,
+    load_coder,
+)
+from cdi.code.context_rerank import (
+    ContextualReranker,
+    FastEmbedCrossEncoder,
+    OnnxCrossEncoder,
+    build_rerank_query,
+    sentence_context,
+)
+from cdi.code.crosswalk import (
+    Crosswalk,
+    CrosswalkError,
+    load_crosswalk,
+)
+from cdi.code.dense import (
+    DenseError,
+    DenseIndex,
+    FastEmbedEncoder,
+)
+from cdi.code.hybrid import HybridIndex, context_retrieval_query
 from cdi.code.rerank import (
     QUALIFIERS,
     RERANK_POOL,
@@ -57,17 +83,36 @@ __all__ = [
     "SYNTHETIC_TARGETS",
     "UNMAPPED_SYNTHETIC_CODES",
     "Candidate",
+    "ClinicalCoder",
     "CodeEntry",
     "CodeIndex",
     "CodeReranker",
+    "CoderError",
+    "ContextualReranker",
+    "Crosswalk",
+    "CrosswalkError",
+    "DenseError",
+    "DenseIndex",
+    "FastEmbedCrossEncoder",
+    "FastEmbedEncoder",
+    "HybridCoder",
+    "HybridIndex",
     "InvalidCodeError",
+    "MentionCoding",
+    "OnnxCrossEncoder",
     "SyntheticVocabularyError",
     "TableSource",
     "Terminology",
     "TerminologyError",
+    "build_coder",
+    "build_rerank_query",
     "canonical_code",
+    "load_coder",
+    "context_retrieval_query",
     "load_artifact",
+    "load_crosswalk",
     "read_official_table",
+    "sentence_context",
     "target_for",
     "tokenize",
     "write_artifact",

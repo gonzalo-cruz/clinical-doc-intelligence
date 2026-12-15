@@ -43,6 +43,7 @@ ingress:
 serviceMonitor:
   enabled: false
 
-# D67: the review queue is in process memory. Enable this only with shared state.
+# V2-05: tickets and alpha_t share the chart-managed Postgres, so the HPA can
+# scale the local Deployment.
 autoscaling:
-  enabled: false
+  enabled: true

@@ -95,13 +95,13 @@ sum by (stratum) (rate(cdi_coverage_fields_total[10m]))
 ### 2.2 `QualityProxyDrift` (page, component `drift`)
 
 ```promql
-cdi_drift_ks{feature=~"quality_score|low_bucket|section_drop|token_length|es_share"}
+cdi_drift_ks{feature=~"quality_score|low_bucket|token_length|ocr_noise|character_noise|perplexity|es_share"}
 ```
 
 The alert names the feature. `quality_score` is the proxy itself; `low_bucket`
 is the share of low-quality notes; `token_length` tracks note length;
-`section_drop` tracks lost discharge-summary sections; `es_share` is the ES/EN
-mix.
+`ocr_noise`, `character_noise` and `perplexity` track the template-free quality
+components; `es_share` is the ES/EN mix.
 
 1. Check whether the input changed by design: a new document type, a new
    language mix, a new degradation class or a longer note template.
@@ -160,16 +160,16 @@ histogram_quantile(
    `503` on a single note in replay mode is a cache miss, not an outage.
 3. `502` is the provider; `504` is the request budget (`CDI_REQUEST_TIMEOUT`,
    default 90 s). Check `cdi_llm_failures_total` and the provider status page.
-4. A p95 above 2 s with no 5xx is capacity, not failure. The service runs one
-   uvicorn worker on purpose (the queue and `alpha_t` are in process memory), so
-   concurrency queues rather than scales. Compare with the baseline in §5
-   before changing anything.
+4. A p95 above 2 s with no 5xx is capacity, not failure. The default deployment
+   runs one worker, so concurrency queues rather than scales; raise
+   `CDI_WORKERS` or replicas only against the shared transactional store.
+   Compare with the baseline in §5 before changing anything.
 5. On the public origin, confirm whether the revision is cold. A cold start is
    slow but bounded by the readiness probe; a warm p95 above 2 s at
    concurrency 1 is a real regression.
 6. Mitigations in order: roll back the bundle, restart the API to re-resolve the
-   alias and rebuild the client, reduce concurrency, or switch to replay. Adding
-   replicas is not available until review state is shared (D67/D73).
+   alias and rebuild the client, reduce concurrency, or switch to replay. Add
+   replicas with `CDI_DATABASE_URL` pointing at shared Postgres (V2-05).
 
 ## 3. Bundles: promotion, rollback and the restart
 
@@ -264,15 +264,18 @@ order of how hard they bite.
 | Log Analytics | 0.1 GB/day, 30 days | Ingestion stays inside the Azure Monitor free grant. | `log_analytics_daily_quota_gb` |
 | Provider account limit | external | The last line; the project has already seen a `402 API budget exhausted`. | provider console |
 
-The service cannot enforce a euro budget per day; it enforces a bounded number
-of calls per document and a timeout per call. The financial cap belongs to the
-provider account. Before any live batch, set or confirm that cap and decide the
-batch budget in advance. After the batch, read `costs.json` beside the run and
-compare `cost_eur` with the budget; the dashboard's
-`cdi_llm_cost_eur_total / cdi_documents_total` is the live €/doc view.
+The service enforces a hard daily euro cap (`CDI_DAILY_SPEND_CAP_EUR`) from the
+FE-08 live ledger and persists the day's aggregate under `CDI_STATE_DIR`; once
+hit, live extraction returns `503` naming replay mode instead of calling the
+provider again. The provider account cap is still the outer backstop. Before
+any live batch, set `CDI_API_KEYS`, confirm the daily cap and rate limit; after
+the batch, read `costs.json` beside the run and compare `cost_eur` with the
+budget; the dashboard's `cdi_llm_cost_eur_total / cdi_documents_total` is the
+live €/doc view.
 
-Replay is the default for every public or shared endpoint. If a live call is
-needed for a recording, run it locally, not on the demo.
+Replay is the default for every shared endpoint and needs no API key. If a live
+call is needed for a recording, run it locally, not on the demo; live mode
+refuses to start ready without `CDI_API_KEYS`.
 
 ## 5. Load and latency baseline
 
@@ -313,10 +316,11 @@ MLflow runs (local store, experiment `cdi-load`):
 
 Read the table as a capacity statement, not a score:
 
-- **One worker is the ceiling.** The review queue and online `alpha_t` live in
-  process memory (D67), so the service runs one worker and one replica. Local
-  throughput flattens near 5 req/s; adding concurrency past 4 only grows p95
-  until it crosses the 2 s alert line at 8.
+- **The baseline is one worker.** The review queue and online `alpha_t` now
+  live in the transactional store (V2-05), so multiple workers or replicas can
+  share them, but these measurements are one uvicorn worker. Local throughput
+  flattens near 5 req/s; adding concurrency past 4 only grows p95 until it
+  crosses the 2 s alert line at 8.
 - **The free tier is one user, not a crowd.** At 0.25 CPU the public app
   sustains about 1.8 req/s; concurrency 4 queues to a 3.8 s p95. That is the
   expected trade for a €0 scale-to-zero demo, not a regression.
@@ -381,16 +385,21 @@ the contract.
 
 ## 7. Known limits
 
-- **One process, one replica.** Pending reviews and `alpha_t` are in memory.
-  Restart or scale-to-zero resets them; the Azure demo is explicitly not a
-  durable review store. The Helm HPA is disabled for the same reason (D73).
+- **Shared state needs Postgres for durability.** Pending reviews and `alpha_t`
+  live in the transactional store; the default SQLite file under
+  `CDI_STATE_DIR` survives a process restart on a persistent volume, but
+  scale-to-zero or multi-replica deployments need `CDI_DATABASE_URL` pointing
+  at a shared Postgres. The Azure blank default keeps the ephemeral SQLite
+  fallback; the Helm chart runs Postgres with the HPA on by default (V2-05).
 - **Replay is a demo mode.** A cache miss is a `503`; it is not a silent live
   call. Recording a new note needs a local live run.
 - **No Alertmanager in Compose.** Prometheus evaluates the rules and shows them
   at `/alerts`; there is no notification receiver. The intended route tree is
   below. Wiring it is one service and one config file when a channel exists.
-- **The public demo has no auth.** Do not put real documents or a provider key
-  on it.
+- **The public replay demo has no auth.** It is cache-only and cannot spend
+  money; live mode requires `CDI_API_KEYS`, rate limiting and the daily spend
+  breaker, but still do not put real documents or a provider key on a public
+  endpoint without a DPIA.
 - **The 60-second walkthrough measures a process, not a Docker build.** A cold
   `docker compose up --build` is minutes; image builds belong to CI (FO-06).
 

@@ -46,6 +46,11 @@ DEPLOY_NOTES = DEPLOY_DIR / "notes"
 SOURCE_BUNDLE = ROOT / "evals" / "replay" / "bundle.json"
 DOCUMENTS_DIR = ROOT / "data" / "splits" / "dev" / "documents"
 PREDICTIONS_DIR = ROOT / "data" / "runs" / "llm-dev-deepseek-flash-v1" / "degraded"
+PROSE_DOCUMENTS_DIR = ROOT / "data" / "splits" / "dev-prose" / "documents"
+PROSE_PREDICTIONS_DIR = (
+    ROOT / "data" / "runs" / "llm-dev-prose-deepseek-flash-v2" / "clean"
+)
+PROSE_DOCUMENT_ID = "syn-es-75fd98466ed5040b"
 
 # One ES/EN twin pair with OCR-ish damage in names, dates and diagnoses. Both
 # notes auto-accept most fields and escalate several under the benchmark bundle,
@@ -158,6 +163,54 @@ def build_deploy_fixture(
     written = prepare_cache(documents, cache_dir=cache_dir)
     if written != len(rows):
         raise RuntimeError(f"wrote {written} cache entries, expected {len(rows)}")
+    clean_path = deploy_dir / "clean_fixture.json"
+    if clean_path.is_file():
+        prepare_cache(load_fixture(clean_path), cache_dir=cache_dir)
+    return documents
+
+
+def build_prose_fixture(
+    *,
+    deploy_dir: Path = DEPLOY_DIR,
+    prose_documents_dir: Path = PROSE_DOCUMENTS_DIR,
+    prose_predictions_dir: Path = PROSE_PREDICTIONS_DIR,
+    document_id: str = PROSE_DOCUMENT_ID,
+) -> list[ReplayDocument]:
+    """Write ``prose_fixture.json`` and its replay cache entry from V2-08/V2-10."""
+    doc_path = prose_documents_dir / f"{document_id}.json"
+    pred_path = prose_predictions_dir / f"{document_id}.json"
+    for path in (doc_path, pred_path):
+        if not path.exists():
+            raise RuntimeError(
+                f"{path} is missing; run V2-10 prose extraction in the main "
+                "checkout before exporting the prose deploy fixture"
+            )
+    payload = json.loads(doc_path.read_text(encoding="utf-8"))
+    truth = [
+        {key: row.get(key) for key in TRUTH_KEYS}
+        for row in payload["ground_truth"].get("fields", ())
+    ]
+    prose_id = f"{document_id}-prose"
+    prediction = json.loads(pred_path.read_text(encoding="utf-8"))
+    prediction["document_id"] = prose_id
+    row = {
+        "document_id": prose_id,
+        "language": payload["language"],
+        "text": payload["clean_text"],
+        "truth": truth,
+        "prediction": prediction,
+    }
+    fixture = {"format": FIXTURE_FORMAT, "model_id": MODEL_ID, "documents": [row]}
+    fixture_path = deploy_dir / "prose_fixture.json"
+    fixture_path.write_text(
+        json.dumps(fixture, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    documents = load_fixture(fixture_path)
+    cache_dir = deploy_dir / "cache" / "llm"
+    written = prepare_cache(documents, cache_dir=cache_dir)
+    if written != 1:
+        raise RuntimeError(f"wrote {written} prose cache entries, expected 1")
     return documents
 
 
@@ -183,12 +236,19 @@ def main(argv: list[str] | None = None) -> int:
         default=SOURCE_BUNDLE,
         help="Calibrated bundle to copy (default evals/replay/bundle.json).",
     )
+    parser.add_argument(
+        "--include-prose",
+        action="store_true",
+        help="Also export the V2-08 Spanish prose / AEMPS-CIMA fixture and cache.",
+    )
     args = parser.parse_args(argv)
     try:
         documents = build_deploy_fixture(
             deploy_dir=args.deploy_dir,
             source_bundle=args.bundle,
         )
+        if args.include_prose:
+            documents.extend(build_prose_fixture(deploy_dir=args.deploy_dir))
     except (OSError, RuntimeError, ValueError) as exc:
         print(f"deploy fixture failed: {exc}")
         return 1

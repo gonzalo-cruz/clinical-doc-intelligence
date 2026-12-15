@@ -106,7 +106,7 @@ variable "min_replicas" {
 }
 
 variable "max_replicas" {
-  description = "Maximum replicas. One replica protects the in-memory review queue (D67)."
+  description = "Maximum replicas. Raise above 1 only when database_url points at shared Postgres (V2-05)."
   type        = number
   default     = 1
 
@@ -114,6 +114,13 @@ variable "max_replicas" {
     condition     = var.max_replicas >= 1
     error_message = "max_replicas must be at least 1."
   }
+}
+
+variable "database_url" {
+  description = "Shared transactional store URL (SQLite/Postgres). Empty keeps the container-local SQLite fallback (ephemeral across scale-to-zero)."
+  type        = string
+  default     = ""
+  sensitive   = true
 }
 
 variable "tags" {

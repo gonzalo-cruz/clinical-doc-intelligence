@@ -82,6 +82,12 @@ def main() -> int:
     print(f"seeded {bundle} at @{alias} v{version} in {tracking_uri}", file=sys.stderr)
 
     port = os.environ.get("PORT", "8000")
+    workers = os.environ.get("CDI_WORKERS") or os.environ.get("WEB_CONCURRENCY") or "1"
+    if not workers.isdigit() or int(workers) < 1:
+        print(
+            f"CDI_WORKERS must be a positive integer, got {workers!r}", file=sys.stderr
+        )
+        return 1
     os.execvp(
         "uvicorn",
         [
@@ -92,7 +98,7 @@ def main() -> int:
             "--port",
             port,
             "--workers",
-            "1",
+            workers,
             "--no-access-log",
         ],
     )

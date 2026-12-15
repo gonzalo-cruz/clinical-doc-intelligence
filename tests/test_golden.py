@@ -45,7 +45,7 @@ def _calibration():
         calibration_split="calibration",
         calibration_run="cal-run",
         calibration_documents=600,
-        quality_proxy="structure-damage-v1",
+        quality_proxy="ocr-noise-perplexity-v2",
         score_version=CALIBRATED_SCORE_VERSION,
     )
 
@@ -120,7 +120,7 @@ def _report() -> GoldenReport:
         calibration_split="calibration",
         calibration_run="cal-run",
         quality_threshold=0.84,
-        quality_proxy="structure-damage-v1",
+        quality_proxy="ocr-noise-perplexity-v2",
         score_version=CALIBRATED_SCORE_VERSION,
         alpha_critical=DEFAULT_ALPHA_CRITICAL,
         alpha_non_critical=DEFAULT_ALPHA_NON_CRITICAL,

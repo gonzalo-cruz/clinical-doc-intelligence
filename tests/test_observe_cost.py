@@ -99,6 +99,16 @@ def test_a_replay_row_is_counted_but_never_priced_as_a_failure() -> None:
     assert totals["tokens_complete"] is False
 
 
+def test_live_spend_eur_sums_known_priced_calls_only() -> None:
+    """The serving breaker reads known live EUR and excludes hits/unknowns."""
+    ledger = CallLedger(eur_per_usd=0.5)
+    ledger.record(CallUsage(model="m", milliseconds=10.0, cost_usd=0.4))
+    ledger.record(CallUsage(model="m", milliseconds=0.0, cache_hit=True))
+    ledger.record(CallUsage(model="m", milliseconds=10.0, cost_usd=None))
+
+    assert ledger.live_spend_eur() == pytest.approx(0.2)
+
+
 def test_a_wholly_replayed_ledger_has_no_live_cost() -> None:
     """A replay run reports zero live calls and an unknown, not zero, cost."""
     ledger = CallLedger()

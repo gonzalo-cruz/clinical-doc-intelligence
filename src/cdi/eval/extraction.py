@@ -37,6 +37,7 @@ from pathlib import Path
 from typing import Any
 
 from cdi import __version__
+from cdi.code.coder import ClinicalCoder
 from cdi.eval.harness import SplitGroundTruth
 from cdi.eval.predictions import PredictionRun, Regime, Variant
 from cdi.extract import DocumentExtraction, Language
@@ -301,11 +302,45 @@ def extraction_inputs(
     ]
 
 
+def _record_coding(
+    coder: ClinicalCoder | None,
+    item: ExtractionInput,
+    outcome: CorrectionOutcome,
+) -> None:
+    """Attach the code span after a valid extraction when a coder is supplied."""
+    if coder is None or outcome.extraction is None:
+        return
+    with stage_span(
+        "code",
+        SpanKind.CODE,
+        available=True,
+        coder=getattr(coder, "name", type(coder).__name__),
+    ) as span:
+        try:
+            results = coder.code_extraction(item.text, outcome.extraction)
+        except Exception as exc:  # noqa: BLE001 - coding must not drop a run
+            if span is not None:
+                span.set_error(str(exc))
+            logger.warning(
+                "coding failed for %s: %s",
+                item.document_id,
+                exc,
+            )
+            return
+        if span is not None:
+            span.set_attribute("mentions", len(results))
+            span.set_attribute(
+                "candidates",
+                sum(len(row.candidates) for row in results),
+            )
+
+
 def _extract_one(
     item: ExtractionInput,
     client: CompletionClient,
     *,
     max_retries: int,
+    coder: ClinicalCoder | None = None,
 ) -> CorrectionOutcome:
     """Run segmentation and bounded extraction for one document variant."""
     calls_before = len(client.ledger.calls)
@@ -325,6 +360,7 @@ def _extract_one(
             max_retries=max_retries,
         )
         _mark_replay(document_span, client.ledger, calls_before)
+        _record_coding(coder, item, outcome)
         if outcome.extraction is None and document_span is not None:
             document_span.set_error(outcome.failure or "extraction failed")
     return outcome
@@ -336,6 +372,7 @@ def _run_worker_item(
     *,
     max_retries: int,
     parent_recorder: TraceRecorder | None,
+    coder: ClinicalCoder | None = None,
 ) -> tuple[CorrectionOutcome, CallLedger, TraceRecorder | None, int, int]:
     """Run one extraction inside a worker thread with isolated ledger and trace."""
     clone = getattr(client, "with_ledger", None)
@@ -347,7 +384,12 @@ def _run_worker_item(
     local_ledger = CallLedger(eur_per_usd=client.ledger.eur_per_usd)
     worker_client = clone(local_ledger)
     if parent_recorder is None:
-        outcome = _extract_one(item, worker_client, max_retries=max_retries)
+        outcome = _extract_one(
+            item,
+            worker_client,
+            max_retries=max_retries,
+            coder=coder,
+        )
         return (
             outcome,
             local_ledger,
@@ -361,7 +403,12 @@ def _run_worker_item(
         sink=parent_recorder.sink,
     )
     with local_recorder.activate():
-        outcome = _extract_one(item, worker_client, max_retries=max_retries)
+        outcome = _extract_one(
+            item,
+            worker_client,
+            max_retries=max_retries,
+            coder=coder,
+        )
     return (
         outcome,
         local_ledger,
@@ -377,6 +424,7 @@ def run_extraction(
     *,
     max_retries: int = DEFAULT_MAX_RETRIES,
     workers: int = 1,
+    coder: ClinicalCoder | None = None,
 ) -> tuple[
     dict[Variant, dict[str, DocumentExtraction]],
     SchemaValidityReport,
@@ -393,6 +441,8 @@ def run_extraction(
             greater than 1, each worker uses an isolated ledger and trace
             recorder that are merged back in manifest order so artifacts stay
             deterministic.
+        coder: Optional CIE-10-ES coder; when supplied, each valid document
+            records its ``code`` span inside the same trace.
 
     Returns:
         Valid extractions keyed by variant then document id, the validity
@@ -416,7 +466,14 @@ def run_extraction(
     if workers == 1:
         outcomes: list[CorrectionOutcome] = []
         for idx, item in enumerate(items, start=1):
-            outcomes.append(_extract_one(item, client, max_retries=max_retries))
+            outcomes.append(
+                _extract_one(
+                    item,
+                    client,
+                    max_retries=max_retries,
+                    coder=coder,
+                )
+            )
             if total >= 50 and (idx % 50 == 0 or idx == total):
                 logger.info("extracted %d/%d document variants", idx, total)
     else:
@@ -430,6 +487,7 @@ def run_extraction(
                     client,
                     max_retries=max_retries,
                     parent_recorder=parent_recorder,
+                    coder=coder,
                 )
                 for item in items
             ]
@@ -528,6 +586,7 @@ def write_llm_run(
     workers: int = 1,
     cache_hit: bool = False,
     sink: TraceSink | None = None,
+    coder: ClinicalCoder | None = None,
 ) -> tuple[SchemaValidityReport, CorrectionReport]:
     """Extract a split, write valid predictions and all three run reports.
 
@@ -554,6 +613,8 @@ def write_llm_run(
             is also tagged automatically, so a second run needs no extra flag.
         sink: Optional live trace sink. ``None`` writes only the local ledger,
             which is the offline default.
+        coder: Optional CIE-10-ES coder; when supplied, each valid document
+            records its ``code`` span in ``traces.json`` and the sink.
 
     Returns:
         The schema-validity report and the retry gain/cost report.
@@ -591,6 +652,7 @@ def write_llm_run(
             client,
             max_retries=max_retries,
             workers=workers,
+            coder=coder,
         )
     run_ledger = client.ledger.snapshot(calls_before)
     if cache_hit:

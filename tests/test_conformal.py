@@ -549,18 +549,41 @@ def _render_note(language: Language = Language.ES) -> str:
 
 
 def test_clean_note_scores_high_and_damaged_note_scores_low() -> None:
-    """The proxy reads structure and damage, not the degradation label."""
+    """The template-free proxy reads noise, not the degradation label or headers."""
     clean = _render_note()
     damaged = "Ã‚Â Informe de alta hospitalaria\n\n" + "daÃ±o " * 40
 
     clean_signals = quality_signals(clean, Language.ES)
     damaged_signals = quality_signals(damaged, Language.ES)
 
-    assert clean_signals.segmentation_ok is True
+    assert clean_signals.ocr_noise == pytest.approx(0.0)
+    assert clean_signals.character_noise == pytest.approx(0.0)
     assert clean_signals.score > 0.8
-    assert damaged_signals.segmentation_ok is False
-    assert damaged_signals.score < 0.3
+    assert damaged_signals.character_noise > 0.5
+    assert damaged_signals.score < 0.7
     assert quality_score(clean, Language.ES) > quality_score(damaged, Language.ES)
+
+
+def test_template_free_proxy_does_not_require_discharge_summary_headers() -> None:
+    """Real headerless prose scores high; noise components are observable."""
+    prose = (
+        "Mujer de 29 años con antecedentes de ulcus duodenal y estreñimiento "
+        "que consulta por dolor en fosa renal derecha compatible con crisis "
+        "renoureteral. No antecedentes de nefrolitiasis ni hematuria. La "
+        "ecografía objetiva ectasia pielocalicial renal derecha. " * 4
+    )
+    signals = quality_signals(prose, Language.ES)
+    assert signals.score > 0.8
+    assert signals.ocr_noise == pytest.approx(0.0)
+    assert signals.character_noise == pytest.approx(0.0)
+
+    ocr = quality_signals(prose + " Atria1 mi9rana l0s 5O ml 2O24.", Language.ES)
+    assert ocr.ocr_noise > 0.0
+    assert ocr.score < signals.score
+
+    mojibake = quality_signals(prose.replace("a", "Ã¡", 40), Language.ES)
+    assert mojibake.character_noise > 0.0
+    assert mojibake.score < signals.score
 
 
 def test_nonconformity_score_worsens_as_note_quality_drops() -> None:

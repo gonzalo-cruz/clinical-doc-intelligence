@@ -5,7 +5,7 @@
     "conformal_alpha": 0.1,
     "model_id": "deepseek/deepseek-flash",
     "mondrian_quantiles": {
-      "quality_threshold": 0.84,
+      "quality_threshold": 0.8881042171739846,
       "score_version": "heuristic-v1",
       "strata": [
         {
@@ -41,16 +41,21 @@
       "system": "30c1620317e7ff48cc40e837675f18470b43d218c8de8d5bc3e11b503e05a94e"
     },
     "quality_proxy_config": {
-      "cleanliness_weight": 0.2,
-      "damage_scale": 50.0,
+      "character_scale": 50.0,
+      "character_weight": 0.35,
       "duplicate_section_penalty": 0.05,
-      "structural_weight": 0.8,
-      "threshold": 0.84,
-      "version": "structure-damage-v1"
+      "ocr_scale": 15.0,
+      "ocr_weight": 0.35,
+      "perplexity_base_bits": 3.5,
+      "perplexity_min_chars": 400,
+      "perplexity_span_bits": 3.0,
+      "perplexity_weight": 0.3,
+      "threshold": 0.8881042171739846,
+      "version": "ocr-noise-perplexity-v2"
     },
     "schema_version": "clinical_document_extraction@sha256:7a38f39db536e56996a7443b412a7175bc268ba9e338e2c2314cca069e82be72",
     "terminology_sha": "3695159d8f9a5a77e7ecdcee29657debbee4ed74b470a6d6143e99c80a5782fc"
   },
-  "bundle_sha256": "dc5e9d64e681263f6eacdb70b8f1a21c548e402a64f94269e9c4d6784ad29ec2",
+  "bundle_sha256": "e6d908c23caf7c17ab16a625bc1c92b6fb69bd320d960221bf338ea0b9f474a4",
   "format": "cdi-pipeline-bundle-v1"
 }

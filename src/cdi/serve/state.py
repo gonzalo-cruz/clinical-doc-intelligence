@@ -34,15 +34,22 @@ from __future__ import annotations
 
 import json
 import logging
+import threading
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Literal, Protocol
+from typing import Any, Literal, Protocol
 from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from sqlalchemy import insert, select, update
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
+import cdi.code as code_package
+from cdi.code import terminology as code_terminology
+from cdi.code.coder import ClinicalCoder, load_coder
+from cdi.code.terminology import TerminologyError
 from cdi.conformal.aci import (
     DEFAULT_GAMMA,
     MAX_ALPHA,
@@ -69,6 +76,15 @@ from cdi.review import (
     ReviewLabel,
     ReviewQueue,
     write_review,
+)
+from cdi.serve.database import (
+    DEFAULT_DATABASE_FILE,
+    StateDatabase,
+    aci_state,
+    decode_datetime,
+    default_database_url,
+    encode_datetime,
+    review_tickets,
 )
 from cdi.serve.settings import ServiceSettings
 
@@ -332,6 +348,7 @@ class OnlineACI:
     gamma: float = DEFAULT_GAMMA
     state_path: Path | None = None
     windows: list[ACIWindow] = field(default_factory=list)
+    database: StateDatabase | None = None
 
     @classmethod
     def open(
@@ -341,6 +358,8 @@ class OnlineACI:
         target_alpha: float,
         gamma: float = DEFAULT_GAMMA,
         state_dir: Path | None = None,
+        database: StateDatabase | None = None,
+        database_url: str | None = None,
     ) -> OnlineACI:
         """Load the persisted budget, or start one at the bundle's alpha.
 
@@ -348,12 +367,22 @@ class OnlineACI:
             bundle_version: Version that owns this state.
             target_alpha: The bundle's calibrated budget.
             gamma: ACI step size.
-            state_dir: Directory holding ``aci_state.json``; ``None`` keeps the
-                controller in memory.
+            state_dir: Directory holding the default SQLite store and the
+                compatibility ``aci_state.json`` snapshot; ``None`` keeps the
+                controller in memory unless a database is supplied.
+            database: Shared database created by the service. When omitted and
+                ``state_dir`` is set, the default SQLite file is opened.
+            database_url: Explicit SQLAlchemy URL, used when ``database`` is
+                omitted.
 
         Returns:
             A controller ready to consume review windows.
         """
+        db = database
+        if db is None and database_url is not None:
+            db = StateDatabase(database_url)
+        if db is None and state_dir is not None:
+            db = StateDatabase(default_database_url(state_dir))
         path = None if state_dir is None else state_dir / ACI_STATE_FILE
         controller = cls(
             bundle_version=bundle_version,
@@ -361,39 +390,144 @@ class OnlineACI:
             alpha=target_alpha,
             gamma=gamma,
             state_path=path,
+            database=db,
         )
-        if path is None or not path.exists():
-            return controller
+        if db is not None and not controller._load_from_database():
+            controller._load_legacy_snapshot()
+        return controller
+
+    def _load_from_database(self) -> bool:
+        """Load this bundle's row, returning whether valid state was found."""
+        if self.database is None:
+            return False
         try:
-            payload = json.loads(path.read_text(encoding="utf-8"))
+            with self.database.engine.connect() as conn:
+                row = (
+                    conn.execute(
+                        select(aci_state).where(
+                            aci_state.c.bundle_version == self.bundle_version
+                        )
+                    )
+                    .mappings()
+                    .first()
+                )
+        except SQLAlchemyError as exc:
+            logger.warning(
+                "ignoring unreadable ACI state for bundle %r: %s",
+                self.bundle_version,
+                exc,
+            )
+            return False
+        if row is None:
+            return False
+        parsed = self._parse_row(row)
+        if parsed is None:
+            return False
+        self.alpha, self.windows = parsed
+        return True
+
+    def _load_legacy_snapshot(self) -> None:
+        """Import the pre-V2-05 JSON snapshot once if no DB row exists yet."""
+        if self.state_path is None or not self.state_path.exists():
+            return
+        try:
+            payload = json.loads(self.state_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
-            logger.warning("ignoring unreadable ACI state at %s: %s", path, exc)
-            return controller
+            logger.warning(
+                "ignoring unreadable ACI state at %s: %s", self.state_path, exc
+            )
+            return
         if payload.get("format") != ACI_STATE_FORMAT:
-            logger.warning("ignoring ACI state at %s: unknown format", path)
-            return controller
-        if payload.get("bundle_version") != bundle_version:
+            logger.warning("ignoring ACI state at %s: unknown format", self.state_path)
+            return
+        if payload.get("bundle_version") != self.bundle_version:
             logger.info(
                 "resetting alpha_t at %s: state belongs to bundle %r",
-                path,
+                self.state_path,
                 payload.get("bundle_version"),
             )
-            return controller
+            return
         try:
             alpha = float(payload["alpha"])
             target = float(payload["target_alpha"])
-            windows = tuple(
+            windows = [
                 ACIWindow.model_validate(row) for row in payload.get("windows", ())
-            )
+            ]
         except (KeyError, TypeError, ValueError, ValidationError) as exc:
-            logger.warning("ignoring invalid ACI state at %s: %s", path, exc)
-            return controller
-        if not (0.0 < alpha < 1.0) or target != controller.target_alpha:
-            logger.warning("ignoring ACI state at %s: alpha or target mismatch", path)
-            return controller
-        controller.alpha = alpha
-        controller.windows = list(windows[-ACI_HISTORY_LIMIT:])
-        return controller
+            logger.warning("ignoring invalid ACI state at %s: %s", self.state_path, exc)
+            return
+        if not (0.0 < alpha < 1.0) or target != self.target_alpha:
+            logger.warning(
+                "ignoring ACI state at %s: alpha or target mismatch", self.state_path
+            )
+            return
+        self.alpha = alpha
+        self.windows = windows[-ACI_HISTORY_LIMIT:]
+        if self.database is not None:
+            self._write_row_values(
+                self.alpha,
+                self.windows,
+                record=windows[-1].recorded_at if windows else datetime.now(UTC),
+            )
+
+    def _parse_row(
+        self, row: Mapping[str, object]
+    ) -> tuple[float, list[ACIWindow]] | None:
+        """Validate one persisted ACI row against the served bundle."""
+        try:
+            target = float(row["target_alpha"])  # type: ignore[arg-type]
+            alpha = float(row["alpha"])  # type: ignore[arg-type]
+            raw_windows = json.loads(str(row["windows_json"]))
+            windows = [ACIWindow.model_validate(item) for item in raw_windows]
+        except (
+            KeyError,
+            TypeError,
+            ValueError,
+            ValidationError,
+            json.JSONDecodeError,
+        ) as exc:
+            logger.warning(
+                "ignoring invalid ACI state for bundle %r: %s",
+                self.bundle_version,
+                exc,
+            )
+            return None
+        if not (0.0 < alpha < 1.0) or target != self.target_alpha:
+            logger.warning(
+                "ignoring ACI state for bundle %r: alpha or target mismatch",
+                self.bundle_version,
+            )
+            return None
+        return alpha, windows[-ACI_HISTORY_LIMIT:]
+
+    def refresh(self) -> None:
+        """Reload the budget from the shared store before serving a response."""
+        if self.database is None:
+            return
+        try:
+            with self.database.engine.connect() as conn:
+                row = (
+                    conn.execute(
+                        select(aci_state).where(
+                            aci_state.c.bundle_version == self.bundle_version
+                        )
+                    )
+                    .mappings()
+                    .first()
+                )
+        except SQLAlchemyError as exc:
+            logger.warning("could not refresh ACI state: %s", exc)
+            return
+        if row is None:
+            self.alpha = self.target_alpha
+            self.windows = []
+            return
+        parsed = self._parse_row(row)
+        if parsed is None:
+            self.alpha = self.target_alpha
+            self.windows = []
+            return
+        self.alpha, self.windows = parsed
 
     def observe(
         self,
@@ -435,21 +569,104 @@ class OnlineACI:
         fields = queue.fields
         accepted = len(queue.auto_accepted)
         observed_loss, observed_stratum = self._loss(queue, audit_rows, auto)
-        before = self.alpha
-        after = before
-        if observed_loss is not None:
-            lower, upper = _clip_bounds(self.target_alpha)
-            after = aci_update(
-                before,
-                observed_loss,
-                target_alpha=self.target_alpha,
-                gamma=self.gamma,
-                min_alpha=lower,
-                max_alpha=upper,
+        audited_wrong = sum(1 for label in audit_rows if not label.correct)
+        if self.database is None:
+            before = self.alpha
+            after = self._next_alpha(before, observed_loss)
+            window = self._window(
+                review_id=review_id,
+                document_id=document_id,
+                record=record,
+                fields=fields,
+                accepted=accepted,
+                audited=len(audit_rows),
+                audited_wrong=audited_wrong,
+                observed_loss=observed_loss,
+                observed_stratum=observed_stratum,
+                before=before,
+                after=after,
+            )
+            self.alpha = after
+            self.windows.append(window)
+            del self.windows[:-ACI_HISTORY_LIMIT]
+            self._persist()
+            return self._update(
+                review_id=review_id,
+                document_id=document_id,
+                fields=fields,
+                accepted=accepted,
+                audited=len(audit_rows),
+                audited_wrong=audited_wrong,
+                observed_loss=observed_loss,
+                observed_stratum=observed_stratum,
+                before=before,
+                after=after,
             )
 
-        audited_wrong = sum(1 for label in audit_rows if not label.correct)
-        window = ACIWindow(
+        for attempt in range(5):
+            try:
+                with self.database.engine.begin() as conn:
+                    row = (
+                        conn.execute(
+                            select(aci_state)
+                            .where(aci_state.c.bundle_version == self.bundle_version)
+                            .with_for_update()
+                        )
+                        .mappings()
+                        .first()
+                    )
+                    parsed = None if row is None else self._parse_row(row)
+                    if parsed is None:
+                        before = self.target_alpha
+                        current_windows: list[ACIWindow] = []
+                    else:
+                        before, current_windows = parsed
+                    after = self._next_alpha(before, observed_loss)
+                    window = self._window(
+                        review_id=review_id,
+                        document_id=document_id,
+                        record=record,
+                        fields=fields,
+                        accepted=accepted,
+                        audited=len(audit_rows),
+                        audited_wrong=audited_wrong,
+                        observed_loss=observed_loss,
+                        observed_stratum=observed_stratum,
+                        before=before,
+                        after=after,
+                    )
+                    new_windows = (current_windows + [window])[-ACI_HISTORY_LIMIT:]
+                    values = {
+                        "target_alpha": self.target_alpha,
+                        "gamma": self.gamma,
+                        "alpha": after,
+                        "windows_json": json.dumps(
+                            [item.model_dump(mode="json") for item in new_windows],
+                            sort_keys=True,
+                        ),
+                        "updated_at": encode_datetime(record),
+                    }
+                    if row is None:
+                        conn.execute(
+                            insert(aci_state).values(
+                                bundle_version=self.bundle_version, **values
+                            )
+                        )
+                    else:
+                        conn.execute(
+                            update(aci_state)
+                            .where(aci_state.c.bundle_version == self.bundle_version)
+                            .values(**values)
+                        )
+                break
+            except IntegrityError:
+                if attempt == 4:
+                    raise
+                continue
+        self.alpha = after
+        self.windows = new_windows
+        self._persist()
+        return self._update(
             review_id=review_id,
             document_id=document_id,
             fields=fields,
@@ -458,20 +675,75 @@ class OnlineACI:
             audited_wrong=audited_wrong,
             observed_loss=observed_loss,
             observed_stratum=observed_stratum,
+            before=before,
+            after=after,
+        )
+
+    def _next_alpha(self, before: float, observed_loss: float | None) -> float:
+        """Apply one ACI step, holding the budget when there is no audit."""
+        if observed_loss is None:
+            return before
+        lower, upper = _clip_bounds(self.target_alpha)
+        return aci_update(
+            before,
+            observed_loss,
+            target_alpha=self.target_alpha,
+            gamma=self.gamma,
+            min_alpha=lower,
+            max_alpha=upper,
+        )
+
+    def _window(
+        self,
+        *,
+        review_id: str,
+        document_id: str,
+        record: datetime,
+        fields: int,
+        accepted: int,
+        audited: int,
+        audited_wrong: int,
+        observed_loss: float | None,
+        observed_stratum: str | None,
+        before: float,
+        after: float,
+    ) -> ACIWindow:
+        """Build the persisted window row for one review."""
+        return ACIWindow(
+            review_id=review_id,
+            document_id=document_id,
+            fields=fields,
+            accepted=accepted,
+            audited=audited,
+            audited_wrong=audited_wrong,
+            observed_loss=observed_loss,
+            observed_stratum=observed_stratum,
             alpha_before=before,
             alpha_after=after,
             recorded_at=record,
         )
-        self.alpha = after
-        self.windows.append(window)
-        del self.windows[:-ACI_HISTORY_LIMIT]
-        self._persist()
+
+    def _update(
+        self,
+        *,
+        review_id: str,
+        document_id: str,
+        fields: int,
+        accepted: int,
+        audited: int,
+        audited_wrong: int,
+        observed_loss: float | None,
+        observed_stratum: str | None,
+        before: float,
+        after: float,
+    ) -> ACIUpdate:
+        """Build the response payload from one completed ACI window."""
         return ACIUpdate(
             review_id=review_id,
             document_id=document_id,
             fields=fields,
             accepted=accepted,
-            audited=len(audit_rows),
+            audited=audited,
             audited_wrong=audited_wrong,
             observed_loss=observed_loss,
             observed_stratum=observed_stratum,
@@ -555,8 +827,51 @@ class OnlineACI:
             return None, None
         return accepted * (wrong / audited) / fields, "pooled"
 
+    def _write_row_values(
+        self,
+        alpha: float,
+        windows: list[ACIWindow],
+        *,
+        record: datetime,
+    ) -> None:
+        """Persist a legacy snapshot import directly into the shared store."""
+        if self.database is None:
+            return
+        with self.database.engine.begin() as conn:
+            row = (
+                conn.execute(
+                    select(aci_state.c.bundle_version).where(
+                        aci_state.c.bundle_version == self.bundle_version
+                    )
+                )
+                .mappings()
+                .first()
+            )
+            values = {
+                "target_alpha": self.target_alpha,
+                "gamma": self.gamma,
+                "alpha": alpha,
+                "windows_json": json.dumps(
+                    [item.model_dump(mode="json") for item in windows],
+                    sort_keys=True,
+                ),
+                "updated_at": encode_datetime(record),
+            }
+            if row is None:
+                conn.execute(
+                    insert(aci_state).values(
+                        bundle_version=self.bundle_version, **values
+                    )
+                )
+            else:
+                conn.execute(
+                    update(aci_state)
+                    .where(aci_state.c.bundle_version == self.bundle_version)
+                    .values(**values)
+                )
+
     def _persist(self) -> None:
-        """Write the controller state, logging rather than failing on I/O."""
+        """Mirror the current state to the legacy JSON snapshot when configured."""
         if self.state_path is None:
             return
         payload = {
@@ -569,7 +884,9 @@ class OnlineACI:
         }
         try:
             self.state_path.parent.mkdir(parents=True, exist_ok=True)
-            temporary = self.state_path.with_name(f".{self.state_path.name}.tmp")
+            temporary = self.state_path.with_name(
+                f".{self.state_path.name}.{uuid4().hex}.tmp"
+            )
             temporary.write_text(
                 json.dumps(payload, indent=2, sort_keys=True) + "\n",
                 encoding="utf-8",
@@ -596,18 +913,36 @@ class ReviewTicket:
 
 
 class ReviewStore:
-    """In-process review queue with on-disk completed artifacts.
+    """Durable review queue backed by the shared transactional store.
 
-    Pending tickets live in memory: the queue is a work list, not an audit
-    trail. The artifact a reviewer produced is written to ``review.json`` and
-    ``review.md`` under the configured review directory, which is the durable
-    record and the one ACI reads back after a restart.
+    Pending and completed tickets live in the database so a restart or another
+    replica sees the same work list. Completed reviews still write the
+    ``review.json``/``review.md`` artifacts under ``review_dir`` for humans and
+    for the existing CLI; the database row is the transactional authority.
     """
 
-    def __init__(self, review_dir: Path) -> None:
-        """Create an empty store writing artifacts under ``review_dir``."""
+    def __init__(
+        self,
+        review_dir: Path,
+        *,
+        database: StateDatabase | None = None,
+        database_url: str | None = None,
+    ) -> None:
+        """Create a store writing artifacts under ``review_dir``.
+
+        Args:
+            review_dir: Directory for completed ``review.json``/``review.md``.
+            database: Shared database created by the service. When omitted,
+                a SQLite file under ``review_dir`` is opened.
+            database_url: Explicit SQLAlchemy URL used when ``database`` is
+                omitted.
+        """
         self.review_dir = review_dir
-        self._tickets: dict[str, ReviewTicket] = {}
+        if database is not None:
+            self.database = database
+        else:
+            url = database_url or f"sqlite:///{review_dir / DEFAULT_DATABASE_FILE}"
+            self.database = StateDatabase(url)
 
     def add(
         self,
@@ -625,28 +960,88 @@ class ReviewStore:
             queue=queue,
             created_at=now if now is not None else datetime.now(UTC),
         )
-        self._tickets[ticket.review_id] = ticket
+        for attempt in range(5):
+            try:
+                with self.database.engine.begin() as conn:
+                    conn.execute(
+                        insert(review_tickets).values(
+                            review_id=ticket.review_id,
+                            document_id=ticket.document_id,
+                            language=ticket.language.value,
+                            text=ticket.text,
+                            queue_json=queue.model_dump_json(),
+                            status=ticket.status,
+                            created_at=encode_datetime(ticket.created_at),
+                            completed_at=None,
+                            review_json=None,
+                        )
+                    )
+                return ticket
+            except IntegrityError:
+                if attempt == 4:
+                    raise
+                ticket.review_id = _new_review_id()
         return ticket
+
+    def _row_to_ticket(self, row: Mapping[str, object]) -> ReviewTicket:
+        """Rebuild one ticket from its persisted row."""
+        queue = ReviewQueue.model_validate_json(str(row["queue_json"]))
+        raw_review = row["review_json"]
+        review = (
+            None
+            if raw_review is None
+            else ReviewedDocument.model_validate_json(str(raw_review))
+        )
+        return ReviewTicket(
+            review_id=str(row["review_id"]),
+            document_id=str(row["document_id"]),
+            language=Language(str(row["language"])),
+            text=str(row["text"]),
+            queue=queue,
+            created_at=decode_datetime(str(row["created_at"])),
+            status=str(row["status"]),  # type: ignore[arg-type]
+            review=review,
+        )
 
     def get(self, review_id: str) -> ReviewTicket:
         """Return one ticket.
 
         Raises:
-            KeyError: If the id is unknown, including after a restart because
-                pending tickets are not persisted.
+            KeyError: If the id is unknown.
         """
-        return self._tickets[review_id]
+        with self.database.engine.connect() as conn:
+            row = (
+                conn.execute(
+                    select(review_tickets).where(
+                        review_tickets.c.review_id == review_id
+                    )
+                )
+                .mappings()
+                .first()
+            )
+        if row is None:
+            raise KeyError(review_id)
+        return self._row_to_ticket(row)
 
     def pending(self) -> list[ReviewTicket]:
         """Return pending tickets, oldest first."""
-        return sorted(
-            (ticket for ticket in self._tickets.values() if ticket.status == "pending"),
-            key=lambda ticket: ticket.created_at,
-        )
+        return self._query("pending")
 
     def all(self) -> list[ReviewTicket]:
-        """Return every ticket of this process, oldest first."""
-        return sorted(self._tickets.values(), key=lambda ticket: ticket.created_at)
+        """Return every ticket, oldest first."""
+        return self._query(None)
+
+    def _query(self, status: str | None) -> list[ReviewTicket]:
+        """Read tickets from the shared store in deterministic order."""
+        statement = select(review_tickets)
+        if status is not None:
+            statement = statement.where(review_tickets.c.status == status)
+        statement = statement.order_by(
+            review_tickets.c.created_at.asc(), review_tickets.c.review_id.asc()
+        )
+        with self.database.engine.connect() as conn:
+            rows = conn.execute(statement).mappings().all()
+        return [self._row_to_ticket(row) for row in rows]
 
     def complete(
         self,
@@ -663,15 +1058,49 @@ class ReviewStore:
             ``review.json`` and ``review.md`` paths.
 
         Raises:
-            ReviewConflictError: If the ticket's artifact already exists.
+            KeyError: If the ticket row does not exist.
+            ReviewConflictError: If the ticket is already completed or its
+                artifact already exists.
             ReviewError: If the artifact cannot be written.
         """
         out_dir = self.review_dir / ticket.review_id
-        if (out_dir / REVIEW_JSON).exists():
-            raise ReviewConflictError(
-                f"review {ticket.review_id!r} already has a persisted artifact"
+        with self.database.engine.begin() as conn:
+            row = (
+                conn.execute(
+                    select(review_tickets)
+                    .where(review_tickets.c.review_id == ticket.review_id)
+                    .with_for_update()
+                )
+                .mappings()
+                .first()
             )
-        paths = write_review(review, out_dir)
+            if row is None:
+                raise KeyError(ticket.review_id)
+            if row["status"] != "pending":
+                raise ReviewConflictError(
+                    f"review {ticket.review_id!r} is already completed"
+                )
+            if (out_dir / REVIEW_JSON).exists():
+                raise ReviewConflictError(
+                    f"review {ticket.review_id!r} already has a persisted artifact"
+                )
+            result = conn.execute(
+                update(review_tickets)
+                .where(
+                    review_tickets.c.review_id == ticket.review_id,
+                    review_tickets.c.status == "pending",
+                )
+                .values(
+                    status="completed",
+                    completed_at=encode_datetime(review.completed_at),
+                    review_json=review.model_dump_json(),
+                )
+            )
+            if result.rowcount != 1:
+                raise ReviewConflictError(
+                    f"review {ticket.review_id!r} is already completed"
+                )
+            paths = write_review(review, out_dir)
         ticket.status = "completed"
         ticket.review = review
         return paths
@@ -685,6 +1114,7 @@ class ReadyService:
     calibration: MondrianCalibration
     client: CompletionClient
     aci: OnlineACI
+    coder: ClinicalCoder | None = None
 
 
 @dataclass(slots=True)
@@ -694,15 +1124,84 @@ class ServiceState:
     settings: ServiceSettings
     loader: BundleSource
     client: CompletionClient | None = None
+    coder: ClinicalCoder | None = None
     review_store: ReviewStore | None = None
+    database: StateDatabase | None = None
+    trace_sink: Any = None
+    trace_lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
     _bundle: LoadedBundle | None = None
     _calibration: MondrianCalibration | None = None
     _aci: OnlineACI | None = None
+    _coder: ClinicalCoder | None = None
+    _coder_loaded: bool = False
 
     def __post_init__(self) -> None:
-        """Create the store now; the bundle needs a registry round trip."""
+        """Create the shared store now; the bundle needs a registry round trip."""
+        if self.database is None:
+            self.database = StateDatabase(self.settings.state_database_url)
         if self.review_store is None:
-            self.review_store = ReviewStore(self.settings.review_dir)
+            self.review_store = ReviewStore(
+                self.settings.review_dir, database=self.database
+            )
+        if self.coder is not None:
+            self._coder = self.coder
+            self._coder_loaded = True
+
+    def close(self) -> None:
+        """Dispose the shared store connections when the app stops."""
+        if self.database is not None:
+            self.database.dispose()
+
+    @property
+    def trace_path(self) -> Path:
+        """Return where the service writes its local trace ledger."""
+        if self.settings.trace_file is not None:
+            return self.settings.trace_file
+        return self.settings.state_dir / "traces.json"
+
+    def coding(self) -> ClinicalCoder | None:
+        """Return the CIE-10-ES coder, or ``None`` when no index is available.
+
+        The terminology artifact is optional for serving: extraction, FHIR
+        validation and review still work without it, and the response reports
+        an empty coding block when no artifact exists. Loading is attempted
+        once and cached, success or failure.
+        """
+        if self._coder_loaded:
+            return self._coder
+        self._coder_loaded = True
+        try:
+            path = self._coding_index_path()
+            if path is None:
+                logger.info("CIE-10-ES coding index not found; returning empty coding")
+                return None
+            self._coder = load_coder(
+                path,
+                top_k=self.settings.coding_top_k,
+            )
+            logger.info(
+                "CIE-10-ES coder ready (%s, index=%s)",
+                self._coder.name,
+                path,
+            )
+        except (TerminologyError, OSError, ValueError) as exc:
+            logger.warning("CIE-10-ES coding unavailable: %s", exc)
+            self._coder = None
+        return self._coder
+
+    def _coding_index_path(self) -> Path | None:
+        """Resolve the configured or default terminology artifact path."""
+        configured = self.settings.coding_index_path
+        if configured is not None:
+            return configured
+        candidates = (
+            getattr(code_package, "DEFAULT_INDEX_PATH", None),
+            getattr(code_terminology, "DEFAULT_INDEX_PATH", None),
+        )
+        for candidate in candidates:
+            if isinstance(candidate, Path) and candidate.is_file():
+                return candidate
+        return None
 
     @property
     def store(self) -> ReviewStore:
@@ -731,11 +1230,13 @@ class ServiceState:
         calibration = self._calibration_for(bundle)
         client = self._client_for(bundle)
         aci = self._aci_for(bundle)
+        aci.refresh()
         return ReadyService(
             bundle=bundle,
             calibration=calibration,
             client=client,
             aci=aci,
+            coder=self.coding(),
         )
 
     def _load_bundle(self) -> LoadedBundle:
@@ -776,6 +1277,7 @@ class ServiceState:
                 bundle_version=bundle.version,
                 target_alpha=bundle.bundle.conformal_alpha,
                 state_dir=self.settings.state_dir,
+                database=self.database,
             )
         return self._aci
 

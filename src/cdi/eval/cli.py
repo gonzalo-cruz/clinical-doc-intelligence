@@ -9,6 +9,7 @@ import os
 import sys
 from collections import defaultdict
 from collections.abc import Sequence
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -16,7 +17,26 @@ from dotenv import find_dotenv, load_dotenv
 
 from cdi import __version__
 from cdi.code import DEFAULT_INDEX_PATH, CodeIndex, TerminologyError, load_artifact
-from cdi.code.rerank import RERANK_POOL
+from cdi.code.context_rerank import (
+    DEFAULT_CROSS_ENCODER_MODEL,
+    ContextualReranker,
+    FastEmbedCrossEncoder,
+    OnnxCrossEncoder,
+    RerankError,
+)
+from cdi.code.crosswalk import (
+    DEFAULT_CROSSWALK_PATH,
+    CrosswalkError,
+    load_crosswalk,
+)
+from cdi.code.dense import (
+    DEFAULT_DENSE_MODEL,
+    DenseError,
+    DenseIndex,
+    FastEmbedEncoder,
+)
+from cdi.code.hybrid import DEFAULT_LEXICAL_WEIGHT, HybridIndex
+from cdi.code.rerank import RERANK_POOL, CodeReranker
 from cdi.conformal import (
     DEFAULT_ALPHA,
     DEFAULT_ALPHAS,
@@ -58,6 +78,11 @@ from cdi.eval.ci_gate import (
     GateError,
     run_gate,
 )
+from cdi.eval.coder_scorer import (
+    render_coder_scorer_markdown,
+    run_coder_scorer_evaluation,
+    write_coder_scorer_report,
+)
 from cdi.eval.codesp_coding import (
     IDF_FLOOR as CODIESP_IDF_FLOOR,
 )
@@ -96,6 +121,44 @@ from cdi.eval.codiesp_llm import (
 from cdi.eval.codiesp_llm import (
     render_markdown as render_codesp_llm_markdown,
 )
+from cdi.eval.codiesp_llm_rerank import (
+    DEFAULT_LLM_RERANK_MAX_TOKENS,
+    DEFAULT_LLM_RERANK_MODEL,
+    DEFAULT_LLM_RERANK_WORKERS,
+    DEFAULT_MAX_CANDIDATES,
+    DEFAULT_POOL_PER_QUERY,
+    LLMRerankError,
+    default_llm_rerank_run_id,
+    make_cached_client,
+    run_llm_rerank,
+)
+from cdi.eval.codiesp_recalibration import (
+    DEFAULT_TARGET_CRITICAL_MISS,
+    DEFAULT_TRAIN_NOTES,
+    DEFAULT_TRAIN_SEED,
+    DEFAULT_TRIGGER_MAX_REVIEW_VOLUME,
+    DEFAULT_TRIGGER_MIN_AUC,
+    CoderModelRegistry,
+    CoderRegistryError,
+    RecalibrationTriggerConfig,
+    RecalibrationTriggerMetrics,
+    RegistryInfo,
+    render_recalibration_markdown,
+    run_recalibration,
+    write_recalibration_report,
+)
+from cdi.eval.codiesp_recalibration import (
+    EXPERIMENT_NAME as CODER_EXPERIMENT_NAME,
+)
+from cdi.eval.codiesp_recalibration import (
+    MAX_TRAIN_NOTES as CODER_MAX_TRAIN_NOTES,
+)
+from cdi.eval.codiesp_recalibration import (
+    MIN_TRAIN_NOTES as CODER_MIN_TRAIN_NOTES,
+)
+from cdi.eval.codiesp_recalibration import (
+    MODEL_NAME as CODER_MODEL_NAME,
+)
 from cdi.eval.coding import build_coding_cases, evaluate_coding, render_coding_report
 from cdi.eval.copy_code import check_copy_code
 from cdi.eval.extraction import TRACES_FILE, default_run_id, write_llm_run
@@ -114,6 +177,36 @@ from cdi.eval.golden import (
     write_golden_report,
 )
 from cdi.eval.harness import HarnessError, evaluate, load_split_ground_truth
+from cdi.eval.head_to_head import (
+    DEFAULT_SYNTHETIC_PROSE_SPLIT,
+    DEFAULT_SYNTHETIC_SPLIT,
+    DEFAULT_SYNTHETIC_V1_COST_RUN,
+    DEFAULT_SYNTHETIC_V1_RUN,
+    DEFAULT_TRAIN_RERANK_RUN,
+    DEFAULT_TRAIN_RUN,
+    DEFAULT_V1_COST_RUN,
+    DEFAULT_V1_RUN,
+    DEFAULT_V2_RERANK_RUN,
+    DEFAULT_V2_RUN,
+    HeadToHeadError,
+    HeadToHeadReport,
+    build_prose_mirror_split,
+    render_codesp_pareto_svg,
+    render_head_to_head_markdown,
+    run_codiesp_head_to_head,
+    run_synthetic_head_to_head,
+    write_head_to_head_report,
+)
+from cdi.eval.hybrid_coding import (
+    DEFAULT_BOOTSTRAP_CONFIDENCE,
+    DEFAULT_BOOTSTRAP_RESAMPLES,
+    DEFAULT_BOOTSTRAP_SEED,
+    run_hybrid_coding_ablation,
+    write_hybrid_coding_report,
+)
+from cdi.eval.hybrid_coding import (
+    render_markdown as render_hybrid_coding_markdown,
+)
 from cdi.eval.leaderboard import (
     LEADERBOARD_DIR,
     SUBMISSIONS_DIR,
@@ -1037,6 +1130,861 @@ def build_parser() -> argparse.ArgumentParser:
         help="Report output directory (default data/reports/codiesp-llm-<split>).",
     )
     codiesp_llm.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=("DEBUG", "INFO", "WARNING", "ERROR"),
+        help="Logging verbosity (default INFO).",
+    )
+
+    codiesp_hybrid = subparsers.add_parser(
+        "codiesp-hybrid",
+        help="Measure hybrid dense+BM25 + contextual + crosswalk coding on CodiEsp.",
+        description=(
+            "Offline ablation of CIE-10-ES coding on an existing CodiEsp "
+            "diagnosis run: FR-14 BM25+lexical baseline, hybrid dense+BM25 "
+            "RRF retrieval, 2020<->2026 retired-code crosswalk, and the "
+            "contextual top-20 cross-encoder reranker, with paired document "
+            "bootstrap CIs over the FR-14 baseline."
+        ),
+    )
+    codiesp_hybrid.add_argument(
+        "--split",
+        default=CodiEspSplit.DEV.value,
+        choices=[split.value for split in CODIESP_SPLIT_ORDER],
+        help="CodiEsp split to evaluate (default dev).",
+    )
+    codiesp_hybrid.add_argument(
+        "--archive",
+        type=Path,
+        default=CODIESP_ARCHIVE,
+        help=f"Downloaded codiesp.zip (default {CODIESP_ARCHIVE}).",
+    )
+    codiesp_hybrid.add_argument(
+        "--checksum-file",
+        type=Path,
+        default=CODIESP_CHECKSUM_FILE,
+        help=f"Committed provenance record (default {CODIESP_CHECKSUM_FILE}).",
+    )
+    codiesp_hybrid.add_argument(
+        "--index",
+        type=Path,
+        default=DEFAULT_INDEX_PATH,
+        help=f"Coding index artifact (default {DEFAULT_INDEX_PATH}).",
+    )
+    codiesp_hybrid.add_argument(
+        "--from-run",
+        type=Path,
+        default=Path("data/runs/codiesp-dev-deepseek-flash-v1-replay"),
+        help=(
+            "Existing CodiEsp diagnosis run directory to score offline "
+            "(default data/runs/codiesp-dev-deepseek-flash-v1-replay)."
+        ),
+    )
+    codiesp_hybrid.add_argument(
+        "--limit",
+        type=int,
+        default=None,
+        help="Optional maximum number of cases for a smoke test.",
+    )
+    codiesp_hybrid.add_argument(
+        "--pool",
+        type=int,
+        default=RERANK_POOL,
+        help=f"Candidate pool depth (default {RERANK_POOL}).",
+    )
+    codiesp_hybrid.add_argument(
+        "--dense-model",
+        default=DEFAULT_DENSE_MODEL,
+        help=f"Embedding model for dense retrieval (default {DEFAULT_DENSE_MODEL}).",
+    )
+    codiesp_hybrid.add_argument(
+        "--embedding-cache",
+        type=Path,
+        default=Path("data/cache/coding-dense"),
+        help="Directory for cached dense matrices (default data/cache/coding-dense).",
+    )
+    codiesp_hybrid.add_argument(
+        "--model-cache",
+        type=Path,
+        default=Path("data/cache/coding-models"),
+        help="Directory for downloaded model files (default data/cache/coding-models).",
+    )
+    codiesp_hybrid.add_argument(
+        "--lexical-weight",
+        type=float,
+        default=DEFAULT_LEXICAL_WEIGHT,
+        help=f"RRF weight on BM25 vs dense (default {DEFAULT_LEXICAL_WEIGHT}).",
+    )
+    codiesp_hybrid.add_argument(
+        "--cross-encoder-model",
+        default=DEFAULT_CROSS_ENCODER_MODEL,
+        help=(
+            "Cross-encoder model for contextual reranking "
+            f"(default {DEFAULT_CROSS_ENCODER_MODEL})."
+        ),
+    )
+    codiesp_hybrid.add_argument(
+        "--cross-encoder-backend",
+        choices=("auto", "onnx", "fastembed"),
+        default="auto",
+        help=(
+            "ONNX Hugging Face backend or fastembed backend for the "
+            "cross-encoder (default auto)."
+        ),
+    )
+    codiesp_hybrid.add_argument(
+        "--rerank-cache",
+        type=Path,
+        default=Path("data/cache/coding-rerank.sqlite"),
+        help="SQLite score cache for the cross-encoder.",
+    )
+    codiesp_hybrid.add_argument(
+        "--cross-encoder-base-weight",
+        type=float,
+        default=0.0,
+        help="RRF weight blending lexical rerank order with the cross-encoder.",
+    )
+    codiesp_hybrid.add_argument(
+        "--cross-encoder-additive-weight",
+        type=float,
+        default=0.01,
+        help=(
+            "Z-scored cross-encoder weight added to the lexical rerank score "
+            "(default 0.01; set 0 with base weight for RRF mode)."
+        ),
+    )
+    codiesp_hybrid.add_argument(
+        "--context-bonus-weight",
+        type=float,
+        default=0.1,
+        help=("IDF-weighted surrounding-sentence overlap bonus (default 0.1)."),
+    )
+    codiesp_hybrid.add_argument(
+        "--no-contextual",
+        action="store_true",
+        help="Skip the cross-encoder and report hybrid+lexical+crosswalk only.",
+    )
+    codiesp_hybrid.add_argument(
+        "--crosswalk",
+        type=Path,
+        default=DEFAULT_CROSSWALK_PATH,
+        help=f"Crosswalk artifact (default {DEFAULT_CROSSWALK_PATH}).",
+    )
+    codiesp_hybrid.add_argument(
+        "--resamples",
+        type=int,
+        default=DEFAULT_BOOTSTRAP_RESAMPLES,
+        help=f"Paired bootstrap resamples (default {DEFAULT_BOOTSTRAP_RESAMPLES}).",
+    )
+    codiesp_hybrid.add_argument(
+        "--seed",
+        type=int,
+        default=DEFAULT_BOOTSTRAP_SEED,
+        help=f"Bootstrap RNG seed (default {DEFAULT_BOOTSTRAP_SEED}).",
+    )
+    codiesp_hybrid.add_argument(
+        "--confidence",
+        type=float,
+        default=DEFAULT_BOOTSTRAP_CONFIDENCE,
+        help="Bootstrap interval confidence (default 0.95).",
+    )
+    codiesp_hybrid.add_argument(
+        "--threads",
+        type=int,
+        default=8,
+        help="CPU threads for ONNX models (default 8).",
+    )
+    codiesp_hybrid.add_argument(
+        "--llm-rerank",
+        action="store_true",
+        help=(
+            "Run/replay the batched contextual LLM candidate reranker "
+            "(one JSON-schema call per document)."
+        ),
+    )
+    codiesp_hybrid.add_argument(
+        "--replay-only",
+        action="store_true",
+        help=(
+            "Use the LLM rerank replay cache only; fail on a miss with zero "
+            "live provider calls (implies --llm-rerank)."
+        ),
+    )
+    codiesp_hybrid.add_argument(
+        "--llm-model",
+        default=DEFAULT_LLM_RERANK_MODEL,
+        help=f"LiteLLM model for batched reranking (default {DEFAULT_LLM_RERANK_MODEL}).",
+    )
+    codiesp_hybrid.add_argument(
+        "--llm-reasoning",
+        choices=("off", "low", "high", "max"),
+        default="off",
+        help="Reasoning effort for the LLM reranker (default off).",
+    )
+    codiesp_hybrid.add_argument(
+        "--llm-max-tokens",
+        type=int,
+        default=DEFAULT_LLM_RERANK_MAX_TOKENS,
+        help=(
+            "Max output tokens per batched rerank call "
+            f"(default {DEFAULT_LLM_RERANK_MAX_TOKENS})."
+        ),
+    )
+    codiesp_hybrid.add_argument(
+        "--llm-workers",
+        type=int,
+        default=DEFAULT_LLM_RERANK_WORKERS,
+        help=f"Concurrent LLM rerank calls (default {DEFAULT_LLM_RERANK_WORKERS}).",
+    )
+    codiesp_hybrid.add_argument(
+        "--llm-cache-dir",
+        type=Path,
+        default=None,
+        help="Replay cache directory for LLM rerank calls (default $CDI_CACHE_DIR).",
+    )
+    codiesp_hybrid.add_argument(
+        "--llm-run-dir",
+        type=Path,
+        default=None,
+        help="Directory for rerank.json/manifest.json/costs.json (default data/runs/<llm-run-id>).",
+    )
+    codiesp_hybrid.add_argument(
+        "--llm-run-id",
+        default=None,
+        help="Run id for the LLM rerank artifact (default derived from split/model).",
+    )
+    codiesp_hybrid.add_argument(
+        "--llm-pool-per-query",
+        type=int,
+        default=DEFAULT_POOL_PER_QUERY,
+        help=f"Candidates from each mention/context ranking (default {DEFAULT_POOL_PER_QUERY}).",
+    )
+    codiesp_hybrid.add_argument(
+        "--llm-max-candidates",
+        type=int,
+        default=DEFAULT_MAX_CANDIDATES,
+        help=f"Max deduplicated candidates sent per mention (default {DEFAULT_MAX_CANDIDATES}).",
+    )
+    codiesp_hybrid.add_argument(
+        "--force",
+        action="store_true",
+        help="Allow overwriting an existing --llm-run-dir.",
+    )
+    codiesp_hybrid.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="Report output directory (default data/reports/codiesp-hybrid-<split>).",
+    )
+    codiesp_hybrid.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=("DEBUG", "INFO", "WARNING", "ERROR"),
+        help="Logging verbosity (default INFO).",
+    )
+
+    codiesp_scorer = subparsers.add_parser(
+        "codiesp-scorer",
+        help="Fit the domain-agnostic coder scorer OOF and measure CodiEsp OOD.",
+        description=(
+            "Replace formatting-only uncertainty cues with retrieval/reranker "
+            "margins, top-k entropy and mention-to-description embedding "
+            "cosine similarity; fit out-of-fold with patient-grouped CV on "
+            "synthetic calibration and report both synthetic and zero-shot "
+            "CodiEsp OOD AUC/Brier."
+        ),
+    )
+    codiesp_scorer.add_argument(
+        "--split",
+        default=CodiEspSplit.DEV.value,
+        choices=[split.value for split in CODIESP_SPLIT_ORDER],
+        help="CodiEsp split to evaluate (default dev).",
+    )
+    codiesp_scorer.add_argument(
+        "--archive",
+        type=Path,
+        default=CODIESP_ARCHIVE,
+        help=f"Downloaded codiesp.zip (default {CODIESP_ARCHIVE}).",
+    )
+    codiesp_scorer.add_argument(
+        "--checksum-file",
+        type=Path,
+        default=CODIESP_CHECKSUM_FILE,
+        help=f"Committed provenance record (default {CODIESP_CHECKSUM_FILE}).",
+    )
+    codiesp_scorer.add_argument(
+        "--index",
+        type=Path,
+        default=DEFAULT_INDEX_PATH,
+        help=f"Coding index artifact (default {DEFAULT_INDEX_PATH}).",
+    )
+    codiesp_scorer.add_argument(
+        "--calibration-split-dir",
+        type=Path,
+        default=Path("data/splits/calibration"),
+        help="Frozen synthetic calibration split (default data/splits/calibration).",
+    )
+    codiesp_scorer.add_argument(
+        "--calibration-predictions",
+        type=Path,
+        default=Path("data/runs/llm-calibration-deepseek-flash-v1"),
+        help=(
+            "Frozen synthetic calibration prediction run "
+            "(default data/runs/llm-calibration-deepseek-flash-v1)."
+        ),
+    )
+    codiesp_scorer.add_argument(
+        "--from-run",
+        type=Path,
+        default=Path("data/runs/codiesp-dev-deepseek-flash-v1-replay"),
+        help=(
+            "CodiEsp diagnosis run to score zero-shot "
+            "(default data/runs/codiesp-dev-deepseek-flash-v1-replay)."
+        ),
+    )
+    codiesp_scorer.add_argument(
+        "--rerank-run-dir",
+        type=Path,
+        default=None,
+        help="Optional batched LLM rerank run directory for LLM-stage OOD metrics.",
+    )
+    codiesp_scorer.add_argument(
+        "--consistency-run-dir",
+        action="append",
+        type=Path,
+        default=None,
+        help=(
+            "Repeatable LLM rerank run directory; two or three runs enable "
+            "the N-sample self-consistency feature on critical mentions."
+        ),
+    )
+    codiesp_scorer.add_argument(
+        "--limit",
+        type=int,
+        default=None,
+        help="Optional maximum number of CodiEsp cases for a smoke test.",
+    )
+    codiesp_scorer.add_argument(
+        "--pool",
+        type=int,
+        default=20,
+        help="Candidate pool depth for retrieval/reranker features (default 20).",
+    )
+    codiesp_scorer.add_argument(
+        "--dense-model",
+        default=DEFAULT_DENSE_MODEL,
+        help=f"Embedding model for semantic alignment (default {DEFAULT_DENSE_MODEL}).",
+    )
+    codiesp_scorer.add_argument(
+        "--embedding-cache",
+        type=Path,
+        default=Path("data/cache/coding-dense"),
+        help="Directory for cached dense matrices (default data/cache/coding-dense).",
+    )
+    codiesp_scorer.add_argument(
+        "--model-cache",
+        type=Path,
+        default=Path("data/cache/coding-models"),
+        help="Directory for downloaded model files (default data/cache/coding-models).",
+    )
+    codiesp_scorer.add_argument(
+        "--lexical-weight",
+        type=float,
+        default=DEFAULT_LEXICAL_WEIGHT,
+        help=f"RRF weight on BM25 vs dense (default {DEFAULT_LEXICAL_WEIGHT}).",
+    )
+    codiesp_scorer.add_argument(
+        "--no-dense",
+        action="store_true",
+        help="Use BM25-only retrieval and leave embedding similarity as na.",
+    )
+    codiesp_scorer.add_argument(
+        "--folds",
+        type=int,
+        default=5,
+        help="Patient-grouped CV folds (default 5).",
+    )
+    codiesp_scorer.add_argument(
+        "--fold-seed",
+        type=int,
+        default=20260101,
+        help="Patient fold-assignment seed (default 20260101).",
+    )
+    codiesp_scorer.add_argument(
+        "--threads",
+        type=int,
+        default=8,
+        help="CPU threads for ONNX embedding inference (default 8).",
+    )
+    codiesp_scorer.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="Report output directory (default data/reports/codiesp-scorer-<split>).",
+    )
+    codiesp_scorer.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=("DEBUG", "INFO", "WARNING", "ERROR"),
+        help="Logging verbosity (default INFO).",
+    )
+
+    codiesp_recalibrate = subparsers.add_parser(
+        "codiesp-recalibrate",
+        help="Trigger-driven CodiEsp-train refit of the coder scorer and CRC.",
+        description=(
+            "Close the OOD recovery loop: when the trigger fires, sample "
+            f"{CODER_MIN_TRAIN_NOTES}-{CODER_MAX_TRAIN_NOTES} labelled CodiEsp "
+            "train notes (disjoint from dev/test), refit the coder scorer and "
+            "Mondrian CRC thresholds with an optional reviewer-error bound, "
+            "register/promote the package in the MLflow Registry, and report "
+            "the CodiEsp dev Pareto curve and per-stratum coverage offline."
+        ),
+    )
+    codiesp_recalibrate.add_argument(
+        "--split",
+        default=CodiEspSplit.DEV.value,
+        choices=(CodiEspSplit.DEV.value, CodiEspSplit.TEST.value),
+        help="Held-out CodiEsp split to evaluate (default dev).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--archive",
+        type=Path,
+        default=CODIESP_ARCHIVE,
+        help=f"Downloaded codiesp.zip (default {CODIESP_ARCHIVE}).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--checksum-file",
+        type=Path,
+        default=CODIESP_CHECKSUM_FILE,
+        help=f"Committed provenance record (default {CODIESP_CHECKSUM_FILE}).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--index",
+        type=Path,
+        default=DEFAULT_INDEX_PATH,
+        help=f"Coding index artifact (default {DEFAULT_INDEX_PATH}).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--calibration-split-dir",
+        type=Path,
+        default=Path("data/splits/calibration"),
+        help="Frozen synthetic calibration split (default data/splits/calibration).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--calibration-predictions",
+        type=Path,
+        default=Path("data/runs/llm-calibration-deepseek-flash-v1"),
+        help=(
+            "Frozen synthetic calibration run whose quality cutoff is reused "
+            "(default data/runs/llm-calibration-deepseek-flash-v1)."
+        ),
+    )
+    codiesp_recalibrate.add_argument(
+        "--train-notes",
+        type=int,
+        default=DEFAULT_TRAIN_NOTES,
+        help=(
+            f"CodiEsp train notes to sample, {CODER_MIN_TRAIN_NOTES}-"
+            f"{CODER_MAX_TRAIN_NOTES} (default {DEFAULT_TRAIN_NOTES})."
+        ),
+    )
+    codiesp_recalibrate.add_argument(
+        "--train-seed",
+        type=int,
+        default=DEFAULT_TRAIN_SEED,
+        help=f"Train sampling seed (default {DEFAULT_TRAIN_SEED}).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--alpha",
+        type=float,
+        default=DEFAULT_ALPHA,
+        help=f"Operating accepted-error budget (default {DEFAULT_ALPHA}).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--reviewer-error-rate",
+        type=float,
+        default=0.0,
+        help="Empirical reviewer error rate e_r in [0, 1) (default 0.0).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--target-miss",
+        type=float,
+        default=DEFAULT_TARGET_CRITICAL_MISS,
+        help=(
+            "Critical-miss target for the Pareto at-target row "
+            f"(default {DEFAULT_TARGET_CRITICAL_MISS})."
+        ),
+    )
+    codiesp_recalibrate.add_argument(
+        "--trigger-ood-auc",
+        type=float,
+        default=None,
+        help="Optional observed OOD AUC for the refit trigger.",
+    )
+    codiesp_recalibrate.add_argument(
+        "--trigger-review-volume",
+        type=float,
+        default=1.0,
+        help=(
+            "Observed review volume for the refit trigger; default 1.0 is the "
+            "fail-safe baseline when no CodiEsp-calibrated threshold exists."
+        ),
+    )
+    codiesp_recalibrate.add_argument(
+        "--trigger-drift-alerts",
+        type=int,
+        default=0,
+        help="Observed drift alerts for the refit trigger (default 0).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--trigger-min-auc",
+        type=float,
+        default=DEFAULT_TRIGGER_MIN_AUC,
+        help=f"Trigger floor on OOD AUC (default {DEFAULT_TRIGGER_MIN_AUC}).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--trigger-max-review-volume",
+        type=float,
+        default=DEFAULT_TRIGGER_MAX_REVIEW_VOLUME,
+        help=(
+            "Trigger ceiling on review volume "
+            f"(default {DEFAULT_TRIGGER_MAX_REVIEW_VOLUME})."
+        ),
+    )
+    codiesp_recalibrate.add_argument(
+        "--trigger-max-drift-alerts",
+        type=int,
+        default=0,
+        help="Trigger ceiling on drift alerts (default 0).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--pool",
+        type=int,
+        default=20,
+        help="Candidate pool depth for retrieval/reranker features (default 20).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--dense-model",
+        default=DEFAULT_DENSE_MODEL,
+        help=f"Embedding model for semantic alignment (default {DEFAULT_DENSE_MODEL}).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--embedding-cache",
+        type=Path,
+        default=Path("data/cache/coding-dense"),
+        help="Directory for cached dense matrices (default data/cache/coding-dense).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--model-cache",
+        type=Path,
+        default=Path("data/cache/coding-models"),
+        help="Directory for downloaded model files (default data/cache/coding-models).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--no-dense",
+        action="store_true",
+        help="Use BM25-only retrieval and leave embedding similarity as na.",
+    )
+    codiesp_recalibrate.add_argument(
+        "--lexical-weight",
+        type=float,
+        default=DEFAULT_LEXICAL_WEIGHT,
+        help=f"Hybrid RRF lexical weight (default {DEFAULT_LEXICAL_WEIGHT}).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--folds",
+        type=int,
+        default=5,
+        help="Patient-grouped CV folds (default 5).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--fold-seed",
+        type=int,
+        default=20260101,
+        help="Patient fold-assignment seed (default 20260101).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--threads",
+        type=int,
+        default=8,
+        help="CPU threads for ONNX embedding inference (default 8).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--tracking-uri",
+        default=None,
+        help="MLflow tracking/registry URI (default local data/mlflow store).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--experiment",
+        default=CODER_EXPERIMENT_NAME,
+        help=f"MLflow experiment (default {CODER_EXPERIMENT_NAME}).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--model-name",
+        default=CODER_MODEL_NAME,
+        help=f"MLflow registered model name (default {CODER_MODEL_NAME}).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--no-register",
+        action="store_true",
+        help="Skip MLflow registration/promotion (report only).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--no-promote",
+        action="store_true",
+        help="Register @candidate but do not move @production.",
+    )
+    codiesp_recalibrate.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="Report output directory (default data/reports/codiesp-recalibrate-<split>).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=("DEBUG", "INFO", "WARNING", "ERROR"),
+        help="Logging verbosity (default INFO).",
+    )
+
+    head_to_head = subparsers.add_parser(
+        "head-to-head",
+        aliases=["v2-benchmark"],
+        help="Run the reproducible V2 vs V1 benchmark on CodiEsp and synthetic dev.",
+        description=(
+            "Assemble a paired-document-bootstrap V2 vs V1 comparison from "
+            "cached artifacts: FR-14 BM25/calibrated-lr-v1 V1 baseline vs the "
+            "V2-02 partial grounding + V2-01 hybrid/crosswalk/LLM reranker + "
+            "V2-03/V2-04 coder scorer and per-stratum ACI, plus the synthetic "
+            "dev template/prose rows. No provider call is made."
+        ),
+    )
+    head_to_head.add_argument(
+        "--split",
+        default=CodiEspSplit.DEV.value,
+        choices=(CodiEspSplit.DEV.value, CodiEspSplit.TEST.value),
+        help="CodiEsp held-out split to evaluate (default dev).",
+    )
+    head_to_head.add_argument(
+        "--archive",
+        type=Path,
+        default=CODIESP_ARCHIVE,
+        help=f"Downloaded codiesp.zip (default {CODIESP_ARCHIVE}).",
+    )
+    head_to_head.add_argument(
+        "--checksum-file",
+        type=Path,
+        default=CODIESP_CHECKSUM_FILE,
+        help=f"Committed provenance record (default {CODIESP_CHECKSUM_FILE}).",
+    )
+    head_to_head.add_argument(
+        "--index",
+        type=Path,
+        default=DEFAULT_INDEX_PATH,
+        help=f"Coding index artifact (default {DEFAULT_INDEX_PATH}).",
+    )
+    head_to_head.add_argument(
+        "--v1-run",
+        type=Path,
+        default=DEFAULT_V1_RUN,
+        help=f"Frozen FR-14 V1 extraction run (default {DEFAULT_V1_RUN}).",
+    )
+    head_to_head.add_argument(
+        "--v1-cost-run",
+        type=Path,
+        default=DEFAULT_V1_COST_RUN,
+        help=(
+            "Original live V1 extraction run whose costs.json is reported "
+            f"(default {DEFAULT_V1_COST_RUN})."
+        ),
+    )
+    head_to_head.add_argument(
+        "--v2-run",
+        type=Path,
+        default=DEFAULT_V2_RUN,
+        help=f"V2-02 partial-grounding extraction run (default {DEFAULT_V2_RUN}).",
+    )
+    head_to_head.add_argument(
+        "--v2-rerank-run",
+        type=Path,
+        default=DEFAULT_V2_RERANK_RUN,
+        help=(
+            "V2-01 batched LLM rerank artifact for the V2 extraction "
+            f"(default {DEFAULT_V2_RERANK_RUN})."
+        ),
+    )
+    head_to_head.add_argument(
+        "--train-run",
+        type=Path,
+        default=DEFAULT_TRAIN_RUN,
+        help=(
+            "Cached CodiEsp-train extraction run used only for the V2-04 refit "
+            f"(default {DEFAULT_TRAIN_RUN})."
+        ),
+    )
+    head_to_head.add_argument(
+        "--train-rerank-run",
+        type=Path,
+        default=DEFAULT_TRAIN_RERANK_RUN,
+        help=(
+            "Cached CodiEsp-train LLM rerank run used only for the V2-04 refit "
+            f"(default {DEFAULT_TRAIN_RERANK_RUN})."
+        ),
+    )
+    head_to_head.add_argument(
+        "--calibration-split-dir",
+        type=Path,
+        default=Path("data/splits/calibration"),
+        help="Frozen synthetic calibration split (default data/splits/calibration).",
+    )
+    head_to_head.add_argument(
+        "--calibration-predictions",
+        type=Path,
+        default=Path("data/runs/llm-calibration-deepseek-flash-v1"),
+        help=(
+            "Frozen synthetic calibration run "
+            "(default data/runs/llm-calibration-deepseek-flash-v1)."
+        ),
+    )
+    head_to_head.add_argument(
+        "--train-notes",
+        type=int,
+        default=DEFAULT_TRAIN_NOTES,
+        help=f"CodiEsp train notes in the refit (default {DEFAULT_TRAIN_NOTES}).",
+    )
+    head_to_head.add_argument(
+        "--train-seed",
+        type=int,
+        default=DEFAULT_TRAIN_SEED,
+        help=f"CodiEsp train sampling seed (default {DEFAULT_TRAIN_SEED}).",
+    )
+    head_to_head.add_argument(
+        "--dense-model",
+        default=DEFAULT_DENSE_MODEL,
+        help=f"Embedding model for semantic alignment (default {DEFAULT_DENSE_MODEL}).",
+    )
+    head_to_head.add_argument(
+        "--embedding-cache",
+        type=Path,
+        default=Path("data/cache/coding-dense"),
+        help="Directory for cached dense matrices (default data/cache/coding-dense).",
+    )
+    head_to_head.add_argument(
+        "--model-cache",
+        type=Path,
+        default=Path("data/cache/coding-models"),
+        help="Directory for downloaded model files (default data/cache/coding-models).",
+    )
+    head_to_head.add_argument(
+        "--no-dense",
+        action="store_true",
+        help="Use BM25-only retrieval/features (semantic similarity becomes na).",
+    )
+    head_to_head.add_argument(
+        "--lexical-weight",
+        type=float,
+        default=DEFAULT_LEXICAL_WEIGHT,
+        help=f"Hybrid RRF lexical weight (default {DEFAULT_LEXICAL_WEIGHT}).",
+    )
+    head_to_head.add_argument(
+        "--threads",
+        type=int,
+        default=8,
+        help="CPU threads for ONNX embedding inference (default 8).",
+    )
+    head_to_head.add_argument(
+        "--resamples",
+        type=int,
+        default=DEFAULT_BOOTSTRAP_RESAMPLES,
+        help=f"Paired document bootstrap resamples (default {DEFAULT_BOOTSTRAP_RESAMPLES}).",
+    )
+    head_to_head.add_argument(
+        "--seed",
+        type=int,
+        default=DEFAULT_BOOTSTRAP_SEED,
+        help=f"Bootstrap/ACI seed (default {DEFAULT_BOOTSTRAP_SEED}).",
+    )
+    head_to_head.add_argument(
+        "--confidence",
+        type=float,
+        default=DEFAULT_BOOTSTRAP_CONFIDENCE,
+        help=f"Bootstrap confidence (default {DEFAULT_BOOTSTRAP_CONFIDENCE}).",
+    )
+    head_to_head.add_argument(
+        "--target-miss",
+        type=float,
+        default=DEFAULT_TARGET_CRITICAL_MISS,
+        help=f"Critical-miss target (default {DEFAULT_TARGET_CRITICAL_MISS}).",
+    )
+    head_to_head.add_argument(
+        "--synthetic-split-dir",
+        type=Path,
+        default=DEFAULT_SYNTHETIC_SPLIT,
+        help=f"Synthetic template dev split (default {DEFAULT_SYNTHETIC_SPLIT}).",
+    )
+    head_to_head.add_argument(
+        "--synthetic-prose-split-dir",
+        type=Path,
+        default=DEFAULT_SYNTHETIC_PROSE_SPLIT,
+        help=(
+            "V2-08 prose mirror of synthetic dev "
+            f"(default {DEFAULT_SYNTHETIC_PROSE_SPLIT})."
+        ),
+    )
+    head_to_head.add_argument(
+        "--synthetic-v1-run",
+        type=Path,
+        default=DEFAULT_SYNTHETIC_V1_RUN,
+        help=f"Frozen synthetic V1 run (default {DEFAULT_SYNTHETIC_V1_RUN}).",
+    )
+    head_to_head.add_argument(
+        "--synthetic-v1-cost-run",
+        type=Path,
+        default=DEFAULT_SYNTHETIC_V1_COST_RUN,
+        help=(
+            "Original live synthetic V1 run for cost/latency "
+            f"(default {DEFAULT_SYNTHETIC_V1_COST_RUN})."
+        ),
+    )
+    head_to_head.add_argument(
+        "--synthetic-prose-run",
+        type=Path,
+        default=Path("data/runs/llm-dev-prose-deepseek-flash-v2"),
+        help=(
+            "Cached synthetic prose extraction run "
+            "(default data/runs/llm-dev-prose-deepseek-flash-v2)."
+        ),
+    )
+    head_to_head.add_argument(
+        "--build-prose-split",
+        action="store_true",
+        help="Build the prose mirror split from --synthetic-split-dir when missing.",
+    )
+    head_to_head.add_argument(
+        "--replay-only",
+        action="store_true",
+        help="Refuse to run unless every required artifact already exists.",
+    )
+    head_to_head.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="Report output directory (default data/reports/head-to-head-<split>).",
+    )
+    head_to_head.add_argument(
+        "--markdown",
+        type=Path,
+        default=None,
+        help="Also write the rendered report to this committed docs path.",
+    )
+    head_to_head.add_argument(
+        "--figure",
+        type=Path,
+        default=None,
+        help="Also write the CodiEsp Pareto SVG to this path.",
+    )
+    head_to_head.add_argument(
         "--log-level",
         default="INFO",
         choices=("DEBUG", "INFO", "WARNING", "ERROR"),
@@ -3418,6 +4366,569 @@ def _run_codesp_llm(args: argparse.Namespace) -> int:
     return 0
 
 
+def _run_codiesp_hybrid(args: argparse.Namespace) -> int:
+    """Measure hybrid dense+BM25 + contextual + crosswalk coding on CodiEsp."""
+    logging.basicConfig(level=args.log_level, format="%(message)s")
+    if args.pool <= 0:
+        logger.error("--pool must be positive")
+        return 2
+    if args.limit is not None and args.limit < 1:
+        logger.error("--limit must be positive")
+        return 2
+    if args.resamples <= 0:
+        logger.error("--resamples must be positive")
+        return 2
+    if not 0.0 < args.confidence < 1.0:
+        logger.error("--confidence must be within (0, 1)")
+        return 2
+    if args.llm_workers < 1:
+        logger.error("--llm-workers must be positive")
+        return 2
+    if args.llm_max_tokens < 1:
+        logger.error("--llm-max-tokens must be positive")
+        return 2
+    if args.llm_pool_per_query < 1 or args.llm_max_candidates < 1:
+        logger.error("--llm-pool-per-query and --llm-max-candidates must be positive")
+        return 2
+    if args.replay_only:
+        args.llm_rerank = True
+    try:
+        terminology = load_artifact(args.index)
+        lexical = CodeIndex(terminology)
+        crosswalk = load_crosswalk(terminology, args.crosswalk)
+        corpus = load_codiesp_corpus(
+            args.archive,
+            args.checksum_file,
+            splits=(args.split,),
+        )
+    except (TerminologyError, CrosswalkError, CodiEspError) as error:
+        logger.error("%s", error)
+        return 1
+    cases = list(corpus.for_split(args.split))
+    if args.limit is not None:
+        cases = cases[: args.limit]
+    try:
+        extractions, _grounding, _costs = load_diagnosis_run(args.from_run, cases)
+    except (OSError, ValueError) as error:
+        logger.error("could not load run %s: %s", args.from_run, error)
+        return 1
+    if not extractions:
+        logger.error("no extractions found in %s", args.from_run)
+        return 1
+
+    try:
+        dense_encoder = FastEmbedEncoder(
+            args.dense_model,
+            cache_dir=args.model_cache,
+            threads=args.threads,
+        )
+        dense = DenseIndex.build(
+            terminology,
+            dense_encoder,
+            cache_dir=args.embedding_cache,
+        )
+        hybrid = HybridIndex(
+            lexical,
+            dense,
+            lexical_weight=args.lexical_weight,
+        )
+        contextual: ContextualReranker | None = None
+        if not args.no_contextual:
+            backend = args.cross_encoder_backend
+            if backend == "auto":
+                fastembed_prefixes = ("BAAI/", "Xenova/", "jinaai/")
+                backend = (
+                    "fastembed"
+                    if args.cross_encoder_model.startswith(fastembed_prefixes)
+                    else "onnx"
+                )
+            if backend == "fastembed":
+                scorer = FastEmbedCrossEncoder(
+                    args.cross_encoder_model,
+                    cache_path=args.rerank_cache,
+                    cache_dir=args.model_cache,
+                    threads=args.threads,
+                )
+            else:
+                scorer = OnnxCrossEncoder(
+                    args.cross_encoder_model,
+                    cache_path=args.rerank_cache,
+                    cache_dir=args.model_cache,
+                    threads=args.threads,
+                )
+            contextual = ContextualReranker(
+                scorer=scorer,
+                base=CodeReranker(lexical),
+                base_weight=args.cross_encoder_base_weight,
+                additive_weight=args.cross_encoder_additive_weight,
+                context_weight=args.context_bonus_weight,
+            )
+        llm_result = None
+        if args.llm_rerank:
+            if args.replay_only:
+                inner = CodiEspReplayOnlyClient(
+                    model=args.llm_model,
+                    reasoning=args.llm_reasoning,
+                )
+            else:
+                inner = LiteLlmClient(
+                    model=args.llm_model,
+                    max_tokens=args.llm_max_tokens,
+                    reasoning=args.llm_reasoning,
+                )
+            cache_dir = args.llm_cache_dir or cache_dir_from_env()
+            llm_client = make_cached_client(inner, cache_dir)
+            llm_run_id = args.llm_run_id or default_llm_rerank_run_id(
+                args.split, args.llm_model
+            )
+            llm_run_dir = (
+                args.llm_run_dir
+                if args.llm_run_dir is not None
+                else Path("data/runs") / llm_run_id
+            )
+            llm_result = run_llm_rerank(
+                cases,
+                extractions,
+                hybrid,
+                llm_client,
+                run_id=llm_run_id,
+                split=args.split,
+                pool_per_query=args.llm_pool_per_query,
+                max_candidates=args.llm_max_candidates,
+                workers=args.llm_workers,
+                replay_only=args.replay_only,
+                run_dir=llm_run_dir,
+                force=args.force,
+            )
+            totals = llm_result.costs_payload.get("totals", {})
+            logger.info(
+                "LLM rerank calls=%s live=%s cache_hits=%s cost_eur=%s",
+                totals.get("calls"),
+                totals.get("live_calls"),
+                totals.get("cache_hit_calls"),
+                totals.get("cost_eur"),
+            )
+        report = run_hybrid_coding_ablation(
+            cases,
+            extractions,
+            lexical,
+            split=args.split,
+            hybrid_retriever=hybrid,
+            contextual_reranker=contextual,
+            crosswalk=crosswalk,
+            llm_rerank_result=llm_result,
+            pool_size=args.pool,
+            resamples=args.resamples,
+            seed=args.seed,
+            confidence=args.confidence,
+        )
+        out_dir = (
+            args.out
+            if args.out is not None
+            else Path("data/reports") / f"codiesp-hybrid-{args.split}"
+        )
+        json_path, md_path = write_hybrid_coding_report(report, out_dir)
+    except (
+        DenseError,
+        RerankError,
+        LLMRerankError,
+        ExtractionError,
+        CacheError,
+        ValueError,
+        OSError,
+    ) as error:
+        logger.error("CodiEsp hybrid coding failed: %s", error)
+        return 1
+    print(render_hybrid_coding_markdown(report))
+    logger.info("wrote %s and %s", json_path, md_path)
+    return 0
+
+
+def _run_codiesp_scorer(args: argparse.Namespace) -> int:
+    """Fit the domain-agnostic coder scorer and report OOD AUC/Brier."""
+    logging.basicConfig(level=args.log_level, format="%(message)s")
+    if args.pool <= 0:
+        logger.error("--pool must be positive")
+        return 2
+    if args.folds < 2:
+        logger.error("--folds must be at least 2")
+        return 2
+    if args.limit is not None and args.limit < 1:
+        logger.error("--limit must be positive")
+        return 2
+    try:
+        terminology = load_artifact(args.index)
+        lexical = CodeIndex(terminology)
+        corpus = load_codiesp_corpus(
+            args.archive,
+            args.checksum_file,
+            splits=(args.split,),
+        )
+    except (TerminologyError, CodiEspError) as error:
+        logger.error("%s", error)
+        return 1
+    cases = list(corpus.for_split(args.split))
+    if args.limit is not None:
+        cases = cases[: args.limit]
+    try:
+        extractions, _grounding, _costs = load_diagnosis_run(args.from_run, cases)
+    except (OSError, ValueError) as error:
+        logger.error("could not load run %s: %s", args.from_run, error)
+        return 1
+    if not extractions:
+        logger.error("no extractions found in %s", args.from_run)
+        return 1
+    try:
+        dense: DenseIndex | None = None
+        retriever: Any
+        if args.no_dense:
+            retriever = lexical
+        else:
+            dense_encoder = FastEmbedEncoder(
+                args.dense_model,
+                cache_dir=args.model_cache,
+                threads=args.threads,
+            )
+            dense = DenseIndex.build(
+                terminology,
+                dense_encoder,
+                cache_dir=args.embedding_cache,
+            )
+            retriever = HybridIndex(
+                lexical,
+                dense,
+                lexical_weight=args.lexical_weight,
+            )
+        report = run_coder_scorer_evaluation(
+            cases=cases,
+            extractions=extractions,
+            calibration_split_dir=args.calibration_split_dir,
+            calibration_predictions=args.calibration_predictions,
+            retriever=retriever,
+            reranker=CodeReranker(lexical),
+            dense=dense,
+            rerank_run_dir=args.rerank_run_dir,
+            consistency_run_dirs=args.consistency_run_dir,
+            split=args.split,
+            folds=args.folds,
+            fold_seed=args.fold_seed,
+            pool_size=args.pool,
+        )
+        out_dir = (
+            args.out
+            if args.out is not None
+            else Path("data/reports") / f"codiesp-scorer-{args.split}"
+        )
+        json_path, md_path = write_coder_scorer_report(report, out_dir)
+    except (DenseError, ValueError, OSError) as error:
+        logger.error("CodiEsp coder scorer failed: %s", error)
+        return 1
+    print(render_coder_scorer_markdown(report))
+    logger.info("wrote %s and %s", json_path, md_path)
+    return 0
+
+
+def _run_codiesp_recalibration(args: argparse.Namespace) -> int:
+    """Run the trigger-driven CodiEsp-train refit and dev verification."""
+    logging.basicConfig(level=args.log_level, format="%(message)s")
+    if not CODER_MIN_TRAIN_NOTES <= args.train_notes <= CODER_MAX_TRAIN_NOTES:
+        logger.error(
+            "--train-notes must be between %d and %d",
+            CODER_MIN_TRAIN_NOTES,
+            CODER_MAX_TRAIN_NOTES,
+        )
+        return 2
+    if not 0.0 < args.alpha < 1.0:
+        logger.error("--alpha must be within (0, 1)")
+        return 2
+    if not 0.0 <= args.reviewer_error_rate < 1.0:
+        logger.error("--reviewer-error-rate must be within [0, 1)")
+        return 2
+    if not 0.0 <= args.target_miss <= 1.0:
+        logger.error("--target-miss must be within [0, 1]")
+        return 2
+    if args.pool <= 0:
+        logger.error("--pool must be positive")
+        return 2
+    if args.folds < 2:
+        logger.error("--folds must be at least 2")
+        return 2
+    try:
+        trigger_config = RecalibrationTriggerConfig(
+            min_ood_auc=args.trigger_min_auc,
+            max_review_volume=args.trigger_max_review_volume,
+            max_drift_alerts=args.trigger_max_drift_alerts,
+        )
+        trigger_metrics = RecalibrationTriggerMetrics(
+            ood_auc=args.trigger_ood_auc,
+            review_volume=args.trigger_review_volume,
+            drift_alerts=args.trigger_drift_alerts,
+        )
+    except ValueError as error:
+        logger.error("invalid trigger settings: %s", error)
+        return 2
+    try:
+        terminology = load_artifact(args.index)
+        lexical = CodeIndex(terminology)
+        corpus = load_codiesp_corpus(
+            args.archive,
+            args.checksum_file,
+            splits=CODIESP_SPLIT_ORDER,
+        )
+        cal_gt, cal_run, cal_predictions = load_run(
+            args.calibration_split_dir,
+            args.calibration_predictions,
+        )
+        base, _samples = calibration_and_samples(
+            cal_gt,
+            cal_run,
+            cal_predictions,
+            alpha=args.alpha,
+        )
+        dense: DenseIndex | None = None
+        retriever: Any
+        if args.no_dense:
+            retriever = lexical
+        else:
+            dense_encoder = FastEmbedEncoder(
+                args.dense_model,
+                cache_dir=args.model_cache,
+                threads=args.threads,
+            )
+            dense = DenseIndex.build(
+                terminology,
+                dense_encoder,
+                cache_dir=args.embedding_cache,
+            )
+            retriever = HybridIndex(
+                lexical,
+                dense,
+                lexical_weight=args.lexical_weight,
+            )
+        report, package = run_recalibration(
+            corpus=corpus,
+            split=args.split,
+            index=lexical,
+            retriever=retriever,
+            reranker=CodeReranker(lexical),
+            dense=dense,
+            pool_size=args.pool,
+            quality_threshold=base.quality_threshold,
+            train_notes=args.train_notes,
+            train_seed=args.train_seed,
+            alpha=args.alpha,
+            reviewer_error_rate=args.reviewer_error_rate,
+            target_critical_miss=args.target_miss,
+            folds=args.folds,
+            fold_seed=args.fold_seed,
+            trigger_config=trigger_config,
+            trigger_metrics=trigger_metrics,
+        )
+        if package is not None and not args.no_register:
+            registry = CoderModelRegistry(
+                tracking_uri=args.tracking_uri,
+                model_name=args.model_name,
+                experiment=args.experiment,
+            )
+            loaded = registry.register(package, alias=CANDIDATE_ALIAS)
+            alias = CANDIDATE_ALIAS
+            if not args.no_promote:
+                registry.promote(loaded.version, alias=PRODUCTION_ALIAS)
+                alias = PRODUCTION_ALIAS
+            report = report.model_copy(
+                update={
+                    "registry": RegistryInfo(
+                        model_name=registry.model_name,
+                        version=loaded.version,
+                        alias=alias,
+                        package_sha256=loaded.package_sha256,
+                        run_id=loaded.run_id,
+                        source=loaded.source,
+                    )
+                }
+            )
+        out_dir = (
+            args.out
+            if args.out is not None
+            else Path("data/reports") / f"codiesp-recalibrate-{args.split}"
+        )
+        json_path, md_path = write_recalibration_report(report, out_dir)
+    except (
+        DenseError,
+        TerminologyError,
+        CodiEspError,
+        ConformalError,
+        HarnessError,
+        PredictionError,
+        CoderRegistryError,
+        ValueError,
+        OSError,
+    ) as error:
+        logger.error("CodiEsp recalibration failed: %s", error)
+        return 1
+    print(render_recalibration_markdown(report))
+    logger.info("wrote %s and %s", json_path, md_path)
+    return 0
+
+
+def _run_head_to_head(args: argparse.Namespace) -> int:
+    """Assemble and write the V2 vs V1 head-to-head benchmark."""
+    logging.basicConfig(level=args.log_level, format="%(message)s")
+    if args.resamples <= 0:
+        logger.error("--resamples must be positive")
+        return 2
+    if not 0.0 < args.confidence < 1.0:
+        logger.error("--confidence must be within (0, 1)")
+        return 2
+    if not 0.0 <= args.target_miss <= 1.0:
+        logger.error("--target-miss must be within [0, 1]")
+        return 2
+    required = [
+        args.v1_run,
+        args.v2_run,
+        args.v2_rerank_run,
+        args.train_run,
+        args.train_rerank_run,
+        args.synthetic_v1_run,
+        args.synthetic_prose_run,
+    ]
+    if args.replay_only:
+        missing = [str(path) for path in required if not path.exists()]
+        if missing:
+            logger.error(
+                "replay-only benchmark is missing required artifacts: %s",
+                ", ".join(missing),
+            )
+            return 1
+    if (
+        args.build_prose_split
+        and not (args.synthetic_prose_split_dir / "manifest.json").is_file()
+    ):
+        try:
+            build_prose_mirror_split(
+                args.synthetic_split_dir,
+                args.synthetic_prose_split_dir,
+                force=True,
+            )
+        except (OSError, ValueError) as error:
+            logger.error("could not build the prose split: %s", error)
+            return 1
+    try:
+        terminology = load_artifact(args.index)
+        lexical = CodeIndex(terminology)
+        corpus = load_codiesp_corpus(
+            args.archive,
+            args.checksum_file,
+            splits=CODIESP_SPLIT_ORDER,
+        )
+        crosswalk = load_crosswalk(terminology)
+        dense: DenseIndex | None = None
+        retriever: Any
+        if args.no_dense:
+            retriever = lexical
+        else:
+            dense_encoder = FastEmbedEncoder(
+                args.dense_model,
+                cache_dir=args.model_cache,
+                threads=args.threads,
+            )
+            dense = DenseIndex.build(
+                terminology,
+                dense_encoder,
+                cache_dir=args.embedding_cache,
+            )
+            retriever = HybridIndex(
+                lexical,
+                dense,
+                lexical_weight=args.lexical_weight,
+            )
+        codiesp = run_codiesp_head_to_head(
+            corpus=corpus,
+            split=args.split,
+            index=lexical,
+            hybrid=retriever,
+            dense=dense,
+            crosswalk=crosswalk,
+            v1_run=args.v1_run,
+            v1_cost_run=args.v1_cost_run,
+            v2_run=args.v2_run,
+            v2_rerank_run=args.v2_rerank_run,
+            train_run=args.train_run,
+            train_rerank_run=args.train_rerank_run,
+            calibration_split_dir=args.calibration_split_dir,
+            calibration_predictions=args.calibration_predictions,
+            train_notes=args.train_notes,
+            train_seed=args.train_seed,
+            resamples=args.resamples,
+            seed=args.seed,
+            confidence=args.confidence,
+            target_critical_miss=args.target_miss,
+        )
+        synthetic = run_synthetic_head_to_head(
+            synthetic_split_dir=args.synthetic_split_dir,
+            synthetic_prose_split_dir=(
+                args.synthetic_prose_split_dir
+                if (args.synthetic_prose_split_dir / "manifest.json").is_file()
+                else None
+            ),
+            v1_run=args.synthetic_v1_run,
+            v1_cost_run=args.synthetic_v1_cost_run,
+            prose_run=(
+                args.synthetic_prose_run
+                if (args.synthetic_prose_run / "manifest.json").is_file()
+                else None
+            ),
+            calibration_split_dir=args.calibration_split_dir,
+            calibration_predictions=args.calibration_predictions,
+            resamples=args.resamples,
+            seed=args.seed,
+            confidence=args.confidence,
+        )
+        report = HeadToHeadReport(
+            created=datetime.now(UTC).isoformat(timespec="seconds"),
+            resamples=args.resamples,
+            seed=args.seed,
+            confidence=args.confidence,
+            target_critical_miss=args.target_miss,
+            codiesp=codiesp,
+            synthetic=synthetic,
+        )
+        out_dir = (
+            args.out
+            if args.out is not None
+            else Path("data/reports") / f"head-to-head-{args.split}"
+        )
+        json_path, md_path = write_head_to_head_report(
+            report,
+            out_dir,
+            markdown_path=args.markdown,
+        )
+        if args.figure is not None:
+            args.figure.parent.mkdir(parents=True, exist_ok=True)
+            args.figure.write_text(
+                render_codesp_pareto_svg(report.codiesp),
+                encoding="utf-8",
+            )
+    except (
+        DenseError,
+        CrosswalkError,
+        CodiEspError,
+        TerminologyError,
+        HeadToHeadError,
+        ValueError,
+        OSError,
+    ) as error:
+        logger.error("head-to-head benchmark failed: %s", error)
+        return 1
+    print(render_head_to_head_markdown(report))
+    logger.info("wrote %s and %s", json_path, md_path)
+    if args.markdown is not None:
+        logger.info("wrote documentation report %s", args.markdown)
+    if args.figure is not None:
+        logger.info("wrote Pareto figure %s", args.figure)
+    return 0
+
+
 def _run_review(args: argparse.Namespace) -> int:
     """Build a review queue, collect verdicts and write the review artifacts."""
     logging.basicConfig(level=args.log_level, format="%(message)s")
@@ -3828,6 +5339,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _run_codesp(parsed)
     if parsed.command == "codiesp-llm":
         return _run_codesp_llm(parsed)
+    if parsed.command == "codiesp-hybrid":
+        return _run_codiesp_hybrid(parsed)
+    if parsed.command == "codiesp-scorer":
+        return _run_codiesp_scorer(parsed)
+    if parsed.command == "codiesp-recalibrate":
+        return _run_codiesp_recalibration(parsed)
+    if parsed.command in {"head-to-head", "v2-benchmark"}:
+        return _run_head_to_head(parsed)
     if parsed.command == "review":
         return _run_review(parsed)
     if parsed.command == "bundle":

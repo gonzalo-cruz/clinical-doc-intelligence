@@ -8,7 +8,7 @@ synthetic calibration artifact on CodiEsp:
    no oracle localiser) with document-level micro/macro P/R/F1 (exact and
    hierarchy-aware) on all gold codes and ES2026-covered gold codes, side by
    side with FR-02's oracle-mention bound.
-3. Zero-shot OOD transfer of ``structure-damage-v1``, the F3-08 logistic
+3. Zero-shot OOD transfer of ``ocr-noise-perplexity-v2``, the F3-08 logistic
    nonconformity scorer (``calibrated-lr-v1``), and frozen synthetic Mondrian
    CRC thresholds at ``alpha = 0.10`` and decoupled ``alpha_crit = 0.0075``
    (F3-14), alongside covariate KS/PSI drift against ``drift_reference.json``.
@@ -29,6 +29,8 @@ from typing import Any, Final
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from cdi.code.context_rerank import sentence_context
+from cdi.code.crosswalk import Crosswalk
 from cdi.code.rerank import RERANK_POOL, CodeReranker
 from cdi.code.retrieval import CodeIndex
 from cdi.conformal.aci import (
@@ -62,6 +64,7 @@ from cdi.conformal.calibration import (
 from cdi.conformal.evaluation import DEFAULT_ALPHA, DEFAULT_SEED, ScoredField
 from cdi.conformal.fit import calibration_and_samples, load_run
 from cdi.conformal.quality import (
+    QUALITY_PROXY_VERSION,
     QualityBucket,
     QualitySignals,
     quality_bucket,
@@ -134,35 +137,18 @@ def _block3_credit(gold: str, predicted: str | None) -> float:
     return 0.0
 
 
-def _max_half_credit_matching(
+def _maximum_matching(
     preds: Sequence[str],
     golds: Sequence[str],
-    credit_fn: Any,
-) -> float:
-    """Return optimal 1-to-1 matching credit for {1.0, 0.5, 0.0} code pairs.
-
-    Exact matches (weight 1.0) are paired first because 1.0 >= 0.5 + 0.5, so
-    committing an exact pair can never lower the total matching weight. The
-    remaining unmatched predictions and gold codes are matched via maximum-
-    cardinality bipartite matching over 0.5-credit edges.
-    """
+    edge_fn: Any,
+) -> tuple[int, list[str], list[str]]:
+    """Return maximum-cardinality bipartite matching size and unmatched sides."""
     if not preds or not golds:
-        return 0.0
-    gold_set = set(golds)
-    exact = [code for code in preds if code in gold_set]
-    exact_set = set(exact)
-    rem_preds = [code for code in preds if code not in exact_set]
-    rem_golds = [code for code in golds if code not in exact_set]
-    total = float(len(exact))
-    if not rem_preds or not rem_golds:
-        return total
-
+        return 0, list(preds), list(golds)
     adj: list[list[int]] = []
-    for pred in rem_preds:
-        edges = [j for j, gold in enumerate(rem_golds) if credit_fn(gold, pred) >= 0.5]
-        adj.append(edges)
-
-    match_gold: list[int] = [-1] * len(rem_golds)
+    for pred in preds:
+        adj.append([j for j, gold in enumerate(golds) if edge_fn(gold, pred)])
+    match_gold: list[int] = [-1] * len(golds)
 
     def _dfs(u: int, visited: list[bool]) -> bool:
         for v in adj[u]:
@@ -174,11 +160,55 @@ def _max_half_credit_matching(
                 return True
         return False
 
-    matched_half = 0
-    for u in range(len(rem_preds)):
-        if adj[u] and _dfs(u, [False] * len(rem_golds)):
-            matched_half += 1
-    return total + 0.5 * matched_half
+    matched = 0
+    for u in range(len(preds)):
+        if adj[u] and _dfs(u, [False] * len(golds)):
+            matched += 1
+    matched_preds = {pred_index for pred_index in match_gold if pred_index != -1}
+    matched_golds = {
+        gold_index
+        for gold_index, pred_index in enumerate(match_gold)
+        if pred_index != -1
+    }
+    rem_preds = [pred for index, pred in enumerate(preds) if index not in matched_preds]
+    rem_golds = [gold for index, gold in enumerate(golds) if index not in matched_golds]
+    return matched, rem_preds, rem_golds
+
+
+def _max_half_credit_matching(
+    preds: Sequence[str],
+    golds: Sequence[str],
+    credit_fn: Any,
+    *,
+    equivalents: Any | None = None,
+) -> float:
+    """Return optimal 1-to-1 matching credit for {1.0, 0.5, 0.0} code pairs.
+
+    Exact matches (weight 1.0) are paired first because 1.0 >= 0.5 + 0.5, so
+    committing an exact pair can never lower the total matching weight. The
+    remaining unmatched predictions and gold codes are matched via maximum-
+    cardinality bipartite matching over 0.5-credit edges. When a crosswalk is
+    supplied, a prediction in a retired gold code's active equivalents counts
+    as an exact match.
+    """
+    if not preds or not golds:
+        return 0.0
+
+    def _is_exact(gold: str, pred: str) -> bool:
+        if equivalents is not None:
+            return pred in equivalents(gold)
+        return pred == gold
+
+    exact_matched, rem_preds, rem_golds = _maximum_matching(preds, golds, _is_exact)
+    total = float(exact_matched)
+    if not rem_preds or not rem_golds:
+        return total
+    half_matched, _, _ = _maximum_matching(
+        rem_preds,
+        rem_golds,
+        lambda gold, pred: _is_exact(gold, pred) or credit_fn(gold, pred) >= 0.5,
+    )
+    return total + 0.5 * half_matched
 
 
 @dataclass(frozen=True, slots=True)
@@ -256,6 +286,7 @@ def _score_document_set(
     gold_scope: str,
     match_mode: str,
     credit_fn: Any,
+    crosswalk: Crosswalk | None = None,
 ) -> CodingMetricBlock:
     """Compute micro and macro document-level P/R/F1 for one scope and mode."""
     total_credit = 0.0
@@ -265,16 +296,29 @@ def _score_document_set(
     recalls: list[float] = []
     f1s: list[float] = []
     docs_with_gold = 0
+    equivalents = crosswalk.equivalents if crosswalk is not None else None
 
     for case in cases:
         preds = pred_sets.get(case.article_id, ())
         golds = gold_sets.get(case.article_id, ())
         if golds:
             docs_with_gold += 1
-        if match_mode == "exact":
+        if match_mode == "exact" and crosswalk is None:
             credit = float(len(set(preds) & set(golds)))
+        elif match_mode == "exact":
+            credit = _max_half_credit_matching(
+                preds,
+                golds,
+                lambda _gold, _pred: 0.0,
+                equivalents=equivalents,
+            )
         else:
-            credit = _max_half_credit_matching(preds, golds, credit_fn)
+            credit = _max_half_credit_matching(
+                preds,
+                golds,
+                credit_fn,
+                equivalents=equivalents,
+            )
         total_credit += credit
         total_preds += len(preds)
         total_golds += len(golds)
@@ -313,11 +357,17 @@ def evaluate_codiesp_end_to_end_coding(
     *,
     pool_size: int = RERANK_POOL,
     oracle_result: RealCodingResult | None = None,
+    retriever: Any | None = None,
+    reranker: Any | None = None,
+    crosswalk: Crosswalk | None = None,
+    candidate_lookup: Any | None = None,
+    selection_overrides: Mapping[tuple[str, int], str | None] | None = None,
 ) -> tuple[CodingBenchmarkResult, list[CodedMention]]:
     """Code every extracted present diagnosis mention and score document-level P/R/F1."""
     if pool_size <= 0:
         raise ValueError("pool_size must be positive")
-    reranker = CodeReranker(index)
+    retrieval = retriever if retriever is not None else index
+    active_reranker = reranker if reranker is not None else CodeReranker(index)
     coded_mentions: list[CodedMention] = []
     pred_sets: dict[str, tuple[str, ...]] = {}
     gold_all_sets: dict[str, tuple[str, ...]] = {}
@@ -353,11 +403,37 @@ def evaluate_codiesp_end_to_end_coding(
             )
             for field in present_fields:
                 mention = field.value or ""
-                candidates = index.retrieve(mention, k=pool_size)
+                if field.evidence is not None:
+                    context = sentence_context(
+                        case.text,
+                        field.evidence.start,
+                        field.evidence.end,
+                    )
+                else:
+                    context = sentence_context(case.text, None, None)
+                if candidate_lookup is not None:
+                    candidates = list(
+                        candidate_lookup(
+                            case.article_id,
+                            field.occurrence_index,
+                            mention,
+                            context,
+                        )
+                    )
+                else:
+                    candidates = retrieval.retrieve(mention, k=pool_size)
                 ret_top1 = candidates[0].code if candidates else None
-                reranked = reranker.rerank(mention, candidates)
-                rerank_top1 = reranked[0].code if reranked else None
-                top5 = tuple(item.code for item in reranked[:5])
+                if selection_overrides is not None:
+                    rerank_top1 = selection_overrides.get(
+                        (case.article_id, field.occurrence_index)
+                    )
+                    top5 = (rerank_top1,) if rerank_top1 is not None else ()
+                else:
+                    reranked = active_reranker.rerank(
+                        mention, candidates, context=context
+                    )
+                    rerank_top1 = reranked[0].code if reranked else None
+                    top5 = tuple(item.code for item in reranked[:5])
                 if rerank_top1 is not None:
                     doc_codes.append(rerank_top1)
 
@@ -409,6 +485,7 @@ def evaluate_codiesp_end_to_end_coding(
             gold_scope="all",
             match_mode="exact",
             credit_fn=hierarchy_credit,
+            crosswalk=crosswalk,
         ),
         _score_document_set(
             cases,
@@ -417,6 +494,7 @@ def evaluate_codiesp_end_to_end_coding(
             gold_scope="all",
             match_mode="hierarchy_ancestor",
             credit_fn=hierarchy_credit,
+            crosswalk=crosswalk,
         ),
         _score_document_set(
             cases,
@@ -425,6 +503,7 @@ def evaluate_codiesp_end_to_end_coding(
             gold_scope="all",
             match_mode="hierarchy_block3",
             credit_fn=_block3_credit,
+            crosswalk=crosswalk,
         ),
         _score_document_set(
             cases,
@@ -433,6 +512,7 @@ def evaluate_codiesp_end_to_end_coding(
             gold_scope="es2026_covered",
             match_mode="exact",
             credit_fn=hierarchy_credit,
+            crosswalk=crosswalk,
         ),
         _score_document_set(
             cases,
@@ -441,6 +521,7 @@ def evaluate_codiesp_end_to_end_coding(
             gold_scope="es2026_covered",
             match_mode="hierarchy_ancestor",
             credit_fn=hierarchy_credit,
+            crosswalk=crosswalk,
         ),
         _score_document_set(
             cases,
@@ -449,6 +530,7 @@ def evaluate_codiesp_end_to_end_coding(
             gold_scope="es2026_covered",
             match_mode="hierarchy_block3",
             credit_fn=_block3_credit,
+            crosswalk=crosswalk,
         ),
     )
 
@@ -508,8 +590,9 @@ class QualityDriftSummary(BaseModel):
     quality_score_min: float
     quality_score_median: float
     quality_score_max: float
-    segmentation_ok_docs: int = Field(ge=0)
-    mean_section_drop: float
+    mean_ocr_noise: float
+    mean_character_noise: float
+    mean_perplexity: float
     synthetic_reference_split: str
     synthetic_reference_docs: int = Field(ge=0)
     synthetic_low_bucket_share: float = Field(ge=0.0, le=1.0)
@@ -586,7 +669,7 @@ def _measure_quality_drift(
     quality_threshold: float,
     reference: DriftReference,
 ) -> tuple[QualityDriftSummary, dict[str, QualitySignals]]:
-    """Measure ``structure-damage-v1`` buckets and KS/PSI drift vs calibration."""
+    """Measure template-free quality buckets and KS/PSI drift vs calibration."""
     signals_by_doc: dict[str, QualitySignals] = {}
     observed: dict[str, list[float]] = {name: [] for name in DRIFT_FEATURES}
 
@@ -597,7 +680,9 @@ def _measure_quality_drift(
             text=case.text,
             language=Language.ES.value,
             quality_score=sig.score,
-            section_drop=sig.section_drop,
+            ocr_noise=sig.ocr_noise,
+            character_noise=sig.character_noise,
+            perplexity=sig.perplexity,
             quality_threshold=quality_threshold,
         ).values()
         for name in DRIFT_FEATURES:
@@ -631,7 +716,7 @@ def _measure_quality_drift(
     n_docs = len(cases)
     ref_low = reference.samples("low_bucket")
     summary = QualityDriftSummary(
-        quality_proxy="structure-damage-v1",
+        quality_proxy=QUALITY_PROXY_VERSION,
         quality_threshold=quality_threshold,
         documents=n_docs,
         high_bucket_docs=n_docs - low_docs,
@@ -640,11 +725,18 @@ def _measure_quality_drift(
         quality_score_min=min(scores) if scores else 0.0,
         quality_score_median=statistics.median(scores) if scores else 0.0,
         quality_score_max=max(scores) if scores else 0.0,
-        segmentation_ok_docs=sum(
-            1 for sig in signals_by_doc.values() if sig.segmentation_ok
+        mean_ocr_noise=(
+            sum(sig.ocr_noise for sig in signals_by_doc.values()) / n_docs
+            if n_docs
+            else 0.0
         ),
-        mean_section_drop=(
-            sum(sig.section_drop for sig in signals_by_doc.values()) / n_docs
+        mean_character_noise=(
+            sum(sig.character_noise for sig in signals_by_doc.values()) / n_docs
+            if n_docs
+            else 0.0
+        ),
+        mean_perplexity=(
+            sum(sig.perplexity for sig in signals_by_doc.values()) / n_docs
             if n_docs
             else 0.0
         ),
@@ -1231,6 +1323,7 @@ def render_markdown(report: CodiEspLLMReport) -> str:
         f"| Provider call latency | {lat_str} |",
         f"| Extracted mentions (present / negated) | {g.extracted_mentions} ({g.mentions_per_doc:.2f}/doc: {g.present_mentions} present, {g.negated_mentions} negated) |",
         f"| Attempt-0 raw groundedness / unsupported | {_pct(g.attempt0_groundedness)} / {_pct(g.attempt0_unsupported_rate)} ({g.raw_unsupported_attempt0}/{g.raw_claims_attempt0}) |",
+        f"| Dropped ungrounded mentions (documents) | {g.dropped_ungrounded_mentions} ({g.documents_with_dropped_mentions} docs) |",
         f"| Final enforced verbatim groundedness | {_pct(g.final_groundedness)} ({g.final_grounded_claims}/{g.final_grounded_claims + g.final_unsupported_claims}) |",
         "",
         "## 2. End-to-end CIE-10-ES coding (no oracle localiser)",
@@ -1261,7 +1354,7 @@ def render_markdown(report: CodiEspLLMReport) -> str:
             "",
             "## 3. Zero-shot OOD Mondrian CRC & covariate drift",
             "",
-            f"- Quality proxy `{d.quality_proxy}` (cutoff {d.quality_threshold:.3f}): {d.low_bucket_docs}/{d.documents} ({_pct(d.low_bucket_share)}) low-quality bucket vs {_pct(d.synthetic_low_bucket_share)} in synthetic `{d.synthetic_reference_split}`; {d.segmentation_ok_docs}/{d.documents} segmented; mean section drop {d.mean_section_drop:.2f}/5; quality score median {d.quality_score_median:.3f} [{d.quality_score_min:.3f}, {d.quality_score_max:.3f}].",
+            f"- Quality proxy `{d.quality_proxy}` (cutoff {d.quality_threshold:.3f}): {d.low_bucket_docs}/{d.documents} ({_pct(d.low_bucket_share)}) low-quality bucket vs {_pct(d.synthetic_low_bucket_share)} in synthetic `{d.synthetic_reference_split}`; mean OCR noise {d.mean_ocr_noise:.3f}, character noise {d.mean_character_noise:.3f}, perplexity {d.mean_perplexity:.3f}; quality score median {d.quality_score_median:.3f} [{d.quality_score_min:.3f}, {d.quality_score_max:.3f}].",
             f"- F3-08 `calibrated-lr-v1`: synthetic OOF AUC {s.synthetic_oof.auc:.3f} (Brier {s.synthetic_oof.brier:.3f}) -> OOD CodiEsp AUC exact {s.ood_auc_exact:.3f} / ancestor {s.ood_auc_ancestor:.3f} (Brier exact {s.ood_brier_exact:.3f}); score mean {s.ood_score_mean:.3f}, median {s.ood_score_median:.3f}."
             if s.ood_auc_exact is not None
             and s.ood_auc_ancestor is not None

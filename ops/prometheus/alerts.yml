@@ -48,7 +48,7 @@ groups:
 
       - alert: QualityProxyDrift
         expr: |
-          cdi_drift_ks{feature=~"quality_score|low_bucket|section_drop|token_length|es_share"}
+          cdi_drift_ks{feature=~"quality_score|low_bucket|token_length|ocr_noise|character_noise|perplexity|es_share"}
             > 0.25
         for: 5m
         labels:

@@ -45,6 +45,7 @@ from cdi.extract.llm import (
     extraction_json_schema,
     parse_payload,
 )
+from cdi.observe.trace import SpanKind, record_calls, stage_span
 from cdi.review import ReviewQueue, build_queue_with_signals
 from cdi.review.queue import FieldScorer
 from cdi.serve.settings import ServiceSettings
@@ -57,6 +58,7 @@ logger = logging.getLogger("cdi.serve.variants")
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_DEPLOY_FIXTURE = REPO_ROOT / "evals" / "deploy" / "fixture.json"
 DEFAULT_CLEAN_FIXTURE = REPO_ROOT / "evals" / "deploy" / "clean_fixture.json"
+DEFAULT_PROSE_FIXTURE = REPO_ROOT / "evals" / "deploy" / "prose_fixture.json"
 DEFAULT_SMOKE_NOTE = REPO_ROOT / "evals" / "smoke" / "degraded_note_es.txt"
 DEFAULT_POLICIES_PATH = REPO_ROOT / "evals" / "deploy" / "policies.json"
 DEFAULT_REAL_FIXTURE = REPO_ROOT / "data" / "demo" / "codiesp_fixture.json"
@@ -74,7 +76,7 @@ PipelineVariantId = Literal[
 ]
 ExtractionMode = Literal["full", "diagnosis_only"]
 DemoDomain = Literal["synthetic", "real"]
-SplitVariant = Literal["degraded", "clean", "real"]
+SplitVariant = Literal["degraded", "clean", "prose", "real"]
 
 DEFAULT_UI_VARIANT: PipelineVariantId = "calibrated-mondrian-decoupled"
 
@@ -500,23 +502,27 @@ def run_variant_extraction(
     """Execute the requested extractor variant in full or diagnosis-only mode."""
     started = perf_counter()
     if resolved_variant.extractor == "b0":
-        extraction = extract_b0(document_id, language, text)
-        if extraction_mode == "diagnosis_only":
-            extraction = DocumentExtraction(
-                document_id=extraction.document_id,
-                language=extraction.language,
-                fields=[
-                    field
-                    for field in extraction.fields
-                    if field.resource_type is ResourceType.CONDITION
-                ],
-            )
-            record = None
-        else:
-            try:
-                record = validate_extraction(extraction)
-            except ClinicalValidationError:
+        with (
+            stage_span("extract", SpanKind.EXTRACT, attempt=0),
+            stage_span("validate", SpanKind.VALIDATE),
+        ):
+            extraction = extract_b0(document_id, language, text)
+            if extraction_mode == "diagnosis_only":
+                extraction = DocumentExtraction(
+                    document_id=extraction.document_id,
+                    language=extraction.language,
+                    fields=[
+                        field
+                        for field in extraction.fields
+                        if field.resource_type is ResourceType.CONDITION
+                    ],
+                )
                 record = None
+            else:
+                try:
+                    record = validate_extraction(extraction)
+                except ClinicalValidationError:
+                    record = None
         attempt = Attempt(index=0, issues=(), elapsed_seconds=perf_counter() - started)
         return CorrectionOutcome(
             document_id=document_id,
@@ -530,15 +536,19 @@ def run_variant_extraction(
             settings, document_id=document_id, text=text
         )
         if precomputed is not None:
-            cond_only = DocumentExtraction(
-                document_id=document_id,
-                language=language,
-                fields=[
-                    field
-                    for field in precomputed.fields
-                    if field.resource_type is ResourceType.CONDITION
-                ],
-            )
+            with (
+                stage_span("extract", SpanKind.EXTRACT, attempt=0),
+                stage_span("validate", SpanKind.VALIDATE),
+            ):
+                cond_only = DocumentExtraction(
+                    document_id=document_id,
+                    language=language,
+                    fields=[
+                        field
+                        for field in precomputed.fields
+                        if field.resource_type is ResourceType.CONDITION
+                    ],
+                )
             attempt = Attempt(
                 index=0, issues=(), elapsed_seconds=perf_counter() - started
             )
@@ -548,38 +558,47 @@ def run_variant_extraction(
                 record=None,
                 attempts=(attempt,),
             )
+        with stage_span("extract", SpanKind.EXTRACT, attempt=0) as span:
+            calls_before = len(client.ledger.calls)
+            try:
+                raw = client.complete(
+                    messages=build_messages(text, language),
+                    response_schema=extraction_json_schema(),
+                    schema_name=SCHEMA_NAME,
+                )
+            except ExtractionError as exc:
+                record_calls(client.ledger, calls_before)
+                if span is not None:
+                    span.set_error(str(exc))
+                attempt = Attempt(
+                    index=0,
+                    issues=(str(exc),),
+                    elapsed_seconds=perf_counter() - started,
+                    transport_failure=True,
+                )
+                return CorrectionOutcome(document_id, None, None, (attempt,))
+            record_calls(client.ledger, calls_before)
         try:
-            raw = client.complete(
-                messages=build_messages(text, language),
-                response_schema=extraction_json_schema(),
-                schema_name=SCHEMA_NAME,
-            )
+            with stage_span("validate", SpanKind.VALIDATE):
+                parsed = build_extraction(
+                    document_id, language, text, parse_payload(raw)
+                )
+                cond_only = DocumentExtraction(
+                    document_id=parsed.document_id,
+                    language=parsed.language,
+                    fields=[
+                        field
+                        for field in parsed.fields
+                        if field.resource_type is ResourceType.CONDITION
+                    ],
+                )
         except ExtractionError as exc:
             attempt = Attempt(
                 index=0,
                 issues=(str(exc),),
                 elapsed_seconds=perf_counter() - started,
-                transport_failure=True,
             )
             return CorrectionOutcome(document_id, None, None, (attempt,))
-        try:
-            parsed = build_extraction(document_id, language, text, parse_payload(raw))
-        except ExtractionError as exc:
-            attempt = Attempt(
-                index=0,
-                issues=(str(exc),),
-                elapsed_seconds=perf_counter() - started,
-            )
-            return CorrectionOutcome(document_id, None, None, (attempt,))
-        cond_only = DocumentExtraction(
-            document_id=parsed.document_id,
-            language=parsed.language,
-            fields=[
-                field
-                for field in parsed.fields
-                if field.resource_type is ResourceType.CONDITION
-            ],
-        )
         attempt = Attempt(index=0, issues=(), elapsed_seconds=perf_counter() - started)
         return CorrectionOutcome(document_id, cond_only, None, (attempt,))
 
@@ -595,6 +614,7 @@ def build_variant_queue(
     resolved_variant: ResolvedVariant,
     text: str,
     extraction: DocumentExtraction,
+    ocr_confidence: float | None = None,
 ) -> tuple[ReviewQueue, Any]:
     """Score and partition an extraction under the resolved variant policy."""
     return build_queue_with_signals(
@@ -603,6 +623,7 @@ def build_variant_queue(
         resolved_variant.calibration,
         scorer=resolved_variant.scorer,
         score_version=resolved_variant.scorer_name,
+        ocr_confidence=ocr_confidence,
     )
 
 
@@ -670,8 +691,9 @@ def load_demo_notes(
     *,
     model_id: str,
     deploy_fixture_override: Path | None = None,
+    prose_fixture_override: Path | None = None,
 ) -> DemoNotesResponse:
-    """Return synthetic (degraded + clean) and optional local real CodiEsp notes."""
+    """Return synthetic (degraded + clean + prose) and optional real notes."""
     effective_model = model_id or DEFAULT_DEMO_MODEL_ID
     notes: list[DemoNoteView] = []
     notes.extend(
@@ -695,6 +717,19 @@ def load_demo_notes(
             labels={
                 Language.ES: "ES · Clean",
                 Language.EN: "EN · Clean",
+            },
+            settings=settings,
+            model_id=effective_model,
+        )
+    )
+    notes.extend(
+        _load_fixture_documents(
+            prose_fixture_override,
+            default=DEFAULT_PROSE_FIXTURE,
+            split_variant="prose",
+            labels={
+                Language.ES: "ES · Prose (AEMPS)",
+                Language.EN: "EN · Prose",
             },
             settings=settings,
             model_id=effective_model,
@@ -763,6 +798,7 @@ __all__ = [
     "DEFAULT_DEMO_MODEL_ID",
     "DEFAULT_DEPLOY_FIXTURE",
     "DEFAULT_POLICIES_PATH",
+    "DEFAULT_PROSE_FIXTURE",
     "DEFAULT_REAL_FIXTURE",
     "DEFAULT_SMOKE_NOTE",
     "DEFAULT_UI_VARIANT",

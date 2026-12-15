@@ -273,6 +273,39 @@ class FakeLangfuse:
         self.flushed = True
 
 
+def test_code_span_attaches_to_the_document_trace_and_mirror() -> None:
+    """Coding is a child of the document root and mirrors as a span."""
+    fake = FakeLangfuse()
+    recorder = TraceRecorder(
+        run_id="run-1",
+        eur_per_usd=0.5,
+        sink=LangfuseSink(client=fake),
+    )
+
+    with recorder.activate(), document_trace("doc-1", "clean"):
+        with stage_span("segment", SpanKind.SEGMENT):
+            pass
+        with (
+            stage_span("extract", SpanKind.EXTRACT, attempt=0),
+            stage_span("validate", SpanKind.VALIDATE),
+        ):
+            pass
+        with stage_span("code", SpanKind.CODE) as code:
+            assert code is not None
+            code.set_attribute("mentions", 2)
+            code.set_attribute("candidates", 4)
+
+    trace = recorder.as_payload()["traces"][0]
+    kinds = [span["kind"] for span in trace["spans"]]
+    assert kinds == ["document", "segment", "extract", "validate", "code"]
+    root = trace["spans"][0]
+    code_span = trace["spans"][-1]
+    assert code_span["parent_id"] == root["span_id"]
+    assert code_span["attributes"] == {"mentions": 2, "candidates": 4}
+    assert [item.kwargs["name"] for item in fake.observations][-1] == "code"
+    assert fake.observations[-1].kwargs["as_type"] == "span"
+
+
 def test_langfuse_mirror_receives_spans_and_usage() -> None:
     """The optional sink mirrors the hierarchy and the call's usage."""
     fake = FakeLangfuse()

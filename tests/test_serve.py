@@ -13,7 +13,12 @@ from __future__ import annotations
 
 import json
 import logging
+import os
+import subprocess
+import sys
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -21,6 +26,13 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
+from cdi.code import (
+    CodeEntry,
+    TableSource,
+    Terminology,
+    build_coder,
+    write_artifact,
+)
 from cdi.conformal.quality import QUALITY_PROXY_VERSION, QualityBucket
 from cdi.conformal.scores import SCORE_VERSION
 from cdi.extract import CriticalityStratum, DocumentExtraction, Language
@@ -45,11 +57,17 @@ from cdi.observe.registry import (
     StratumQuantile,
     bundle_digest,
 )
-from cdi.review import ReviewError, ReviewLabel, build_queue
+from cdi.review import (
+    DecisionInput,
+    ReviewError,
+    ReviewLabel,
+    apply_decisions,
+    build_queue,
+)
 from cdi.serve.app import create_app
 from cdi.serve.logging import JsonFormatter
 from cdi.serve.settings import ServiceSettings
-from cdi.serve.state import OnlineACI, calibration_from_bundle
+from cdi.serve.state import OnlineACI, ReviewStore, calibration_from_bundle
 
 FIXTURES = Path(__file__).parent / "fixtures"
 TEXT = (FIXTURES / "discharge_summary_es.txt").read_text(encoding="utf-8")
@@ -59,7 +77,8 @@ EXTRACTION = DocumentExtraction.model_validate(
 MODEL_ID = "scripted/test-model"
 BUNDLE_VERSION = "7"
 ALPHA = 0.1
-THRESHOLD = 0.25
+THRESHOLD = 0.05
+TEST_API_KEY = "test-api-key-not-a-secret"
 _DEFAULT_CLIENT = object()
 
 
@@ -115,10 +134,15 @@ def _bundle(
         quality_proxy_config=QualityProxyConfig(
             version=QUALITY_PROXY_VERSION,
             threshold=0.5,
-            structural_weight=0.5,
-            cleanliness_weight=0.5,
-            duplicate_section_penalty=0.1,
-            damage_scale=1.0,
+            ocr_weight=0.35,
+            character_weight=0.35,
+            perplexity_weight=0.30,
+            duplicate_section_penalty=0.05,
+            ocr_scale=15.0,
+            character_scale=50.0,
+            perplexity_base_bits=3.5,
+            perplexity_span_bits=3.0,
+            perplexity_min_chars=400,
         ),
         package_version="0.1.0",
         calibration_run="test-run",
@@ -219,6 +243,31 @@ class SlowClient(ScriptedClient):
         )
 
 
+@dataclass
+class CostedClient(ScriptedClient):
+    """A client that records one priced live call per completion."""
+
+    cost_usd: float = 1.0
+
+    def complete(
+        self,
+        *,
+        messages: Any,
+        response_schema: Any,
+        schema_name: str,
+    ) -> str:
+        """Return the payload and meter a known USD cost."""
+        self.calls += 1
+        self.ledger.record(
+            CallUsage(
+                model=self.model,
+                milliseconds=1.0,
+                cost_usd=self.cost_usd,
+            )
+        )
+        return self.payload
+
+
 def _settings(tmp_path: Path, **overrides: Any) -> ServiceSettings:
     """Build deterministic settings rooted in the test's temporary directory."""
     values: dict[str, Any] = {
@@ -232,6 +281,7 @@ def _settings(tmp_path: Path, **overrides: Any) -> ServiceSettings:
         "max_document_chars": 200_000,
         "log_level": "WARNING",
         "log_json": False,
+        "api_keys": (),
     }
     values.update(overrides)
     return ServiceSettings(**values)
@@ -242,32 +292,50 @@ def _app(
     *,
     client: Any = _DEFAULT_CLIENT,
     loader: Any = None,
+    coder: Any = None,
+    trace_sink: Any = None,
     threshold: float = THRESHOLD,
     model_id: str = MODEL_ID,
+    send_api_key: bool = True,
     **settings: Any,
 ) -> TestClient:
     """Build an app whose dependencies are all fakes.
 
     ``client=None`` means "let the app build its own client", which is how the
-    missing-key readiness case is exercised.
+    missing-key readiness case is exercised. Unless a test overrides them, the
+    app gets one API key and the client sends it by default so the existing
+    serving tests exercise the guarded live path.
     """
+    if "api_keys" not in settings:
+        settings["api_keys"] = (TEST_API_KEY,)
     injected = ScriptedClient() if client is _DEFAULT_CLIENT else client
     app = create_app(
         settings=_settings(tmp_path, **settings),
         loader=loader
         or StaticLoader(_loaded(_bundle(threshold=threshold, model_id=model_id))),
         client=injected,
+        coder=coder,
+        trace_sink=trace_sink,
     )
-    return TestClient(app)
+    headers: dict[str, str] = {}
+    keys = settings["api_keys"]
+    if send_api_key and keys:
+        headers["X-API-Key"] = keys[0]
+    return TestClient(app, headers=headers)
 
 
 def _extract(
-    client: TestClient, *, text: str = TEXT, document_id: str = "syn-es-000123"
+    client: TestClient,
+    *,
+    text: str = TEXT,
+    document_id: str = "syn-es-000123",
+    headers: dict[str, str] | None = None,
 ):
     """Run the fixture note through the extraction endpoint."""
     return client.post(
         "/v1/extract",
         json={"document_id": document_id, "language": "es", "text": text},
+        headers=headers,
     )
 
 
@@ -780,13 +848,69 @@ def test_demo_index_serves_static_workbench_html(tmp_path: Path) -> None:
     assert "/v1/variants" in html
     assert "/v1/demo-notes" in html
     assert "/v1/extract" in html
+    assert "/v1/extract/file" in html
     assert "/v1/review" in html
+    assert "40.8%" in html
+    assert "0.895 AUC" in html
+    assert "CIE-10-ES" in html
+    assert "trace_id" in html
+
+
+def test_demo_notes_loads_v2_prose_fixture_with_aemps_names(tmp_path: Path) -> None:
+    """load_demo_notes surfaces an optional V2-08 Spanish prose fixture."""
+    from cdi.serve.variants import load_demo_notes
+
+    prose_text = (
+        "Epicrisis de alta\n\nPaciente: Ana Ruiz. Sexo: mujer. "
+        "Fecha de nacimiento: 01/04/1970.\n\n"
+        "Tratamiento al alta: se prescribe fenoximetilpenicilina; amlodipino.\n"
+    )
+    prose_fixture = tmp_path / "prose_fixture.json"
+    prose_fixture.write_text(
+        json.dumps(
+            {
+                "format": 1,
+                "model_id": MODEL_ID,
+                "documents": [
+                    {
+                        "document_id": "syn-es-prose-demo",
+                        "language": "es",
+                        "text": prose_text,
+                        "truth": [],
+                        "prediction": {"fields": []},
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    cache_dir = tmp_path / "cache"
+    key = cache_key(
+        model=MODEL_ID,
+        messages=build_messages(prose_text, Language.ES),
+        response_schema=extraction_json_schema(),
+        schema_name=SCHEMA_NAME,
+        temperature=0.0,
+    )
+    ReplayCache(directory=cache_dir).write(key, PAYLOAD)
+
+    resp = load_demo_notes(
+        _settings(tmp_path, demo_mode="replay", cache_dir=cache_dir),
+        model_id=MODEL_ID,
+        prose_fixture_override=prose_fixture,
+    )
+    prose_notes = [n for n in resp.notes if n.split_variant == "prose"]
+    assert len(prose_notes) == 1
+    assert prose_notes[0].document_id == "syn-es-prose-demo"
+    assert prose_notes[0].label == "ES · Prose (AEMPS)"
+    assert prose_notes[0].cached is True
+    assert "fenoximetilpenicilina" in prose_notes[0].text
 
 
 def test_demo_notes_returns_preloaded_degraded_and_clean_replay_fixtures(
     tmp_path: Path,
 ) -> None:
-    """GET /v1/demo-notes surfaces degraded + clean ES/EN synthetic fixtures."""
+    """GET /v1/demo-notes surfaces degraded + clean + prose synthetic fixtures."""
     deploy_cache = (
         Path(__file__).resolve().parents[1] / "evals" / "deploy" / "cache" / "llm"
     )
@@ -808,6 +932,7 @@ def test_demo_notes_returns_preloaded_degraded_and_clean_replay_fixtures(
         ("en", "degraded"),
         ("es", "clean"),
         ("en", "clean"),
+        ("es", "prose"),
     ]
     assert all(note["domain"] == "synthetic" for note in notes)
     assert all(note["cached"] is True for note in notes)
@@ -1011,3 +1136,747 @@ def test_extract_response_includes_per_field_items_when_all_auto_accepted(
         "score" in item and "quality" in item and "criticality" in item
         for item in body["items"]
     )
+
+
+def test_file_upload_pdf_runs_end_to_end_extract_review_fhir(
+    tmp_path: Path,
+) -> None:
+    """The offline scanned PDF fixture runs extract -> review -> FHIR."""
+    pdf = FIXTURES / "scanned_discharge_summary_es.pdf"
+    with _app(tmp_path) as client:
+        response = client.post(
+            "/v1/extract/file",
+            files={
+                "file": (
+                    "scanned_discharge_summary_es.pdf",
+                    pdf.read_bytes(),
+                    "application/pdf",
+                )
+            },
+            data={"document_id": "syn-es-000123", "language": "es"},
+        )
+        assert response.status_code == 200, response.text
+        body = response.json()
+        assert body["ingestion"]["source_format"] == "pdf"
+        assert body["ingestion"]["engine"] == "stdlib-pdf"
+        assert body["ingestion"]["scanned"] is True
+        assert body["ingestion"]["ocr_confidence"] == pytest.approx(0.93)
+        assert body["source_text"].strip() == TEXT.strip()
+        # OCR confidence 0.93 lowers the clean note's score from 1.0 to ~0.9755.
+        assert 0.97 < body["review"]["quality_score"] < 0.98
+        assert body["extraction"]["document_id"] == "syn-es-000123"
+        assert body["fhir"]["patient"]["name"]
+        assert body["review"]["required"] is True
+        review_id = body["review"]["review_id"]
+        assert review_id
+
+        queue = client.get(f"/v1/review/{review_id}").json()["queue"]
+        reviewed = client.post(
+            "/v1/review",
+            json=_review_payload(review_id, queue),
+        )
+        assert reviewed.status_code == 200, reviewed.text
+        assert reviewed.json()["review"]["summary"]["fields"] == len(
+            queue["escalated"]
+        ) + len(queue["auto_accepted"])
+        assert (tmp_path / "reviews" / review_id / "review.json").is_file()
+
+
+def test_file_upload_rejects_corrupt_pdf(tmp_path: Path) -> None:
+    """A non-PDF masquerading as a PDF is a 422, not a 500."""
+    with _app(tmp_path) as client:
+        response = client.post(
+            "/v1/extract/file",
+            files={"file": ("broken.pdf", b"not a pdf", "application/pdf")},
+            data={"document_id": "broken"},
+        )
+
+    assert response.status_code == 422
+    assert "PDF" in response.json()["detail"]
+
+
+def test_pending_review_survives_restart_and_completes(tmp_path: Path) -> None:
+    """Pending tickets and completed state live in the shared store, not RAM."""
+    settings = _settings(tmp_path, api_keys=(TEST_API_KEY,))
+    bundle = _loaded(_bundle())
+    auth = {"X-API-Key": TEST_API_KEY}
+
+    with TestClient(
+        create_app(
+            settings=settings,
+            loader=StaticLoader(bundle),
+            client=ScriptedClient(),
+        ),
+        headers=auth,
+    ) as first:
+        extracted = _extract(first).json()
+        review_id = extracted["review"]["review_id"]
+        assert review_id is not None
+        queue = first.get(f"/v1/review/{review_id}").json()["queue"]
+
+    with TestClient(
+        create_app(
+            settings=settings,
+            loader=StaticLoader(bundle),
+            client=ScriptedClient(),
+        ),
+        headers=auth,
+    ) as second:
+        listing = second.get("/v1/review").json()
+        assert listing["count"] == 1
+        assert listing["tickets"][0]["review_id"] == review_id
+        detail = second.get(f"/v1/review/{review_id}")
+        assert detail.status_code == 200
+        assert len(detail.json()["queue"]["escalated"]) == len(queue["escalated"])
+
+        response = second.post(
+            "/v1/review",
+            json=_review_payload(review_id, queue, audits=[]),
+        )
+        assert response.status_code == 200, response.text
+
+    with TestClient(
+        create_app(
+            settings=settings,
+            loader=StaticLoader(bundle),
+            client=ScriptedClient(),
+        ),
+        headers=auth,
+    ) as third:
+        assert third.get("/v1/review").json()["count"] == 0
+        completed = third.get("/v1/review?status=completed").json()
+        assert completed["count"] == 1
+        detail = third.get(f"/v1/review/{review_id}").json()
+        assert detail["ticket"]["status"] == "completed"
+        assert detail["review"]["reviewer"] == "test-reviewer"
+
+
+def test_concurrent_review_submissions_have_one_winner(tmp_path: Path) -> None:
+    """Two replicas racing to complete one ticket yield one 200 and one 409."""
+    settings = _settings(tmp_path, api_keys=(TEST_API_KEY,))
+    bundle = _loaded(_bundle())
+    auth = {"X-API-Key": TEST_API_KEY}
+    first_app = create_app(
+        settings=settings,
+        loader=StaticLoader(bundle),
+        client=ScriptedClient(),
+    )
+    second_app = create_app(
+        settings=settings,
+        loader=StaticLoader(bundle),
+        client=ScriptedClient(),
+    )
+    with (
+        TestClient(first_app, headers=auth) as first,
+        TestClient(second_app, headers=auth) as second,
+    ):
+        extracted = _extract(first).json()
+        review_id = extracted["review"]["review_id"]
+        queue = first.get(f"/v1/review/{review_id}").json()["queue"]
+        payload = _review_payload(review_id, queue, audits=[])
+        barrier = threading.Barrier(2)
+
+        def submit(client: TestClient) -> Any:
+            barrier.wait()
+            return client.post("/v1/review", json=payload)
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            responses = list(pool.map(submit, (first, second)))
+
+        assert sorted(response.status_code for response in responses) == [200, 409]
+        assert first.get("/v1/review").json()["count"] == 0
+        assert first.get("/v1/review?status=completed").json()["count"] == 1
+        artifact = tmp_path / "reviews" / review_id / "review.json"
+        assert artifact.is_file()
+
+
+def test_concurrent_aci_updates_do_not_lose_windows(tmp_path: Path) -> None:
+    """Two workers observing reviews serialize on alpha_t and keep both windows."""
+    queue = build_queue(TEXT, EXTRACTION, calibration_from_bundle(_bundle()))
+    auto = queue.auto_accepted[0].claim
+    audit = ReviewLabel(
+        resource_type=auto.resource_type,
+        field_path=auto.field_path,
+        occurrence_index=auto.occurrence_index,
+        correct=False,
+    )
+    controllers = [
+        OnlineACI.open(
+            bundle_version=BUNDLE_VERSION,
+            target_alpha=ALPHA,
+            state_dir=tmp_path / "state",
+        )
+        for _ in range(2)
+    ]
+    barrier = threading.Barrier(2)
+
+    def observe(controller: OnlineACI, review_id: str) -> Any:
+        barrier.wait()
+        return controller.observe(
+            review_id=review_id,
+            document_id=queue.document_id,
+            queue=queue,
+            audits=[audit],
+        )
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(
+            pool.map(
+                lambda pair: observe(*pair),
+                zip(controllers, ("rev-a", "rev-b"), strict=True),
+            )
+        )
+
+    reopened = OnlineACI.open(
+        bundle_version=BUNDLE_VERSION,
+        target_alpha=ALPHA,
+        state_dir=tmp_path / "state",
+    )
+    assert len(reopened.windows) == 2
+    assert {window.review_id for window in reopened.windows} == {"rev-a", "rev-b"}
+    assert reopened.alpha == pytest.approx(
+        min(result.alpha_after for result in results)
+    )
+    assert max(result.alpha_after for result in results) < ALPHA
+    assert {result.alpha_before for result in results} == {
+        ALPHA,
+        max(result.alpha_after for result in results),
+    }
+
+
+_ACI_WORKER = """
+import sys
+from pathlib import Path
+from time import sleep
+
+from cdi.review import ReviewLabel, ReviewQueue
+from cdi.serve.state import OnlineACI
+
+url, queue_path, audit_path, version, target, review_id, go = sys.argv[1:8]
+while not Path(go).exists():
+    sleep(0.01)
+queue = ReviewQueue.model_validate_json(Path(queue_path).read_text(encoding="utf-8"))
+audit = ReviewLabel.model_validate_json(
+    Path(audit_path).read_text(encoding="utf-8")
+)
+controller = OnlineACI.open(
+    bundle_version=version,
+    target_alpha=float(target),
+    database_url=url,
+)
+controller.observe(
+    review_id=review_id,
+    document_id=queue.document_id,
+    queue=queue,
+    audits=[audit],
+)
+"""
+
+
+_REVIEW_WORKER = """
+import sys
+from pathlib import Path
+from time import sleep
+
+from cdi.review import ReviewedDocument
+from cdi.serve.state import ReviewConflictError, ReviewStore
+
+url, review_dir, review_id, review_path, go = sys.argv[1:6]
+while not Path(go).exists():
+    sleep(0.01)
+store = ReviewStore(Path(review_dir), database_url=url)
+ticket = store.get(review_id)
+review = ReviewedDocument.model_validate_json(
+    Path(review_path).read_text(encoding="utf-8")
+)
+try:
+    store.complete(ticket, review)
+except ReviewConflictError:
+    print("conflict")
+else:
+    print("ok")
+"""
+
+
+def test_multiple_processes_share_queue_and_aci_transactions(
+    tmp_path: Path,
+) -> None:
+    """Separate OS processes see one queue and serialize ACI updates."""
+    root = Path(__file__).resolve().parents[1]
+    env = dict(os.environ)
+    env["PYTHONPATH"] = os.pathsep.join(
+        part for part in (str(root / "src"), env.get("PYTHONPATH")) if part
+    )
+    url = f"sqlite:///{tmp_path / 'shared.sqlite3'}"
+    review_dir = tmp_path / "reviews"
+    queue = build_queue(TEXT, EXTRACTION, calibration_from_bundle(_bundle()))
+    decisions = tuple(
+        DecisionInput(
+            resource_type=item.claim.resource_type,
+            field_path=item.claim.field_path,
+            occurrence_index=item.claim.occurrence_index,
+            action="accept",
+        )
+        for item in queue.escalated
+    )
+    review = apply_decisions(
+        queue,
+        decisions,
+        TEXT,
+        reviewer="process-reviewer",
+        review_id="rev-process",
+    )
+    queue_path = tmp_path / "queue.json"
+    queue_path.write_text(queue.model_dump_json(), encoding="utf-8")
+    audit_path = tmp_path / "audit.json"
+    auto = queue.auto_accepted[0].claim
+    audit = ReviewLabel(
+        resource_type=auto.resource_type,
+        field_path=auto.field_path,
+        occurrence_index=auto.occurrence_index,
+        correct=False,
+    )
+    audit_path.write_text(audit.model_dump_json(), encoding="utf-8")
+    review_path = tmp_path / "review.json"
+    review_path.write_text(review.model_dump_json(), encoding="utf-8")
+
+    # Seed the schema with a pending ticket that two processes will race on.
+    store = ReviewStore(review_dir, database_url=url)
+    ticket = store.add(queue=queue, text=TEXT)
+    go = tmp_path / "go"
+    procs = [
+        subprocess.Popen(
+            [
+                sys.executable,
+                "-c",
+                _ACI_WORKER,
+                url,
+                str(queue_path),
+                str(audit_path),
+                BUNDLE_VERSION,
+                str(ALPHA),
+                f"rev-proc-{index}",
+                str(go),
+            ],
+            cwd=root,
+            env=env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        for index in range(3)
+    ]
+    reviews = [
+        subprocess.Popen(
+            [
+                sys.executable,
+                "-c",
+                _REVIEW_WORKER,
+                url,
+                str(review_dir),
+                ticket.review_id,
+                str(review_path),
+                str(go),
+            ],
+            cwd=root,
+            env=env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        for _ in range(2)
+    ]
+    go.write_text("go\n", encoding="utf-8")
+    for proc in procs:
+        stdout, stderr = proc.communicate(timeout=60)
+        assert proc.returncode == 0, stderr
+    outcomes = []
+    for proc in reviews:
+        stdout, stderr = proc.communicate(timeout=60)
+        assert proc.returncode == 0, stderr
+        outcomes.append(stdout.strip())
+    assert sorted(outcomes) == ["conflict", "ok"]
+
+    reopened_store = ReviewStore(review_dir, database_url=url)
+    completed = reopened_store.get(ticket.review_id)
+    assert completed.status == "completed"
+    assert completed.review is not None
+    assert (review_dir / ticket.review_id / "review.json").is_file()
+    controller = OnlineACI.open(
+        bundle_version=BUNDLE_VERSION,
+        target_alpha=ALPHA,
+        database_url=url,
+    )
+    assert len(controller.windows) == 3
+    assert {window.review_id for window in controller.windows} == {
+        "rev-proc-0",
+        "rev-proc-1",
+        "rev-proc-2",
+    }
+
+    # A fresh app instance against the same database sees the completed ticket.
+    settings = _settings(tmp_path, database_url=url, api_keys=(TEST_API_KEY,))
+    with TestClient(
+        create_app(
+            settings=settings,
+            loader=StaticLoader(_loaded(_bundle())),
+            client=ScriptedClient(),
+        ),
+        headers={"X-API-Key": TEST_API_KEY},
+    ) as client:
+        listing = client.get("/v1/review?status=all").json()
+        assert listing["count"] == 1
+        assert listing["tickets"][0]["review_id"] == ticket.review_id
+        assert listing["tickets"][0]["status"] == "completed"
+
+
+def test_protected_endpoints_require_a_missing_key_and_reject_a_wrong_one(
+    tmp_path: Path,
+) -> None:
+    """Auth is 401 without a key and 403 for a wrong key, on both workload routes."""
+    secret = "secret-key-never-in-a-response"
+    with _app(tmp_path, api_keys=(secret,), send_api_key=False) as client:
+        missing = _extract(client)
+        assert missing.status_code == 401
+        assert missing.headers["www-authenticate"] == "ApiKey"
+        assert secret not in missing.text
+        assert client.get("/v1/review").status_code == 401
+
+        wrong = _extract(client, headers={"X-API-Key": "wrong-key"})
+        assert wrong.status_code == 403
+        assert "wrong-key" not in wrong.text
+        assert secret not in wrong.text
+        assert (
+            client.get("/v1/review", headers={"X-API-Key": "wrong-key"}).status_code
+            == 403
+        )
+
+        accepted = client.get("/v1/review", headers={"X-API-Key": secret})
+        assert accepted.status_code == 200
+        assert secret not in accepted.text
+
+
+def test_bearer_auth_is_accepted_and_health_stays_open(tmp_path: Path) -> None:
+    """A Bearer key works, while liveness/readiness need no client key."""
+    secret = "bearer-secret-key"
+    with _app(tmp_path, api_keys=(secret,), send_api_key=False) as client:
+        assert client.get("/health/live").status_code == 200
+        assert client.get("/health/ready").status_code == 200
+        response = client.get(
+            "/v1/review",
+            headers={"Authorization": f"Bearer {secret}"},
+        )
+        assert response.status_code == 200
+
+
+def test_live_mode_without_configured_api_keys_fails_closed(tmp_path: Path) -> None:
+    """A live process without API keys is not ready and refuses workload."""
+    with _app(tmp_path, api_keys=(), send_api_key=False) as client:
+        ready = client.get("/health/ready")
+        assert ready.status_code == 503
+        assert ready.json()["status"] == "not_ready"
+        assert "CDI_API_KEYS" in ready.json()["error"]
+
+        response = _extract(client)
+        assert response.status_code == 503
+        assert "CDI_API_KEYS" in response.json()["detail"]
+
+
+def test_rate_limit_is_429_per_client_without_leaking_the_key(tmp_path: Path) -> None:
+    """One client's burst is throttled with 429 and another key is unaffected."""
+    key_a = "rate-limit-key-a-secret"
+    key_b = "rate-limit-key-b-secret"
+    with _app(
+        tmp_path,
+        api_keys=(key_a, key_b),
+        rate_limit_requests=2,
+        rate_limit_window_seconds=60.0,
+    ) as client:
+        assert client.get("/v1/review").status_code == 200
+        assert client.get("/v1/review").status_code == 200
+        limited = client.get("/v1/review")
+        assert limited.status_code == 429
+        assert int(limited.headers["retry-after"]) >= 1
+        assert key_a not in limited.text
+        assert key_b not in limited.text
+
+        other = client.get("/v1/review", headers={"X-API-Key": key_b})
+        assert other.status_code == 200
+        assert key_a not in other.text
+        assert key_b not in other.text
+
+
+def test_daily_spend_cap_trips_to_503_without_calling_the_provider(
+    tmp_path: Path,
+) -> None:
+    """The first paid extraction succeeds; the next one is refused before a call."""
+    secret = "spend-cap-api-key-secret"
+    paid = CostedClient(cost_usd=1.0, ledger=CallLedger(eur_per_usd=1.0))
+    with _app(
+        tmp_path,
+        client=paid,
+        api_keys=(secret,),
+        daily_spend_cap_eur=0.5,
+    ) as client:
+        first = _extract(client)
+        assert first.status_code == 200, first.text
+        assert paid.calls == 1
+
+        tripped = _extract(client)
+        assert tripped.status_code == 503
+        assert "daily spend cap" in tripped.json()["detail"]
+        assert "replay" in tripped.json()["detail"]
+        assert secret not in tripped.text
+        assert paid.calls == 1
+
+
+def test_zero_spend_cap_refuses_the_first_live_call(tmp_path: Path) -> None:
+    """A zero cap is a hard stop: no provider call is made at all."""
+    paid = CostedClient(cost_usd=1.0, ledger=CallLedger(eur_per_usd=1.0))
+    with _app(tmp_path, client=paid, daily_spend_cap_eur=0.0) as client:
+        response = _extract(client)
+        assert response.status_code == 503
+        assert paid.calls == 0
+
+
+def test_replay_mode_is_not_blocked_by_the_live_spend_cap(tmp_path: Path) -> None:
+    """Replay is cache-only and stays available when live spend is capped."""
+    cache_dir = tmp_path / "cache"
+    key = cache_key(
+        model=MODEL_ID,
+        messages=build_messages(TEXT, Language.ES),
+        response_schema=extraction_json_schema(),
+        schema_name=SCHEMA_NAME,
+        temperature=0.0,
+    )
+    ReplayCache(directory=cache_dir).write(key, PAYLOAD)
+    with _app(
+        tmp_path,
+        client=None,
+        demo_mode="replay",
+        cache_dir=cache_dir,
+        daily_spend_cap_eur=0.0,
+    ) as client:
+        response = _extract(client)
+        assert response.status_code == 200, response.text
+
+
+_CODING_SOURCE = TableSource(
+    name="test table",
+    edition="test",
+    url="https://example.test/table.xlsx",
+    sha256="0" * 64,
+    sheet="test",
+    license="test fixture",
+)
+_CODING_ENTRIES = [
+    CodeEntry("I10", "Hipertensión esencial (primaria)"),
+    CodeEntry("E11.9", "Diabetes mellitus tipo 2, sin complicaciones"),
+]
+
+
+def _coding_index(tmp_path: Path) -> Path:
+    """Write the fixture CIE-10-ES index for serving coding tests."""
+    path = tmp_path / "cie10es-index.json"
+    write_artifact(Terminology(_CODING_ENTRIES, _CODING_SOURCE), path)
+    return path
+
+
+class _RetryThenValidClient(ScriptedClient):
+    """Reject the first attempt, then return the valid fixture payload."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.responses = 0
+
+    def complete(
+        self,
+        *,
+        messages: Any,
+        response_schema: Any,
+        schema_name: str,
+    ) -> str:
+        self.responses += 1
+        self.calls += 1
+        self.ledger.record(CallUsage(model=self.model, milliseconds=1.0))
+        if self.responses == 1:
+            return "{}"
+        return self.payload
+
+
+def test_extract_returns_ranked_cie10es_codes_and_reconciled_trace(
+    tmp_path: Path,
+) -> None:
+    """Live /v1/extract codes mentions, traces code stage and reconciles."""
+    with _app(
+        tmp_path,
+        coding_index_path=_coding_index(tmp_path),
+    ) as client:
+        response = _extract(client)
+
+        assert response.status_code == 200, response.text
+        body = response.json()
+        coding = body["coding"]
+        assert [row["mention"] for row in coding] == [
+            "hipertensión arterial esencial",
+            "diabetes mellitus tipo 2",
+        ]
+        assert [row["top_code"] for row in coding] == ["I10", "E11.9"]
+        assert coding[0]["candidates"][0]["code"] == "I10"
+        assert coding[0]["codes"] == [
+            candidate["code"] for candidate in coding[0]["candidates"]
+        ]
+        assert coding[0]["candidates"][0]["description"] == (
+            "Hipertensión esencial (primaria)"
+        )
+        assert body["trace_id"]
+
+        traces = json.loads(
+            (tmp_path / "state" / "traces.json").read_text(encoding="utf-8")
+        )
+        assert traces["reconciliation"]["ok"] is True
+        trace = traces["traces"][0]
+        kinds = [span["kind"] for span in trace["spans"]]
+        assert kinds == [
+            "document",
+            "segment",
+            "extract",
+            "llm_call",
+            "validate",
+            "code",
+        ]
+        root = trace["spans"][0]
+        code_span = trace["spans"][-1]
+        assert code_span["parent_id"] == root["span_id"]
+        assert code_span["status"] == "ok"
+        assert code_span["attributes"]["mentions"] == 2
+        assert code_span["attributes"]["candidates"] == 2
+
+
+def test_extract_retry_trace_keeps_complete_hierarchy(tmp_path: Path) -> None:
+    """A recovered document shows retry -> validate -> code in one trace."""
+    with _app(
+        tmp_path,
+        client=_RetryThenValidClient(),
+        coding_index_path=_coding_index(tmp_path),
+    ) as client:
+        response = _extract(client)
+
+        assert response.status_code == 200, response.text
+        assert response.json()["extraction_attempts"] == 2
+        traces = json.loads(
+            (tmp_path / "state" / "traces.json").read_text(encoding="utf-8")
+        )
+        assert traces["reconciliation"]["ok"] is True
+        kinds = [span["kind"] for span in traces["traces"][0]["spans"]]
+        assert kinds == [
+            "document",
+            "segment",
+            "extract",
+            "llm_call",
+            "validate",
+            "retry",
+            "llm_call",
+            "validate",
+            "code",
+        ]
+
+
+def test_replay_extract_codes_the_same_and_marks_the_trace_cache_hit(
+    tmp_path: Path,
+) -> None:
+    """Replay serves ranked codes with zero live calls and a cached trace."""
+    cache_dir = tmp_path / "cache"
+    key = cache_key(
+        model=MODEL_ID,
+        messages=build_messages(TEXT, Language.ES),
+        response_schema=extraction_json_schema(),
+        schema_name=SCHEMA_NAME,
+        temperature=0.0,
+    )
+    ReplayCache(directory=cache_dir).write(key, PAYLOAD)
+    app = create_app(
+        settings=_settings(
+            tmp_path,
+            demo_mode="replay",
+            cache_dir=cache_dir,
+            coding_index_path=_coding_index(tmp_path),
+        ),
+        loader=StaticLoader(_loaded(_bundle())),
+    )
+    with TestClient(app) as client:
+        response = _extract(client)
+
+        assert response.status_code == 200, response.text
+        body = response.json()
+        assert body["demo_mode"] == "replay"
+        assert [row["top_code"] for row in body["coding"]] == ["I10", "E11.9"]
+
+    traces = json.loads(
+        (tmp_path / "state" / "traces.json").read_text(encoding="utf-8")
+    )
+    assert traces["reconciliation"]["ok"] is True
+    assert traces["totals"]["live_calls"] == 0
+    assert traces["totals"]["cache_hit_calls"] == 1
+    trace = traces["traces"][0]
+    assert trace["cache_hit"] is True
+    assert all(span["cache_hit"] for span in trace["spans"])
+    assert "code" in [span["kind"] for span in trace["spans"]]
+
+
+def test_extract_mirrors_segment_extract_validate_code_to_langfuse(
+    tmp_path: Path,
+) -> None:
+    """The injected trace sink receives every pipeline stage including code."""
+    calls: list[dict[str, Any]] = []
+
+    class Sink:
+        enabled = True
+
+        def open(self, span: Any) -> Any:
+            calls.append({"name": span.name, "kind": span.kind.value})
+            from contextlib import nullcontext
+
+            return nullcontext()
+
+        def flush(self) -> None:
+            pass
+
+    with _app(
+        tmp_path,
+        coder=build_coder(_coding_index(tmp_path)),
+        trace_sink=Sink(),
+    ) as client:
+        response = _extract(client)
+
+    assert response.status_code == 200, response.text
+    kinds = [row["kind"] for row in calls]
+    assert kinds[0] == "document"
+    assert "segment" in kinds
+    assert "extract" in kinds
+    assert "validate" in kinds
+    assert kinds[-1] == "code"
+
+
+def test_daily_spend_cap_survives_a_restart(tmp_path: Path) -> None:
+    """The persisted daily aggregate trips a fresh process before it can call."""
+    paid = CostedClient(cost_usd=1.0, ledger=CallLedger(eur_per_usd=1.0))
+    with _app(
+        tmp_path,
+        client=paid,
+        daily_spend_cap_eur=5.0,
+    ) as client:
+        first = _extract(client)
+        assert first.status_code == 200
+        assert paid.calls == 1
+
+    fresh = CostedClient(cost_usd=1.0, ledger=CallLedger(eur_per_usd=1.0))
+    with _app(
+        tmp_path,
+        client=fresh,
+        daily_spend_cap_eur=0.5,
+    ) as client:
+        tripped = _extract(client)
+        assert tripped.status_code == 503
+        assert "daily spend cap" in tripped.json()["detail"]
+        assert fresh.calls == 0

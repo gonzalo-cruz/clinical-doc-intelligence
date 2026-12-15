@@ -669,7 +669,7 @@ an evaluation prototype rather than an end-to-end production AI system.
    + GHCR image publish (see `[[MLOps — Model Deployment]]`, `[[MLOps — CI-CD for ML]]`). `FO-09`
    ships a live public HTTPS URL (Render or Fly.io); `FO-10` (Helm + local `kind` cluster) and
    `FO-11` (Terraform for Azure Container Apps, scale-to-zero, <€5/mo idle) absorb the standalone
-   Kubernetes + Terraform module.
+   25 h Kubernetes + Terraform module.
 
 **Why `FO` instead of renumbering `F4`/`F5`.** Keeping `F1`–`F5` numbers untouched and adding
 `FO` keeps every historical decision (`D18`–`D30`) consistent with current IDs.
@@ -3154,14 +3154,14 @@ fixture rebuilds byte-identically (`--refresh-fixture` twice, same SHA-256).
 
 **Decided 2026-12-11.** `FO-08` adds `cdi.observe.drift`: five observable
 inference features (`quality_score`, `low_bucket`, `token_length`,
-`section_drop`, `es_share`), their two-sample KS distance and PSI against the
+`ocr_noise`, `character_noise`, `perplexity`, `es_share`), their two-sample KS
+distance and PSI against the
 calibration split, a 200-note rolling window, and four gauges
 (`cdi_drift_ks{feature}`, `cdi_drift_psi{feature}`, `cdi_drift_observations`,
 `cdi_drift_reference_documents`). The request path appends one feature vector
 (`Metrics.observe_inference`); the sort happens on scrape (`render`), so a
-request pays one deque append, not five sorts. `QualitySignals` gained
-`section_drop`, because re-deriving it from the rounded `structural` share
-would have been a second, subtly different definition.
+request pays one deque append, not five sorts. `QualitySignals` later
+exposed the template-free noise components and perplexity penalty (V2-02/D87).
 
 **The reference is package data, not the live corpus.** The API image carries
 no corpus and CI has no `data/splits`, so
@@ -4038,3 +4038,558 @@ done so yet). Files: `src/cdi/eval/leaderboard.py`,
 `evals/benchmark/EVALUATOR.md`, `evals/benchmark/submissions/`,
 `evals/benchmark/leaderboard/`, `.github/workflows/pages.yml`,
 `tests/test_leaderboard.py`.
+
+## D87 — Mention-level partial grounding and a template-free quality proxy (V2-02)
+
+**Decided 2026-12-15.** Two structural bottlenecks exposed by FR-14 on real
+CodiEsp prose are fixed without changing any synthetic label or CodiEsp gold:
+
+1. **Partial grounding (`cdi.eval.codiesp_extract`).** A payload mention whose
+   evidence span cannot be resolved verbatim is now dropped and counted
+   (`UngroundedMention` / `dropped_ungrounded_mentions`), rather than rejecting
+   the whole document. Schema violations (wrong path, missing value, duplicate
+   instance) still reject the document, and a document with no grounded mention
+   left still fails so a pure hallucination is not accepted as an empty
+   extraction. Every accepted mention stays 100 % verbatim grounded. On CodiEsp
+   dev this recovers all 27 previously failed documents: **250/250 (100 %)**
+   documents valid on attempt 0, 3,844 accepted mentions (3,184 present / 660
+   negated), 52 ungrounded mentions dropped across 45 documents, final
+   groundedness **100.0 %** (3,844/3,844). The replay uses the same 250 cached
+   attempts, 0 live calls, EUR 0.0000.
+
+2. **Template-free quality proxy (`ocr-noise-perplexity-v2`,
+   `cdi.conformal.quality`).** `structure-damage-v1` depended on the five
+   Synthea headers and scored 100 % of CodiEsp notes at 0.200. The replacement
+   combines three text-only signals: OCR mixed-token noise (letter+digit tokens
+   excluding legitimate uppercase clinical codes such as `I10`/`E11`),
+   encoding/control character noise, and raw-deflate compression perplexity
+   (bits per character, neutral below 400 chars). Long repeated lines still
+   feed the calibrated score's `duplicates` feature. The proxy version, weights
+   and scales are recorded in `QualityProxyConfig` and every committed bundle;
+   drift tracks `ocr_noise`, `character_noise` and `perplexity` instead of
+   `section_drop`. On CodiEsp dev the quality bucket now has spread: **35/250
+   (14.0 %) low / 215/250 (86.0 %) high** (cutoff 0.8881; median score 0.934,
+   range `[0.676, 1.000]`; mean OCR noise 0.053, character noise 0.000,
+   perplexity 0.178) versus 90.0 % low in the synthetic degraded reference.
+
+**Consequences.** Calibration and all frozen artifacts were refit/regenerated
+under the new proxy: benchmark v0.1/v1.0 calibration and tables, leaderboard,
+CI gate baseline, replay/smoke/deploy bundles, deploy policies and the drift
+reference. The v0.1 CI gate stays green (schema 93.75 %, worst stratum 87.43 %,
+weighted miss 12.06 %). CodiEsp OOD coding improves to 21.8 % exact micro-F1
+(22.7 % ES2026-covered) as grounded mentions from recovered documents enter
+coding; the OOD calibrated scorer AUC remains low (0.447), so the honest
+failure mode is now the scorer/coder, not invalid documents or collapsed
+quality buckets.
+
+**Verified.** New unit tests cover partial grounding and the template-free
+proxy's headerless-prose / OCR / mojibake behavior; `uv run pytest -q`
+(1,132 passed, 1 skipped), `uv run ruff check .`, `uv run ruff format --check .`,
+`uv run eval gate`, and the CodiEsp dev replay
+(`--replay-only`, 250 hits / 0 live calls) all pass.
+
+
+## D88 — Optional PDF/OCR ingestion feeds OCR confidence into the quality proxy (V2-09)
+
+**Decided 2026-12-15.** The pipeline now accepts uploaded text, PDF and scanned
+image files through `cdi.ingest.ingest_document` and `POST /v1/extract/file`
+without adding a mandatory third-party dependency. A small pure-Python PDF
+extractor handles Flate/uncompressed content streams and OCR text layers, with
+optional `pypdf` and Tesseract backends when available; image/scan OCR returns
+mean word confidence. The offline fixture
+`tests/fixtures/scanned_discharge_summary_es.pdf` carries an image XObject, an
+invisible OCR text layer and a `CDIOCRConfidence` marker (0.93).
+
+**Quality integration.** `quality_signals` accepts optional `ocr_confidence`;
+when supplied, the OCR-noise severity becomes `max(mixed-token noise,
+1 - ocr_confidence)` before the existing `ocr-noise-perplexity-v2` weights are
+applied. Omitting confidence leaves every calibrated score unchanged. The
+value is threaded through `build_queue_with_signals` / `build_variant_queue`
+into the review queue and exposed in `ExtractResponse.ingestion`; a clean
+fixture at confidence 0.93 scores ~0.9755 instead of 1.0.
+
+The replay-lock fingerprint was refreshed because `src/cdi/ingest`,
+`pyproject.toml` and `uv.lock` are prediction-path inputs; text predictions and
+committed metrics are unchanged.
+
+**Verified.** New tests cover PDF text/confidence extraction, corrupt uploads,
+language detection, proxy sensitivity to confidence, the offline fixture
+running `POST /v1/extract/file -> review -> FHIR`, and 422 handling. Full
+`uv run pytest -q` (1,126 passed, 14 skipped), `uv run ruff check .` and
+`uv run ruff format --check .` pass.
+
+
+## D89 — Review tickets and online ACI state share a transactional SQLite/Postgres store (V2-05)
+
+**Decided 2026-12-15.** Pending review tickets and the online `alpha_t` window
+history leave process memory for `cdi.serve.database`. The store uses SQLAlchemy
+Core with two tables: `review_tickets` (queue JSON, note text, status, completed
+review JSON, timestamps) and `aci_state` (one row per bundle version with
+`alpha`, `target_alpha`, `gamma` and the last 200 windows). The default is a
+SQLite file under `CDI_STATE_DIR` (`cdi_state.sqlite3`); setting
+`CDI_DATABASE_URL` (alias `CDI_STATE_DB_URL`) to a Postgres URL such as
+`postgresql+psycopg://user:password@host:5432/cdi` shares the same state across
+container replicas. `CDI_DATABASE_URL` is read once in `ServiceSettings` and
+normalised to the psycopg3 driver. SQLAlchemy is already in the locked
+environment through MLflow, and the runtime image installs `psycopg[binary]`
+separately so adding the Postgres driver does not change the FO-06 replay
+fingerprint (`pyproject.toml`/`uv.lock`).
+
+**Concurrency is transactional, not last-writer-wins.** SQLite opens every
+transaction with `BEGIN IMMEDIATE` plus WAL/busy-timeout pragmas; Postgres uses
+`SELECT ... FOR UPDATE` on the ACI row and ticket row. `ReviewStore.complete`
+locks the ticket, refuses a second completion with `ReviewConflictError`, updates
+status/review atomically and writes the existing `review.json`/`review.md`
+artifacts in the same unit of work (a write failure rolls the status back).
+`OnlineACI.observe` reads the current row inside the transaction, computes the
+next `alpha_t` and window, and writes it before commit, so concurrent reviews
+on different workers never lose a window or step from a stale budget. Read
+endpoints call `OnlineACI.refresh()` so every replica reports the shared
+`alpha_t`; the old JSON snapshot is still mirrored for compatibility and a
+legacy `aci_state.json` is imported once if no database row exists.
+
+**Deployment contract.** `scripts/start_deploy.py` honours `CDI_WORKERS`
+(fallback `WEB_CONCURRENCY`, default 1), and the Dockerfile uses the same
+variable. The Helm chart enables the HPA by default (`minReplicas: 1`,
+`maxReplicas: 3`) and ships a chart-managed Postgres Service/Deployment (with an
+opt-in PVC) wired to `CDI_DATABASE_URL`; setting `config.databaseUrl` points at
+a managed Postgres instead. `infra/azure/containerapp.yaml`/`deploy.sh` and the
+Terraform `database_url` input expose the same URL, while a blank value keeps
+the container-local SQLite fallback (single replica, ephemeral across
+scale-to-zero). Azure scale-to-zero durability and Helm multi-replica scaling
+therefore require Postgres; nothing in the API silently splits state.
+
+**Verified.** `tests/test_serve.py` adds restart persistence, two-replica
+concurrent review submission (one 200, one 409), concurrent ACI updates without
+lost windows, and a multi-process subprocess test exercising both ticket races
+and shared ACI windows. `helm lint --strict` and `helm template` render the
+default and full-feature charts with the HPA, Postgres and ConfigMap database
+URL; kubeconform validates all 19 rendered resources. `uv run pytest`
+(1,120 passed, 14 skipped), `uv run ruff check .` and
+`uv run ruff format --check .` pass.
+
+**Alternatives.** Keeping the JSON file with file locks was rejected: it has no
+transactional read-modify-write and breaks across nodes. A ReadWriteMany PVC
+for SQLite was rejected: not portable across clusters and still single-writer.
+SQLAlchemy Core over raw drivers was chosen because one schema and one row-lock
+pattern cover both SQLite and Postgres with the drivers already in the lockfile.
+
+
+## D90 — Live serving is guarded by API keys, per-client rate limits and a daily spend breaker (V2-06)
+
+**Decided 2026-12-15.** `CDI_DEMO_MODE=live` now protects `/v1/extract` and
+`/v1/review` before any provider call. `CDI_API_KEYS` (comma-separated, or a
+single `CDI_API_KEY` fallback) is compared in constant time from `X-API-Key` or
+`Authorization: Bearer`: a missing key is `401` with `WWW-Authenticate: ApiKey`,
+a wrong key is `403`, and neither the configured key nor the presented one is
+echoed in the response or logged. Public replay stays open when no keys are
+configured because it cannot spend money; live mode without keys fails closed
+at readiness and returns `503` on the protected routes instead of serving
+unauthenticated.
+
+**Rate limit and spend breaker.** A sliding window keyed by a truncated SHA-256
+of the authenticated key (peer address only when auth is off in replay) returns
+`429` with `Retry-After`; two keys have independent buckets. The hard daily EUR
+cap (`CDI_DAILY_SPEND_CAP_EUR`, default 10 EUR, zero refuses all live calls)
+reads known live EUR from the FE-08 `CallLedger.live_spend_eur()` and persists
+only its UTC-day aggregate under `CDI_STATE_DIR/spend_state.json`. The breaker
+checks before a request and wraps the client so a retry loop stops before the
+next provider call once the cap is hit; the refusal is `503` with a pointer to
+`CDI_DEMO_MODE=replay`, where cache hits remain free and never trip it. Cache
+hits and unpriced calls contribute zero, following FE-08's known-only rule; a
+call made after UTC midnight before the first check has no timestamp to separate
+it from the previous day, so it stays in the prior baseline. Multi-worker
+deployments need a shared spend store, the same single-writer limit as
+`aci_state.json`.
+
+**Verified.** `tests/test_serve.py` covers `401`/`403` on both protected
+routes, Bearer auth, health staying open, fail-closed live mode without keys,
+`429` with a second key unaffected, the spend-cap `503` before another provider
+call, zero cap, restart persistence and replay staying available under a zero
+cap, with secret keys absent from every response. `uv run pytest` (1125 passed,
+14 skipped), `ruff check .` and `ruff format --check .` pass.
+
+
+## D91 — Spanish AEMPS/CIMA medication lexicon and seeded prose renderer (V2-08)
+
+**Decided 2026-12-15.** Post-v1 realism work maps Synthea's US English
+medication product strings to Spanish generic names (AEMPS/CIMA naming style)
+and adds a seeded free-prose paragraph style (`RenderStyle.PROSE`) alongside
+the existing bullet templates. The default `render_document` stays the bullet
+template so splits, Gate 1 and frozen benchmark predictions keep their
+contract; `scripts/realism_gap.py` opts into prose by default, with
+`--style template` preserving the legacy comparison.
+
+**Why.** The post-fix realism table still had two structural artefacts that
+were cheap to fix without PHI or real-text redistribution: 70.5% of synthetic
+lines were bullets with no sentence punctuation, and 34.0 English pharmacy
+terms per 1,000 leaked from `Amoxicillin 250 MG / Clavulanate ... Oral Tablet`
+style names into Spanish notes. Translating medication display names follows
+the same principle as D30's diagnosis display terms: the source record stays
+canonical metadata, the rendered note prints a language-appropriate human
+label. The prose style is deterministic from the existing render seed and
+samples only scaffolding (prose leads, headings, section order), never field
+values, so every span and critical-form check still holds.
+
+**What changed.**
+
+- `src/cdi/render/medications.py` maps English ingredient/brand aliases to
+  Spanish generic names (combinations preserve source order, salts and US
+  dosage forms are dropped); all 153 unique medication strings in the seeded
+  620-patient corpus map, and an unknown string falls back unchanged rather
+  than guessing.
+- `render_document(..., style="prose")` writes title/patient/clinical sections
+  as sentence-punctuated paragraphs with no bullets. `style` accepts
+  `RenderStyle` or its string value; the existing default remains `template`.
+- `src/cdi/eval/harness.py` scores a Spanish medication against the generic
+  display when the variant's label span actually prints it, and keeps the raw
+  source value for frozen legacy spans, so released benchmark metrics are
+  unchanged.
+- `scripts/realism_gap.py` defaults to prose, records `synthetic_style`, and
+  keeps `--style template`; `data/realism-gap-metrics.json` and
+  `docs/10-realism-gap.md` carry the new rerun.
+
+**Result.** On the unchanged CodiEsp sample and corpus (seed 20260101):
+bullet-list lines **70.5% → 0.0%** (CodiEsp 8.5%), English pharmacy terms
+**34.0 → 0.0 per 1,000** (CodiEsp 0.0), sentence-ending punctuation **0.00 →
+3.74 per 100 tokens** (CodiEsp 4.19), notes with a ≥40-token line **0% → 80%**
+(CodiEsp 98%). Median note length is still **116** vs CodiEsp 334 (2.9×
+shorter). Measurement tokens fall from 31.1 to 0.0 because the old count was
+mostly strength text inside US product names, not clinical measurement prose;
+the report says so rather than claiming an improvement. Label-masked negation
+stays 0.0 per 1,000; raw text still counts 9.5 from the fixed diagnosis
+labels. B0 dev Gate 1 is **clean 100.0% → degraded 80.1%, ΔF1 19.9 pp (95% CI
+18.6–21.1)**, passing the ≥10 pp gate.
+
+**Alternatives.** Keeping US drug strings and only changing the prose layout
+was rejected because it left 34 per 1,000 English pharmacy terms; bundling
+prose into the default split renderer was rejected because it would invalidate
+frozen benchmark predictions and turn a surface-study change into a full
+benchmark release; adding narrative negation/abbreviations was rejected as
+FC-07's job through the degradation engine.
+
+**Revisit.** If V2-10 measures prose-mode extraction/coding, evaluate it as its
+own declared variant; do not pool its surface metrics with the bullet template
+or treat prose skeleton text as real clinical narrative. Files:
+`src/cdi/render/medications.py`, `src/cdi/render/templates.py`,
+`src/cdi/eval/harness.py`, `scripts/realism_gap.py`,
+`tests/test_medications.py`, `docs/10-realism-gap.md`,
+`data/realism-gap-metrics.json`, `evals/gate/replay.lock`.
+
+
+## D92 — Hybrid retrieval, official crosswalk and batched LLM candidate reranking break the lexical coding wall (V2-01)
+
+**Decided 2026-12-15.** Post-v1 `V2-01` keeps the FR-14 extraction run and its
+frozen lockfile untouched while adding five coding-stage pieces:
+
+- `cdi.code.dense` + `cdi.code.hybrid` embed all 74,260 CIE-10-ES descriptions
+  with `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` (384-d,
+  cached under gitignored `data/cache/coding-dense`) and fuse BM25 + dense by
+  RRF (`k = 60`, lexical weight 0.8, depth 100). `HybridIndex.retrieve_contextual`
+  retrieves bare mention and mention+sentence and deduplicates the union
+  (20 per query, cap 40) as the reranker pool. `scripts/build_coding_embeddings.py`
+  builds the matrix; `requirements-dense.txt` carries the optional `fastembed`
+  stack without changing `pyproject.toml`/`uv.lock` (changing them would stale
+  the FO-06 replay lock).
+- `cdi.code.context_rerank` scores the top-20 candidates with a multilingual
+  ONNX cross-encoder (`cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`, Apache-2.0,
+  INT8; optional fastembed backend BGE-reranker-v2-m3-int8) and adds a small
+  z-scored additive signal (`0.01`) over the lexical reranker plus an
+  IDF-weighted sentence-overlap bonus (`0.1`); pair scores cache in SQLite.
+- `cdi.eval.codiesp_llm_rerank` adds the batched contextual LLM candidate
+  reranker: one JSON-schema call per CodiEsp document (250 calls through
+  `LiteLlmClient` + `CachedClient`/`ReplayCache` + `CallLedger`;
+  `deepseek/deepseek-flash --reasoning off --workers 24 --max-tokens 8192`),
+  passing each present mention, its surrounding sentence, and its
+  context-expanded candidates (code + official Spanish description). Any
+  non-null choice must be strictly in that mention's candidate list; out-of-list
+  choices become `invalid_choice` and are never used. Artifacts are
+  `rerank.json`, `manifest.json`, `costs.json`; replay hits are zero-cost rows.
+- `cdi.code.crosswalk` + committed `src/cdi/code/cie10es-crosswalk.json`
+  reverse the official Ministerio de Sanidad 2026 conversion workbook into
+  1,726 retired codes → active successors with transitive chaining, prefix
+  expansion and trailing-X fallback. `scripts/build_crosswalk.py --download`
+  regenerates it with provenance and SHA-256.
+- `cdi.eval.hybrid_coding` + `uv run eval codiesp-hybrid` score all stages on an
+  existing CodiEsp run with paired document bootstrap CIs (2,000 resamples,
+  seed `20260101`, 95 %) and report candidate-pool recall@20/@50 explicitly.
+  The baseline reproduces FR-14 exactly (20.020 % micro F1).
+
+**Candidate ceiling check.** Bare mention hybrid recall is 40.7 % @20 / 47.4 %
+@50, below the reviewer's ~55 % target; mention+sentence recall is 51.3 % @20 /
+58.0 % @50; the context-expanded union pool (20 per query, cap 40, mean 34.2
+candidates) reaches **57.7 % @20** (union@50 63.8 %), so the LLM reranker is no
+longer capped by the bare-mention pool. Gold membership uses the active 2026
+crosswalk successors.
+
+**Result (CodiEsp dev, 250 docs, 2,677 gold codes).** Crosswalk resolves
+217/217 retired instances (130/130 retired codes), 100 % of the 8.1 pp vintage
+gap. Exact micro F1: FR-14 baseline 20.0 % → baseline+crosswalk 21.4 % (+1.37 pp,
+CI [+0.91, +1.87]) → hybrid+crosswalk 21.6 % (+1.59 pp, CI [+0.65, +2.52]) →
+hybrid+crosswalk+ONNX 21.9 % (+1.85 pp, CI [+0.85, +2.83]) → **+ batched LLM
+candidate reranker 38.1 % (+18.10 pp, 95 % CI [+16.06, +20.11], p(Δ≤0)=0.0000;
+macro +16.16 pp, CI [+14.03, +18.25]; hierarchy ancestor +17.41 pp and 3-char
+block +18.20 pp both exclude 0)**. Mention top-1 rises 20.2 % → 30.0 %;
+precision 21.7 % → 56.6 %, recall 18.6 % → 28.7 % because the LLM abstains on
+1,101/2,796 mentions (1,600 selected, 95 invalid choices rejected, 0 missing,
+0 failed docs). Live ledger: 250 calls (221 live, 29 content-keyed cache hits),
+2,614,219 prompt + 35,554 completion tokens, **EUR 0.372754** (slightly above
+the rough EUR 0.20–0.30 estimate because the context-expanded pool averages
+34.2 candidates); offline `--replay-only` produced 0 live calls and
+byte-identical `rerank.json` + report bytes. Full table and caveats:
+`docs/20-hybrid-codesp.md`.
+
+**Why the LLM is a selector, not a generator.** The model never writes a free
+code: it selects from the passed candidate list or abstains, and out-of-list
+answers are rejected by validation. This keeps the official-table invariant
+while adding Spanish clinical semantics that generic web embeddings lacked.
+Pure ONNX cross-encoder reranking was measured worse than the lexical rules;
+the offline cross-encoder stays a small additive signal so the contribution is
+visible and the LLM stage remains independently replayable.
+
+**Alternatives.** Editing `pyproject.toml`/`uv.lock` for the dense extra was
+rejected because the replay lock hashes them and the FO-06 gate must stay
+green; keeping the 2026 table as sole gold was rejected because the retired
+vintage gap is 8.1 pp; hand-authoring a crosswalk from dev labels was rejected
+in favour of the official conversion workbook; an unconstrained LLM code
+generator or a second LLM query-expansion call was rejected in favour of one
+validated candidate-selection call per document plus context-expanded union
+retrieval.
+
+**Verified.** `uv run pytest -q` (full suite; `tests/test_ci_gate.py` green),
+`uv run ruff check .`, `uv run ruff format --check .`, live full-dev
+`uv run eval codiesp-hybrid --llm-rerank`, and offline `--replay-only` replay
+with 0 live calls and byte-identical `rerank.json` and report JSON/MD. Files:
+`src/cdi/code/{dense,hybrid,context_rerank,crosswalk}.py`,
+`src/cdi/code/cie10es-crosswalk.json`,
+`src/cdi/eval/{hybrid_coding,codiesp_llm_rerank,cli,codiesp_llm}.py`,
+`scripts/{build_crosswalk,build_coding_embeddings}.py`,
+`tests/test_{code_crosswalk,code_dense_hybrid,context_rerank,hybrid_coding,codiesp_llm_rerank}.py`,
+`docs/20-hybrid-codesp.md`, `requirements-dense.txt`.
+
+**Revisit.** V2-03's calibrated coder can consume the LLM-selection margin,
+candidate recall, cross-encoder score and abstention flag as features; V2-07
+wires the hybrid coder into live `/v1/extract`. Before production, evaluate on
+a mention-annotated real corpus (not oracle spans) and consider reducing the
+mean 34.2-candidate prompt or batching across documents for cost.
+
+## D93 — Domain-agnostic coder scorer replaces formatting cues with retrieval/rerank/semantic uncertainty (V2-03)
+
+**Decided 2026-12-15.** `V2-03` adds `cdi.conformal.coder` and
+`cdi.eval.coder_scorer` + `uv run eval codiesp-scorer`. The old
+`calibrated-lr-v1` learned OCR/formatting cues that vanish on clean real prose
+(synthetic OOF AUC 0.921 -> CodiEsp OOD 0.458, Brier 0.750). The replacement
+buckets domain-agnostic uncertainty instead: hybrid retrieval top1-top2
+relative margin and normalised top-k entropy, lexical reranker top1-top2
+margin and entropy, mention-to-selected/top1-description dense cosine
+similarity, LLM selection status/rank/offline-agreement, view consistency
+across retrieval/rerank/LLM, and optional `llm_logprob` or N=2-3
+`llm_self_consistency` (majority agreement helper + repeatable
+`--consistency-run-dir`). It is an L2 logistic regression fitted out-of-fold
+with 5 patient-grouped folds (seed `20260101`) on 3,360 mapped Spanish
+synthetic calibration mentions from 247 patients, then applied zero-shot to
+the 2,796 FR-14 CodiEsp dev mentions.
+
+**Result.** Synthetic OOF AUC 0.872 / Brier 0.144 / log loss 0.428; zero-shot
+CodiEsp OOD AUC **0.707** / Brier **0.202** offline and AUC **0.691** / Brier
+**0.203** with the V2-01 LLM reranker. The OOD collapse is closed (+0.249 AUC
+and -0.548 Brier vs FR-14 `calibrated-lr-v1`) on the same mentions; the lower
+synthetic AUC than the old formatting score is intentional because no
+formatting cues are learned.
+
+**Honest limits.** The frozen single-sample rerank artifact leaves
+`llm_logprob` and `llm_self_consistency` at `na` in the committed report;
+`view_consistency` is populated and the N=2-3/logprob paths are implemented
+and tested. Unmapped SNOMED concepts are excluded from synthetic training.
+Full report and caveats: `docs/21-coder-scorer.md`.
+
+**Verified.** `uv run eval codiesp-scorer` offline on calibration + CodiEsp
+dev, `tests/test_coder_scorer.py`, full `pytest`, `ruff check` and
+`ruff format --check`.
+
+**Revisit.** V2-04 can recalibrate this scorer on CodiEsp train and add
+per-stratum ACI; when a provider exposes token logprobs or a 2-3 sample rerank
+run is cached, wire those signals through `consistency_from_artifacts` and
+re-fit.
+
+
+## D94 — `/v1/extract` codes Condition mentions with the hybrid CIE-10-ES stack and traces `code` (V2-07)
+
+**Decided 2026-12-15.** Post-v1 `V2-07` wires the V2-01 coder into
+`POST /v1/extract` and `POST /v1/extract/file`:
+
+- `cdi.code.coder` adds `HybridCoder` / `MentionCoding`. For each present
+  `Condition.code` mention it retrieves the contextual union from the hybrid
+  BM25+dense index (or lexical `CodeIndex` when the optional dense stack/cache
+  is unavailable), reranks with `CodeReranker` / an injected contextual
+  reranker, and returns the top-`k` official candidates (default 5) beside the
+  mention, occurrence index and surrounding sentence.
+- `ExtractResponse.coding` returns `occurrence_index`, `mention`, `context`,
+  ranked `candidates` (`rank`, `code`, `description`, `score`), `codes` and
+  `top_code`; `trace_id` identifies the request trace. The terminology index
+  is configured with `CDI_CODING_INDEX` (aliases `CDI_TERMINOLOGY_PATH`,
+  `CDI_CODE_INDEX`; default `data/external/cie10es/cie10es-2026-index.json`).
+  A missing artifact leaves extraction working with an empty `coding` list, and
+  coding errors fail open with an error `code` span rather than a 5xx.
+- Each API request opens a `TraceRecorder` (or reuses an externally activated
+  one) around `document -> segment -> extract -> [retry ->] validate -> code`.
+  With `LANGFUSE_*` keys the optional `LangfuseSink` mirrors every stage,
+  including `SpanKind.CODE` as a plain span under the document root; locally
+  the request trace is merged into `<CDI_STATE_DIR>/traces.json` with a
+  `reconciliation` block proving calls/tokens/EUR agree with the request's
+  FE-08 ledger slice. `SpanKind.CODE` stays usage-free; a replay request marks
+  the whole trace `cache_hit`.
+- `write_llm_run`/`run_extraction` accept an optional `coder` so offline eval
+  runs emit the same `code` span in their reconciled `traces.json`; the frozen
+  extraction run is unchanged when no coder is passed.
+
+**Verified.** `tests/test_serve.py` (live coding response, retry hierarchy,
+replay cache-hit trace, Langfuse sink mirror), `tests/test_code_coder.py`
+(mention selection, lexical fallback, eval trace with coder and reconciliation)
+and `tests/test_observe_trace.py` (code span parent/mirror) pass; full suite,
+ruff check and format pass.
+
+
+## D95 — CodiEsp-train recalibration, per-stratum ACI and reviewer-error bound (V2-04)
+
+**Decided 2026-12-15.** `V2-04` closes the production OOD recovery loop:
+
+- `cdi.eval.codiesp_recalibration` implements trigger-driven refit on 100–200
+  labelled CodiEsp `train` notes (150 default, deterministic seed `20260101`,
+  article-id disjointness from dev/test enforced). It fits the V2-03 coder
+  scorer out-of-fold with patient-grouped folds, calibrates Mondrian CRC
+  thresholds from those OOF scores, emits a pure-JSON `CoderScoreWeights`
+  package plus provenance/trigger, SHA-256 seals it, registers it as an
+  immutable `cdi-coder-scorer` version and promotes `@production` through the
+  local MLflow Registry. `uv run eval codiesp-recalibrate` is the CLI.
+- `cdi.conformal.aci.run_aci` now updates an independent `alpha_{t,g}` per
+  Mondrian stratum (each with its own threshold refit), so a drifting stratum
+  does not over-review healthy ones. `per_stratum=False` preserves the old
+  single-budget loop for callers that need it.
+- `calibrate`/`risk_controlled_threshold` accept `reviewer_error_rate` and fold
+  expected errors on escalated fields into the finite-sample bound
+  `(wrong_accepted + e_r * escalated + 1) / (n + 1) <= alpha`. ACI charges the
+  same term in window loss and coverage. At `e_r = 0` the serialized
+  `MondrianCalibration` is unchanged, keeping committed benchmark releases
+  byte-identical.
+
+**Result (offline CodiEsp dev, `--no-dense`).** Trigger fired on the 100 %
+fail-safe review volume; 150 train notes yielded 1,113 rows, OOF AUC 0.864;
+dev 1,723 mentions AUC 0.889. At alpha 0.10 the recalibrated policy reviews
+49.0 % of mentions at 90.9 % coverage (high/critical 90.6 %, low/critical
+93.2 %, both pass), and the dev Pareto curve reaches ≤2 % miss at 74.3 % review
+(alpha 0.03). Full report and limits: `docs/22-codesp-recalibration.md`.
+
+**Verified.** `uv run eval codiesp-recalibrate --no-dense` offline with a local
+MLflow store (v1 registered/promoted), `tests/test_codiesp_recalibration.py`,
+full `uv run pytest -q`, `uv run ruff check .` and `uv run ruff format --check .`.
+
+**Revisit.** Supply an empirically audited clinical reviewer error rate when a
+real review stream exists; evaluate the refit on the FR-14 LLM-extracted
+mentions once a CodiEsp-train extraction run is cached; wire per-stratum
+`alpha_{t,g}` into serving's `OnlineACI` when online multi-stratum budgets are
+promoted.
+
+## D96 — V2 beats V1 end to end on CodiEsp but still pays 71.6 % review to certify 91.4 % coverage (V2-10)
+
+**Decided 2026-12-15.** Post-v1 `V2-10` runs one controlled V2 vs V1 comparison
+on the same documents, with paired document bootstraps (2,000 resamples, seed
+`20260101`, 95 %). V1 is the frozen FR-14 run
+(`codiesp-dev-deepseek-flash-v1-replay`, 223/250 valid, BM25 + lexical +
+`calibrated-lr-v1`). V2 is V2-02 partial grounding (250/250 valid) -> V2-01
+hybrid BM25+dense RRF + official crosswalk + batched LLM candidate reranker ->
+V2-03/V2-04 domain-agnostic coder scorer and Mondrian CRC, with the scorer
+refit only on 150 CodiEsp `train` notes (article-id disjoint from dev/test).
+`uv run eval head-to-head --replay-only` assembles the report from cached
+artifacts and makes no provider call. Full report: `docs/23-head-to-head.md`;
+figure: `docs/figures/codesp-pareto.svg`.
+
+**Result — coding.** End-to-end exact micro F1 rises **20.0 % -> 40.8 %**
+(+20.79 pp, 95 % CI [+18.82, +22.72], p(Delta<=0)=0.0000; macro +19.03 pp
+[+16.78, +21.26]). Ancestor micro is +20.11 pp [+18.19, +22.04] and 3-char
+micro +21.58 pp [+19.74, +23.47]; mention top-1 rises 20.2 % -> 29.5 %. Every
+interval excludes zero.
+
+**Result — OOD scorer.** V1 `calibrated-lr-v1` reproduces its collapse: AUC
+**0.445**, Brier **0.755** on its own 2,796 mentions (the task brief's
+`0.458 / 0.639` is not reproduced on this checkout). V2-03 zero-shot reaches
+AUC **0.693** / Brier **0.202** (+0.248 AUC [+0.213, +0.282], -0.553 Brier
+[-0.578, -0.526]); the V2-04 train refit reaches AUC **0.895** / Brier
+**0.119** (+0.450 AUC [+0.422, +0.480], -0.636 Brier [-0.659, -0.611]). The
+recalibrated model does not read dev/test labels. Because 1,371/3,184 (43.1 %)
+V2 mentions are reranker abstentions (`selected_code=None`), `docs/23-head-to-head.md`
+also reports coded-only (non-abstained, 1,813 rows, 48.2 % wrong) metrics:
+V2-03 reaches AUC **0.648** / Brier **0.288** and V2-04 reaches AUC **0.730** /
+Brier **0.209**, proving discrimination on emitted codes without the
+deterministic abstention signal.
+
+**Result — review policy.** V1's static synthetic thresholds review 0.1 % and
+accept 79.76 % of mentions wrong (coverage 20.24 %); the fail-safe reference is
+100.0 % review. V2 at alpha 0.10 reviews **71.6 %** at **8.57 %** critical miss
+and **91.43 %** coverage; reaching the <=2 % target costs **89.0 %** review at
+**1.92 %** miss (alpha 0.025). On the 1,813 coded mentions alone, the deployed
+policy reviews **50.1 %** (auto-accepting 49.9 % at 69.8 % exact precision),
+and coded-only Mondrian CRC (routing abstentions separately) achieves **91.29 %**
+coverage at **63.3 %** review (`alpha=0.10`) and **1.38 %** miss at **89.6 %**
+review (`alpha=0.025`). Reviewer-error sensitivity keeps coverage above
+90 % at `e_r = 0.02` (90.99 %) and `e_r = 0.05` (90.82 %) only because review
+volume also rises to 73.6 % / 78.6 %. Per-stratum V2 coverage passes both
+populated critical strata (high/critical 91.3 %, low/critical 92.6 %); CodiEsp
+has no non-critical gold, so those strata stay fail-safe.
+
+**Result — ACI.** V1's single-budget loop needs five epochs for 98.4 % exact
+long-run coverage at 87.0 % review; one epoch is 89.8 % and fails. V2's
+per-stratum loop reaches 90.4 % exact long-run coverage at 70.8 % review in one
+epoch and 90.4 % at 70.3 % in five; ancestor and 3-char pass in both. At one
+epoch the high/critical stratum is 89.9 %, a 0.1 pp finite-sample near-miss, so
+the strict stratum verdict is FAIL and the five-epoch run passes.
+
+**Synthetic dev.** V1 Benchmark 1.0 B3 keeps clean 99.8 % macro F1 / 0.0 %
+critical miss and degraded 79.9 % / 16.0 %; the V2 current policy on the same
+template predictions lowers degraded critical miss to **1.7 %** at 40.8 %
+review but covers 85.6 % versus 88.1 %, an honest trade. The V2-08 prose mirror
+(clean, 400 documents) gets 99.9 % macro F1 / 0.0 % critical miss / 99.9 %
+coverage at 3.0 % review. Cost per document: V1 CodiEsp extraction EUR 0.00066
+(3,174 ms/doc) and rerank EUR 0.00149 (1,068 ms/doc); V2 extraction EUR 0.0000
+(250/250 cache replay) and rerank EUR 0.00026 (38 live + 212 cache, 228 ms/doc);
+synthetic V1 live EUR 0.00310/doc (16,855 ms/doc), V2 prose EUR 0.00122/doc
+(4,658 ms/doc).
+
+**Alternatives.** Pooling the CodiEsp lexical-oracle row with the end-to-end
+headline was rejected: the task requires no oracle mentions. Reusing the
+synthetic-fitted thresholds on real prose was rejected for the same reason
+V2-04 exists: they collapse to 20.2 % coverage. Reporting only the <=2 % target
+was rejected because 89.0 % review is the actual cost; the alpha 0.10 row is
+shown beside it. Treating prose as another template surface was rejected
+(D91): it is its own declared variant.
+
+**Verified.** `uv run --no-sync eval head-to-head --resamples 2000 --replay-only`
+(with `requirements-dense.txt` installed) wrote the report with 0 live calls;
+the V2 train extraction/rerank and dev rerank are in the replay cache
+(`data/cache/llm`), the dev V2 extraction is a 250/250 replay, and the prose
+run is a 401-call cached run. Targeted `pytest` batches (409+ tests across
+`head_to_head`, CLI, CodiEsp, conformal/Pareto, coding, harness, and golden;
+full suite skipped locally to avoid OOM), `uv run ruff check .`, and
+`uv run ruff format --check .` pass. Files:
+`src/cdi/eval/head_to_head.py`, `src/cdi/eval/cli.py`,
+`tests/test_head_to_head.py`, `docs/23-head-to-head.md`,
+`docs/figures/codesp-pareto.svg`, `docs/13-codesp-ood.md`.
+
+**Revisit.** High/critical ACI at one epoch misses by 0.1 pp; a longer stream or
+a slightly lower `alpha` floor would fix the finite-sample verdict. With 70.5 %
+raw error on all mentions (43.1 % abstentions), even an oracle scorer faces a
+60.5 % review floor at `alpha=0.10` (68.5 % at `<=2 %` miss): further review
+reduction requires higher end-to-end coding recall (`32.3 %` today) or routing
+abstentions separately from coded-mention CRC. Measure degraded prose when a
+cached run exists, and supply a measured clinical reviewer error rate.
+
+## D97 — Freeze V2 after V2-10 audit and move to public v2.0 release (`V2-11`)
+
+**Decided 2026-12-15.** Human Go/No-Go gate (`V2-11`) freezes the V2 pipeline
+for `V2-12` (public v2.0 release + merge `v2 -> main`) and F5 paper drafting
+(`FP-01..FP-07`). The V2-10 audit verified zero train/dev leakage (150 vs 250
+disjoint articles), paired bootstrap gains excluding zero across all coding and
+OOD-scorer rows, and added the coded-only (`1,813` non-abstained mentions)
+AUC/Brier and Mondrian CRC decomposition offline (`--replay-only`, EUR 0.0000)
+along with table-label fixes in `docs/23-head-to-head.md`. Further recall or
+degraded-prose iterations are deferred post-v2.0 as diminishing-ROI scope.

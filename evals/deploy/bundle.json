@@ -5,32 +5,32 @@
     "conformal_alpha": 0.1,
     "model_id": "deepseek/deepseek-flash",
     "mondrian_quantiles": {
-      "quality_threshold": 0.8400000000000001,
+      "quality_threshold": 0.8881042171739846,
       "score_version": "heuristic-v1",
       "strata": [
         {
           "criticality": "critical",
-          "fields": 19500,
+          "fields": 13336,
           "quality": "high",
           "threshold": 1.0
         },
         {
           "criticality": "non_critical",
-          "fields": 24179,
+          "fields": 17394,
           "quality": "high",
           "threshold": 1.0
         },
         {
           "criticality": "critical",
-          "fields": 7044,
+          "fields": 13208,
           "quality": "low",
-          "threshold": 0.30240153698366956
+          "threshold": 0.19193553571628222
         },
         {
           "criticality": "non_critical",
-          "fields": 9755,
+          "fields": 16540,
           "quality": "low",
-          "threshold": 0.30395569620253166
+          "threshold": 0.2930232558139535
         }
       ]
     },
@@ -41,16 +41,21 @@
       "system": "30c1620317e7ff48cc40e837675f18470b43d218c8de8d5bc3e11b503e05a94e"
     },
     "quality_proxy_config": {
-      "cleanliness_weight": 0.2,
-      "damage_scale": 50.0,
+      "character_scale": 50.0,
+      "character_weight": 0.35,
       "duplicate_section_penalty": 0.05,
-      "structural_weight": 0.8,
-      "threshold": 0.8400000000000001,
-      "version": "structure-damage-v1"
+      "ocr_scale": 15.0,
+      "ocr_weight": 0.35,
+      "perplexity_base_bits": 3.5,
+      "perplexity_min_chars": 400,
+      "perplexity_span_bits": 3.0,
+      "perplexity_weight": 0.3,
+      "threshold": 0.8881042171739846,
+      "version": "ocr-noise-perplexity-v2"
     },
     "schema_version": "clinical_document_extraction@sha256:7a38f39db536e56996a7443b412a7175bc268ba9e338e2c2314cca069e82be72",
     "terminology_sha": "3695159d8f9a5a77e7ecdcee29657debbee4ed74b470a6d6143e99c80a5782fc"
   },
-  "bundle_sha256": "ff7dd0411d615e15d78475cf54286c398c71a70ed5ec43f11ccdad63ef4a0d53",
+  "bundle_sha256": "071af01071f13b49b0bead75ce51295e8758ca82c449b3035fb828fa40168f9d",
   "format": "cdi-pipeline-bundle-v1"
 }

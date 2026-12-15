@@ -43,12 +43,11 @@ HIGH_CRITICAL = MondrianStratum(
 def _signals(score: float = 0.9, duplicates: int = 0) -> QualitySignals:
     """Return a hand-set quality signal bundle."""
     return QualitySignals(
-        segmentation_ok=True,
-        structural=1.0,
-        cleanliness=1.0,
+        ocr_noise=0.0,
+        character_noise=0.0,
+        perplexity=0.0,
         duplicate_sections=duplicates,
         score=score,
-        section_drop=0,
     )
 
 

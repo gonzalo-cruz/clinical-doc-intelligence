@@ -4,10 +4,9 @@ CDI {{ .Chart.AppVersion }} is installed as {{ $fullname }} in namespace {{ .Rel
 
 {{- if .Values.autoscaling.enabled }}
 HPA enabled: {{ .Values.autoscaling.minReplicas }}–{{ .Values.autoscaling.maxReplicas }} replicas.
-WARNING: the review queue and online ACI state are in process memory (D67).
-Do not scale above one replica until that state is shared.
+Review tickets and alpha_t are shared through CDI_DATABASE_URL.
 {{- else }}
-Replicas: {{ .Values.replicaCount }} (HPA disabled; the review queue is in process memory, D67).
+Replicas: {{ .Values.replicaCount }} (HPA disabled).
 {{- end }}
 
 Check readiness and metrics:

@@ -140,10 +140,10 @@ def restart_api() -> None:
 def read_persisted_state(review_id: str) -> dict[str, Any]:
     """Read the review artifact and ACI state from the running API container.
 
-    Pending tickets are in-process by design, but the completed review and
-    ``alpha_t`` are the durable records. Reading them from the container's
-    volume is what proves the restart did not lose state; the window count is
-    the assertion that a fresh controller could not fake.
+    Pending and completed tickets and ``alpha_t`` live in the persistent store
+    under the container's volume; the review artifact is also on disk. Reading
+    them from the volume is what proves the restart did not lose state; the
+    window count is the assertion that a fresh controller could not fake.
 
     Args:
         review_id: Review whose artifact should be present.
@@ -155,17 +155,19 @@ def read_persisted_state(review_id: str) -> dict[str, Any]:
         subprocess.CalledProcessError: If the container cannot read the files.
     """
     program = (
-        "import json, os, pathlib; "
+        "import json, os, pathlib, sqlite3; "
         "review_dir = pathlib.Path(os.environ.get('CDI_REVIEW_DIR', "
         "'/var/lib/cdi/reviews')); "
         "state_dir = pathlib.Path(os.environ.get('CDI_STATE_DIR', "
         "'/var/lib/cdi/state')); "
         f"review = json.loads((review_dir / '{review_id}' / 'review.json')"
         ".read_text()); "
-        "state = json.loads((state_dir / 'aci_state.json').read_text()); "
+        "conn = sqlite3.connect(state_dir / 'cdi_state.sqlite3'); "
+        "row = conn.execute('select alpha, windows_json from aci_state "
+        "limit 1').fetchone(); "
         "print(json.dumps({'review_id': review['review_id'], "
-        "'reviewer': review['reviewer'], 'alpha': state['alpha'], "
-        "'windows': len(state['windows'])}))"
+        "'reviewer': review['reviewer'], 'alpha': row[0], "
+        "'windows': len(json.loads(row[1]))}))"
     )
     completed = subprocess.run(
         ["docker", "compose", "exec", "-T", "api", "python", "-c", program],

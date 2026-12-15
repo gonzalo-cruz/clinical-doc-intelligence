@@ -28,6 +28,7 @@ from cdi.eval.codiesp_extract import (
     extract_diagnosis_with_correction,
     resolve_diagnosis_evidence,
     run_diagnosis_extraction,
+    validate_diagnosis_extraction,
 )
 from cdi.eval.codiesp_llm import (
     evaluate_codiesp_aci,
@@ -253,6 +254,130 @@ def test_build_diagnosis_extraction_rejects_ungrounded_or_non_code_fields() -> N
         build_diagnosis_extraction("case-1", text, wrong_path)
 
 
+def test_partial_grounding_drops_only_the_ungrounded_mention() -> None:
+    """A mixed payload keeps grounded mentions and reports the dropped one."""
+    text = (
+        "Paciente con neumonía bilateral y diabetes mellitus tipo 2. "
+        "No antecedentes de nefrolitiasis."
+    )
+    payload = parse_payload(
+        json.dumps(
+            {
+                "fields": [
+                    {
+                        "resource_type": "Condition",
+                        "field_path": "code",
+                        "occurrence_index": 0,
+                        "presence": "present",
+                        "value": "neumonía bilateral",
+                        "evidence_text": "neumonía bilateral",
+                    },
+                    {
+                        "resource_type": "Condition",
+                        "field_path": "code",
+                        "occurrence_index": 1,
+                        "presence": "present",
+                        "value": "insuficiencia cardíaca",
+                        "evidence_text": "insuficiencia cardíaca grave",
+                    },
+                    {
+                        "resource_type": "Condition",
+                        "field_path": "code",
+                        "occurrence_index": 2,
+                        "presence": "present",
+                        "value": "diabetes mellitus tipo 2",
+                        "evidence_text": "diabetes mellitus tipo 2",
+                    },
+                ]
+            }
+        )
+    )
+    draft = validate_diagnosis_extraction("case-partial", text, payload)
+    assert [field.value for field in draft.extraction.fields] == [
+        "neumonía bilateral",
+        "diabetes mellitus tipo 2",
+    ]
+    assert len(draft.dropped_mentions) == 1
+    assert draft.dropped_mentions[0].value == "insuficiencia cardíaca"
+    assert draft.dropped_mentions[0].reason == "no verbatim supporting evidence"
+    # Every accepted claim remains 100 % verbatim grounded.
+    for claim in draft.extraction.fields:
+        assert claim.evidence is not None
+        span = claim.evidence
+        assert text[span.start : span.end] == span.text
+
+
+def test_partial_grounding_counts_dropped_mentions_and_recovers_document() -> None:
+    """A document with one bad mention stays valid; the bad mention is counted."""
+    text = "Varón con neumonía bilateral y fiebre."
+    case = _case("case-recover", text, "J18.9")
+    reply = json.dumps(
+        {
+            "fields": [
+                {
+                    "resource_type": "Condition",
+                    "field_path": "code",
+                    "occurrence_index": 0,
+                    "presence": "present",
+                    "value": "neumonía bilateral",
+                    "evidence_text": "neumonía bilateral",
+                },
+                {
+                    "resource_type": "Condition",
+                    "field_path": "code",
+                    "occurrence_index": 1,
+                    "presence": "present",
+                    "value": "derrame pleural",
+                    "evidence_text": "derrame pleural",
+                },
+            ]
+        }
+    )
+
+    @dataclass
+    class _OneShotClient:
+        model: str = "deepseek/deepseek-flash"
+        temperature: float = 0.0
+        reasoning: str | None = "off"
+        ledger: CallLedger = field(default_factory=CallLedger)
+        calls: int = 0
+
+        def complete(
+            self,
+            *,
+            messages: Sequence[Mapping[str, str]],
+            response_schema: Mapping[str, Any],
+            schema_name: str,
+        ) -> str:
+            self.calls += 1
+            self.ledger.record(
+                CallUsage(
+                    model=self.model,
+                    milliseconds=1.0,
+                    prompt_tokens=10,
+                    completion_tokens=10,
+                    total_tokens=20,
+                )
+            )
+            return reply
+
+    client = _OneShotClient()
+    live = run_diagnosis_extraction(
+        [case],
+        client,
+        run_id="partial",
+        split="dev",
+        max_retries=2,
+    )
+    assert live.validity.valid == 1
+    assert live.grounding.valid_first_attempt == 1
+    assert live.grounding.dropped_ungrounded_mentions == 1
+    assert live.grounding.documents_with_dropped_mentions == 1
+    assert live.grounding.final_groundedness == pytest.approx(1.0)
+    assert live.grounding.final_grounded_claims == 1
+    assert live.extractions["case-recover"].fields[0].value == "neumonía bilateral"
+
+
 def test_retry_recovers_unsupported_claim_and_offline_replay_is_byte_identical(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -460,7 +585,9 @@ def _write_synthetic_calibration_fixture(
     ref_quality: list[float] = []
     ref_low: list[float] = []
     ref_len: list[float] = []
-    ref_drop: list[float] = []
+    ref_ocr: list[float] = []
+    ref_char: list[float] = []
+    ref_perp: list[float] = []
     ref_es: list[float] = []
 
     for idx in range(20):
@@ -481,12 +608,16 @@ def _write_synthetic_calibration_fixture(
             degraded_text = clean_text
             ref_quality.append(1.0)
             ref_low.append(0.0)
-            ref_drop.append(0.0)
+            ref_ocr.append(0.0)
+            ref_char.append(0.0)
+            ref_perp.append(0.0)
         else:
             degraded_text = "hipertensión arterial esencial\n"
             ref_quality.append(0.2)
             ref_low.append(1.0)
-            ref_drop.append(5.0)
+            ref_ocr.append(0.5)
+            ref_char.append(0.4)
+            ref_perp.append(0.3)
         ref_len.append(float(len(degraded_text.split())))
         ref_es.append(1.0)
 
@@ -645,7 +776,9 @@ def _write_synthetic_calibration_fixture(
             "quality_score": tuple(ref_quality),
             "low_bucket": tuple(ref_low),
             "token_length": tuple(ref_len),
-            "section_drop": tuple(ref_drop),
+            "ocr_noise": tuple(ref_ocr),
+            "character_noise": tuple(ref_char),
+            "perplexity": tuple(ref_perp),
             "es_share": tuple(ref_es),
         },
     )
@@ -718,10 +851,14 @@ def test_ood_conformal_drift_and_aci_end_to_end(tmp_path: Path) -> None:
             drift_reference=drift_ref,
         )
     )
-    # Free Spanish prose has no Synthea headings -> all 40 cases fall in low bucket
-    assert conformal.drift.low_bucket_docs == 40
-    assert conformal.drift.segmentation_ok_docs == 0
-    assert conformal.drift.mean_section_drop == pytest.approx(5.0)
+    # Free Spanish prose without Synthea headings is clean under the
+    # template-free proxy; the fixture reference carries older low-quality
+    # notes, so the quality-score distribution still drifts from it.
+    assert conformal.drift.low_bucket_docs == 0
+    assert conformal.drift.high_bucket_docs == 40
+    assert conformal.drift.mean_ocr_noise == pytest.approx(0.0)
+    assert conformal.drift.mean_character_noise == pytest.approx(0.0)
+    assert conformal.drift.mean_perplexity == pytest.approx(0.0)
     ks_by_feat = {row.feature: row for row in conformal.drift.features}
     assert ks_by_feat["quality_score"].ks > 0.25
     assert ks_by_feat["quality_score"].alert_triggered is True

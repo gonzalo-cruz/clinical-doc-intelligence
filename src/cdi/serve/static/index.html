@@ -1180,6 +1180,124 @@
       font-size: 13px;
     }
 
+    /* Ingestion Provenance Bar (V2-09) */
+    .ingestion-strip {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .ingestion-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ingestion-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 2px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+    }
+
+    .ingestion-pill.scanned {
+      background: var(--warn-soft);
+      border-color: var(--warn-border);
+      color: var(--warn);
+    }
+
+    /* Ranked CIE-10-ES Coding Candidates (V2-07) */
+    .coding-block {
+      margin-top: 8px;
+      padding: 7px 9px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .coding-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .coding-row {
+      display: grid;
+      grid-template-columns: 24px 66px minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: baseline;
+      font-size: 12px;
+      line-height: 1.38;
+      padding: 2px 0;
+      border-top: 1px dotted var(--border);
+    }
+    .coding-row:first-of-type {
+      border-top: none;
+    }
+
+    .coding-rank {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .coding-code {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .coding-row.is-top .coding-code {
+      color: var(--accent);
+    }
+
+    .coding-desc {
+      color: var(--ink-secondary);
+      overflow-wrap: anywhere;
+    }
+    .coding-row.is-top .coding-desc {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .coding-score {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .coding-empty {
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
     .hidden { display: none !important; }
 
     @media (max-width: 1100px) {
@@ -1211,6 +1329,7 @@
       <nav class="nav-links" aria-label="Primary">
         <a href="#overview">Overview</a>
         <a href="#workbench">Workbench</a>
+        <a href="https://gonzalo-cruz.github.io/clinical-doc-intelligence/" target="_blank" rel="noopener">Leaderboard</a>
         <a href="/docs" target="_blank" rel="noopener">API Docs</a>
       </nav>
     </div>
@@ -1229,52 +1348,57 @@
     <div class="landing-inner">
       <div class="hero-grid">
         <div>
-          <div class="kicker">Clinical NLP &middot; Mondrian Conformal Risk Control &middot; ES / EN</div>
-          <h1 class="hero-title">Validated FHIR R4 from degraded clinical notes, with <em>per-stratum</em> coverage guarantees.</h1>
+          <div class="kicker">Release v2.0 &middot; Hybrid CIE-10-ES &middot; Mondrian CRC &middot; ES / EN</div>
+          <h1 class="hero-title">Validated FHIR R4 &amp; CIE-10-ES from clinical notes, with <em>per-stratum</em> coverage guarantees.</h1>
           <p class="hero-lede">
-            Unstructured Spanish and English discharge summaries are extracted into four FHIR R4 resources with mandatory verbatim evidence spans, then gated by <strong>Mondrian Conformal Risk Control</strong> across four observable strata (<span class="mono">high/low quality &times; critical/non-critical</span>). Reliable fields clear automatically; uncertain claims escalate to a human reviewer whose spot-audits steer the online <strong>Adaptive Conformal Inference (<span class="alpha">&alpha;<sub>t</sub></span>)</strong> budget.
+            Unstructured Spanish and English discharge summaries (text, PDF, or scanned images) are extracted into four FHIR R4 resources with verbatim evidence spans, coded against official <strong>CIE-10-ES</strong> descriptions, and gated by <strong>Mondrian Conformal Risk Control</strong> across observable strata. Uncertain claims escalate to a human reviewer whose spot-audits steer online <strong>Adaptive Conformal Inference (<span class="alpha">&alpha;<sub>t</sub></span>)</strong>.
           </p>
           <div class="hero-actions">
             <a href="#workbench" class="btn btn-primary">Inspect Live Workbench &darr;</a>
             <a href="/docs" class="btn" target="_blank" rel="noopener">OpenAPI Reference</a>
-            <span class="hint-text">Preloaded ES/EN notes run in deterministic replay mode (&euro;0/doc).</span>
+            <a href="https://gonzalo-cruz.github.io/clinical-doc-intelligence/" class="btn" target="_blank" rel="noopener">Benchmark Leaderboard</a>
+            <span class="hint-text">Preloaded notes run in deterministic replay mode (&euro;0/doc).</span>
           </div>
         </div>
 
-        <aside class="contract-ledger" aria-label="Dev-set evaluation summary">
-          <div class="ledger-title">Dev-Set Contract &middot; 37,724 Fields (Clean + Degraded)</div>
+        <aside class="contract-ledger" aria-label="V2 vs V1 head-to-head and dev-set evaluation summary">
+          <div class="ledger-title">V2 vs V1 Head-to-Head &middot; CodiEsp Dev (250 Real Case Reports)</div>
           <div class="ledger-row">
-            <span class="ledger-label">Degraded extraction (B2 + repair)</span>
-            <span class="ledger-val">79.9% Macro F1 <span class="ledger-val-muted">(99.8% clean)</span></span>
+            <span class="ledger-label">Grounded docs &amp; exact CIE-10-ES F1</span>
+            <span class="ledger-val">250/250 &middot; 40.8% <span class="ledger-val-muted">(vs 20.0% V1; 3-char 45.4%)</span></span>
           </div>
           <div class="ledger-row">
-            <span class="ledger-label">Calibrated nonconformity score</span>
-            <span class="ledger-val">0.921 OOF AUC <span class="ledger-val-muted">(Brier 0.044)</span></span>
+            <span class="ledger-label">OOD uncertainty scorer (CodiEsp)</span>
+            <span class="ledger-val">0.895 AUC <span class="ledger-val-muted">(Brier 0.119 vs 0.445 / 0.755 V1)</span></span>
           </div>
           <div class="ledger-row">
-            <span class="ledger-label">Mondrian CRC (<span class="alpha">&alpha;</span> = 0.10)</span>
-            <span class="ledger-val">5.2% review <span class="ledger-val-muted">&middot; 88.7&ndash;93.9% cov.</span></span>
+            <span class="ledger-label">Recalibrated CRC (<span class="alpha">&alpha;</span> = 0.10)</span>
+            <span class="ledger-val">91.43% cov. <span class="ledger-val-muted">&middot; 71.6% review (vs 20.24% V1)</span></span>
           </div>
           <div class="ledger-row">
-            <span class="ledger-label">Decoupled critical budget</span>
-            <span class="ledger-val">1.46% crit. miss <span class="ledger-val-muted">(vs 36.1% raw)</span></span>
+            <span class="ledger-label">Coded-only selective automation</span>
+            <span class="ledger-val">49.9% auto <span class="ledger-val-muted">@ 69.8% exact prec. (0.730 AUC)</span></span>
+          </div>
+          <div class="ledger-row">
+            <span class="ledger-label">Synthetic dev (<span class="alpha">&alpha;<sub>crit</sub></span> = 0.0075)</span>
+            <span class="ledger-val">1.46% crit. miss <span class="ledger-val-muted">(37.1% deg. review &middot; 0.921 AUC)</span></span>
           </div>
           <p class="ledger-note">
-            Stratification is load-bearing: removing Mondrian collapses <span class="mono">low/critical</span> coverage to 67.8% even with the 0.921-AUC score.
+            CodiEsp scorer/thresholds fitted on 150 disjoint train notes (zero dev leakage). On synthetic dev, dropping Mondrian collapses <span class="mono">low/critical</span> coverage to 67.8%.
           </p>
         </aside>
       </div>
 
       <div class="pipeline-strip">
         <div class="stage-col">
-          <div class="stage-num">01 / Extract &amp; Ground</div>
-          <h2 class="stage-name">Verbatim Evidence &amp; FHIR Repair</h2>
-          <p class="stage-desc">Every stated claim cites exact <span class="mono">[start:end]</span> source offsets across <span class="mono">Patient</span>, <span class="mono">Condition</span>, <span class="mono">MedicationRequest</span>, and <span class="mono">AllergyIntolerance</span>.</p>
+          <div class="stage-num">01 / Ingest &amp; Ground</div>
+          <h2 class="stage-name">PDF / OCR &amp; Verbatim Spans</h2>
+          <p class="stage-desc">Upload text, PDFs, or scanned images (<span class="mono">/v1/extract/file</span>); every stated claim cites exact <span class="mono">[start:end]</span> offsets across four FHIR R4 resources.</p>
         </div>
         <div class="stage-col">
-          <div class="stage-num">02 / Score &amp; Stratify</div>
-          <h2 class="stage-name">Observable Quality Proxy</h2>
-          <p class="stage-desc">Document structure and OCR/mojibake noise assign each field to one of four observable strata before comparing against its calibrated cutoff <span class="mono">&tau;</span>.</p>
+          <div class="stage-num">02 / Code &amp; Score</div>
+          <h2 class="stage-name">CIE-10-ES &amp; Quality Proxy</h2>
+          <p class="stage-desc">Present <span class="mono">Condition</span> mentions rank official CIE-10-ES candidates; OCR confidence, noise, and uncertainty assign each field&rsquo;s stratum and score.</p>
         </div>
         <div class="stage-col">
           <div class="stage-num">03 / Escalate or Clear</div>
@@ -1284,7 +1408,7 @@
         <div class="stage-col">
           <div class="stage-num">04 / Audit &amp; Adapt <span class="alpha">&alpha;<sub>t</sub></span></div>
           <h2 class="stage-name">Human Verdicts &amp; Online ACI</h2>
-          <p class="stage-desc">Reviewers accept, edit, or reject escalated fields. Spot-audits on auto-accepted fields feed the online <span class="alpha">&alpha;<sub>t</sub></span> steering budget.</p>
+          <p class="stage-desc">Reviewers accept, edit, or reject escalated fields. Spot-audits on auto-accepted fields steer the online <span class="alpha">&alpha;<sub>t</sub></span> budget.</p>
         </div>
       </div>
     </div>
@@ -1303,8 +1427,10 @@
             <span class="hint-text">Loading fixtures&hellip;</span>
           </div>
         </div>
-        <div style="display:flex; align-items:center; gap:8px;">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <span class="hint-text mono" id="composer-status-hint"></span>
+          <input type="file" id="file-upload-input" class="hidden" accept=".txt,.text,.md,.pdf,.png,.jpg,.jpeg,.tif,.tiff,.bmp,.gif,.webp" />
+          <button type="button" class="btn btn-sm" id="upload-file-btn" title="Upload a synthetic text, PDF, or scanned image to POST /v1/extract/file">Upload PDF / Image / TXT</button>
           <button type="button" class="btn btn-sm" id="toggle-composer-btn">Edit / paste synthetic note</button>
         </div>
       </div>
@@ -1362,6 +1488,7 @@
       <span id="error-message"></span>
       <div style="display:flex; gap:6px; flex-shrink:0;">
         <button type="button" class="btn btn-sm hidden" id="fallback-best-btn">Switch to Best Variant</button>
+        <button type="button" class="btn btn-sm hidden" id="fallback-b0-btn">Run with B0 Regex (offline)</button>
         <button type="button" class="btn btn-sm" id="dismiss-error-btn">Dismiss</button>
       </div>
     </div>
@@ -1370,11 +1497,16 @@
       Loading preloaded degraded discharge summary and running conformal extraction&hellip;
     </div>
 
+    <section class="ingestion-strip hidden" id="ingestion-strip" aria-label="File ingestion provenance">
+      <div class="ingestion-items" id="ingestion-items"></div>
+      <span class="hint-text mono" id="ingestion-quality-bridge"></span>
+    </section>
+
     <section class="metrics-strip hidden" id="metrics-strip">
       <div class="metric-cell">
         <span class="metric-label">Quality Proxy</span>
         <div class="metric-value mono" id="m-quality">&mdash;</div>
-        <span class="metric-sub" id="m-quality-sub">structure-damage proxy</span>
+        <span class="metric-sub" id="m-quality-sub">OCR/noise/perplexity proxy</span>
       </div>
       <div class="metric-cell">
         <span class="metric-label">Extracted Fields</span>
@@ -1492,6 +1624,7 @@
         audits: new Map(),
         reviewCompleted: null,
         noteSelection: null,
+        pendingUploadFile: null,
         extracting: false,
       };
 
@@ -1518,15 +1651,17 @@
         return typeof val === "number" ? val.toFixed(3) : "—";
       }
 
-      function showError(msg, { offerBestFallback = false } = {}) {
+      function showError(msg, { offerBestFallback = false, offerB0Fallback = false } = {}) {
         el("error-message").textContent = msg;
         el("fallback-best-btn").classList.toggle("hidden", !offerBestFallback);
+        el("fallback-b0-btn").classList.toggle("hidden", !offerB0Fallback);
         el("error-banner").classList.remove("hidden");
       }
 
       function clearError() {
         el("error-banner").classList.add("hidden");
         el("fallback-best-btn").classList.add("hidden");
+        el("fallback-b0-btn").classList.add("hidden");
         el("error-message").textContent = "";
       }
 
@@ -1678,6 +1813,8 @@
           btn.disabled = state.extracting;
           if (!note.cached) {
             btn.title = "Not in the currently mounted replay cache (B0 Regex still works offline).";
+          } else if (note.split_variant === "prose") {
+            btn.title = "V2-08 Spanish free-prose note with AEMPS/CIMA generic drug names.";
           }
           btn.addEventListener("click", () => selectFixture(note, { autoExtract: true }));
           bar.appendChild(btn);
@@ -1686,6 +1823,7 @@
 
       function selectFixture(note, { autoExtract = false } = {}) {
         clearError();
+        state.pendingUploadFile = null;
         state.activeDomain = note.domain || "synthetic";
         state.activeFixtureId = note.document_id;
         state.extractionMode = note.extraction_mode || "full";
@@ -1747,8 +1885,57 @@
         return null;
       }
 
+      async function applyExtractionResponse(data, fallbackText) {
+        let items = Array.isArray(data.items) ? data.items : [];
+        if (!items.length && data.review && data.review.review_id) {
+          const qRes = await fetch(`/v1/review/${encodeURIComponent(data.review.review_id)}`);
+          if (qRes.ok) {
+            const qData = await qRes.json();
+            items = [...(qData.queue?.escalated || []), ...(qData.queue?.auto_accepted || [])];
+          }
+        }
+
+        const resolvedText = typeof data.source_text === "string" && data.source_text.length
+          ? data.source_text
+          : fallbackText;
+        const hasEscalated = items.some((i) => i.escalated);
+        state.noteText = resolvedText;
+        state.extractionResp = data;
+        state.items = items;
+        state.filter = hasEscalated ? "escalated" : "all";
+        state.hoveredKey = null;
+        state.selectedKey = pickInitialSelectedKey(items);
+        state.decisions = new Map();
+        state.openEditKeys = new Set();
+        state.audits = new Map();
+        state.reviewCompleted = null;
+        state.bundleVersion = data.bundle_version;
+        state.alphaT = data.alpha_t;
+        state.targetAlpha = data.target_alpha;
+
+        if (resolvedText) {
+          el("input-text").value = resolvedText;
+          updateCharCount();
+        }
+        el("input-language").value = data.language;
+        el("input-doc-id").value = data.document_id;
+
+        if (data.review && data.review.required) {
+          await refreshPendingCount();
+        }
+
+        el("loading-state").classList.add("hidden");
+        el("metrics-strip").classList.remove("hidden");
+        el("split-pane").classList.remove("hidden");
+        el("composer").classList.add("collapsed");
+        updateComposerToggleLabel();
+
+        renderAll();
+      }
+
       async function runExtraction() {
         clearError();
+        state.pendingUploadFile = null;
         const text = el("input-text").value;
         const language = el("input-language").value;
         const extractionMode = el("input-mode").value || "full";
@@ -1789,51 +1976,94 @@
                 { offerBestFallback: true }
               );
             }
+            if (res.status === 503 && state.demoMode === "replay" && state.activeVariant !== "b0-regex") {
+              throw Object.assign(new Error(detail), { offerB0Fallback: true });
+            }
             throw new Error(detail);
           }
 
-          let items = Array.isArray(data.items) ? data.items : [];
-          if (!items.length && data.review && data.review.review_id) {
-            const qRes = await fetch(`/v1/review/${encodeURIComponent(data.review.review_id)}`);
-            if (qRes.ok) {
-              const qData = await qRes.json();
-              items = [...(qData.queue?.escalated || []), ...(qData.queue?.auto_accepted || [])];
-            }
-          }
-
-          const hasEscalated = items.some((i) => i.escalated);
-          state.noteText = text;
-          state.extractionResp = data;
-          state.items = items;
-          state.filter = hasEscalated ? "escalated" : "all";
-          state.hoveredKey = null;
-          state.selectedKey = pickInitialSelectedKey(items);
-          state.decisions = new Map();
-          state.openEditKeys = new Set();
-          state.audits = new Map();
-          state.reviewCompleted = null;
-          state.bundleVersion = data.bundle_version;
-          state.alphaT = data.alpha_t;
-          state.targetAlpha = data.target_alpha;
-
-          if (data.review && data.review.required) {
-            await refreshPendingCount();
-          }
-
-          el("loading-state").classList.add("hidden");
-          el("metrics-strip").classList.remove("hidden");
-          el("split-pane").classList.remove("hidden");
-          el("composer").classList.add("collapsed");
-          updateComposerToggleLabel();
-
-          renderAll();
+          await applyExtractionResponse(data, text);
         } catch (err) {
           el("loading-state").classList.add("hidden");
-          showError(err.message, { offerBestFallback: Boolean(err.offerBestFallback) });
+          showError(err.message, {
+            offerBestFallback: Boolean(err.offerBestFallback),
+            offerB0Fallback: Boolean(err.offerB0Fallback),
+          });
         } finally {
           state.extracting = false;
           btn.disabled = false;
           btn.textContent = "Run Extraction";
+          el("composer-status-hint").textContent = "";
+          renderFixtureButtons();
+          renderVariantPicker();
+        }
+      }
+
+      async function runFileExtraction(file) {
+        if (!file) return;
+        clearError();
+        state.pendingUploadFile = file;
+        state.activeFixtureId = null;
+        const extractionMode = el("input-mode").value || "full";
+
+        state.extracting = true;
+        state.extractionMode = extractionMode;
+        updateModePill();
+        renderFixtureButtons();
+        renderVariantPicker();
+        const uploadBtn = el("upload-file-btn");
+        uploadBtn.disabled = true;
+        uploadBtn.textContent = "Ingesting…";
+        el("composer-status-hint").textContent = `uploading ${file.name} (${state.activeVariant})…`;
+
+        let textFallback = "";
+        if (/\.(txt|text|md)$/i.test(file.name) || (file.type && file.type.startsWith("text/"))) {
+          try {
+            textFallback = await file.text();
+          } catch (_) {
+            textFallback = "";
+          }
+        }
+
+        try {
+          const formData = new FormData();
+          formData.append("file", file);
+          formData.append("variant", state.activeVariant);
+          formData.append("extraction_mode", extractionMode);
+
+          const res = await fetch("/v1/extract/file", {
+            method: "POST",
+            body: formData,
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            const detail = data.detail || `File extraction failed (HTTP ${res.status})`;
+            if (res.status === 422 && state.activeVariant === "b1-zeroshot") {
+              throw Object.assign(
+                new Error(`B1 Zero-Shot (no repair) failed validation: ${detail}`),
+                { offerBestFallback: true }
+              );
+            }
+            if (res.status === 503 && state.demoMode === "replay" && state.activeVariant !== "b0-regex") {
+              throw Object.assign(
+                new Error(`${detail} — use B0 Regex (offline) to inspect PDF/OCR ingestion on custom uploads without an LLM cache entry.`),
+                { offerB0Fallback: true }
+              );
+            }
+            throw new Error(detail);
+          }
+
+          await applyExtractionResponse(data, textFallback);
+        } catch (err) {
+          el("loading-state").classList.add("hidden");
+          showError(err.message, {
+            offerBestFallback: Boolean(err.offerBestFallback),
+            offerB0Fallback: Boolean(err.offerB0Fallback),
+          });
+        } finally {
+          state.extracting = false;
+          uploadBtn.disabled = false;
+          uploadBtn.textContent = "Upload PDF / Image / TXT";
           el("composer-status-hint").textContent = "";
           renderFixtureButtons();
           renderVariantPicker();
@@ -1856,6 +2086,7 @@
 
       function renderAll() {
         updateMasthead();
+        renderIngestion();
         renderMetrics();
         renderNotePane();
         renderFhirPane();
@@ -1863,6 +2094,36 @@
         renderResourceNav();
         renderFields();
         renderReviewFooter();
+      }
+
+      function renderIngestion() {
+        const strip = el("ingestion-strip");
+        const resp = state.extractionResp;
+        const ing = resp?.ingestion;
+        if (!ing) {
+          strip.classList.add("hidden");
+          el("ingestion-items").innerHTML = "";
+          el("ingestion-quality-bridge").textContent = "";
+          return;
+        }
+        const fmt = String(ing.source_format || "text").toUpperCase();
+        const scanTag = ing.scanned ? "scanned · OCR layer" : "native digital";
+        const scanClass = ing.scanned ? "ingestion-pill scanned" : "ingestion-pill";
+        const ocrPart = ing.ocr_confidence != null ? `ocr_conf ${ing.ocr_confidence.toFixed(3)}` : "ocr_conf — (native)";
+        el("ingestion-items").innerHTML = `
+          <span class="section-kicker">Ingestion (V2-09)</span>
+          <span class="${scanClass}">${escapeHtml(fmt)} &middot; ${escapeHtml(scanTag)}</span>
+          <span class="mono">engine ${escapeHtml(ing.engine)}</span>
+          <span class="mono">${ing.pages} page${ing.pages === 1 ? "" : "s"}</span>
+          <span class="mono">${escapeHtml(ocrPart)}</span>
+          ${ing.filename ? `<span class="hint-text mono">${escapeHtml(ing.filename)}</span>` : ""}
+        `;
+        const qScore = resp?.review?.quality_score;
+        const qBucket = (resp?.review?.quality_bucket || "low").toUpperCase();
+        el("ingestion-quality-bridge").textContent = ing.ocr_confidence != null && qScore != null
+          ? `ocr_confidence ${ing.ocr_confidence.toFixed(3)} → quality ${qScore.toFixed(3)} (${qBucket})`
+          : `quality ${qScore != null ? qScore.toFixed(3) : "—"} (${qBucket})`;
+        strip.classList.remove("hidden");
       }
 
       function renderMetrics() {
@@ -1873,7 +2134,10 @@
         const bucketClass = bucket === "HIGH" ? "bucket-high" : "bucket-low";
         el("m-quality").innerHTML = `${escapeHtml(formatScore(rev.quality_score))} <span class="bucket-tag ${bucketClass}">${escapeHtml(bucket)}</span>`;
         const meta = activeVariantMeta();
-        el("m-quality-sub").textContent = `${meta ? meta.short_label : resp.variant} · ${resp.scorer}`;
+        const ocrNote = resp.ingestion?.ocr_confidence != null
+          ? ` · OCR ${resp.ingestion.ocr_confidence.toFixed(2)}`
+          : "";
+        el("m-quality-sub").textContent = `${meta ? meta.short_label : resp.variant} · ${resp.scorer}${ocrNote}`;
 
         el("m-fields").textContent = String(rev.fields);
         const modeTag = resp.extraction_mode === "diagnosis_only" ? "diagnosis-only" : "4-resource FHIR";
@@ -1887,13 +2151,15 @@
         el("m-critical").textContent = `${rev.critical_escalated} critical escalated`;
 
         el("m-alpha").textContent = formatAlpha(state.alphaT);
+        const traceTag = resp.trace_id ? ` · trace ${resp.trace_id.slice(0, 8)}` : "";
         if (state.reviewCompleted) {
-          el("m-status").textContent = `${rev.review_id} · COMPLETED`;
+          el("m-status").textContent = `${rev.review_id} · COMPLETED${traceTag}`;
         } else if (rev.review_id) {
-          el("m-status").textContent = `${rev.review_id} · PENDING`;
+          el("m-status").textContent = `${rev.review_id} · PENDING${traceTag}`;
         } else {
-          el("m-status").textContent = "no escalation required";
+          el("m-status").textContent = `no escalation required${traceTag}`;
         }
+        el("m-status").title = resp.trace_id ? `trace_id: ${resp.trace_id}` : "";
       }
 
       function activeItem() {
@@ -1905,7 +2171,10 @@
       function renderNotePane() {
         const resp = state.extractionResp;
         if (!resp) return;
-        el("note-meta-label").textContent = `${resp.document_id} · ${resp.language.toUpperCase()} · ${state.noteText.length.toLocaleString()} chars`;
+        const tracePart = resp.trace_id ? ` · trace ${resp.trace_id.slice(0, 8)}` : "";
+        const metaEl = el("note-meta-label");
+        metaEl.textContent = `${resp.document_id} · ${resp.language.toUpperCase()} · ${state.noteText.length.toLocaleString()} chars${tracePart}`;
+        metaEl.title = resp.trace_id ? `trace_id: ${resp.trace_id}` : "";
 
         const canvas = el("note-canvas");
         const active = activeItem();
@@ -2075,10 +2344,54 @@
         `;
       }
 
+      function codingMapForResponse() {
+        const map = new Map();
+        const rows = Array.isArray(state.extractionResp?.coding) ? state.extractionResp.coding : [];
+        rows.forEach((entry) => {
+          map.set(entry.occurrence_index, entry);
+        });
+        return map;
+      }
+
+      function codingBlockHtml(claim, codingMap) {
+        if (
+          claim.resource_type !== "Condition" ||
+          claim.field_path !== "code" ||
+          claim.presence !== "present"
+        ) {
+          return "";
+        }
+        const entry = codingMap.get(claim.occurrence_index);
+        if (!entry || !Array.isArray(entry.candidates) || !entry.candidates.length) {
+          if (codingMap.size === 0) {
+            return `<div class="coding-empty">CIE-10-ES candidates unavailable (set <span class="mono">CDI_CODING_INDEX</span> to rank official codes)</div>`;
+          }
+          return `<div class="coding-empty">CIE-10-ES: no candidate match above floor</div>`;
+        }
+        const rowsHtml = entry.candidates.slice(0, 5).map((cand, idx) => `
+          <div class="coding-row${idx === 0 ? " is-top" : ""}">
+            <span class="coding-rank">#${escapeHtml(cand.rank ?? idx + 1)}</span>
+            <span class="coding-code">${escapeHtml(cand.code)}</span>
+            <span class="coding-desc">${escapeHtml(cand.description || "—")}</span>
+            <span class="coding-score">${escapeHtml(typeof cand.score === "number" ? cand.score.toFixed(3) : String(cand.score ?? "—"))}</span>
+          </div>
+        `).join("");
+        return `
+          <div class="coding-block">
+            <div class="coding-head">
+              <span>CIE-10-ES Ranked Candidates (V2-07)</span>
+              <span>${entry.top_code ? `top ${escapeHtml(entry.top_code)}` : "unmatched"}</span>
+            </div>
+            ${rowsHtml}
+          </div>
+        `;
+      }
+
       function renderFields() {
         const container = el("fields-body");
         const prevScrollTop = container.scrollTop;
         const items = visibleItems();
+        const codingMap = codingMapForResponse();
         const isPending = Boolean(state.extractionResp?.review?.review_id) && !state.reviewCompleted;
         const completedMap = new Map();
         if (state.reviewCompleted?.review?.escalated) {
@@ -2184,6 +2497,7 @@
                   ${auditHtml}
                 </div>
               </div>
+              ${codingBlockHtml(claim, codingMap)}
             `;
 
             if (!item.escalated && isPending) {
@@ -2528,19 +2842,45 @@
       }
 
       // Wire events
-      el("input-text").addEventListener("input", updateCharCount);
+      el("input-text").addEventListener("input", () => {
+        state.pendingUploadFile = null;
+        updateCharCount();
+      });
       el("input-mode").addEventListener("change", updateModePill);
       el("extract-btn").addEventListener("click", runExtraction);
+      el("upload-file-btn").addEventListener("click", () => el("file-upload-input").click());
+      el("file-upload-input").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (file) {
+          runFileExtraction(file);
+        }
+        e.target.value = "";
+      });
       el("dismiss-error-btn").addEventListener("click", clearError);
       el("fallback-best-btn").addEventListener("click", () => {
         state.activeVariant = state.defaultVariant;
         renderVariantPicker();
-        runExtraction();
+        if (state.pendingUploadFile) {
+          runFileExtraction(state.pendingUploadFile);
+        } else {
+          runExtraction();
+        }
+      });
+      el("fallback-b0-btn").addEventListener("click", () => {
+        state.activeVariant = "b0-regex";
+        renderVariantPicker();
+        if (state.pendingUploadFile) {
+          runFileExtraction(state.pendingUploadFile);
+        } else {
+          runExtraction();
+        }
       });
       el("variant-select").addEventListener("change", (e) => {
         state.activeVariant = e.target.value;
         renderVariantPicker();
-        if (el("input-text").value.trim()) {
+        if (state.pendingUploadFile) {
+          runFileExtraction(state.pendingUploadFile);
+        } else if (el("input-text").value.trim()) {
           runExtraction();
         }
       });

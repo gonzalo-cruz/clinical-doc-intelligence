@@ -9,12 +9,13 @@ limits, a ConfigMap and optional provider Secret, an HPA, a Prometheus Operator
 
 | Object | Default | Notes |
 |---|---|---|
-| Deployment | 1 replica | non-root uid 10001, read-only root FS, `RuntimeDefault` seccomp |
+| Deployment | 1 replica fallback | non-root uid 10001, read-only root FS, `RuntimeDefault` seccomp |
 | Service | ClusterIP :8000 | named port `http` |
 | ConfigMap | yes | `CDI_*` runtime settings, checksum-annotated so config changes roll pods |
 | Secret | no | only with `secrets.create=true`; replay mode needs no provider keys |
+| Postgres | yes | shared transactional review queue and `alpha_t`; emptyDir unless persistence is enabled |
 | ServiceAccount | yes | token automount off; the API does not call the API server |
-| HPA | no | disabled until review state moves out of process memory (D67) |
+| HPA | yes | scales the API now that state is shared (V2-05) |
 | ServiceMonitor | no | needs the Prometheus Operator CRDs |
 | Ingress | no | enable on a cluster with an ingress controller |
 
@@ -33,7 +34,10 @@ curl -fsS http://127.0.0.1:8000/metrics
 The image runs `scripts/start_deploy.py`, which seeds the committed deploy
 bundle into a container-local SQLite registry and then starts uvicorn. Replay
 mode is the default: `/v1/extract` serves the recorded cache and never calls a
-provider.
+provider. Pending review tickets and `alpha_t` live in the chart-managed
+Postgres (or `config.databaseUrl`), so replicas share the queue and the budget.
+Set `postgres.persistence.enabled=true` or point `config.databaseUrl` at a
+managed Postgres for durable state across Postgres pod restarts.
 
 The GHCR package is private by default. Create a pull secret and pass it as
 `imagePullSecrets`, or make the package public:
@@ -93,13 +97,15 @@ The full set is in [`values.yaml`](values.yaml). The ones that matter:
 
 | Key | Default | Why |
 |---|---|---|
-| `replicaCount` | `1` | pending review tickets live in process memory (D67) |
+| `replicaCount` | `1` | fallback when HPA is disabled; pending tickets and `alpha_t` live in the shared store |
 | `image.repository` / `image.tag` | GHCR repo / chart appVersion | CI publishes commit-SHA tags |
 | `config.demoMode` | `replay` | safe demo: cache hits, never a provider call |
 | `config.*` | paths under `/app` and `/var/lib/cdi` | matches the image's deploy entrypoint |
+| `config.databaseUrl` | `""` | explicit Postgres/SQLite URL; empty uses the chart-managed Postgres |
+| `postgres.enabled` | `true` | shared transactional store for multi-replica API pods |
 | `secrets.existingSecret` | `""` | read credentials from a pre-existing Secret |
 | `resources` | 100m/256Mi requests, 1 CPU/1Gi limits | replay serving is light |
-| `autoscaling.enabled` | `false` | see D67; template is CI-validated with it on |
+| `autoscaling.enabled` | `true` | HPA scales the API; state is shared through `CDI_DATABASE_URL` |
 | `serviceMonitor.enabled` | `false` | requires the operator CRDs |
 | `ingress.enabled` | `false` | `values-kind.yaml` turns it on with nginx |
 
