@@ -5,6 +5,7 @@ Public surface: render a flattened record into note text plus evidence spans
 either language, and the two checks the renderer runs on its own output.
 """
 
+from cdi.render.medications import medication_display
 from cdi.render.model import (
     FieldInstance,
     RenderedField,
@@ -13,6 +14,7 @@ from cdi.render.model import (
     verify_render,
 )
 from cdi.render.templates import (
+    RenderStyle,
     expected_form,
     render_document,
     verify_critical_fields,
@@ -21,9 +23,11 @@ from cdi.render.templates import (
 __all__ = [
     "FieldInstance",
     "RenderError",
+    "RenderStyle",
     "RenderedField",
     "RenderedNote",
     "expected_form",
+    "medication_display",
     "render_document",
     "verify_critical_fields",
     "verify_render",

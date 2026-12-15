@@ -256,3 +256,71 @@ The threshold does not certify realism, only that the two label-visible
 artefacts are fixed. What remains is structural: short list-shaped notes with
 no prose, no sentence boundaries and English drug names. Those are FC-07 and
 later work, not evidence that the corpus now resembles CodiEsp.
+
+## Post-V2-08 rerun (prose renderer + AEMPS/CIMA medication lexicon)
+
+**Measured:** 2026-12-15, after V2-08 added a seeded free-prose paragraph
+renderer (`RenderStyle.PROSE`, now `scripts/realism_gap.py`'s default) and a
+Spanish AEMPS/CIMA generic-name lexicon for Synthea's US medication strings.
+The CodiEsp sample is unchanged (`c0d96092…c6c819`), the FHIR corpus is
+unchanged (`1504838176…0521`), and the seed is still `20260101`. The default
+script now renders the prose style; the legacy bullet layout remains available
+with `--style template`. The post-fix prose sample SHA-256 is
+`f96c9628f7bae8a6bc8a7dac15279e7793b988af983c78272f4bde4f34c9b388`;
+`data/realism-gap-metrics.json` records `synthetic_style: prose` and every
+number below.
+
+| Metric | CodiEsp (n=200) | Synthetic ES prose (n=200) | Gap |
+|---|---:|---:|---|
+| Tokens per note, median [IQR] | 334 [224–497] | 116 [86–157] | CodiEsp 2.9× longer |
+| Tokens per non-empty line, median | 88.7 | 25.8 | CodiEsp 3.4× longer lines |
+| Notes with a ≥40-token line | 98% | 80% | 98% → 80% |
+| Sentence-ending punctuation per 100 tokens | 4.19 | 3.74 | CodiEsp 1.1× more |
+| Bullet-list lines | 8.5% | 0.0% | absent in synthetic |
+| Type–token ratio, first 100 words, median | 0.73 (n=185) | 0.63 (n=66) | synthetic 1.2× less diverse |
+| 6+ digit code tokens per 1,000 | 0.20 | 0.0 | absent in synthetic |
+| Negation / uncertainty cues per 1,000 | 12.9 | 9.5 | CodiEsp 1.4× more |
+| Notes with ≥1 negation cue | 92% | 100% | synthetic 1.1× more |
+| Measurement tokens per 1,000 | 12.2 | 0.0 | absent in synthetic |
+| English pharmacy terms per 1,000 | 0.0 | 0.0 | absent in both |
+| Clinical abbreviations per 1,000 | 1.9 | 3.2 | synthetic 1.7× more |
+
+### What moved
+
+- **Bullets are gone in prose mode.** Bullet-list lines fall from **70.5% to
+  0.0%** (CodiEsp 8.5%). The median non-empty line grows from 5.8 to 25.8
+  tokens, 80% of notes now have a ≥40-token line (was 0%), and sentence-ending
+  punctuation rises from 0.00 to **3.74 per 100 tokens** against CodiEsp's
+  4.19.
+- **US drug names are gone from Spanish notes.** English pharmacy terms fall
+  from **34.0 to 0.0 per 1,000** (CodiEsp 0.0). The lexicon maps all 153 unique
+  medication strings in the 620-patient corpus to Spanish generic names; no
+  corpus medication falls through with a US dosage form. The legacy template
+  uses the same lexicon, so the remaining English terms in Spanish notes are
+  long-tail condition labels, not drugs.
+- **Length is still the main gap.** The prose paragraph is 116 median tokens
+  against CodiEsp's 334 (2.9× shorter), down slightly from the 125-token
+  bullet note because the bold headings and bullet markers are gone. Diversity
+  is 0.63 against 0.73; only 66 of 200 notes reach the 100-word window.
+- **Measurement density is honestly zero, not improved.** The old 31.1 per
+  1,000 count came from strength text inside the US product names (`25 MG Oral
+  Tablet`); the translated generic name drops that product-strength suffix,
+  and the corpus's separate dose fields mostly state a bare value without a
+  unit. Spanish generic labels should not be credited with measuring clinical
+  values; the CodiEsp gap (12.2 per 1,000) remains real.
+- **Label-induced negation remains.** Raw text still counts 9.5 cues per 1,000
+  from the fixed diagnosis vocabulary (`pendiente`, `sin aura`); the
+  label-masked diagnostic is **0.0 per 1,000 and 0% of notes**, as in the
+  previous rerun. The prose phrases themselves add no negation cues.
+- **No new ablation-free realism claim.** The render mode adds skeleton prose
+  and punctuation, not narrative content, negation, or abbreviations; the
+  2.9× length gap and the document-type mismatch (CodiEsp case reports vs
+  synthetic discharge summaries) still bound what this table can mean.
+
+**Gate 1 after the change.** B0 on the rebuilt dev split (400 documents, seed
+`20260101`) scores clean macro F1 **100.0%**, degraded **80.1%**, a drop of
+**19.9 pp** (paired bootstrap 95% CI **18.6–21.1 pp**), above the 10 pp gate.
+The default renderer for the splits and benchmark stays the bullet template;
+the prose mode is opt-in and the gap study is its measured evaluation. Files:
+`src/cdi/render/medications.py`, `src/cdi/render/templates.py`,
+`src/cdi/eval/harness.py`, `scripts/realism_gap.py`, `tests/test_medications.py`.

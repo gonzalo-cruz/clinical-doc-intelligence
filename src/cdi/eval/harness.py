@@ -24,6 +24,7 @@ from __future__ import annotations
 import json
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
+from difflib import SequenceMatcher
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, ValidationError
@@ -70,7 +71,9 @@ from cdi.extract import (
     ResourceType,
     tier_for,
 )
+from cdi.extract.surface import normalise_surface
 from cdi.ingest import GroundTruthDocument
+from cdi.render.medications import medication_display
 from cdi.render.terms import condition_display
 
 _FIELD_ORDER = {spec.key: index for index, spec in enumerate(FIELD_SPECS)}
@@ -332,6 +335,32 @@ def _check_labels(
         raise HarnessError(f"{path} {variant.value} field log: " + "; ".join(parts))
 
 
+def _medication_value(
+    value: str, label: VariantField, language: Language | None
+) -> str:
+    """Return the medication value a variant actually prints.
+
+    New Spanish renders use the AEMPS/CIMA generic name while older frozen
+    benchmark artifacts print the Synthea US product string. The variant's
+    label span says which surface the note carries, so compare the span with
+    both forms and keep the closer one. That keeps frozen releases scorable
+    without weakening value equality for the current renderer.
+    """
+    if language is None:
+        return value
+    display = medication_display(value, language)
+    if display == value:
+        return value
+    if label.span is None:
+        return display
+    printed = normalise_surface(label.span.text)
+    translated = normalise_surface(display)
+    source = normalise_surface(value)
+    translated_score = SequenceMatcher(None, printed, translated).ratio()
+    source_score = SequenceMatcher(None, printed, source).ratio()
+    return display if translated_score >= source_score else value
+
+
 def expected_fields(
     document: GroundTruthDocument,
     labels: Sequence[VariantField],
@@ -342,7 +371,10 @@ def expected_fields(
 
     For ``Condition.code``, extraction-stage scoring compares against the printed
     diagnosis display term (D30/FE-03) rather than the canonical SNOMED code;
-    code assignment is scored separately in ``cdi.eval.coding``.
+    code assignment is scored separately in ``cdi.eval.coding``. For
+    ``MedicationRequest.medicationCodeableConcept``, a Spanish note prints the
+    AEMPS/CIMA generic name (V2-08); the label span selects that display form
+    when the note actually carries it.
     """
     by_instance = {label.instance: label for label in labels}
     expected: list[ExpectedField] = []
@@ -373,6 +405,12 @@ def expected_fields(
                 value = condition_display(row.value, row.display, language)
             elif row.display is not None:
                 value = row.display
+        if (
+            row.resource_type is ResourceType.MEDICATION_REQUEST
+            and row.field_path == "medicationCodeableConcept"
+            and row.value is not None
+        ):
+            value = _medication_value(row.value, label, language)
         expected.append(
             ExpectedField(
                 instance=instance,

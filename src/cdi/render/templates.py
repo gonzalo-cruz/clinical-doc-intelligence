@@ -21,8 +21,9 @@ from __future__ import annotations
 import hashlib
 import random
 import re
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, replace
+from enum import StrEnum
 
 from cdi.extract import (
     EvidenceSpan,
@@ -33,6 +34,7 @@ from cdi.extract import (
     ResourceType,
 )
 from cdi.ingest import GroundTruthDocument, GroundTruthField
+from cdi.render.medications import medication_display
 from cdi.render.model import (
     FieldInstance,
     RenderedField,
@@ -41,6 +43,13 @@ from cdi.render.model import (
     verify_render,
 )
 from cdi.render.terms import condition_display
+
+
+class RenderStyle(StrEnum):
+    """How a note lays out its clinical sections."""
+
+    TEMPLATE = "template"
+    PROSE = "prose"
 
 
 @dataclass(frozen=True, slots=True)
@@ -138,6 +147,46 @@ _WORDING_VARIANTS: dict[Language, dict[str, tuple[str, ...]]] = {
 # canonical wording. Most notes keep the full heading; a minority abbreviate.
 _ABBREVIATION_RATE = 0.4
 
+# Opening phrases for the free-prose paragraph style. The first option is the
+# canonical wording; a seed samples the others. They are scaffolding only: a
+# field value keeps the same expected form in every style and seed.
+_PROSE_LEADS: dict[Language, dict[str, tuple[str, ...]]] = {
+    Language.ES: {
+        "conditions": (
+            "el paciente presenta",
+            "en el informe constan",
+            "se identifican",
+        ),
+        "allergies": (
+            "consta alergia a",
+            "se registran alergias a",
+            "el paciente refiere alergia a",
+        ),
+        "medications": (
+            "se mantiene tratamiento con",
+            "el tratamiento al alta incluye",
+            "se prescribe",
+        ),
+    },
+    Language.EN: {
+        "conditions": (
+            "the patient presents",
+            "the record lists",
+            "the patient has",
+        ),
+        "allergies": (
+            "the record lists allergy to",
+            "the patient reports allergy to",
+            "allergies include",
+        ),
+        "medications": (
+            "treatment at discharge includes",
+            "the patient continues",
+            "the patient is prescribed",
+        ),
+    },
+}
+
 # Allowed orders of the three clinical sections. Varying the order stops a
 # model from learning "the third block is the treatment list" as a shortcut.
 _SECTION_ORDERS: tuple[tuple[str, ...], ...] = (
@@ -150,15 +199,25 @@ _SECTION_ORDERS: tuple[tuple[str, ...], ...] = (
 
 @dataclass(frozen=True, slots=True)
 class _Variation:
-    """One note's sampled scaffolding: its wording and section order."""
+    """One note's sampled scaffolding: wording, section order and prose leads."""
 
     lexicon: _Lexicon
     section_order: tuple[str, ...]
+    prose_leads: Mapping[str, str]
+
+
+def _canonical_prose_leads(language: Language) -> dict[str, str]:
+    """Return the prose openings used when no seed is given."""
+    return {name: options[0] for name, options in _PROSE_LEADS[language].items()}
 
 
 def _canonical_variation(language: Language) -> _Variation:
     """Return the unsampled template used when no seed is given."""
-    return _Variation(lexicon=_LEXICONS[language], section_order=_SECTION_ORDERS[0])
+    return _Variation(
+        lexicon=_LEXICONS[language],
+        section_order=_SECTION_ORDERS[0],
+        prose_leads=_canonical_prose_leads(language),
+    )
 
 
 def _stable_rng(seed: int, document_id: str, language: Language) -> random.Random:
@@ -188,9 +247,14 @@ def _sample_variation(document_id: str, language: Language, seed: int) -> _Varia
         for name, options in _WORDING_VARIANTS[language].items()
     }
     order = _SECTION_ORDERS[int(rng.random() * len(_SECTION_ORDERS))]
+    leads = {
+        name: options[int(rng.random() * len(options))]
+        for name, options in _PROSE_LEADS[language].items()
+    }
     return _Variation(
         lexicon=replace(_LEXICONS[language], **choices),
         section_order=order,
+        prose_leads=leads,
     )
 
 
@@ -344,13 +408,21 @@ def _timing(value: str, language: Language) -> str:
 
 _Formatter = Callable[[str, Language], str]
 
+
+def _medication_name(value: str, language: Language) -> str:
+    """Render a medication as its Spanish generic name when available."""
+    return medication_display(value, language)
+
+
 _FORMATTERS: dict[FieldKey, _Formatter] = {
     FieldKey(ResourceType.PATIENT, "name"): _verbatim,
     FieldKey(ResourceType.PATIENT, "birthDate"): _date,
     FieldKey(ResourceType.PATIENT, "gender"): _gender,
     FieldKey(ResourceType.CONDITION, "clinicalStatus"): _status,
     FieldKey(ResourceType.CONDITION, "onsetDateTime"): _date,
-    FieldKey(ResourceType.MEDICATION_REQUEST, "medicationCodeableConcept"): _verbatim,
+    FieldKey(
+        ResourceType.MEDICATION_REQUEST, "medicationCodeableConcept"
+    ): _medication_name,
     FieldKey(
         ResourceType.MEDICATION_REQUEST,
         "dosageInstruction.doseAndRate.doseQuantity",
@@ -639,6 +711,213 @@ def _render_medications(
     builder.line("")
 
 
+def _write_condition_prose(
+    builder: _Builder,
+    code: GroundTruthField | None,
+    status: GroundTruthField | None,
+    onset: GroundTruthField | None,
+    lexicon: _Lexicon,
+    language: Language,
+) -> None:
+    """Write one diagnosis entry inside a prose paragraph."""
+    if code is None:
+        builder.write(lexicon.uncoded_condition)
+    else:
+        _write_value(builder, code, language)
+    extras: list[tuple[GroundTruthField, str | None]] = []
+    if status is not None:
+        extras.append((status, None))
+    if onset is not None:
+        extras.append((onset, lexicon.since))
+    if not extras:
+        return
+    builder.write(" (")
+    for position, (row, prefix) in enumerate(extras):
+        if position:
+            builder.write(", ")
+        if prefix is not None:
+            builder.write(f"{prefix} ")
+        _write_value(builder, row, language)
+    builder.write(")")
+
+
+def _prose_separator(
+    builder: _Builder, position: int, total: int, language: Language
+) -> None:
+    """Write the joining punctuation between two prose list items."""
+    if position == 0:
+        return
+    if position == total - 1:
+        builder.write(" y " if language is Language.ES else " and ")
+    else:
+        builder.write(", ")
+
+
+def _render_patient_prose(
+    builder: _Builder,
+    rows: dict[FieldInstance, GroundTruthField],
+    lexicon: _Lexicon,
+    language: Language,
+) -> None:
+    """Render the patient header as one paragraph of short sentences."""
+    entries = [
+        (label, row)
+        for label, row in (
+            (lexicon.patient, _present(rows, ResourceType.PATIENT, "name", 0)),
+            (lexicon.sex, _present(rows, ResourceType.PATIENT, "gender", 0)),
+            (
+                lexicon.birth_date,
+                _present(rows, ResourceType.PATIENT, "birthDate", 0),
+            ),
+        )
+        if row is not None
+    ]
+    if not entries:
+        return
+    for position, (label, row) in enumerate(entries):
+        builder.write(f"{label}: ")
+        _write_value(builder, row, language)
+        builder.write(". " if position < len(entries) - 1 else ".\n")
+    builder.line("")
+
+
+def _render_conditions_prose(
+    builder: _Builder,
+    rows: dict[FieldInstance, GroundTruthField],
+    lexicon: _Lexicon,
+    language: Language,
+    lead: str,
+) -> None:
+    """Render the diagnoses as one prose paragraph, never bullets."""
+    entries: list[
+        tuple[
+            GroundTruthField | None,
+            GroundTruthField | None,
+            GroundTruthField | None,
+        ]
+    ] = []
+    for index in _occurrences(rows, ResourceType.CONDITION):
+        entry = (
+            _present(rows, ResourceType.CONDITION, "code", index),
+            _present(rows, ResourceType.CONDITION, "clinicalStatus", index),
+            _present(rows, ResourceType.CONDITION, "onsetDateTime", index),
+        )
+        if any(part is not None for part in entry):
+            entries.append(entry)
+    if not entries:
+        return
+
+    builder.write(f"{lexicon.diagnoses}: {lead} ")
+    for position, (code, status, onset) in enumerate(entries):
+        _prose_separator(builder, position, len(entries), language)
+        _write_condition_prose(builder, code, status, onset, lexicon, language)
+    builder.write(".\n")
+    builder.line("")
+
+
+def _render_allergies_prose(
+    builder: _Builder,
+    rows: dict[FieldInstance, GroundTruthField],
+    lexicon: _Lexicon,
+    language: Language,
+    lead: str,
+) -> None:
+    """Render allergies as one prose paragraph."""
+    entries: list[tuple[GroundTruthField | None, GroundTruthField | None]] = []
+    for index in _occurrences(rows, ResourceType.ALLERGY_INTOLERANCE):
+        entry = (
+            _present(rows, ResourceType.ALLERGY_INTOLERANCE, "code", index),
+            _present(
+                rows, ResourceType.ALLERGY_INTOLERANCE, "reaction.manifestation", index
+            ),
+        )
+        if any(part is not None for part in entry):
+            entries.append(entry)
+    if not entries:
+        return
+
+    builder.write(f"{lexicon.allergies}: {lead} ")
+    for position, (code, reaction) in enumerate(entries):
+        _prose_separator(builder, position, len(entries), language)
+        if code is None:
+            builder.write(lexicon.unspecified_substance)
+        else:
+            _write_value(builder, code, language)
+        if reaction is not None:
+            builder.write(": ")
+            _write_value(builder, reaction, language)
+    builder.write(".\n")
+    builder.line("")
+
+
+def _render_medications_prose(
+    builder: _Builder,
+    rows: dict[FieldInstance, GroundTruthField],
+    lexicon: _Lexicon,
+    language: Language,
+    lead: str,
+) -> None:
+    """Render the discharge treatment as one prose paragraph."""
+    entries: list[
+        tuple[
+            GroundTruthField | None,
+            GroundTruthField | None,
+            GroundTruthField | None,
+        ]
+    ] = []
+    for index in _occurrences(rows, ResourceType.MEDICATION_REQUEST):
+        entry = (
+            _present(
+                rows,
+                ResourceType.MEDICATION_REQUEST,
+                "medicationCodeableConcept",
+                index,
+            ),
+            _present(
+                rows,
+                ResourceType.MEDICATION_REQUEST,
+                "dosageInstruction.doseAndRate.doseQuantity",
+                index,
+            ),
+            _present(
+                rows,
+                ResourceType.MEDICATION_REQUEST,
+                "dosageInstruction.timing",
+                index,
+            ),
+        )
+        if any(part is not None for part in entry):
+            entries.append(entry)
+    if not entries:
+        return
+
+    builder.write(f"{lexicon.treatment}: {lead} ")
+    for position, (name, dose, timing) in enumerate(entries):
+        if position:
+            builder.write("; ")
+        if name is None:
+            builder.write(lexicon.unspecified_medication)
+        else:
+            _write_value(builder, name, language)
+        for row in (dose, timing):
+            if row is None:
+                continue
+            builder.write(" ")
+            _write_value(builder, row, language)
+    builder.write(".\n")
+    builder.line("")
+
+
+_ProseSectionRenderer = Callable[
+    [_Builder, dict[FieldInstance, GroundTruthField], _Lexicon, Language, str], None
+]
+
+_PROSE_SECTION_RENDERERS: dict[str, _ProseSectionRenderer] = {
+    "conditions": _render_conditions_prose,
+    "allergies": _render_allergies_prose,
+    "medications": _render_medications_prose,
+}
+
 _SectionRenderer = Callable[
     [_Builder, dict[FieldInstance, GroundTruthField], _Lexicon, Language], None
 ]
@@ -654,6 +933,8 @@ def render_document(
     document: GroundTruthDocument,
     language: Language,
     seed: int | None = None,
+    *,
+    style: RenderStyle | str = RenderStyle.TEMPLATE,
 ) -> RenderedNote:
     """Render one flattened record into a discharge summary.
 
@@ -661,10 +942,12 @@ def render_document(
         document: Ground-truth rows of one record.
         language: Template language, Spanish or English.
         seed: Variation seed. An integer samples the scaffolding (title,
-            heading wording and abbreviations, section order) deterministically
-            for this record; ``None`` renders the canonical template. Field
-            values never depend on the seed, so the ground truth is identical
-            across seeds.
+            heading wording and abbreviations, section order, prose openings)
+            deterministically for this record; ``None`` renders the canonical
+            template. Field values never depend on the seed, so the ground
+            truth is identical across seeds and styles.
+        style: ``template`` writes the original bullet-line sections;
+            ``prose`` writes free-prose paragraphs with sentence punctuation.
 
     Returns:
         The note text plus one span per present field.
@@ -672,7 +955,12 @@ def render_document(
     Raises:
         RenderError: If the output does not carry a present field exactly, or
             a present critical field is not in its expected form.
+        ValueError: If ``style`` is not a supported render style.
     """
+    try:
+        render_style = RenderStyle(style)
+    except ValueError as exc:
+        raise ValueError(f"unknown render style: {style!r}") from exc
     variation = (
         _canonical_variation(language)
         if seed is None
@@ -684,9 +972,20 @@ def render_document(
 
     builder.line(lexicon.title)
     builder.line("")
-    _render_patient(builder, rows, lexicon, language)
-    for section in variation.section_order:
-        _SECTION_RENDERERS[section](builder, rows, lexicon, language)
+    if render_style is RenderStyle.PROSE:
+        _render_patient_prose(builder, rows, lexicon, language)
+        for section in variation.section_order:
+            _PROSE_SECTION_RENDERERS[section](
+                builder,
+                rows,
+                lexicon,
+                language,
+                variation.prose_leads[section],
+            )
+    else:
+        _render_patient(builder, rows, lexicon, language)
+        for section in variation.section_order:
+            _SECTION_RENDERERS[section](builder, rows, lexicon, language)
 
     note = RenderedNote(
         document_id=document.document_id,
