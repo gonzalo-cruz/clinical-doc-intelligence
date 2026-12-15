@@ -55,6 +55,14 @@ resource "azurerm_container_app" "this" {
         }
       }
 
+      dynamic "env" {
+        for_each = var.database_url == "" ? [] : [var.database_url]
+        content {
+          name  = "CDI_DATABASE_URL"
+          value = env.value
+        }
+      }
+
       # Readiness, not liveness, gates traffic: a revision that cannot resolve
       # the bundle or replay cache must stay out of rotation and restart.
       readiness_probe {

@@ -160,16 +160,16 @@ histogram_quantile(
    `503` on a single note in replay mode is a cache miss, not an outage.
 3. `502` is the provider; `504` is the request budget (`CDI_REQUEST_TIMEOUT`,
    default 90 s). Check `cdi_llm_failures_total` and the provider status page.
-4. A p95 above 2 s with no 5xx is capacity, not failure. The service runs one
-   uvicorn worker on purpose (the queue and `alpha_t` are in process memory), so
-   concurrency queues rather than scales. Compare with the baseline in §5
-   before changing anything.
+4. A p95 above 2 s with no 5xx is capacity, not failure. The default deployment
+   runs one worker, so concurrency queues rather than scales; raise
+   `CDI_WORKERS` or replicas only against the shared transactional store.
+   Compare with the baseline in §5 before changing anything.
 5. On the public origin, confirm whether the revision is cold. A cold start is
    slow but bounded by the readiness probe; a warm p95 above 2 s at
    concurrency 1 is a real regression.
 6. Mitigations in order: roll back the bundle, restart the API to re-resolve the
-   alias and rebuild the client, reduce concurrency, or switch to replay. Adding
-   replicas is not available until review state is shared (D67/D73).
+   alias and rebuild the client, reduce concurrency, or switch to replay. Add
+   replicas with `CDI_DATABASE_URL` pointing at shared Postgres (V2-05).
 
 ## 3. Bundles: promotion, rollback and the restart
 
@@ -313,10 +313,11 @@ MLflow runs (local store, experiment `cdi-load`):
 
 Read the table as a capacity statement, not a score:
 
-- **One worker is the ceiling.** The review queue and online `alpha_t` live in
-  process memory (D67), so the service runs one worker and one replica. Local
-  throughput flattens near 5 req/s; adding concurrency past 4 only grows p95
-  until it crosses the 2 s alert line at 8.
+- **The baseline is one worker.** The review queue and online `alpha_t` now
+  live in the transactional store (V2-05), so multiple workers or replicas can
+  share them, but these measurements are one uvicorn worker. Local throughput
+  flattens near 5 req/s; adding concurrency past 4 only grows p95 until it
+  crosses the 2 s alert line at 8.
 - **The free tier is one user, not a crowd.** At 0.25 CPU the public app
   sustains about 1.8 req/s; concurrency 4 queues to a 3.8 s p95. That is the
   expected trade for a €0 scale-to-zero demo, not a regression.
@@ -381,9 +382,12 @@ the contract.
 
 ## 7. Known limits
 
-- **One process, one replica.** Pending reviews and `alpha_t` are in memory.
-  Restart or scale-to-zero resets them; the Azure demo is explicitly not a
-  durable review store. The Helm HPA is disabled for the same reason (D73).
+- **Shared state needs Postgres for durability.** Pending reviews and `alpha_t`
+  live in the transactional store; the default SQLite file under
+  `CDI_STATE_DIR` survives a process restart on a persistent volume, but
+  scale-to-zero or multi-replica deployments need `CDI_DATABASE_URL` pointing
+  at a shared Postgres. The Azure blank default keeps the ephemeral SQLite
+  fallback; the Helm chart runs Postgres with the HPA on by default (V2-05).
 - **Replay is a demo mode.** A cache miss is a `503`; it is not a silent live
   call. Recording a new note needs a local live run.
 - **No Alertmanager in Compose.** Prometheus evaluates the rules and shows them

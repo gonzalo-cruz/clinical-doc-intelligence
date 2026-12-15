@@ -13,7 +13,12 @@ from __future__ import annotations
 
 import json
 import logging
+import os
+import subprocess
+import sys
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -45,11 +50,17 @@ from cdi.observe.registry import (
     StratumQuantile,
     bundle_digest,
 )
-from cdi.review import ReviewError, ReviewLabel, build_queue
+from cdi.review import (
+    DecisionInput,
+    ReviewError,
+    ReviewLabel,
+    apply_decisions,
+    build_queue,
+)
 from cdi.serve.app import create_app
 from cdi.serve.logging import JsonFormatter
 from cdi.serve.settings import ServiceSettings
-from cdi.serve.state import OnlineACI, calibration_from_bundle
+from cdi.serve.state import OnlineACI, ReviewStore, calibration_from_bundle
 
 FIXTURES = Path(__file__).parent / "fixtures"
 TEXT = (FIXTURES / "discharge_summary_es.txt").read_text(encoding="utf-8")
@@ -1011,3 +1022,329 @@ def test_extract_response_includes_per_field_items_when_all_auto_accepted(
         "score" in item and "quality" in item and "criticality" in item
         for item in body["items"]
     )
+
+
+def test_pending_review_survives_restart_and_completes(tmp_path: Path) -> None:
+    """Pending tickets and completed state live in the shared store, not RAM."""
+    settings = _settings(tmp_path)
+    bundle = _loaded(_bundle())
+
+    with TestClient(
+        create_app(
+            settings=settings,
+            loader=StaticLoader(bundle),
+            client=ScriptedClient(),
+        )
+    ) as first:
+        extracted = _extract(first).json()
+        review_id = extracted["review"]["review_id"]
+        assert review_id is not None
+        queue = first.get(f"/v1/review/{review_id}").json()["queue"]
+
+    with TestClient(
+        create_app(
+            settings=settings,
+            loader=StaticLoader(bundle),
+            client=ScriptedClient(),
+        )
+    ) as second:
+        listing = second.get("/v1/review").json()
+        assert listing["count"] == 1
+        assert listing["tickets"][0]["review_id"] == review_id
+        detail = second.get(f"/v1/review/{review_id}")
+        assert detail.status_code == 200
+        assert len(detail.json()["queue"]["escalated"]) == len(queue["escalated"])
+
+        response = second.post(
+            "/v1/review",
+            json=_review_payload(review_id, queue, audits=[]),
+        )
+        assert response.status_code == 200, response.text
+
+    with TestClient(
+        create_app(
+            settings=settings,
+            loader=StaticLoader(bundle),
+            client=ScriptedClient(),
+        )
+    ) as third:
+        assert third.get("/v1/review").json()["count"] == 0
+        completed = third.get("/v1/review?status=completed").json()
+        assert completed["count"] == 1
+        detail = third.get(f"/v1/review/{review_id}").json()
+        assert detail["ticket"]["status"] == "completed"
+        assert detail["review"]["reviewer"] == "test-reviewer"
+
+
+def test_concurrent_review_submissions_have_one_winner(tmp_path: Path) -> None:
+    """Two replicas racing to complete one ticket yield one 200 and one 409."""
+    settings = _settings(tmp_path)
+    bundle = _loaded(_bundle())
+    first_app = create_app(
+        settings=settings,
+        loader=StaticLoader(bundle),
+        client=ScriptedClient(),
+    )
+    second_app = create_app(
+        settings=settings,
+        loader=StaticLoader(bundle),
+        client=ScriptedClient(),
+    )
+    with TestClient(first_app) as first, TestClient(second_app) as second:
+        extracted = _extract(first).json()
+        review_id = extracted["review"]["review_id"]
+        queue = first.get(f"/v1/review/{review_id}").json()["queue"]
+        payload = _review_payload(review_id, queue, audits=[])
+        barrier = threading.Barrier(2)
+
+        def submit(client: TestClient) -> Any:
+            barrier.wait()
+            return client.post("/v1/review", json=payload)
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            responses = list(pool.map(submit, (first, second)))
+
+        assert sorted(response.status_code for response in responses) == [200, 409]
+        assert first.get("/v1/review").json()["count"] == 0
+        assert first.get("/v1/review?status=completed").json()["count"] == 1
+        artifact = tmp_path / "reviews" / review_id / "review.json"
+        assert artifact.is_file()
+
+
+def test_concurrent_aci_updates_do_not_lose_windows(tmp_path: Path) -> None:
+    """Two workers observing reviews serialize on alpha_t and keep both windows."""
+    queue = build_queue(TEXT, EXTRACTION, calibration_from_bundle(_bundle()))
+    auto = queue.auto_accepted[0].claim
+    audit = ReviewLabel(
+        resource_type=auto.resource_type,
+        field_path=auto.field_path,
+        occurrence_index=auto.occurrence_index,
+        correct=False,
+    )
+    controllers = [
+        OnlineACI.open(
+            bundle_version=BUNDLE_VERSION,
+            target_alpha=ALPHA,
+            state_dir=tmp_path / "state",
+        )
+        for _ in range(2)
+    ]
+    barrier = threading.Barrier(2)
+
+    def observe(controller: OnlineACI, review_id: str) -> Any:
+        barrier.wait()
+        return controller.observe(
+            review_id=review_id,
+            document_id=queue.document_id,
+            queue=queue,
+            audits=[audit],
+        )
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(
+            pool.map(
+                lambda pair: observe(*pair),
+                zip(controllers, ("rev-a", "rev-b"), strict=True),
+            )
+        )
+
+    reopened = OnlineACI.open(
+        bundle_version=BUNDLE_VERSION,
+        target_alpha=ALPHA,
+        state_dir=tmp_path / "state",
+    )
+    assert len(reopened.windows) == 2
+    assert {window.review_id for window in reopened.windows} == {"rev-a", "rev-b"}
+    assert reopened.alpha == pytest.approx(
+        min(result.alpha_after for result in results)
+    )
+    assert max(result.alpha_after for result in results) < ALPHA
+    assert {result.alpha_before for result in results} == {
+        ALPHA,
+        max(result.alpha_after for result in results),
+    }
+
+
+_ACI_WORKER = """
+import sys
+from pathlib import Path
+from time import sleep
+
+from cdi.review import ReviewLabel, ReviewQueue
+from cdi.serve.state import OnlineACI
+
+url, queue_path, audit_path, version, target, review_id, go = sys.argv[1:8]
+while not Path(go).exists():
+    sleep(0.01)
+queue = ReviewQueue.model_validate_json(Path(queue_path).read_text(encoding="utf-8"))
+audit = ReviewLabel.model_validate_json(
+    Path(audit_path).read_text(encoding="utf-8")
+)
+controller = OnlineACI.open(
+    bundle_version=version,
+    target_alpha=float(target),
+    database_url=url,
+)
+controller.observe(
+    review_id=review_id,
+    document_id=queue.document_id,
+    queue=queue,
+    audits=[audit],
+)
+"""
+
+
+_REVIEW_WORKER = """
+import sys
+from pathlib import Path
+from time import sleep
+
+from cdi.review import ReviewedDocument
+from cdi.serve.state import ReviewConflictError, ReviewStore
+
+url, review_dir, review_id, review_path, go = sys.argv[1:6]
+while not Path(go).exists():
+    sleep(0.01)
+store = ReviewStore(Path(review_dir), database_url=url)
+ticket = store.get(review_id)
+review = ReviewedDocument.model_validate_json(
+    Path(review_path).read_text(encoding="utf-8")
+)
+try:
+    store.complete(ticket, review)
+except ReviewConflictError:
+    print("conflict")
+else:
+    print("ok")
+"""
+
+
+def test_multiple_processes_share_queue_and_aci_transactions(
+    tmp_path: Path,
+) -> None:
+    """Separate OS processes see one queue and serialize ACI updates."""
+    root = Path(__file__).resolve().parents[1]
+    env = dict(os.environ)
+    env["PYTHONPATH"] = os.pathsep.join(
+        part for part in (str(root / "src"), env.get("PYTHONPATH")) if part
+    )
+    url = f"sqlite:///{tmp_path / 'shared.sqlite3'}"
+    review_dir = tmp_path / "reviews"
+    queue = build_queue(TEXT, EXTRACTION, calibration_from_bundle(_bundle()))
+    decisions = tuple(
+        DecisionInput(
+            resource_type=item.claim.resource_type,
+            field_path=item.claim.field_path,
+            occurrence_index=item.claim.occurrence_index,
+            action="accept",
+        )
+        for item in queue.escalated
+    )
+    review = apply_decisions(
+        queue,
+        decisions,
+        TEXT,
+        reviewer="process-reviewer",
+        review_id="rev-process",
+    )
+    queue_path = tmp_path / "queue.json"
+    queue_path.write_text(queue.model_dump_json(), encoding="utf-8")
+    audit_path = tmp_path / "audit.json"
+    auto = queue.auto_accepted[0].claim
+    audit = ReviewLabel(
+        resource_type=auto.resource_type,
+        field_path=auto.field_path,
+        occurrence_index=auto.occurrence_index,
+        correct=False,
+    )
+    audit_path.write_text(audit.model_dump_json(), encoding="utf-8")
+    review_path = tmp_path / "review.json"
+    review_path.write_text(review.model_dump_json(), encoding="utf-8")
+
+    # Seed the schema with a pending ticket that two processes will race on.
+    store = ReviewStore(review_dir, database_url=url)
+    ticket = store.add(queue=queue, text=TEXT)
+    go = tmp_path / "go"
+    procs = [
+        subprocess.Popen(
+            [
+                sys.executable,
+                "-c",
+                _ACI_WORKER,
+                url,
+                str(queue_path),
+                str(audit_path),
+                BUNDLE_VERSION,
+                str(ALPHA),
+                f"rev-proc-{index}",
+                str(go),
+            ],
+            cwd=root,
+            env=env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        for index in range(3)
+    ]
+    reviews = [
+        subprocess.Popen(
+            [
+                sys.executable,
+                "-c",
+                _REVIEW_WORKER,
+                url,
+                str(review_dir),
+                ticket.review_id,
+                str(review_path),
+                str(go),
+            ],
+            cwd=root,
+            env=env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        for _ in range(2)
+    ]
+    go.write_text("go\n", encoding="utf-8")
+    for proc in procs:
+        stdout, stderr = proc.communicate(timeout=60)
+        assert proc.returncode == 0, stderr
+    outcomes = []
+    for proc in reviews:
+        stdout, stderr = proc.communicate(timeout=60)
+        assert proc.returncode == 0, stderr
+        outcomes.append(stdout.strip())
+    assert sorted(outcomes) == ["conflict", "ok"]
+
+    reopened_store = ReviewStore(review_dir, database_url=url)
+    completed = reopened_store.get(ticket.review_id)
+    assert completed.status == "completed"
+    assert completed.review is not None
+    assert (review_dir / ticket.review_id / "review.json").is_file()
+    controller = OnlineACI.open(
+        bundle_version=BUNDLE_VERSION,
+        target_alpha=ALPHA,
+        database_url=url,
+    )
+    assert len(controller.windows) == 3
+    assert {window.review_id for window in controller.windows} == {
+        "rev-proc-0",
+        "rev-proc-1",
+        "rev-proc-2",
+    }
+
+    # A fresh app instance against the same database sees the completed ticket.
+    settings = _settings(tmp_path, database_url=url)
+    with TestClient(
+        create_app(
+            settings=settings,
+            loader=StaticLoader(_loaded(_bundle())),
+            client=ScriptedClient(),
+        )
+    ) as client:
+        listing = client.get("/v1/review?status=all").json()
+        assert listing["count"] == 1
+        assert listing["tickets"][0]["review_id"] == ticket.review_id
+        assert listing["tickets"][0]["status"] == "completed"

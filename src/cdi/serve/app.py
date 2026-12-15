@@ -456,6 +456,7 @@ def create_app(
         try:
             yield
         finally:
+            state.close()
             logger.info("service stopped")
 
     app = FastAPI(

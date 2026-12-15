@@ -83,9 +83,12 @@ Container Apps monthly free grant (180,000 vCPU-seconds, 360,000 GiB-seconds and
 2 million requests). With `minReplicas: 0` and no Log Analytics workspace, an
 idle demo costs EUR 0/month; a smoke run consumes a few vCPU-seconds.
 
-State is ephemeral by design: scaling to zero can discard reviews and the
-container-local `alpha_t`. Use the image's restart path for a demo, not as a
-durable review store. Persistent Azure Files or a database remains future work.
+The container-local SQLite fallback is ephemeral: scaling to zero discards
+pending reviews and `alpha_t` unless you set `CDI_DATABASE_URL` to a managed
+Postgres (`postgresql+psycopg://user:password@host:5432/cdi`). With that URL the
+review queue and online ACI budget survive scale-to-zero restarts and replicas
+can share them; `deploy.sh` substitutes the optional variable into the
+manifest and Terraform exposes the same `database_url` input.
 
 ## Terraform path
 

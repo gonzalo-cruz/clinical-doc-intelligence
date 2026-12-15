@@ -14,7 +14,8 @@ environment variables cannot drift.
 | Log Analytics workspace | `<environment>-logs` | `PerGB2018`, 30-day retention, 0.1 GB/day cap |
 | Container Apps environment | `cdi-demo-env` | `logs_destination = log-analytics`; stream-only when disabled |
 | Container App | `cdi-demo` | external HTTPS on 8000, readiness `/health/ready`, liveness `/health/live`, 0.25 CPU / 0.5 GiB |
-| Scale | `min_replicas = 0`, `max_replicas = 1` | scales to zero; one replica protects the in-memory review queue (D67) |
+| Scale | `min_replicas = 0`, `max_replicas = 1` | scales to zero by default; raise `max_replicas` with `database_url` set for shared-state replicas |
+| Shared state | `database_url = ""` | optional Postgres URL; empty keeps the container-local SQLite fallback (ephemeral across scale-to-zero) |
 | GHCR wiring | public by default | with `ghcr_token` set, the PAT becomes the `ghcr-token` app secret and a `ghcr.io` registry block |
 
 **Idle cost is EUR 0/month on the Container Apps consumption plan:** no replica
