@@ -47,26 +47,34 @@ contract**:
 
 ## Architecture
 
-```text
-Document (Text / PDF / Scanned Image, ES / EN)
-  │
-  ├─ ingest      PDF/OCR front-end (ocr_confidence → quality proxy) + episode flattening
-  ├─ render      deterministic ES/EN templates & V2-08 prose + AEMPS/CIMA drug lexicon
-  ├─ degrade     7-class degradation engine (standalone clinical-degradations)
-  ├─ extract     segmentation → LLM extraction + verbatim evidence spans + partial grounding
-  ├─ validate    Pydantic + fhir.resources → bounded self-correction
-  ├─ code        CIE-10-ES BM25 + dense RRF + ONNX + batched LLM reranker + crosswalk
-  ├─ conformal   domain-agnostic coder-v2 / calibrated-lr-v1 → Mondrian CRC + per-stratum ACI
-  ├─ review      accept / edit / reject queue; audited fields steer alpha_t
-  └─ serve       FastAPI API, editorial workbench at /, replay-safe mode, auth & spend guard
+### Pipeline flow
 
-Measurement plane: uv run eval (splits, score, codiesp, codiesp-hybrid, codiesp-scorer,
-                   codiesp-recalibrate, head-to-head, conformal, pareto, aci, golden, gate)
-                   + uv run benchmark (Benchmark v1.0)
-Observation & CD:  MLflow tracking & registry · reconciled traces.json + Langfuse ·
-                   Prometheus / Grafana alerts · GHCR immutable SHA images ·
-                   Azure Container Apps · Helm / kind · Terraform
+```mermaid
+flowchart LR
+    A["Clinical Note (Text / PDF / Scan)"] --> B["Grounded LLM Extraction (verbatim spans)"]
+    B --> C["FHIR R4 Validation & Bounded Retry"]
+    C --> D["Hybrid CIE-10-ES Coding (BM25 + Dense + LLM Rerank)"]
+    D --> E["Mondrian CRC Risk Routing (4 strata)"]
+    E -->|Low risk| F["Auto-Accepted FHIR R4 + Codes"]
+    E -->|High risk| G["Human Review Queue"]
+    G -.->|Spot audits update alpha_t| E
 ```
+
+### Serving & MLOps
+
+```mermaid
+flowchart LR
+    CI["GitHub Actions (pytest + ruff + Eval Gate)"] --> IMG["GHCR Immutable Image"]
+    IMG --> AZ["Azure Container Apps (Terraform, Spain Central)"]
+    IMG -.-> K8S["Helm / kind (HPA 1-3 replicas)"]
+    USER["Clinician / Demo User"] --> API["FastAPI + Editorial Workbench (Auth, Rate Limit, EUR Cap)"]
+    AZ --> API
+    API --> LLM["Replay Cache (EUR 0) or LLM Provider"]
+    API --> DB["SQLite / Postgres (Review Queue & Online ACI)"]
+    API --> OBS["Observability (MLflow @production, Langfuse, Prometheus / Grafana)"]
+```
+
+- **Measurement plane:** `uv run eval` (`splits`, `score`, `codiesp-hybrid`, `codiesp-scorer`, `codiesp-recalibrate`, `head-to-head`, `conformal`, `pareto`, `aci`, `golden`, `gate`) + `uv run benchmark` (Benchmark v1.0) + GitHub Pages leaderboard.
 
 ---
 
