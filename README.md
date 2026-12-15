@@ -265,6 +265,15 @@ only an audited accepted field carries a loss signal into ACI. Online `alpha_t`
 is a steering signal, not an actuator: the served thresholds stay the bundle's
 frozen quantiles until an offline refit is promoted as a new bundle version.
 
+Live exposure is guarded: `/v1/extract` and `/v1/review` require an API key
+(`X-API-Key` or `Authorization: Bearer`) when `CDI_API_KEYS` is set, returning
+`401` without one and `403` for an unknown key. Requests are rate limited per
+client (`429` + `Retry-After`), and a hard daily EUR cap backed by the FE-08
+ledger trips live extraction to `503` with a replay-mode pointer. Live mode
+without configured API keys fails closed (readiness `503`); replay mode remains
+cache-only and free. The public replay demo keeps no auth because it cannot
+spend money.
+
 ### 7. Local MLOps stack (Docker Compose, FO-05)
 
 ```bash
@@ -501,7 +510,10 @@ Copy `.env.example` to `.env` (loaded automatically by `uv run eval`; exported e
 | `LANGFUSE_HOST` / `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` | Optional Langfuse trace mirror (`traces.json` always writes locally) | Active (`FO-02`) |
 | `CDI_BUNDLE_ALIAS` | Registry alias the service resolves (default `production`) | Active (`FO-03`) |
 | `CDI_DEMO_MODE` | Serving mode: `live` calls the provider, `replay` serves the cache only | Active (`FO-04`) |
-| `CDI_REVIEW_DIR` / `CDI_STATE_DIR` | Completed review artifacts / default SQLite state store (defaults `data/reviews`, `data/serve`) | Active (`FO-04`) |
+| `CDI_API_KEYS` / `CDI_API_KEY` | Comma-separated API keys (or one-key fallback) for `/v1/extract`, `/v1/extract/file` and `/v1/review`; required in live mode | Active (`V2-06`) |
+| `CDI_RATE_LIMIT_REQUESTS` / `CDI_RATE_LIMIT_WINDOW_SECONDS` | Per-client protected-request limit and window (defaults `60` / `60 s`) | Active (`V2-06`) |
+| `CDI_DAILY_SPEND_CAP_EUR` | Hard daily live EUR spend cap from the FE-08 ledger (default `10`; `0` refuses live calls) | Active (`V2-06`) |
+| `CDI_REVIEW_DIR` / `CDI_STATE_DIR` | Completed review artifacts / default SQLite state and daily spend store (defaults `data/reviews`, `data/serve`) | Active (`FO-04`) |
 | `CDI_DATABASE_URL` | Shared transactional store for pending reviews and `alpha_t` (SQLite or Postgres); blank uses SQLite under `CDI_STATE_DIR` | Active (`V2-05`) |
 | `API_PORT` / `MLFLOW_PORT` / `PROMETHEUS_PORT` / `GRAFANA_PORT` | Host ports for the Compose stack (defaults `8000`, `5000`, `9092`, `3002`) | Active (`FO-05`) |
 | `CDI_CACHE_DIR_HOST` | Host cache directory the API container mounts read-only (default `evals/smoke/cache/llm`; the replay override defaults to `data/replay/cache/llm`) | Active (`FO-07`) |

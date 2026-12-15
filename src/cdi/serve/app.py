@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import math
 import os
 import re
 from collections.abc import AsyncIterator, Sequence
@@ -62,6 +63,17 @@ from cdi.review import (
 )
 from cdi.serve.bundle import BundleLoader
 from cdi.serve.logging import configure_logging
+from cdi.serve.security import (
+    SPEND_STATE_FILE,
+    RateLimiter,
+    SpendCapError,
+    SpendCircuitBreaker,
+    SpendGuardedClient,
+    client_identity,
+    extract_api_key,
+    key_is_valid,
+    protected_path,
+)
 from cdi.serve.settings import ServiceSettings
 from cdi.serve.state import (
     ACIUpdate,
@@ -507,8 +519,18 @@ def create_app(
         ),
         lifespan=lifespan,
     )
+    limiter = RateLimiter(
+        requests=resolved.rate_limit_requests,
+        window_seconds=resolved.rate_limit_window_seconds,
+    )
+    breaker = SpendCircuitBreaker(
+        cap_eur=resolved.daily_spend_cap_eur,
+        state_path=resolved.state_dir / SPEND_STATE_FILE,
+    )
     app.state.cdi = state
     app.state.metrics = metrics
+    app.state.rate_limiter = limiter
+    app.state.spend_breaker = breaker
     app.state.policies_loaded = False
     app.state.policies = None
 
@@ -531,28 +553,73 @@ def create_app(
         )
         return JSONResponse(status_code=503, content={"detail": str(exc)})
 
+    def _guard_request(request: Request) -> Response | None:
+        """Enforce API-key auth and per-client rate limiting on workload routes."""
+        if not protected_path(request.url.path):
+            return None
+        supplied = extract_api_key(request.headers)
+        if not resolved.api_keys:
+            if not resolved.replay:
+                return JSONResponse(
+                    status_code=503,
+                    content={
+                        "detail": (
+                            "API key authentication is not configured for live "
+                            "mode; set CDI_API_KEYS"
+                        )
+                    },
+                )
+            limit_key = None
+        else:
+            if supplied is None:
+                return JSONResponse(
+                    status_code=401,
+                    content={"detail": "missing API key"},
+                    headers={"WWW-Authenticate": "ApiKey"},
+                )
+            if not key_is_valid(resolved.api_keys, supplied):
+                return JSONResponse(
+                    status_code=403,
+                    content={"detail": "invalid API key"},
+                )
+            limit_key = supplied
+        host = request.client.host if request.client is not None else "unknown"
+        decision = limiter.check(client_identity(limit_key, host))
+        if not decision.allowed:
+            retry_after = max(1, int(math.ceil(decision.retry_after)))
+            return JSONResponse(
+                status_code=429,
+                content={
+                    "detail": (f"rate limit exceeded; retry in {retry_after} seconds")
+                },
+                headers={"Retry-After": str(retry_after)},
+            )
+        return None
+
     @app.middleware("http")
     async def access_log(request: Request, call_next: Any) -> Any:
-        """Stamp a request id, emit one access line and time the route."""
+        """Stamp a request id, enforce access guards and time the route."""
         request_id = request.headers.get("x-request-id", "").strip() or uuid4().hex
         started = perf_counter()
-        try:
-            response = await call_next(request)
-        except Exception:
-            route = _route_template(request)
-            duration = perf_counter() - started
-            _record_request(metrics, request.method, route, 500, duration)
-            access_logger.exception(
-                "request failed",
-                extra={
-                    "request_id": request_id,
-                    "method": request.method,
-                    "path": request.url.path,
-                    "status": 500,
-                    "duration_ms": round(duration * 1000.0, 3),
-                },
-            )
-            raise
+        response = _guard_request(request)
+        if response is None:
+            try:
+                response = await call_next(request)
+            except Exception:
+                route = _route_template(request)
+                duration = perf_counter() - started
+                _record_request(metrics, request.method, route, 500, duration)
+                access_logger.exception(
+                    "request failed",
+                    extra={
+                        "request_id": request_id,
+                        "method": request.method,
+                        "path": request.url.path,
+                        "status": 500,
+                        "duration_ms": round(duration * 1000.0, 3),
+                    },
+                )
+                raise
         duration = perf_counter() - started
         route = _route_template(request)
         _record_request(
@@ -596,6 +663,11 @@ def create_app(
                 ),
             )
         ready = service.ready()
+        if not resolved.replay:
+            try:
+                breaker.check(ready.client.ledger)
+            except SpendCapError as exc:
+                raise HTTPException(status_code=503, detail=str(exc)) from exc
         policies = _policies() if variant is not None else None
         resolved_variant = resolve_variant(
             variant,
@@ -611,11 +683,16 @@ def create_app(
         ledger = ready.client.ledger
         calls_before = len(ledger.calls)
         outcome = None
+        guarded_client = (
+            ready.client
+            if resolved.replay
+            else SpendGuardedClient(ready.client, breaker)
+        )
         try:
             outcome = await asyncio.wait_for(
                 anyio.to_thread.run_sync(
                     lambda: _extract(
-                        ready.client,
+                        guarded_client,
                         document_id,
                         language,
                         text,
@@ -627,6 +704,8 @@ def create_app(
                 ),
                 timeout=resolved.request_timeout,
             )
+        except SpendCapError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
         except TimeoutError as exc:
             raise HTTPException(
                 status_code=504,
@@ -658,6 +737,8 @@ def create_app(
                 calls=calls,
                 eur_per_usd=ledger.eur_per_usd,
             )
+            if not resolved.replay:
+                breaker.spent_eur(ledger)
 
         if not outcome.succeeded or outcome.extraction is None:
             rejection = _document_rejection(outcome)
@@ -955,6 +1036,18 @@ def create_app(
     async def ready_probe(request: Request) -> JSONResponse:
         """Report whether the service can serve requests right now."""
         service = _service(request)
+        if not resolved.replay and not resolved.api_keys:
+            return JSONResponse(
+                status_code=503,
+                content=ReadinessResponse(
+                    status="not_ready",
+                    demo_mode=resolved.demo_mode,
+                    error=(
+                        "live mode requires CDI_API_KEYS to protect "
+                        "/v1/extract and /v1/review"
+                    ),
+                ).model_dump(mode="json"),
+            )
         try:
             ready = service.ready()
         except ServiceUnavailableError as exc:

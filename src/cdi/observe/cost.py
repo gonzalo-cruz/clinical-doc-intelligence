@@ -140,6 +140,21 @@ class CallLedger:
         """Append one measured call."""
         self.calls.append(call)
 
+    def live_spend_eur(self) -> float:
+        """Return known EUR spent on live provider calls.
+
+        Cache hits and calls with an unknown ``cost_usd`` contribute zero, the
+        same known-only rule as :meth:`totals`: an unpriced call is not
+        invented into a number. The serving spend breaker sums this value and
+        persists its own daily baseline because a row has no timestamp.
+        """
+        usd = sum(
+            call.cost_usd
+            for call in self.calls
+            if not call.cache_hit and call.cost_usd is not None
+        )
+        return float(usd * self.eur_per_usd)
+
     def snapshot(self, start: int = 0) -> CallLedger:
         """Return a ledger over the calls appended at or after ``start``.
 

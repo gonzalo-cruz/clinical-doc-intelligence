@@ -71,6 +71,7 @@ MODEL_ID = "scripted/test-model"
 BUNDLE_VERSION = "7"
 ALPHA = 0.1
 THRESHOLD = 0.05
+TEST_API_KEY = "test-api-key-not-a-secret"
 _DEFAULT_CLIENT = object()
 
 
@@ -235,6 +236,31 @@ class SlowClient(ScriptedClient):
         )
 
 
+@dataclass
+class CostedClient(ScriptedClient):
+    """A client that records one priced live call per completion."""
+
+    cost_usd: float = 1.0
+
+    def complete(
+        self,
+        *,
+        messages: Any,
+        response_schema: Any,
+        schema_name: str,
+    ) -> str:
+        """Return the payload and meter a known USD cost."""
+        self.calls += 1
+        self.ledger.record(
+            CallUsage(
+                model=self.model,
+                milliseconds=1.0,
+                cost_usd=self.cost_usd,
+            )
+        )
+        return self.payload
+
+
 def _settings(tmp_path: Path, **overrides: Any) -> ServiceSettings:
     """Build deterministic settings rooted in the test's temporary directory."""
     values: dict[str, Any] = {
@@ -248,6 +274,7 @@ def _settings(tmp_path: Path, **overrides: Any) -> ServiceSettings:
         "max_document_chars": 200_000,
         "log_level": "WARNING",
         "log_json": False,
+        "api_keys": (),
     }
     values.update(overrides)
     return ServiceSettings(**values)
@@ -260,13 +287,18 @@ def _app(
     loader: Any = None,
     threshold: float = THRESHOLD,
     model_id: str = MODEL_ID,
+    send_api_key: bool = True,
     **settings: Any,
 ) -> TestClient:
     """Build an app whose dependencies are all fakes.
 
     ``client=None`` means "let the app build its own client", which is how the
-    missing-key readiness case is exercised.
+    missing-key readiness case is exercised. Unless a test overrides them, the
+    app gets one API key and the client sends it by default so the existing
+    serving tests exercise the guarded live path.
     """
+    if "api_keys" not in settings:
+        settings["api_keys"] = (TEST_API_KEY,)
     injected = ScriptedClient() if client is _DEFAULT_CLIENT else client
     app = create_app(
         settings=_settings(tmp_path, **settings),
@@ -274,16 +306,25 @@ def _app(
         or StaticLoader(_loaded(_bundle(threshold=threshold, model_id=model_id))),
         client=injected,
     )
-    return TestClient(app)
+    headers: dict[str, str] = {}
+    keys = settings["api_keys"]
+    if send_api_key and keys:
+        headers["X-API-Key"] = keys[0]
+    return TestClient(app, headers=headers)
 
 
 def _extract(
-    client: TestClient, *, text: str = TEXT, document_id: str = "syn-es-000123"
+    client: TestClient,
+    *,
+    text: str = TEXT,
+    document_id: str = "syn-es-000123",
+    headers: dict[str, str] | None = None,
 ):
     """Run the fixture note through the extraction endpoint."""
     return client.post(
         "/v1/extract",
         json={"document_id": document_id, "language": "es", "text": text},
+        headers=headers,
     )
 
 
@@ -1087,15 +1128,17 @@ def test_file_upload_rejects_corrupt_pdf(tmp_path: Path) -> None:
 
 def test_pending_review_survives_restart_and_completes(tmp_path: Path) -> None:
     """Pending tickets and completed state live in the shared store, not RAM."""
-    settings = _settings(tmp_path)
+    settings = _settings(tmp_path, api_keys=(TEST_API_KEY,))
     bundle = _loaded(_bundle())
+    auth = {"X-API-Key": TEST_API_KEY}
 
     with TestClient(
         create_app(
             settings=settings,
             loader=StaticLoader(bundle),
             client=ScriptedClient(),
-        )
+        ),
+        headers=auth,
     ) as first:
         extracted = _extract(first).json()
         review_id = extracted["review"]["review_id"]
@@ -1107,7 +1150,8 @@ def test_pending_review_survives_restart_and_completes(tmp_path: Path) -> None:
             settings=settings,
             loader=StaticLoader(bundle),
             client=ScriptedClient(),
-        )
+        ),
+        headers=auth,
     ) as second:
         listing = second.get("/v1/review").json()
         assert listing["count"] == 1
@@ -1127,7 +1171,8 @@ def test_pending_review_survives_restart_and_completes(tmp_path: Path) -> None:
             settings=settings,
             loader=StaticLoader(bundle),
             client=ScriptedClient(),
-        )
+        ),
+        headers=auth,
     ) as third:
         assert third.get("/v1/review").json()["count"] == 0
         completed = third.get("/v1/review?status=completed").json()
@@ -1139,8 +1184,9 @@ def test_pending_review_survives_restart_and_completes(tmp_path: Path) -> None:
 
 def test_concurrent_review_submissions_have_one_winner(tmp_path: Path) -> None:
     """Two replicas racing to complete one ticket yield one 200 and one 409."""
-    settings = _settings(tmp_path)
+    settings = _settings(tmp_path, api_keys=(TEST_API_KEY,))
     bundle = _loaded(_bundle())
+    auth = {"X-API-Key": TEST_API_KEY}
     first_app = create_app(
         settings=settings,
         loader=StaticLoader(bundle),
@@ -1151,7 +1197,10 @@ def test_concurrent_review_submissions_have_one_winner(tmp_path: Path) -> None:
         loader=StaticLoader(bundle),
         client=ScriptedClient(),
     )
-    with TestClient(first_app) as first, TestClient(second_app) as second:
+    with (
+        TestClient(first_app, headers=auth) as first,
+        TestClient(second_app, headers=auth) as second,
+    ):
         extracted = _extract(first).json()
         review_id = extracted["review"]["review_id"]
         queue = first.get(f"/v1/review/{review_id}").json()["queue"]
@@ -1397,15 +1446,171 @@ def test_multiple_processes_share_queue_and_aci_transactions(
     }
 
     # A fresh app instance against the same database sees the completed ticket.
-    settings = _settings(tmp_path, database_url=url)
+    settings = _settings(tmp_path, database_url=url, api_keys=(TEST_API_KEY,))
     with TestClient(
         create_app(
             settings=settings,
             loader=StaticLoader(_loaded(_bundle())),
             client=ScriptedClient(),
-        )
+        ),
+        headers={"X-API-Key": TEST_API_KEY},
     ) as client:
         listing = client.get("/v1/review?status=all").json()
         assert listing["count"] == 1
         assert listing["tickets"][0]["review_id"] == ticket.review_id
         assert listing["tickets"][0]["status"] == "completed"
+
+
+def test_protected_endpoints_require_a_missing_key_and_reject_a_wrong_one(
+    tmp_path: Path,
+) -> None:
+    """Auth is 401 without a key and 403 for a wrong key, on both workload routes."""
+    secret = "secret-key-never-in-a-response"
+    with _app(tmp_path, api_keys=(secret,), send_api_key=False) as client:
+        missing = _extract(client)
+        assert missing.status_code == 401
+        assert missing.headers["www-authenticate"] == "ApiKey"
+        assert secret not in missing.text
+        assert client.get("/v1/review").status_code == 401
+
+        wrong = _extract(client, headers={"X-API-Key": "wrong-key"})
+        assert wrong.status_code == 403
+        assert "wrong-key" not in wrong.text
+        assert secret not in wrong.text
+        assert (
+            client.get("/v1/review", headers={"X-API-Key": "wrong-key"}).status_code
+            == 403
+        )
+
+        accepted = client.get("/v1/review", headers={"X-API-Key": secret})
+        assert accepted.status_code == 200
+        assert secret not in accepted.text
+
+
+def test_bearer_auth_is_accepted_and_health_stays_open(tmp_path: Path) -> None:
+    """A Bearer key works, while liveness/readiness need no client key."""
+    secret = "bearer-secret-key"
+    with _app(tmp_path, api_keys=(secret,), send_api_key=False) as client:
+        assert client.get("/health/live").status_code == 200
+        assert client.get("/health/ready").status_code == 200
+        response = client.get(
+            "/v1/review",
+            headers={"Authorization": f"Bearer {secret}"},
+        )
+        assert response.status_code == 200
+
+
+def test_live_mode_without_configured_api_keys_fails_closed(tmp_path: Path) -> None:
+    """A live process without API keys is not ready and refuses workload."""
+    with _app(tmp_path, api_keys=(), send_api_key=False) as client:
+        ready = client.get("/health/ready")
+        assert ready.status_code == 503
+        assert ready.json()["status"] == "not_ready"
+        assert "CDI_API_KEYS" in ready.json()["error"]
+
+        response = _extract(client)
+        assert response.status_code == 503
+        assert "CDI_API_KEYS" in response.json()["detail"]
+
+
+def test_rate_limit_is_429_per_client_without_leaking_the_key(tmp_path: Path) -> None:
+    """One client's burst is throttled with 429 and another key is unaffected."""
+    key_a = "rate-limit-key-a-secret"
+    key_b = "rate-limit-key-b-secret"
+    with _app(
+        tmp_path,
+        api_keys=(key_a, key_b),
+        rate_limit_requests=2,
+        rate_limit_window_seconds=60.0,
+    ) as client:
+        assert client.get("/v1/review").status_code == 200
+        assert client.get("/v1/review").status_code == 200
+        limited = client.get("/v1/review")
+        assert limited.status_code == 429
+        assert int(limited.headers["retry-after"]) >= 1
+        assert key_a not in limited.text
+        assert key_b not in limited.text
+
+        other = client.get("/v1/review", headers={"X-API-Key": key_b})
+        assert other.status_code == 200
+        assert key_a not in other.text
+        assert key_b not in other.text
+
+
+def test_daily_spend_cap_trips_to_503_without_calling_the_provider(
+    tmp_path: Path,
+) -> None:
+    """The first paid extraction succeeds; the next one is refused before a call."""
+    secret = "spend-cap-api-key-secret"
+    paid = CostedClient(cost_usd=1.0, ledger=CallLedger(eur_per_usd=1.0))
+    with _app(
+        tmp_path,
+        client=paid,
+        api_keys=(secret,),
+        daily_spend_cap_eur=0.5,
+    ) as client:
+        first = _extract(client)
+        assert first.status_code == 200, first.text
+        assert paid.calls == 1
+
+        tripped = _extract(client)
+        assert tripped.status_code == 503
+        assert "daily spend cap" in tripped.json()["detail"]
+        assert "replay" in tripped.json()["detail"]
+        assert secret not in tripped.text
+        assert paid.calls == 1
+
+
+def test_zero_spend_cap_refuses_the_first_live_call(tmp_path: Path) -> None:
+    """A zero cap is a hard stop: no provider call is made at all."""
+    paid = CostedClient(cost_usd=1.0, ledger=CallLedger(eur_per_usd=1.0))
+    with _app(tmp_path, client=paid, daily_spend_cap_eur=0.0) as client:
+        response = _extract(client)
+        assert response.status_code == 503
+        assert paid.calls == 0
+
+
+def test_replay_mode_is_not_blocked_by_the_live_spend_cap(tmp_path: Path) -> None:
+    """Replay is cache-only and stays available when live spend is capped."""
+    cache_dir = tmp_path / "cache"
+    key = cache_key(
+        model=MODEL_ID,
+        messages=build_messages(TEXT, Language.ES),
+        response_schema=extraction_json_schema(),
+        schema_name=SCHEMA_NAME,
+        temperature=0.0,
+    )
+    ReplayCache(directory=cache_dir).write(key, PAYLOAD)
+    with _app(
+        tmp_path,
+        client=None,
+        demo_mode="replay",
+        cache_dir=cache_dir,
+        daily_spend_cap_eur=0.0,
+    ) as client:
+        response = _extract(client)
+        assert response.status_code == 200, response.text
+
+
+def test_daily_spend_cap_survives_a_restart(tmp_path: Path) -> None:
+    """The persisted daily aggregate trips a fresh process before it can call."""
+    paid = CostedClient(cost_usd=1.0, ledger=CallLedger(eur_per_usd=1.0))
+    with _app(
+        tmp_path,
+        client=paid,
+        daily_spend_cap_eur=5.0,
+    ) as client:
+        first = _extract(client)
+        assert first.status_code == 200
+        assert paid.calls == 1
+
+    fresh = CostedClient(cost_usd=1.0, ledger=CallLedger(eur_per_usd=1.0))
+    with _app(
+        tmp_path,
+        client=fresh,
+        daily_spend_cap_eur=0.5,
+    ) as client:
+        tripped = _extract(client)
+        assert tripped.status_code == 503
+        assert "daily spend cap" in tripped.json()["detail"]
+        assert fresh.calls == 0

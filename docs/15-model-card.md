@@ -39,7 +39,7 @@ and jurisdiction.
 | Art. 12 — record-keeping | Automatic logging of events | `traces.json` ledger with token/cost reconciliation; MLflow run and bundle registry; optional Langfuse mirror | No tamper-evident retention policy or production audit store |
 | Art. 13 — transparency | Clear instructions and disclosure of AI use | Evidence spans on fields; model/version stamps; this card; measured limitations | No end-user instruction leaflet or UI disclosure yet |
 | Art. 14 — human oversight | Effective human oversight and ability to intervene | Review queue (accept / edit / reject); escalated fields; sampled audits; online ACI | Simulated perfect reviewer in metrics; reviewer protocol and error rate not yet measured (pending blind expert review) |
-| Art. 15 — accuracy, robustness, cybersecurity | Declared metrics, resilience to shift and adversarial input | Dev/calibration metrics; CI eval gate; replay cache; drift and coverage alerts; validation/self-correction | OOD collapse on CodiEsp; no prompt-injection or PHI-re-identification evaluation (cut in D18); auth, rate limiting and spend breaker are planned but not implemented |
+| Art. 15 — accuracy, robustness, cybersecurity | Declared metrics, resilience to shift and adversarial input | Dev/calibration metrics; CI eval gate; replay cache; drift and coverage alerts; validation/self-correction | OOD collapse on CodiEsp; no prompt-injection or PHI-re-identification evaluation (cut in D18); live-serving auth, per-client rate limiting and daily EUR spend breaker are implemented (V2-06), while the public replay demo remains auth-free |
 | Art. 17 — quality management | Documented QMS and change control | Decision log; frozen benchmark; bundle promotion/rollback; CI gate; runbook | Not a certified QMS; no formal CAPA or supplier-management process |
 | Art. 72 — post-market monitoring | Ongoing monitoring and feedback | Prometheus/Grafana metrics; proven-red coverage, drift, review and latency alerts; runbook | No real deployment or post-market surveillance process yet |
 | Art. 73 — serious incidents | Reporting and corrective action | Rollback/restart procedure in `11-ops-runbook.md`; trace logs | No formal incident-reporting workflow or notified-body process |
@@ -254,7 +254,7 @@ strata, method notes and caveats: `19-golden-results.md` (D84).
 | L-10 | `golden` was unsealed once: degraded critical miss 0.8% (11/1,427) at 39.2% field review (100% note variants), but degraded `high/non_critical` coverage is **80.5%** (95% CI 71.5–87.8%), below its 90% target and the 85% floor (frozen threshold 1.0), and 15/240 variants failed extraction and were scored as empty. Finite 60-patient split; not tuned afterwards. | `19-golden-results.md`, D84 |
 | L-11 | Coverage is limited to ES/EN synthetic discharge summaries and a partial Spanish display-term table with English fallback; Synthea's US cohort is skewed (e.g. low heart-failure/stroke prevalence) and leaks US medication names. | D15, D27, D30 |
 | L-12 | The LLM can paraphrase, fabricate, or misread negation/conflict; the evidence-span guard catches paraphrases by rejecting the document, but degraded unsupported-claim rate is 5.1 % and 43/400 degraded documents fail after bounded retries. | Gate 2 dev results |
-| L-13 | Security and governance are not production-grade: no real PHI, no document-borne prompt-injection or re-identification evaluation (cut in D18), public demo has no auth and an ephemeral queue, review state and `α_t` are single-process only, and auth/rate-limit/spend-breaker work is planned but not implemented. | D18, D67, D73, runbook §7 |
+| L-13 | Security and governance are not production-grade: no real PHI, no document-borne prompt-injection or re-identification evaluation (cut in D18), the public replay demo has no auth and an ephemeral queue, and review state/`α_t` are single-process only; live mode now enforces API keys, per-client rate limits and a daily EUR spend breaker. | D18, D67, D73, runbook §7 |
 
 ## 6. Mitigations and controls
 
@@ -295,7 +295,7 @@ probability. Residual risk is what remains after the listed controls.
 | R-09 | Local 7B model deployed believing it reaches the frontier budget → high critical-miss rate and false sovereignty claim | Patient, operator | High if deployed | High (measured gap) | M-10 | Not deployable as-is (54.0 % valid, 61.7 % clean critical miss); report gap and require review for any local use |
 | R-10 | Provider outage, quota/price change, model version drift or regression → wrong/missing outputs or surprise cost | Operator, coder | Medium | Medium | M-06, M-07, M-11 | Replay cache and eval gate contain regressions; live provider still external; keep `CDI_DEMO_MODE=replay` for demos |
 | R-11 | Failed or malformed documents are dropped or silently treated as complete | Patient, coder | Medium | Medium | M-01, M-06 | Failures are recorded and scored as empty, never dropped; 43/400 degraded failures must surface to review/error path in any deployment |
-| R-12 | Real PHI leakage, prompt injection or unauthorized access if deployed as-is | Patients, operator | High | Low on synthetic demo; High if real data added | M-09, M-11 | Injection/PHI evals are out of scope (D18); public demo has no auth and is replay-only; real-data deployment blocked pending DPIA, auth, rate limits and spend breaker |
+| R-12 | Real PHI leakage, prompt injection or unauthorized access if deployed as-is | Patients, operator | High | Low on synthetic demo; High if real data added | M-09, M-11 | Injection/PHI evals are out of scope (D18); public replay demo is auth-free and replay-only; live mode has API keys, rate limits and a spend breaker; real-data deployment still blocked pending DPIA and durable shared state |
 | R-13 | Automation bias: users treat auto-accepted output as final or ignore the AI disclosure | Patient, coder | High | Medium | M-04, M-08, M-12 | No hard UI block yet; require documented human-oversight procedure, training and audit before any real use |
 | R-14 | Regulatory misclassification or overclaim of AI Act/GDPR compliance | Organisation, deployer | Medium | Medium | M-08 | This card states non-compliance explicitly; legal/regulatory review is required before any real deployment |
 | R-15 | Single-writer review state, ephemeral demo or alert/rollback misuse causes lost tickets or stale policy | Operator, patient | Medium | Medium | M-05, M-06, M-11 | HPA disabled and runbook owns restart; shared persistent state and Alertmanager routing remain open |
@@ -315,8 +315,8 @@ probability. Residual risk is what remains after the listed controls.
   < 0.85), `QualityProxyDrift` (KS > 0.25 on any monitored feature),
   `ReviewVolumeSpike`, and `HighErrorOrLatency`. The runbook owns triage.
 - **Before any real-data deployment:** complete the clinical blind expert review and
-  harm-weight validation, a DPIA/legal review, auth/rate-limit/spend controls,
-  and a durable shared review store.
+  harm-weight validation, a DPIA/legal review, and a durable shared review store
+  (live-mode auth, rate limits and spend controls are implemented).
 
 ## 9. Change control, monitoring and review triggers
 
@@ -331,7 +331,7 @@ probability. Residual risk is what remains after the listed controls.
   guidance/harmonised standards change the classification or obligations.
 - **Known open validation items:** reviewer error rate, clinical harm-weight
   validation, benchmark v1.0 DOI deposit (dataset card/licences are in `evals/benchmark/`), and production hardening
-  (shared state, auth/rate limits/spend controls, PDF/OCR front end).
+  (shared state, PDF/OCR front end).
 
 ## 10. References
 

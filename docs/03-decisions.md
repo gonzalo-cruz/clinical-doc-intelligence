@@ -4196,3 +4196,38 @@ transactional read-modify-write and breaks across nodes. A ReadWriteMany PVC
 for SQLite was rejected: not portable across clusters and still single-writer.
 SQLAlchemy Core over raw drivers was chosen because one schema and one row-lock
 pattern cover both SQLite and Postgres with the drivers already in the lockfile.
+
+
+## D90 — Live serving is guarded by API keys, per-client rate limits and a daily spend breaker (V2-06)
+
+**Decided 2026-12-15.** `CDI_DEMO_MODE=live` now protects `/v1/extract` and
+`/v1/review` before any provider call. `CDI_API_KEYS` (comma-separated, or a
+single `CDI_API_KEY` fallback) is compared in constant time from `X-API-Key` or
+`Authorization: Bearer`: a missing key is `401` with `WWW-Authenticate: ApiKey`,
+a wrong key is `403`, and neither the configured key nor the presented one is
+echoed in the response or logged. Public replay stays open when no keys are
+configured because it cannot spend money; live mode without keys fails closed
+at readiness and returns `503` on the protected routes instead of serving
+unauthenticated.
+
+**Rate limit and spend breaker.** A sliding window keyed by a truncated SHA-256
+of the authenticated key (peer address only when auth is off in replay) returns
+`429` with `Retry-After`; two keys have independent buckets. The hard daily EUR
+cap (`CDI_DAILY_SPEND_CAP_EUR`, default 10 EUR, zero refuses all live calls)
+reads known live EUR from the FE-08 `CallLedger.live_spend_eur()` and persists
+only its UTC-day aggregate under `CDI_STATE_DIR/spend_state.json`. The breaker
+checks before a request and wraps the client so a retry loop stops before the
+next provider call once the cap is hit; the refusal is `503` with a pointer to
+`CDI_DEMO_MODE=replay`, where cache hits remain free and never trip it. Cache
+hits and unpriced calls contribute zero, following FE-08's known-only rule; a
+call made after UTC midnight before the first check has no timestamp to separate
+it from the previous day, so it stays in the prior baseline. Multi-worker
+deployments need a shared spend store, the same single-writer limit as
+`aci_state.json`.
+
+**Verified.** `tests/test_serve.py` covers `401`/`403` on both protected
+routes, Bearer auth, health staying open, fail-closed live mode without keys,
+`429` with a second key unaffected, the spend-cap `503` before another provider
+call, zero cap, restart persistence and replay staying available under a zero
+cap, with secret keys absent from every response. `uv run pytest` (1125 passed,
+14 skipped), `ruff check .` and `ruff format --check .` pass.
