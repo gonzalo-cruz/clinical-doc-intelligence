@@ -66,7 +66,7 @@ Raw degraded extraction: 107/120 valid, macro F1 77.4%, critical miss 42.7%, uns
 
 ## Gotchas & Declared Limitations
 
-- **Synthetic corpus, not real Spanish clinical prose:** The legacy bullet template is short and list-shaped (`125` median tokens vs `334` in CodiEsp; `70.5%` bullet lines vs `8.5%`); V2-08 adds a prose mode with Spanish AEMPS/CIMA generic drug names (`116` tokens, `0.0%` bullets, `0.0` English pharmacy terms per 1,000) but the notes are still 2.9× shorter than CodiEsp. See [docs/10-realism-gap.md](docs/10-realism-gap.md). Real-text coding is measured on CodiEsp (dev: 91.9% table coverage, 70.0% lexical evidencing, 46.3% reranked top-1 of evidenced, 29.8% end to end with an oracle mention) in [docs/13-codesp-ood.md](docs/13-codesp-ood.md).
+- **Synthetic corpus, not real Spanish clinical prose:** The legacy bullet template is short and list-shaped (`125` median tokens vs `334` in CodiEsp; `70.5%` bullet lines vs `8.5%`); V2-08 adds a prose mode with Spanish AEMPS/CIMA generic drug names (`116` tokens, `0.0%` bullets, `0.0` English pharmacy terms per 1,000) but the notes are still 2.9× shorter than CodiEsp. See [docs/10-realism-gap.md](docs/10-realism-gap.md). Real-text coding is measured on CodiEsp (dev: 91.9% table coverage, 70.0% lexical evidencing, 46.3% reranked top-1 of evidenced, 29.8% end to end with an oracle mention) in [docs/13-codesp-ood.md](docs/13-codesp-ood.md); V2-01's hybrid coder improves end-to-end dev micro F1 from 20.0% to 21.9% offline (+1.85 pp, 95% paired document bootstrap CI +0.85 to +2.83) and to **38.1%** with the batched contextual LLM candidate reranker (+18.10 pp, CI +16.06 to +20.11; 1 call/document, replayable offline at EUR 0) in [docs/20-hybrid-codesp.md](docs/20-hybrid-codesp.md).
 - **Simulated perfect reviewer:** F3 coverage, Pareto, and ACI assume an escalated field is resolved correctly by the reviewer; real reviewer error lowers coverage outside this model.
 - **DeepSeek V4.1 Flash reasoning overhead:** `deepseek/deepseek-flash` defaults to `reasoning=high`, which bloats schema-bound JSON outputs and can hit token caps. Pass `--reasoning off` when running `eval extract`.
 - **`golden` split was unsealed once (`FR-09`):** All tuning, ablations, and gates run on `dev` / `calibration`; `golden` (60 patients / 120 docs) was read once with the frozen protocol and is never gated. Result and caveats: [docs/19-golden-results.md](docs/19-golden-results.md).
@@ -163,6 +163,13 @@ Re-running the same command serves 100% of responses from `data/cache/llm` (`liv
 uv run python scripts/build_coding_index.py --download
 uv run eval coding --split-dir data/splits/dev
 uv run eval codiesp --split dev     # real-text OOD: coverage, evidencing, top-1/top-5
+
+# V2-01: hybrid dense+BM25, contextual reranker and 2020<->2026 crosswalk
+uv pip install -r requirements-dense.txt
+uv run python scripts/build_coding_embeddings.py
+uv run python scripts/build_crosswalk.py --download
+uv run eval codiesp-hybrid --split dev --from-run \
+  data/runs/codiesp-dev-deepseek-flash-v1-replay --llm-rerank
 
 # Optional: compare synthetic surface stats against CodiEsp (gitignored)
 uv run python scripts/realism_gap.py --download
@@ -536,7 +543,7 @@ src/cdi/
   degrade/     # Compatibility shim over packages/clinical-degradations
   extract/     # Extraction schema, criticality weights, B0, LiteLLM extractor (prompt v1), replay cache
   validate/    # Canonical-value parsing, FHIR R4B assembly, bounded self-correction loop
-  code/        # CIE-10-ES BM25 retrieval & lexical reranker
+  code/        # CIE-10-ES BM25 + dense hybrid retrieval, contextual reranker, 2020<->2026 crosswalk
   conformal/   # Quality proxy, heuristic & calibrated scores, Mondrian CRC, degradation diagnostic, Pareto, ablation, ACI
   review/      # Single-document human review queue (accept/edit/reject)
   observe/     # Cost/trace ledgers, Prometheus telemetry, optional Langfuse mirror, MLflow bundle registry
@@ -575,6 +582,7 @@ docs/          # Spec, evaluation design, decision log (D01–D83), realism-gap 
 | [docs/17-harm-weight-rubric.md](docs/17-harm-weight-rubric.md) | Harm-weight rubric and response form for the blind clinical-coder review |
 | [docs/18-blind-review-results.md](docs/18-blind-review-results.md) | FR-08 results: proxy ratings, agreement, disagreements and unapplied corrections |
 | [docs/19-golden-results.md](docs/19-golden-results.md) | FR-09 final golden run: frozen protocol, once-only numbers, strata and caveats |
+| [docs/20-hybrid-codesp.md](docs/20-hybrid-codesp.md) | V2-01 hybrid dense+BM25, ONNX contextual signal, batched LLM candidate reranker and 2020↔2026 crosswalk on CodiEsp dev (+18.10 pp F1, paired CI) |
 | [docs/03-decisions.md](docs/03-decisions.md) | Architecture and methodology decision log (`D01`–`D84`) |
 | [docs/00-master-plan.md](docs/00-master-plan.md) | Roadmap, phases, and milestones |
 | [docs/04-progress.md](docs/04-progress.md) | Phase-by-phase checklist |

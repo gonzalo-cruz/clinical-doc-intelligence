@@ -4298,3 +4298,100 @@ or treat prose skeleton text as real clinical narrative. Files:
 `src/cdi/eval/harness.py`, `scripts/realism_gap.py`,
 `tests/test_medications.py`, `docs/10-realism-gap.md`,
 `data/realism-gap-metrics.json`, `evals/gate/replay.lock`.
+
+
+## D92 — Hybrid retrieval, official crosswalk and batched LLM candidate reranking break the lexical coding wall (V2-01)
+
+**Decided 2026-12-15.** Post-v1 `V2-01` keeps the FR-14 extraction run and its
+frozen lockfile untouched while adding five coding-stage pieces:
+
+- `cdi.code.dense` + `cdi.code.hybrid` embed all 74,260 CIE-10-ES descriptions
+  with `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` (384-d,
+  cached under gitignored `data/cache/coding-dense`) and fuse BM25 + dense by
+  RRF (`k = 60`, lexical weight 0.8, depth 100). `HybridIndex.retrieve_contextual`
+  retrieves bare mention and mention+sentence and deduplicates the union
+  (20 per query, cap 40) as the reranker pool. `scripts/build_coding_embeddings.py`
+  builds the matrix; `requirements-dense.txt` carries the optional `fastembed`
+  stack without changing `pyproject.toml`/`uv.lock` (changing them would stale
+  the FO-06 replay lock).
+- `cdi.code.context_rerank` scores the top-20 candidates with a multilingual
+  ONNX cross-encoder (`cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`, Apache-2.0,
+  INT8; optional fastembed backend BGE-reranker-v2-m3-int8) and adds a small
+  z-scored additive signal (`0.01`) over the lexical reranker plus an
+  IDF-weighted sentence-overlap bonus (`0.1`); pair scores cache in SQLite.
+- `cdi.eval.codiesp_llm_rerank` adds the batched contextual LLM candidate
+  reranker: one JSON-schema call per CodiEsp document (250 calls through
+  `LiteLlmClient` + `CachedClient`/`ReplayCache` + `CallLedger`;
+  `deepseek/deepseek-flash --reasoning off --workers 24 --max-tokens 8192`),
+  passing each present mention, its surrounding sentence, and its
+  context-expanded candidates (code + official Spanish description). Any
+  non-null choice must be strictly in that mention's candidate list; out-of-list
+  choices become `invalid_choice` and are never used. Artifacts are
+  `rerank.json`, `manifest.json`, `costs.json`; replay hits are zero-cost rows.
+- `cdi.code.crosswalk` + committed `src/cdi/code/cie10es-crosswalk.json`
+  reverse the official Ministerio de Sanidad 2026 conversion workbook into
+  1,726 retired codes → active successors with transitive chaining, prefix
+  expansion and trailing-X fallback. `scripts/build_crosswalk.py --download`
+  regenerates it with provenance and SHA-256.
+- `cdi.eval.hybrid_coding` + `uv run eval codiesp-hybrid` score all stages on an
+  existing CodiEsp run with paired document bootstrap CIs (2,000 resamples,
+  seed `20260101`, 95 %) and report candidate-pool recall@20/@50 explicitly.
+  The baseline reproduces FR-14 exactly (20.020 % micro F1).
+
+**Candidate ceiling check.** Bare mention hybrid recall is 40.7 % @20 / 47.4 %
+@50, below the reviewer's ~55 % target; mention+sentence recall is 51.3 % @20 /
+58.0 % @50; the context-expanded union pool (20 per query, cap 40, mean 34.2
+candidates) reaches **57.7 % @20** (union@50 63.8 %), so the LLM reranker is no
+longer capped by the bare-mention pool. Gold membership uses the active 2026
+crosswalk successors.
+
+**Result (CodiEsp dev, 250 docs, 2,677 gold codes).** Crosswalk resolves
+217/217 retired instances (130/130 retired codes), 100 % of the 8.1 pp vintage
+gap. Exact micro F1: FR-14 baseline 20.0 % → baseline+crosswalk 21.4 % (+1.37 pp,
+CI [+0.91, +1.87]) → hybrid+crosswalk 21.6 % (+1.59 pp, CI [+0.65, +2.52]) →
+hybrid+crosswalk+ONNX 21.9 % (+1.85 pp, CI [+0.85, +2.83]) → **+ batched LLM
+candidate reranker 38.1 % (+18.10 pp, 95 % CI [+16.06, +20.11], p(Δ≤0)=0.0000;
+macro +16.16 pp, CI [+14.03, +18.25]; hierarchy ancestor +17.41 pp and 3-char
+block +18.20 pp both exclude 0)**. Mention top-1 rises 20.2 % → 30.0 %;
+precision 21.7 % → 56.6 %, recall 18.6 % → 28.7 % because the LLM abstains on
+1,101/2,796 mentions (1,600 selected, 95 invalid choices rejected, 0 missing,
+0 failed docs). Live ledger: 250 calls (221 live, 29 content-keyed cache hits),
+2,614,219 prompt + 35,554 completion tokens, **EUR 0.372754** (slightly above
+the rough EUR 0.20–0.30 estimate because the context-expanded pool averages
+34.2 candidates); offline `--replay-only` produced 0 live calls and
+byte-identical `rerank.json` + report bytes. Full table and caveats:
+`docs/20-hybrid-codesp.md`.
+
+**Why the LLM is a selector, not a generator.** The model never writes a free
+code: it selects from the passed candidate list or abstains, and out-of-list
+answers are rejected by validation. This keeps the official-table invariant
+while adding Spanish clinical semantics that generic web embeddings lacked.
+Pure ONNX cross-encoder reranking was measured worse than the lexical rules;
+the offline cross-encoder stays a small additive signal so the contribution is
+visible and the LLM stage remains independently replayable.
+
+**Alternatives.** Editing `pyproject.toml`/`uv.lock` for the dense extra was
+rejected because the replay lock hashes them and the FO-06 gate must stay
+green; keeping the 2026 table as sole gold was rejected because the retired
+vintage gap is 8.1 pp; hand-authoring a crosswalk from dev labels was rejected
+in favour of the official conversion workbook; an unconstrained LLM code
+generator or a second LLM query-expansion call was rejected in favour of one
+validated candidate-selection call per document plus context-expanded union
+retrieval.
+
+**Verified.** `uv run pytest -q` (full suite; `tests/test_ci_gate.py` green),
+`uv run ruff check .`, `uv run ruff format --check .`, live full-dev
+`uv run eval codiesp-hybrid --llm-rerank`, and offline `--replay-only` replay
+with 0 live calls and byte-identical `rerank.json` and report JSON/MD. Files:
+`src/cdi/code/{dense,hybrid,context_rerank,crosswalk}.py`,
+`src/cdi/code/cie10es-crosswalk.json`,
+`src/cdi/eval/{hybrid_coding,codiesp_llm_rerank,cli,codiesp_llm}.py`,
+`scripts/{build_crosswalk,build_coding_embeddings}.py`,
+`tests/test_{code_crosswalk,code_dense_hybrid,context_rerank,hybrid_coding,codiesp_llm_rerank}.py`,
+`docs/20-hybrid-codesp.md`, `requirements-dense.txt`.
+
+**Revisit.** V2-03's calibrated coder can consume the LLM-selection margin,
+candidate recall, cross-encoder score and abstention flag as features; V2-07
+wires the hybrid coder into live `/v1/extract`. Before production, evaluate on
+a mention-annotated real corpus (not oracle spans) and consider reducing the
+mean 34.2-candidate prompt or batching across documents for cost.
