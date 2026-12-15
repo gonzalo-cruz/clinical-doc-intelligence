@@ -264,15 +264,18 @@ order of how hard they bite.
 | Log Analytics | 0.1 GB/day, 30 days | Ingestion stays inside the Azure Monitor free grant. | `log_analytics_daily_quota_gb` |
 | Provider account limit | external | The last line; the project has already seen a `402 API budget exhausted`. | provider console |
 
-The service cannot enforce a euro budget per day; it enforces a bounded number
-of calls per document and a timeout per call. The financial cap belongs to the
-provider account. Before any live batch, set or confirm that cap and decide the
-batch budget in advance. After the batch, read `costs.json` beside the run and
-compare `cost_eur` with the budget; the dashboard's
-`cdi_llm_cost_eur_total / cdi_documents_total` is the live €/doc view.
+The service enforces a hard daily euro cap (`CDI_DAILY_SPEND_CAP_EUR`) from the
+FE-08 live ledger and persists the day's aggregate under `CDI_STATE_DIR`; once
+hit, live extraction returns `503` naming replay mode instead of calling the
+provider again. The provider account cap is still the outer backstop. Before
+any live batch, set `CDI_API_KEYS`, confirm the daily cap and rate limit; after
+the batch, read `costs.json` beside the run and compare `cost_eur` with the
+budget; the dashboard's `cdi_llm_cost_eur_total / cdi_documents_total` is the
+live €/doc view.
 
-Replay is the default for every public or shared endpoint. If a live call is
-needed for a recording, run it locally, not on the demo.
+Replay is the default for every shared endpoint and needs no API key. If a live
+call is needed for a recording, run it locally, not on the demo; live mode
+refuses to start ready without `CDI_API_KEYS`.
 
 ## 5. Load and latency baseline
 
@@ -389,8 +392,10 @@ the contract.
 - **No Alertmanager in Compose.** Prometheus evaluates the rules and shows them
   at `/alerts`; there is no notification receiver. The intended route tree is
   below. Wiring it is one service and one config file when a channel exists.
-- **The public demo has no auth.** Do not put real documents or a provider key
-  on it.
+- **The public replay demo has no auth.** It is cache-only and cannot spend
+  money; live mode requires `CDI_API_KEYS`, rate limiting and the daily spend
+  breaker, but still do not put real documents or a provider key on a public
+  endpoint without a DPIA.
 - **The 60-second walkthrough measures a process, not a Docker build.** A cold
   `docker compose up --build` is minutes; image builds belong to CI (FO-06).
 

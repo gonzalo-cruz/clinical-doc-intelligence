@@ -13,6 +13,7 @@ exhaustion.
 
 from __future__ import annotations
 
+import math
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -31,6 +32,11 @@ LOG_LEVEL_ENV = "CDI_LOG_LEVEL"
 LOG_JSON_ENV = "CDI_LOG_JSON"
 POLICIES_PATH_ENV = "CDI_POLICIES_PATH"
 REAL_FIXTURE_ENV = "CDI_REAL_FIXTURE"
+API_KEYS_ENV = "CDI_API_KEYS"
+API_KEY_ENV = "CDI_API_KEY"
+RATE_LIMIT_REQUESTS_ENV = "CDI_RATE_LIMIT_REQUESTS"
+RATE_LIMIT_WINDOW_ENV = "CDI_RATE_LIMIT_WINDOW_SECONDS"
+DAILY_SPEND_CAP_ENV = "CDI_DAILY_SPEND_CAP_EUR"
 
 DEFAULT_REVIEW_DIR = Path("data/reviews")
 DEFAULT_STATE_DIR = Path("data/serve")
@@ -38,6 +44,9 @@ DEFAULT_REQUEST_TIMEOUT = 90.0
 DEFAULT_LLM_TIMEOUT = 45.0
 DEFAULT_MAX_DOCUMENT_CHARS = 200_000
 DEFAULT_LOG_LEVEL = "INFO"
+DEFAULT_RATE_LIMIT_REQUESTS = 60
+DEFAULT_RATE_LIMIT_WINDOW_SECONDS = 60.0
+DEFAULT_DAILY_SPEND_CAP_EUR = 10.0
 
 DemoMode = Literal["live", "replay"]
 DEMO_MODES: tuple[DemoMode, ...] = ("live", "replay")
@@ -71,6 +80,38 @@ def _float_from_env(name: str, default: float) -> float:
     if not value > 0.0 or value == float("inf"):
         raise ValueError(f"{name} must be a positive finite number, got {raw!r}")
     return value
+
+
+def _non_negative_float_from_env(name: str, default: float) -> float:
+    """Return a non-negative finite float from the environment.
+
+    Zero is valid for the daily spend cap: it refuses every live provider call.
+    """
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return default
+    try:
+        value = float(raw)
+    except ValueError as exc:
+        raise ValueError(f"{name} must be a number, got {raw!r}") from exc
+    if not math.isfinite(value) or value < 0.0:
+        raise ValueError(f"{name} must be a non-negative finite number, got {raw!r}")
+    return value
+
+
+def api_keys_from_env() -> tuple[str, ...]:
+    """Return the configured client API keys, never empty strings.
+
+    ``CDI_API_KEYS`` is a comma-separated list; ``CDI_API_KEY`` is accepted as
+    a single-key fallback for simple deployments. Duplicate blanks are dropped
+    and order is preserved so the first key can identify the default client.
+    """
+    raw = os.environ.get(API_KEYS_ENV, "").strip()
+    if not raw:
+        raw = os.environ.get(API_KEY_ENV, "").strip()
+    if not raw:
+        return ()
+    return tuple(dict.fromkeys(part.strip() for part in raw.split(",") if part.strip()))
 
 
 def _int_from_env(name: str, default: int) -> int:
@@ -137,6 +178,14 @@ class ServiceSettings:
             scorer weights and variant calibrations (``CDI_POLICIES_PATH``).
         real_fixture_path: Optional path to a local gitignored real-data
             (CodiEsp) fixture manifest (``CDI_REAL_FIXTURE``).
+        api_keys: Accepted API keys for ``/v1/extract`` and ``/v1/review``
+            (``CDI_API_KEYS`` or ``CDI_API_KEY``). Empty disables auth in
+            replay mode and is refused in live mode.
+        rate_limit_requests: Protected requests allowed per client in one
+            rate-limit window.
+        rate_limit_window_seconds: Length of the rate-limit window.
+        daily_spend_cap_eur: Hard daily EUR cap for live provider spend
+            (``CDI_DAILY_SPEND_CAP_EUR``); zero refuses all live calls.
     """
 
     demo_mode: DemoMode = field(default_factory=demo_mode_from_env)
@@ -175,6 +224,25 @@ class ServiceSettings:
     real_fixture_path: Path | None = field(
         default_factory=lambda: _optional_path_from_env(REAL_FIXTURE_ENV)
     )
+    api_keys: tuple[str, ...] = field(
+        default_factory=api_keys_from_env,
+        repr=False,
+    )
+    rate_limit_requests: int = field(
+        default_factory=lambda: _int_from_env(
+            RATE_LIMIT_REQUESTS_ENV, DEFAULT_RATE_LIMIT_REQUESTS
+        )
+    )
+    rate_limit_window_seconds: float = field(
+        default_factory=lambda: _float_from_env(
+            RATE_LIMIT_WINDOW_ENV, DEFAULT_RATE_LIMIT_WINDOW_SECONDS
+        )
+    )
+    daily_spend_cap_eur: float = field(
+        default_factory=lambda: _non_negative_float_from_env(
+            DAILY_SPEND_CAP_ENV, DEFAULT_DAILY_SPEND_CAP_EUR
+        )
+    )
 
     @property
     def replay(self) -> bool:
@@ -183,8 +251,14 @@ class ServiceSettings:
 
 
 __all__ = [
+    "API_KEYS_ENV",
+    "API_KEY_ENV",
+    "DAILY_SPEND_CAP_ENV",
+    "DEFAULT_DAILY_SPEND_CAP_EUR",
     "DEFAULT_LLM_TIMEOUT",
     "DEFAULT_MAX_DOCUMENT_CHARS",
+    "DEFAULT_RATE_LIMIT_REQUESTS",
+    "DEFAULT_RATE_LIMIT_WINDOW_SECONDS",
     "DEFAULT_REQUEST_TIMEOUT",
     "DEFAULT_REVIEW_DIR",
     "DEFAULT_STATE_DIR",
@@ -195,11 +269,14 @@ __all__ = [
     "LOG_LEVEL_ENV",
     "MAX_DOCUMENT_CHARS_ENV",
     "POLICIES_PATH_ENV",
+    "RATE_LIMIT_REQUESTS_ENV",
+    "RATE_LIMIT_WINDOW_ENV",
     "REAL_FIXTURE_ENV",
     "REQUEST_TIMEOUT_ENV",
     "REVIEW_DIR_ENV",
     "STATE_DIR_ENV",
     "DemoMode",
     "ServiceSettings",
+    "api_keys_from_env",
     "demo_mode_from_env",
 ]
