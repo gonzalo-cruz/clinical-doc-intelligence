@@ -1,6 +1,6 @@
 """Tests for the physical degradation classes: layout, capture, encoding, loss.
 
-The acceptance checks in ``docs/07-build-plan.md`` 1.8 are here: OCR, table and
+The physical degradation checks are here: OCR, table and
 section-drop tests that run offline, plus a manifest that records the sampled
 render parameters. The capture class is a seeded OCR model rather than a
 Tesseract round-trip, so the suite needs no image library, no binary and no

@@ -359,5 +359,5 @@ the finding. Never call a Colab run "on-premise": say *self-hostable on commodit
 ## Related
 
 - `01-project-spec.md` — what and why
-- `07-build-plan.md` — the order of work; Phase 0 produces this file
 - `03-decisions.md` — D11 (conformal), D15 (PySynthea)
+- `10-realism-gap.md` — synthetic vs CodiEsp surface gap
