@@ -11,6 +11,14 @@ synthetic corpus's SNOMED vocabulary to CIE-10-ES gold codes (declared partial).
 the mention; it never creates a candidate.
 """
 
+from cdi.code.coder import (
+    ClinicalCoder,
+    CoderError,
+    HybridCoder,
+    MentionCoding,
+    build_coder,
+    load_coder,
+)
 from cdi.code.context_rerank import (
     ContextualReranker,
     FastEmbedCrossEncoder,
@@ -75,9 +83,11 @@ __all__ = [
     "SYNTHETIC_TARGETS",
     "UNMAPPED_SYNTHETIC_CODES",
     "Candidate",
+    "ClinicalCoder",
     "CodeEntry",
     "CodeIndex",
     "CodeReranker",
+    "CoderError",
     "ContextualReranker",
     "Crosswalk",
     "CrosswalkError",
@@ -85,15 +95,19 @@ __all__ = [
     "DenseIndex",
     "FastEmbedCrossEncoder",
     "FastEmbedEncoder",
+    "HybridCoder",
     "HybridIndex",
     "InvalidCodeError",
+    "MentionCoding",
     "OnnxCrossEncoder",
     "SyntheticVocabularyError",
     "TableSource",
     "Terminology",
     "TerminologyError",
+    "build_coder",
     "build_rerank_query",
     "canonical_code",
+    "load_coder",
     "context_retrieval_query",
     "load_artifact",
     "load_crosswalk",

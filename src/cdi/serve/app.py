@@ -23,12 +23,13 @@ provider key or network is needed. The module-level ``app`` is what
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import math
 import os
 import re
 from collections.abc import AsyncIterator, Sequence
-from contextlib import asynccontextmanager, suppress
+from contextlib import asynccontextmanager, nullcontext, suppress
 from datetime import UTC, datetime
 from pathlib import Path
 from time import perf_counter
@@ -40,6 +41,7 @@ from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFi
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
+from cdi.code.coder import ClinicalCoder, MentionCoding
 from cdi.conformal.quality import QualityBucket, QualitySignals
 from cdi.extract import DocumentExtraction, Language
 from cdi.extract.cache import CacheError
@@ -47,11 +49,23 @@ from cdi.extract.llm import CompletionClient
 from cdi.ingest import (
     IngestFormat,
     IngestionError,
+    SegmentationError,
     detect_language,
     ingest_document,
+    segment_document,
 )
+from cdi.observe.cost import CallLedger
 from cdi.observe.drift import observable_features
 from cdi.observe.metrics import CONTENT_TYPE_LATEST, Metrics
+from cdi.observe.trace import (
+    LangfuseSink,
+    SpanKind,
+    TraceRecorder,
+    TraceSink,
+    current_recorder,
+    document_trace,
+    stage_span,
+)
 from cdi.review import (
     DecisionInput,
     ReviewedDocument,
@@ -177,6 +191,30 @@ class IngestionView(BaseModel):
     scanned: bool = False
 
 
+class CodingCandidateView(BaseModel):
+    """One ranked CIE-10-ES candidate for an extracted Condition mention."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    rank: int = Field(ge=1)
+    code: str
+    description: str
+    score: float
+
+
+class CodingMentionView(BaseModel):
+    """A Condition mention paired with its ranked CIE-10-ES codes."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    occurrence_index: int = Field(ge=0)
+    mention: str
+    context: str | None = None
+    candidates: tuple[CodingCandidateView, ...] = ()
+    codes: tuple[str, ...] = ()
+    top_code: str | None = None
+
+
 class ExtractResponse(BaseModel):
     """A validated extraction, its FHIR record and the queue it opened."""
 
@@ -194,7 +232,9 @@ class ExtractResponse(BaseModel):
     fhir: dict[str, Any]
     review: ReviewOfferView
     items: tuple[ReviewItem, ...] = ()
+    coding: tuple[CodingMentionView, ...] = ()
     ingestion: IngestionView | None = None
+    trace_id: str | None = None
 
 
 class ReviewTicketView(BaseModel):
@@ -367,6 +407,226 @@ def _review_offer(ticket: ReviewTicket | None, queue: ReviewQueue) -> ReviewOffe
     )
 
 
+def _record_segment_span(text: str, language: Language) -> None:
+    """Measure the segment stage without letting it fail the request."""
+    with stage_span("segment", SpanKind.SEGMENT) as span:
+        try:
+            segmented = segment_document(text, language)
+        except SegmentationError as exc:
+            if span is not None:
+                span.set_error(str(exc))
+        else:
+            if span is not None:
+                span.set_attribute("sections", len(segmented.sections))
+                span.set_attribute("language", segmented.language.value)
+
+
+def _coding_candidates(raw: Any) -> tuple[CodingCandidateView, ...]:
+    """Normalise candidate objects/dicts into API views."""
+    views: list[CodingCandidateView] = []
+    for rank, item in enumerate(raw, start=1):
+        if isinstance(item, str):
+            views.append(
+                CodingCandidateView(rank=rank, code=item, description="", score=0.0)
+            )
+        elif isinstance(item, dict):
+            views.append(
+                CodingCandidateView(
+                    rank=int(item.get("rank", rank)),
+                    code=str(item["code"]),
+                    description=str(item.get("description", "")),
+                    score=float(item.get("score", 0.0)),
+                )
+            )
+        else:
+            views.append(
+                CodingCandidateView(
+                    rank=rank,
+                    code=str(item.code),
+                    description=str(getattr(item, "description", "")),
+                    score=float(getattr(item, "score", 0.0)),
+                )
+            )
+    return tuple(views)
+
+
+def _normalise_coding(results: Sequence[Any]) -> tuple[CodingMentionView, ...]:
+    """Normalise coder results into response views."""
+    views: list[CodingMentionView] = []
+    for item in results:
+        if isinstance(item, MentionCoding):
+            occurrence = item.occurrence_index
+            mention = item.mention
+            context = item.context
+            raw_candidates = item.candidates
+        elif isinstance(item, dict):
+            occurrence = int(item.get("occurrence_index", 0))
+            mention = str(item.get("mention", ""))
+            context = item.get("context")
+            raw_candidates = item.get("candidates", item.get("codes", ()))
+        else:
+            occurrence = int(getattr(item, "occurrence_index", 0))
+            mention = str(getattr(item, "mention", ""))
+            context = getattr(item, "context", None)
+            raw_candidates = getattr(item, "candidates", getattr(item, "codes", ()))
+        candidates = _coding_candidates(raw_candidates)
+        views.append(
+            CodingMentionView(
+                occurrence_index=occurrence,
+                mention=mention,
+                context=context,
+                candidates=candidates,
+                codes=tuple(candidate.code for candidate in candidates),
+                top_code=candidates[0].code if candidates else None,
+            )
+        )
+    return tuple(views)
+
+
+def _run_coding(
+    coder: ClinicalCoder | None,
+    text: str,
+    extraction: DocumentExtraction,
+) -> tuple[CodingMentionView, ...]:
+    """Run coding inside its trace span, never failing the extraction on error."""
+    with stage_span(
+        "code",
+        SpanKind.CODE,
+        available=coder is not None,
+        coder=None if coder is None else getattr(coder, "name", type(coder).__name__),
+    ) as span:
+        if coder is None:
+            if span is not None:
+                span.set_attribute("mentions", 0)
+                span.set_attribute("candidates", 0)
+            return ()
+        try:
+            if hasattr(coder, "code_extraction"):
+                results = coder.code_extraction(text, extraction)
+            elif hasattr(coder, "code"):
+                results = coder.code(text, extraction)
+            else:
+                results = coder(text, extraction)  # type: ignore[operator]
+            views = _normalise_coding(tuple(results))
+        except Exception as exc:  # noqa: BLE001 - coding must not drop an extraction
+            if span is not None:
+                span.set_error(str(exc))
+            logger.warning(
+                "CIE-10-ES coding failed for %s: %s",
+                extraction.document_id,
+                exc,
+            )
+            return ()
+        if span is not None:
+            span.set_attribute("mentions", len(views))
+            span.set_attribute(
+                "candidates",
+                sum(len(view.candidates) for view in views),
+            )
+            if views:
+                span.set_attribute(
+                    "top_code",
+                    next(
+                        (view.top_code for view in views if view.top_code),
+                        None,
+                    ),
+                )
+        return views
+
+
+def _merge_totals(payloads: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    """Combine per-request trace totals using the ledger's known-only rule."""
+    if not payloads:
+        return {}
+
+    def known_sum(key: str) -> Any:
+        values = [
+            payload["totals"].get(key)
+            for payload in payloads
+            if payload["totals"].get(key) is not None
+        ]
+        if not values:
+            return None
+        total = sum(values)
+        if isinstance(total, float):
+            return round(total, 6)
+        return total
+
+    first = payloads[-1]["totals"]
+    totals: dict[str, Any] = {
+        "llm_calls": known_sum("llm_calls") or 0,
+        "failed_calls": known_sum("failed_calls") or 0,
+        "calls_with_tokens": known_sum("calls_with_tokens") or 0,
+        "tokens_complete": all(
+            payload["totals"]["tokens_complete"] for payload in payloads
+        ),
+        "prompt_tokens": known_sum("prompt_tokens"),
+        "completion_tokens": known_sum("completion_tokens"),
+        "total_tokens": known_sum("total_tokens"),
+        "unpriced_calls": known_sum("unpriced_calls") or 0,
+        "cost_complete": all(
+            payload["totals"]["cost_complete"] for payload in payloads
+        ),
+        "cost_usd": known_sum("cost_usd"),
+        "cost_eur": known_sum("cost_eur"),
+        "live_calls": known_sum("live_calls") or 0,
+        "cache_hit_calls": known_sum("cache_hit_calls") or 0,
+        "live_cost_eur": known_sum("live_cost_eur"),
+        "replay_cost_eur": known_sum("replay_cost_eur"),
+        "milliseconds": known_sum("milliseconds") or 0.0,
+        "traces": sum(int(payload["totals"].get("traces", 0)) for payload in payloads),
+        "spans": sum(int(payload["totals"].get("spans", 0)) for payload in payloads),
+    }
+    totals.setdefault("tokens_complete", first.get("tokens_complete", True))
+    return totals
+
+
+def _persist_trace(
+    service: ServiceState,
+    payload: dict[str, Any],
+    reconciliation: dict[str, Any],
+) -> None:
+    """Append one request trace to the service ledger atomically."""
+    path = service.trace_path
+    with service.trace_lock:
+        combined_traces: list[dict[str, Any]] = []
+        payloads: list[dict[str, Any]] = []
+        if path.is_file():
+            try:
+                existing = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                existing = None
+            if (
+                isinstance(existing, dict)
+                and existing.get("run_id") == payload.get("run_id")
+                and isinstance(existing.get("traces"), list)
+            ):
+                combined_traces.extend(existing["traces"])
+                for trace in existing["traces"]:
+                    if isinstance(trace, dict) and isinstance(
+                        trace.get("totals"), dict
+                    ):
+                        payloads.append({"totals": trace["totals"]})
+        combined_traces.extend(payload.get("traces", ()))
+        payloads.append({"totals": payload.get("totals", {})})
+        merged = {
+            **payload,
+            "traces": combined_traces,
+            "totals": _merge_totals(payloads),
+            "reconciliation": reconciliation,
+        }
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            temporary = path.with_name(f"{path.name}.tmp")
+            temporary.write_text(
+                json.dumps(merged, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
+            temporary.replace(path)
+        except OSError as exc:
+            logger.warning("could not persist trace ledger %s: %s", path, exc)
+
+
 def _service(request: Request) -> ServiceState:
     """Return the app's serving state."""
     return request.app.state.cdi
@@ -468,6 +728,8 @@ def create_app(
     settings: ServiceSettings | None = None,
     loader: BundleSource | None = None,
     client: CompletionClient | None = None,
+    coder: ClinicalCoder | None = None,
+    trace_sink: TraceSink | None = None,
 ) -> FastAPI:
     """Build the service.
 
@@ -476,16 +738,24 @@ def create_app(
         loader: Bundle source; defaults to the ``@production`` registry loader.
         client: Completion client; tests inject a scripted one. When omitted,
             the lifespan builds the live or replay client from the bundle.
+        coder: Optional CIE-10-ES coder; defaults to loading the configured or
+            default terminology artifact lazily, if one exists.
+        trace_sink: Optional live trace sink (Langfuse); defaults to the
+            env-configured :class:`LangfuseSink`, which is a no-op when keys or
+            the optional package are absent.
 
     Returns:
         The FastAPI application.
     """
     resolved = settings or ServiceSettings()
     source = loader or BundleLoader(alias=resolved.bundle_alias)
+    sink = trace_sink if trace_sink is not None else LangfuseSink.from_env()
     state = ServiceState(
         settings=resolved,
         loader=source,
         client=client,
+        coder=coder,
+        trace_sink=sink,
     )
     metrics = Metrics()
 
@@ -682,118 +952,178 @@ def create_app(
         )
         ledger = ready.client.ledger
         calls_before = len(ledger.calls)
-        outcome = None
+        outcome: CorrectionOutcome | None = None
         guarded_client = (
             ready.client
             if resolved.replay
             else SpendGuardedClient(ready.client, breaker)
         )
-        try:
-            outcome = await asyncio.wait_for(
-                anyio.to_thread.run_sync(
-                    lambda: _extract(
-                        guarded_client,
-                        document_id,
-                        language,
-                        text,
-                        resolved_variant=resolved_variant,
-                        extraction_mode=extraction_mode,
-                        settings=resolved,
-                    ),
-                    abandon_on_cancel=True,
-                ),
-                timeout=resolved.request_timeout,
-            )
-        except SpendCapError as exc:
-            raise HTTPException(status_code=503, detail=str(exc)) from exc
-        except TimeoutError as exc:
-            raise HTTPException(
-                status_code=504,
-                detail=(
-                    f"extraction exceeded the {resolved.request_timeout:g}s "
-                    "request budget"
-                ),
-            ) from exc
-        except ReplayMissError as exc:
-            raise HTTPException(status_code=503, detail=str(exc)) from exc
-        except CacheError as exc:
-            raise HTTPException(
-                status_code=503, detail=f"replay cache is corrupt: {exc}"
-            ) from exc
-        finally:
-            # A timeout, replay miss or corrupt cache leaves no outcome, but
-            # the request still spent at least one provider attempt;
-            # counting zero would make cdi_extraction_attempts_total
-            # disagree with the ledger calls recorded below. Calls already
-            # in the slice set the floor.
-            calls = list(ledger.calls[calls_before:])
-            attempts = (
-                len(outcome.attempts) if outcome is not None else max(len(calls), 1)
-            )
-            metrics.observe_extraction(
-                language=language.value,
-                succeeded=outcome is not None and outcome.succeeded,
-                attempts=attempts,
-                calls=calls,
+        external = current_recorder()
+        recorder = (
+            None
+            if external is not None
+            else TraceRecorder(
+                run_id=f"serve-{resolved.demo_mode}",
                 eur_per_usd=ledger.eur_per_usd,
+                sink=service.trace_sink,
             )
-            if not resolved.replay:
-                breaker.spent_eur(ledger)
+        )
+        activation = recorder.activate() if recorder is not None else nullcontext()
+        with activation:
+            try:
+                with document_trace(
+                    document_id,
+                    resolved_variant.variant_id,
+                    language=language.value,
+                    text_chars=len(text),
+                ) as root:
+                    _record_segment_span(text, language)
+                    try:
+                        outcome = await asyncio.wait_for(
+                            anyio.to_thread.run_sync(
+                                lambda: _extract(
+                                    guarded_client,
+                                    document_id,
+                                    language,
+                                    text,
+                                    resolved_variant=resolved_variant,
+                                    extraction_mode=extraction_mode,
+                                    settings=resolved,
+                                ),
+                                abandon_on_cancel=True,
+                            ),
+                            timeout=resolved.request_timeout,
+                        )
+                    except SpendCapError as exc:
+                        raise HTTPException(status_code=503, detail=str(exc)) from exc
+                    except TimeoutError as exc:
+                        raise HTTPException(
+                            status_code=504,
+                            detail=(
+                                f"extraction exceeded the "
+                                f"{resolved.request_timeout:g}s request budget"
+                            ),
+                        ) from exc
+                    except ReplayMissError as exc:
+                        raise HTTPException(status_code=503, detail=str(exc)) from exc
+                    except CacheError as exc:
+                        raise HTTPException(
+                            status_code=503,
+                            detail=f"replay cache is corrupt: {exc}",
+                        ) from exc
+                    finally:
+                        # A timeout, replay miss or corrupt cache leaves no
+                        # outcome, but the request still spent at least one
+                        # provider attempt; counting zero would make
+                        # cdi_extraction_attempts_total disagree with the
+                        # ledger calls recorded below. Calls already in the
+                        # slice set the floor.
+                        calls = list(ledger.calls[calls_before:])
+                        attempts = (
+                            len(outcome.attempts)
+                            if outcome is not None
+                            else max(len(calls), 1)
+                        )
+                        metrics.observe_extraction(
+                            language=language.value,
+                            succeeded=outcome is not None and outcome.succeeded,
+                            attempts=attempts,
+                            calls=calls,
+                            eur_per_usd=ledger.eur_per_usd,
+                        )
+                        if not resolved.replay:
+                            breaker.spent_eur(ledger)
 
-        if not outcome.succeeded or outcome.extraction is None:
-            rejection = _document_rejection(outcome)
-            raise HTTPException(
-                status_code=502 if rejection.provider else 422,
-                detail=str(rejection),
-            )
+                    if not outcome.succeeded or outcome.extraction is None:
+                        rejection = _document_rejection(outcome)
+                        raise HTTPException(
+                            status_code=502 if rejection.provider else 422,
+                            detail=str(rejection),
+                        )
 
-        queue, signals = _build_queue(
-            text,
-            outcome.extraction,
-            resolved_variant,
-            ocr_confidence=ocr_confidence,
-        )
-        store = service.store
-        ticket = store.add(queue=queue, text=text) if queue.escalated else None
-        metrics.observe_queue(
-            (item.label, item.escalated)
-            for item in queue.escalated + queue.auto_accepted
-        )
-        # The queue measured the quality signals while scoring the fields,
-        # so the drift window reuses them instead of segmenting twice.
-        metrics.observe_inference(
-            observable_features(
-                text=text,
-                language=language.value,
-                quality_score=signals.score,
-                ocr_noise=signals.ocr_noise,
-                character_noise=signals.character_noise,
-                perplexity=signals.perplexity,
-                quality_threshold=resolved_variant.calibration.quality_threshold,
-            )
-        )
-        if ticket is not None:
-            metrics.observe_ticket("opened")
-        metrics.review_pending.set(len(store.pending()))
-        record = outcome.record
-        fhir = {} if record is None else record.to_fhir_dict()
-        return ExtractResponse(
-            document_id=document_id,
-            language=language,
-            bundle_version=ready.bundle.version,
-            demo_mode=resolved.demo_mode,
-            variant=resolved_variant.variant_id,
-            scorer=resolved_variant.scorer_name,
-            extraction_mode=extraction_mode,
-            alpha_t=ready.aci.alpha,
-            target_alpha=ready.aci.target_alpha,
-            extraction_attempts=len(outcome.attempts),
-            extraction=outcome.extraction,
-            fhir=fhir,
-            review=_review_offer(ticket, queue),
-            items=queue.escalated + queue.auto_accepted,
-            ingestion=ingestion,
-        )
+                    calls = list(ledger.calls[calls_before:])
+                    active_recorder = current_recorder()
+                    if (
+                        root is not None
+                        and active_recorder is not None
+                        and calls
+                        and all(call.cache_hit for call in calls)
+                    ):
+                        active_recorder.mark_cache_hit(root.trace_id)
+
+                    coding = _run_coding(
+                        ready.coder,
+                        text,
+                        outcome.extraction,
+                    )
+
+                    queue, signals = _build_queue(
+                        text,
+                        outcome.extraction,
+                        resolved_variant,
+                        ocr_confidence=ocr_confidence,
+                    )
+                    store = service.store
+                    ticket = (
+                        store.add(queue=queue, text=text) if queue.escalated else None
+                    )
+                    metrics.observe_queue(
+                        (item.label, item.escalated)
+                        for item in queue.escalated + queue.auto_accepted
+                    )
+                    # The queue measured the quality signals while scoring the
+                    # fields, so the drift window reuses them instead of
+                    # segmenting twice.
+                    metrics.observe_inference(
+                        observable_features(
+                            text=text,
+                            language=language.value,
+                            quality_score=signals.score,
+                            ocr_noise=signals.ocr_noise,
+                            character_noise=signals.character_noise,
+                            perplexity=signals.perplexity,
+                            quality_threshold=(
+                                resolved_variant.calibration.quality_threshold
+                            ),
+                        )
+                    )
+                    if ticket is not None:
+                        metrics.observe_ticket("opened")
+                    metrics.review_pending.set(len(store.pending()))
+                    record = outcome.record
+                    fhir = {} if record is None else record.to_fhir_dict()
+                    return ExtractResponse(
+                        document_id=document_id,
+                        language=language,
+                        bundle_version=ready.bundle.version,
+                        demo_mode=resolved.demo_mode,
+                        variant=resolved_variant.variant_id,
+                        scorer=resolved_variant.scorer_name,
+                        extraction_mode=extraction_mode,
+                        alpha_t=ready.aci.alpha,
+                        target_alpha=ready.aci.target_alpha,
+                        extraction_attempts=len(outcome.attempts),
+                        extraction=outcome.extraction,
+                        fhir=fhir,
+                        review=_review_offer(ticket, queue),
+                        items=queue.escalated + queue.auto_accepted,
+                        coding=coding,
+                        ingestion=ingestion,
+                        trace_id=None if root is None else root.trace_id,
+                    )
+            finally:
+                if recorder is not None:
+                    run_ledger = CallLedger(
+                        eur_per_usd=ledger.eur_per_usd,
+                        calls=list(ledger.calls[calls_before:]),
+                    )
+                    costs_payload = run_ledger.as_payload()
+                    reconciliation = recorder.reconcile(costs_payload)
+                    _persist_trace(
+                        service,
+                        recorder.as_payload(),
+                        reconciliation.as_payload(),
+                    )
 
     @app.post("/v1/extract", response_model=ExtractResponse)
     async def extract(

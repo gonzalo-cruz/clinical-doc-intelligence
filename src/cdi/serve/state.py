@@ -34,17 +34,22 @@ from __future__ import annotations
 
 import json
 import logging
+import threading
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Literal, Protocol
+from typing import Any, Literal, Protocol
 from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy import insert, select, update
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
+import cdi.code as code_package
+from cdi.code import terminology as code_terminology
+from cdi.code.coder import ClinicalCoder, load_coder
+from cdi.code.terminology import TerminologyError
 from cdi.conformal.aci import (
     DEFAULT_GAMMA,
     MAX_ALPHA,
@@ -1109,6 +1114,7 @@ class ReadyService:
     calibration: MondrianCalibration
     client: CompletionClient
     aci: OnlineACI
+    coder: ClinicalCoder | None = None
 
 
 @dataclass(slots=True)
@@ -1118,11 +1124,16 @@ class ServiceState:
     settings: ServiceSettings
     loader: BundleSource
     client: CompletionClient | None = None
+    coder: ClinicalCoder | None = None
     review_store: ReviewStore | None = None
     database: StateDatabase | None = None
+    trace_sink: Any = None
+    trace_lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
     _bundle: LoadedBundle | None = None
     _calibration: MondrianCalibration | None = None
     _aci: OnlineACI | None = None
+    _coder: ClinicalCoder | None = None
+    _coder_loaded: bool = False
 
     def __post_init__(self) -> None:
         """Create the shared store now; the bundle needs a registry round trip."""
@@ -1132,11 +1143,65 @@ class ServiceState:
             self.review_store = ReviewStore(
                 self.settings.review_dir, database=self.database
             )
+        if self.coder is not None:
+            self._coder = self.coder
+            self._coder_loaded = True
 
     def close(self) -> None:
         """Dispose the shared store connections when the app stops."""
         if self.database is not None:
             self.database.dispose()
+
+    @property
+    def trace_path(self) -> Path:
+        """Return where the service writes its local trace ledger."""
+        if self.settings.trace_file is not None:
+            return self.settings.trace_file
+        return self.settings.state_dir / "traces.json"
+
+    def coding(self) -> ClinicalCoder | None:
+        """Return the CIE-10-ES coder, or ``None`` when no index is available.
+
+        The terminology artifact is optional for serving: extraction, FHIR
+        validation and review still work without it, and the response reports
+        an empty coding block when no artifact exists. Loading is attempted
+        once and cached, success or failure.
+        """
+        if self._coder_loaded:
+            return self._coder
+        self._coder_loaded = True
+        try:
+            path = self._coding_index_path()
+            if path is None:
+                logger.info("CIE-10-ES coding index not found; returning empty coding")
+                return None
+            self._coder = load_coder(
+                path,
+                top_k=self.settings.coding_top_k,
+            )
+            logger.info(
+                "CIE-10-ES coder ready (%s, index=%s)",
+                self._coder.name,
+                path,
+            )
+        except (TerminologyError, OSError, ValueError) as exc:
+            logger.warning("CIE-10-ES coding unavailable: %s", exc)
+            self._coder = None
+        return self._coder
+
+    def _coding_index_path(self) -> Path | None:
+        """Resolve the configured or default terminology artifact path."""
+        configured = self.settings.coding_index_path
+        if configured is not None:
+            return configured
+        candidates = (
+            getattr(code_package, "DEFAULT_INDEX_PATH", None),
+            getattr(code_terminology, "DEFAULT_INDEX_PATH", None),
+        )
+        for candidate in candidates:
+            if isinstance(candidate, Path) and candidate.is_file():
+                return candidate
+        return None
 
     @property
     def store(self) -> ReviewStore:
@@ -1171,6 +1236,7 @@ class ServiceState:
             calibration=calibration,
             client=client,
             aci=aci,
+            coder=self.coding(),
         )
 
     def _load_bundle(self) -> LoadedBundle:

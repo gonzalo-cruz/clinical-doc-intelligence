@@ -4395,3 +4395,40 @@ candidate recall, cross-encoder score and abstention flag as features; V2-07
 wires the hybrid coder into live `/v1/extract`. Before production, evaluate on
 a mention-annotated real corpus (not oracle spans) and consider reducing the
 mean 34.2-candidate prompt or batching across documents for cost.
+
+
+## D93 — `/v1/extract` codes Condition mentions with the hybrid CIE-10-ES stack and traces `code` (V2-07)
+
+**Decided 2026-12-15.** Post-v1 `V2-07` wires the V2-01 coder into
+`POST /v1/extract` and `POST /v1/extract/file`:
+
+- `cdi.code.coder` adds `HybridCoder` / `MentionCoding`. For each present
+  `Condition.code` mention it retrieves the contextual union from the hybrid
+  BM25+dense index (or lexical `CodeIndex` when the optional dense stack/cache
+  is unavailable), reranks with `CodeReranker` / an injected contextual
+  reranker, and returns the top-`k` official candidates (default 5) beside the
+  mention, occurrence index and surrounding sentence.
+- `ExtractResponse.coding` returns `occurrence_index`, `mention`, `context`,
+  ranked `candidates` (`rank`, `code`, `description`, `score`), `codes` and
+  `top_code`; `trace_id` identifies the request trace. The terminology index
+  is configured with `CDI_CODING_INDEX` (aliases `CDI_TERMINOLOGY_PATH`,
+  `CDI_CODE_INDEX`; default `data/external/cie10es/cie10es-2026-index.json`).
+  A missing artifact leaves extraction working with an empty `coding` list, and
+  coding errors fail open with an error `code` span rather than a 5xx.
+- Each API request opens a `TraceRecorder` (or reuses an externally activated
+  one) around `document -> segment -> extract -> [retry ->] validate -> code`.
+  With `LANGFUSE_*` keys the optional `LangfuseSink` mirrors every stage,
+  including `SpanKind.CODE` as a plain span under the document root; locally
+  the request trace is merged into `<CDI_STATE_DIR>/traces.json` with a
+  `reconciliation` block proving calls/tokens/EUR agree with the request's
+  FE-08 ledger slice. `SpanKind.CODE` stays usage-free; a replay request marks
+  the whole trace `cache_hit`.
+- `write_llm_run`/`run_extraction` accept an optional `coder` so offline eval
+  runs emit the same `code` span in their reconciled `traces.json`; the frozen
+  extraction run is unchanged when no coder is passed.
+
+**Verified.** `tests/test_serve.py` (live coding response, retry hierarchy,
+replay cache-hit trace, Langfuse sink mirror), `tests/test_code_coder.py`
+(mention selection, lexical fallback, eval trace with coder and reconciliation)
+and `tests/test_observe_trace.py` (code span parent/mirror) pass; full suite,
+ruff check and format pass.
