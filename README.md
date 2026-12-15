@@ -7,8 +7,9 @@ official **CIE-10-ES** codes — with a **per-stratum conformal coverage
 guarantee** and a human-in-the-loop review policy that meets an error budget at
 minimum review volume.
 
-**Live demo:** <https://cdi-demo.calmstone-15cbb8f5.spaincentral.azurecontainerapps.io>  
-**Benchmark leaderboard:** <https://gonzalo-cruz.github.io/clinical-doc-intelligence/>
+- **Live demo:** <https://cdi-demo.calmstone-15cbb8f5.spaincentral.azurecontainerapps.io>
+- **Benchmark leaderboard:** <https://gonzalo-cruz.github.io/clinical-doc-intelligence/>
+- **Research paper (8-page PDF):** [`paper/paper.pdf`](paper/paper.pdf) (source: [`paper/paper.tex`](paper/paper.tex))
 
 Synthetic data only. No real patient data or PHI.
 
@@ -180,6 +181,21 @@ patient-grouped folds, OOF AUC **0.921**, Brier **0.044**):
 
 ---
 
+## Research Paper
+
+- **Manuscript PDF:** [`paper/paper.pdf`](paper/paper.pdf) — 8-page ACL-style paper covering controlled ES/EN clinical extraction, decoupled observable Mondrian Conformal Risk Control, hybrid CIE-10-ES 2026 coding transfer on CodiEsp, domain-agnostic `coder-v2` OOD recalibration, per-stratum ACI, and negative controls.
+- **LaTeX & drafts:** [`paper/paper.tex`](paper/paper.tex), [`paper/references.bib`](paper/references.bib), [`paper/methods.md`](paper/methods.md), and [`paper/results.md`](paper/results.md).
+- **Deterministic figures:** [`paper/figures/`](paper/figures/) (`architecture.svg`, `pareto-synthetic.svg`, `class-diagnostic.svg`, `pareto-codiesp.svg`, `figure_data.json`).
+
+Rebuild figures and PDF locally without provider calls:
+
+```bash
+uv run python scripts/paper_figures.py
+cd paper && tectonic paper.tex
+```
+
+---
+
 ## Live Demo & Editorial Workbench
 
 **Live demo:** <https://cdi-demo.calmstone-15cbb8f5.spaincentral.azurecontainerapps.io>
@@ -305,6 +321,9 @@ Live mode (`CDI_DEMO_MODE=live`) fails closed without `CDI_API_KEYS` (constant-t
 
 | Doc | Contents |
 |---|---|
+| [paper/paper.pdf](paper/paper.pdf) | Camera-ready 8-page ACL-style paper PDF ([LaTeX source](paper/paper.tex), [BibTeX](paper/references.bib)) |
+| [paper/methods.md](paper/methods.md) | Method formulation & contract traceability (`08-evaluation-design.md`) |
+| [paper/results.md](paper/results.md) | Results draft, negative controls & full number traceability matrix |
 | [docs/01-project-spec.md](docs/01-project-spec.md) | Architecture, scope, and design pillars |
 | [docs/08-evaluation-design.md](docs/08-evaluation-design.md) | Splits, statistical power, metrics contract |
 | [docs/10-realism-gap.md](docs/10-realism-gap.md) | Synthetic (template & V2-08 prose) vs CodiEsp surface comparison |

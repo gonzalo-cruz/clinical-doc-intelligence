@@ -1,0 +1,577 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[letterpaper,top=0.76in,bottom=0.80in,left=0.72in,right=0.72in,columnsep=0.24in]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\usepackage{caption}
+
+\definecolor{cdinavy}{HTML}{1D4E6F}
+\definecolor{cditeal}{HTML}{1B786E}
+\definecolor{cdiamber}{HTML}{B5532C}
+\definecolor{cdimuted}{HTML}{5E5A52}
+\definecolor{cdibg}{HTML}{F7F6F2}
+\definecolor{cdigrid}{HTML}{DCD8CE}
+
+\titleformat{\section}{\large\bfseries\raggedright}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\raggedright}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.35ex plus 0.3ex minus 0.1ex}{0.55ex plus 0.1ex}
+\titlespacing*{\subsection}{0pt}{1.05ex plus 0.2ex minus 0.1ex}{0.4ex plus 0.1ex}
+
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\setlist[itemize]{leftmargin=1.15em,itemsep=1.5pt,topsep=2.5pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.25em,itemsep=1.5pt,topsep=2.5pt,parsep=0pt}
+
+\setlength{\textfloatsep}{9pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{9pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+
+\title{\textbf{Falsifiable Reliability for Clinical Extraction:\\
+Mondrian Conformal Risk Control and Out-of-Distribution Transfer\\
+to Spanish Clinical Coding}}
+
+\author{
+  Gonzalo Cruz \\
+  \texttt{gonza.c.gomez03@gmail.com}
+}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Clinical large language model (LLM) extraction pipelines routinely report marginal aggregate accuracy paired with uncalibrated confidence scores, masking concentrated failures under document corruption and domain shift. We study selective clinical automation with finite-sample error bounds across two regimes: a bilingual (Spanish/English) synthetic discharge benchmark (620 Synthea patients, 4 FHIR R4B resources, 7 seeded degradation classes, and a measured surface-realism gap) and real-text out-of-distribution (OOD) diagnosis coding over 250 Spanish \textsc{CodiEsp} case reports against CIE-10-ES 2026 (74,260 codes). We couple schema- and span-grounded extraction repair with \textbf{Mondrian Conformal Risk Control (CRC)} over observable quality and field-criticality strata using decoupled error budgets, hybrid BM25-plus-dense CIE-10-ES retrieval with a 2020$\leftrightarrow$2026 crosswalk and constrained batched LLM selection, a domain-agnostic uncertainty scorer (\texttt{coder-v2}), disjoint 150-note OOD recalibration, and online per-stratum Adaptive Conformal Inference (ACI). Under seeded corruptions (\texttt{ocr-noise-perplexity-v2}), bounded repair raises \texttt{dev} Macro F1 from 46.1\% to 79.9\%, and decoupled Mondrian CRC ($\alpha_{\mathrm{crit}}=0.0075$, $\alpha_{\mathrm{non}}=0.10$, assuming $e_r=0$) holds degraded critical-field miss at 1.54\% at 42.9\% review (1.46\% at 37.1\% review under legacy \texttt{structure-damage-v1}; 0.8\% at 39.2\% field review on sealed \texttt{golden}), whereas global thresholding collapses \texttt{low/critical} coverage to 67.8\%--75.1\% across combined fields. OOD on \textsc{CodiEsp} \texttt{dev}, a formatting-cued synthetic scorer fails (0.445 AUC, 20.24\% static coverage); hybrid contextual coding plus partial grounding doubles exact micro F1 (20.0\%$\rightarrow$40.8\%, +20.79~pp), OOD scoring reaches 0.895 AUC (0.730 coded-only), Mondrian CRC restores 91.43\% coverage at 71.6\% review (63.3\% coded-only), and per-stratum ACI tracks 90.4\% coverage online. We document negative controls---a 4-bit \texttt{Qwen2.5-7B} baseline failing safety gates (54.0\% valid, 61.7\%/94.0\% miss), 18.9\%--19.6\% provider span drift, reviewer-error sensitivity ($e_r \in \{0.02, 0.05\}$), and LLM proxy harm weights ($\mathrm{QWK}=0.669$)---and release the offline suite.
+\end{abstract}
+
+\section{Introduction}
+
+Extracting structured clinical records and diagnostic classification codes from hospital notes requires calibrated uncertainty rather than high average accuracy alone. Missing an active allergy substance, misreading a drug dosage or negation cue, or emitting an ungrounded diagnosis code carries acute patient-safety risk compared to boilerplate formatting errors on patient demographics. Yet clinical LLM extraction systems still exhibit two structural blind spots. First, \textbf{marginal guarantees mask concentrated failures}: calibrating one threshold across pooled fields satisfies aggregate accuracy targets while under-covering degraded notes and high-harm fields. Second, \textbf{heuristic and format-cued confidence collapses out-of-distribution (OOD)}: probability estimators fit on synthetic discharge templates rely on surface layout signals that disappear in heterogeneous real-world Spanish case prose.
+
+We investigate how far distribution-free risk control and schema-grounded repair can close both gaps without cheating via oracle noise labels. Our evaluation pairs a \textbf{controlled bilingual (ES/EN) synthetic discharge testbed}---620 Synthea patients partitioned disjointly into \texttt{dev} (200), \texttt{calibration} (300), sealed \texttt{golden} (60), and \texttt{pool} (60) with seven deterministic corruption classes---against \textbf{real-text OOD diagnosis coding} on 250 Spanish \textsc{CodiEsp} case reports mapped to CIE-10-ES 2026 (74,260 codes). Malformed outputs are never silently dropped: predictions must pass typed FHIR R4B schema validation with deterministically verified verbatim text evidence, and unverified or shift-affected spans route explicitly to human review.
+
+This work makes four concrete contributions:
+\begin{enumerate}
+  \item \textbf{Bilingual degradation benchmark and realism audit:} We release paired clean/degraded ES/EN notes with explicit \texttt{negated}, \texttt{absent}, \texttt{conflict\_present}, and \texttt{present\_unreadable} states, plus a quantitative surface-realism audit against \textsc{CodiEsp} (Table~\ref{tab:realism}).
+  \item \textbf{Observable Mondrian CRC and blind-spot auditing:} Partitioning strictly on observable note quality and field criticality ($\{\mathrm{high},\mathrm{low}\}\times\{\mathrm{critical},\mathrm{non\text{-}crit}\}$), decoupled budgets ($\alpha_{\mathrm{crit}}=0.0075$, $\alpha_{\mathrm{non}}=0.10$) hold degraded critical miss at 1.54\% (42.9\% review; 1.46\% / 37.1\% under legacy \texttt{structure-damage-v1}; 0.8\% on \texttt{golden}) while reducing review 31.0--31.5~pp vs.\ uniform CRC (Figure~\ref{fig:synth-pareto}). Per-class diagnostics expose four token-level corruption families falling below 85\% coverage despite healthy observable strata (Figure~\ref{fig:class-diag}).
+  \item \textbf{OOD coding transfer, domain-agnostic scoring, and per-stratum ACI:} Mention-level partial grounding, a 2020$\leftrightarrow$2026 crosswalk, context-expanded BM25+dense pooling, and constrained batched LLM selection double \textsc{CodiEsp} \texttt{dev} exact micro F1 (20.0\%$\rightarrow$40.8\%, Table~\ref{tab:codiesp-coding}). Replacing layout-cued confidence (0.445 AUC) with 12-feature retrieval/consistency uncertainty scoring (\texttt{coder-v2}) refitted on 150 disjoint \texttt{train} notes lifts AUC to 0.895 (0.730 coded-only) and restores 91.43\% coverage at 71.6\% review (63.3\% coded-only), while per-stratum ACI tracks 90.4\% coverage online (Table~\ref{tab:codiesp-crc}, Figure~\ref{fig:codiesp-pareto}).
+  \item \textbf{Falsifiable negative controls:} We document where deployment assumptions fail: a 4-bit \texttt{Qwen2.5-7B} baseline violating clean (61.7\%) and degraded (94.0\%) critical-miss bounds, 18.9\%--19.6\% uncached span drift ($N=3$), reviewer-error sensitivity ($e_r \in \{0.02, 0.05\}$), and an LLM proxy harm-weight audit ($\mathrm{QWK}=0.669$, Table~\ref{tab:controls}).
+\end{enumerate}
+
+\section{Problem Setup \& Benchmarks}
+
+\subsection{Extraction Contract, Harm Tiers, and Normalization}
+Given a clinical note $x$, a system outputs structured records across four HL7 FHIR R4B \cite{hl7fhir4b} resource types---Patient, Condition, MedicationRequest, and AllergyIntolerance---restricted to an exact 11-path closed field catalogue (\texttt{FIELD\_SPECS}) mapped to two conformal criticality strata derived from a 3-tier harm rubric:
+\begin{itemize}\raggedright
+  \item \textbf{Critical ($w=5$, 5 paths):} \texttt{AllergyIntolerance.\allowbreak{}code} (substance), \texttt{AllergyIntolerance.\allowbreak{}reaction.\allowbreak{}manifestation}, \texttt{Condition.\allowbreak{}code}, \texttt{MedicationRequest.\allowbreak{}dosageInstruction.\allowbreak{}doseAndRate.\allowbreak{}doseQuantity}, and \texttt{MedicationRequest.\allowbreak{}dosageInstruction.\allowbreak{}timing}.
+  \item \textbf{Important ($w=3$, 4 paths):} \texttt{MedicationRequest.\allowbreak{}medicationCodeableConcept}, \texttt{Condition.\allowbreak{}clinicalStatus}, \texttt{Condition.\allowbreak{}onsetDateTime}, and \texttt{Patient.\allowbreak{}birthDate}.
+  \item \textbf{Contextual ($w=1$, 2 paths):} \texttt{Patient.\allowbreak{}name} and \texttt{Patient.\allowbreak{}gender}.
+\end{itemize}
+We map $\mathrm{Critical}\!\mapsto\!\mathrm{critical}$ and $\{\mathrm{Important},\mathrm{Contextual}\}\!\mapsto\!\mathrm{non\text{-}critical}$ for stratified risk control, and test weighted-miss stability across harm scales $(5,3,1)$, $(1,1,1)$, and $(10,3,1)$.
+
+Each field instance is scored independently for \emph{presence} ($\{\mathrm{present},\mathrm{absent},\mathrm{negated}\}$) and normalized \emph{value}. Deterministic value normalization (\texttt{normalise\_value}) applies Unicode NFKC normalization, casefolding, and whitespace collapse while remaining strictly accent-sensitive (e.g., differentiating ``L\'opez'' from ``Lopez''); field-specific rules align equivalent timing period fractions (\texttt{1/24 h} $\leftrightarrow$ \texttt{1/1 d}) and strip trailing Synthea semantic tags (\texttt{(substance)}, \texttt{(organism)}, etc.) on allergy substances. Date validators require ISO 8601 syntax (\texttt{YYYY}, \texttt{YYYY-MM}, or \texttt{YYYY-MM-DD}); timings accept structured rates, \texttt{Q<h>H} shorthand, or standard clinical timing codes (\texttt{BID}, \texttt{QD}, \texttt{TID}, etc.) while rejecting unnormalized Spanish phrases like \texttt{cada 24 h}; and medication doses require matching canonical quantity-plus-unit strings without implicit unit scaling (\texttt{500 mg} vs.\ \texttt{0.5 g}). Explicit \texttt{conflict\_present} records denote inconsistent multi-mention notes paired with a single authoritative source value, whereas unrecoverably corrupted spans receive \texttt{present\_unreadable} and are excluded from F1 and conformal denominators. \texttt{Condition.code} uses a two-step contract emitting the textual mention first before discrete CIE-10-ES lookup.
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.2pt}
+\caption{Surface realism gap between synthetic discharge notes ($n=200$ \texttt{dev}) and real Spanish case prose ($n=200$ \textsc{CodiEsp} \texttt{background}). \texttt{V2-08} prose matches paragraph cadence and removes pharmacy leakage, while staying $2.9\times$ shorter with zero lab values.}
+\label{tab:realism}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Surface Metric & \textsc{CodiEsp} Real ($n=200$) & Synth.\ Pre-Fix & Synth.\ \texttt{FC-13/14} & Synth.\ \texttt{V2-08} Prose \\
+\midrule
+Median tokens [IQR] & 334 [224--497] & 796 [460--1241] & 125 [86--172] & 116 [86--157] \\
+Median tokens / non-empty line & 88.7 & 6.0 & 5.8 & 25.8 \\
+Notes with a $\ge 40$-token line & 98.5\% & 0.0\% & 0.0\% & 80.5\% \\
+Sentence ends / 100 tokens & 4.19 & 0.00 & 0.00 & 3.74 \\
+Bullet-like lines & 8.5\% & 95.5\% & 70.5\% & 0.0\% \\
+Lexical richness (TTR-100) & 0.73 ($n=185$) & 0.17 ($n=178$) & 0.62 ($n=79$) & 0.63 ($n=66$) \\
+$\ge 6$-digit codes / 1k tokens & 0.20 & 124.6 & 0.0 & 0.0 \\
+Negation cues / 1k (raw / masked) & 12.9 (91.5\% notes) & 0.0 & 8.8 / 0.0 & 9.5 / 0.0 \\
+Measurements / 1k tokens & 12.2 & 34.9 & 31.1 & 0.0 \\
+English pharmacy cues / 1k & 0.0 & 40.2 & 34.0 & 0.0 \\
+Clinical abbreviations / 1k & 1.9 & 0.5 & 2.9 & 3.2 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Controlled Synthetic Benchmark \& Surface Realism}
+We generate 620 synthetic patients via \texttt{tietai-synthea==1.5.0} (Spain locale), keeping qualified discharge episodes in ES/EN and splitting patient-disjointly into \texttt{dev} (200 patients / 400 notes), \texttt{calibration} (300 / 600), once-only \texttt{golden} (60 / 120), and \texttt{pool} (60 / 120). A seeded \texttt{clinical-degradations} engine applies paired corruptions across 7 classes---\texttt{layout}, \texttt{encoding}, \texttt{capture}, \texttt{structural\_loss}, \texttt{negation}, \texttt{redundancy\_conflict}, and \texttt{lexical}---creating 800 clean+degraded twins on \texttt{dev}. With 200 paired patients, document-cluster bootstrap 95\% confidence intervals span roughly $\pm 2$--$3$~pp on pooled metrics.
+
+To assess external surface realism, we compare 200 \texttt{dev} notes against 200 \textsc{CodiEsp} case reports in Table~\ref{tab:realism}, adding an AEMPS/CIMA prose renderer (\texttt{V2-08} on \texttt{dev-prose}, 400 clean notes). Moving from raw Synthea exports (796 tokens, 124.6 leaked codes/1k) to \texttt{FC-13/14} templates eliminated leaked codes (0.0/1k), and \texttt{V2-08} removed bullets (0.0\%) and English pharmacy cues (0.0/1k) while restoring multi-line narrative flow (80.5\% of notes carry a $\ge 40$-token line; 3.74 vs.\ 4.19 sentence ends/100 tokens). Still, \texttt{V2-08} stays 2.9$\times$ shorter than \textsc{CodiEsp} (116 vs.\ 334 median tokens) and omits laboratory measurements (0.0 vs.\ 12.2/1k). Synthetic evaluations thus isolate corruption-resilience mechanics rather than real-hospital multi-page extractability.
+
+\subsection{Real-Text OOD Coding (\textsc{CodiEsp}) \& Regimes}
+For real-text OOD transfer, we evaluate on \textsc{CodiEsp} \cite{miranda2020overview} (500 \texttt{train}, 250 \texttt{dev}, 250 \texttt{test}; CIE-10-ES Diagn\'osticos 2026 index of 74,260 active codes). Because \textsc{CodiEsp} annotates diagnosis codes only, allergies, medications, and demographics are explicitly out of scope. Because uncached API inference shows substantial span-offset jitter even at temperature 0.0 (Section~\ref{sec:controls}), comparisons run deterministically over SHA-256-indexed replay caches alongside an uncached $N=3$ stochasticity audit.
+
+\section{Methodology}
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  node distance=4.5mm and 5.5mm,
+  box/.style={
+    draw=#1, thick, rounded corners=3pt, fill=white,
+    align=left, inner sep=4.5pt, minimum height=1.55cm, text width=3.15cm
+  },
+  arr/.style={->, >=Stealth, semithick, draw=black!80}
+]
+\node[box=cdimuted] (in) {\textbf{1. Clinical Input}\\
+Clean + 7-class degraded ES/EN notes or \textsc{CodiEsp} prose.\\
+Quality: \texttt{ocr-noise-v2}.};
+
+\node[box=cdinavy, right=of in] (ext) {\textbf{2. Grounded Extraction}\\
+4 FHIR R4B resources (11 paths); deterministic span lock.\\
+\texttt{V2-02} partial drop; $\le 2$ repairs.};
+
+\node[box=cditeal, right=of ext] (code) {\textbf{3. Hybrid CIE-10-ES Coding}\\
+BM25+MiniLM RRF ($w_{\mathrm{lex}}=0.8$), context union ($\le 40$), crosswalk.\\
+Constrained LLM selector + abstain.};
+
+\node[box=cdiamber, right=of code] (crc) {\textbf{4. Scorer \& Mondrian CRC}\\
+\texttt{coder-v2} (+150-note OOD fit).\\
+4 strata $\{\mathrm{h},\mathrm{l}\}\times\{\mathrm{crit},\mathrm{non}\}$;\\
+$(\alpha_{\mathrm{crit}},\alpha_{\mathrm{non}})=(0.0075,0.10)$.};
+
+\node[draw=cditeal, thick, dashed, rounded corners=3pt, fill=cdibg,
+      below=5.5mm of $(ext.south)!0.5!(code.south)$,
+      text width=12.6cm, align=center, inner sep=4.5pt] (aci)
+{\textbf{5. Selective Gate \& Online Per-Stratum ACI:} Accept low-risk predictions ($S_i \le \hat{\lambda}_g$); route high-risk ($S_i > \hat{\lambda}_g$), schema-failed, or abstained items to human review. Sample 10\% of auto-accepted fields to update $\alpha_{t+1,g} \in [0.001, 0.999]$ per stratum ($T=5$ epochs) without oracle labels.};
+
+\draw[arr] (in) -- (ext);
+\draw[arr] (ext) -- (code);
+\draw[arr] (code) -- (crc);
+\draw[arr] (crc.south) |- (aci.east);
+\draw[arr, dashed, draw=cditeal] (aci.south west) -- ++(0,-3.5mm) -| ([xshift=4mm]crc.south) node[pos=0.26, below, font=\scriptsize, color=cditeal] {10\% audited error feedback $\rightarrow$ adaptive $\hat{\lambda}_{t+1,g}$};
+\end{tikzpicture}
+\caption{End-to-end architecture pairing deterministic evidence grounding, hybrid CIE-10-ES coding with vintage crosswalks, observable Mondrian Conformal Risk Control ($S_i \le \hat{\lambda}_g$), and 10\%-audited online per-stratum ACI feedback.}
+\label{fig:arch}
+\end{figure*}
+
+Figure~\ref{fig:arch} diagrams our modular reliability pipeline. Every component operates strictly sequentially from zero-shot extraction (\texttt{B1}) through bounded repair (\texttt{B2}) and conformal gating (\texttt{B3}) to OOD coding transfer.
+
+\subsection{Grounded Extraction \& Bounded Repair (\texttt{B1} $\rightarrow$ \texttt{B2})}
+Zero-shot extraction (\texttt{B1}) issues one structured call validated by Pydantic and FHIR schemas. \texttt{B2} adds deterministic evidence grounding: the extractor outputs verbatim \texttt{evidence\_text} quotes, which \texttt{resolve\_evidence} deterministically maps to \texttt{[start:end]} character offsets via exact match, accent-folded/whitespace-collapsed match, or fuzzy sequence alignment (\texttt{\_locate\_fuzzy} ratio $\ge 0.70$). Separately, printed fields (\texttt{ValueForm.PRINTED}) must satisfy surface containment in \texttt{\_supports\_surface} (exact folded containment or window similarity $\ge 0.85$ with an explicit digit-preservation guard preventing OCR character slips such as \texttt{tipo 1} vs.\ \texttt{tipo 2}). Negated assertions widen to their enclosing clause and require a lexical negation cue. Violations trigger up to two targeted repair turns (\texttt{max\_retries=2}) returning field-indexed diagnostics; invalid documents at cap fail explicitly (\texttt{documents\_missing}). For heterogeneous real prose (\texttt{V2-02}), \emph{mention-level partial grounding} retains verified diagnoses and drops isolated ungrounded spans instead of discarding the entire note, guaranteeing 100\% verbatim groundedness whenever at least one diagnosis survives.
+
+\subsection{Hybrid CIE-10-ES Coding \& Retired-Code Crosswalk (\texttt{V2-01})}
+All coding outputs must match the official CIE-10-ES 2026 index or abstain (\texttt{null}). V2 upgrades V1's BM25 + rule-based reranker in three stages:
+\begin{enumerate}
+  \item \textbf{2020$\leftrightarrow$2026 Crosswalk:} Reversing official conversion tables \cite{sanidad2026cie10es} yields a deterministic map from 1,726 retired 2020 codes to 2026 successors via transitive chaining, prefix expansion, and trailing-X fallback.
+  \item \textbf{Context-Expanded Hybrid Retrieval:} All 74,260 code descriptions are embedded once (384-d \texttt{paraphrase-multilingual-MiniLM-L12-v2} \cite{reimers2019sentencebert}) and fused with BM25 \cite{robertson2009probabilistic} via Reciprocal Rank Fusion \cite{cormack2009reciprocal} ($k=60$, $w_{\mathrm{lex}}=0.8$, top-100 lists). Querying both the bare mention and \texttt{mention + surrounding sentence}, then taking their union (20 per query, capped at 40, mean 34.2), breaks single-query recall ceilings. In our offline reranker ablation only (Table~\ref{tab:codiesp-coding} Row~7), a quantized INT8 cross-encoder (\texttt{mmarco-mMiniLMv2-L12-H384-v1}) adds a 0.01 z-scored tie-breaker alongside a 0.1 sentence-IDF overlap bonus over lexical rules; the final LLM selector operates directly on the union candidate pool without cross-encoder pre-filtering.
+  \item \textbf{Constrained Batched LLM Selector:} One schema-validated call per note presents all present mentions, local sentences, and candidate pairs, forcing selection strictly from each mention's pool or \texttt{null} abstention; out-of-list codes are rejected (\texttt{invalid\_choice}).
+\end{enumerate}
+
+\subsection{Observable Mondrian CRC \& Decoupled Budgets (\texttt{B3})}
+To avoid leaking hidden corruption labels at test time, fields partition into four \emph{observable} Mondrian groups $g \in \{\mathrm{high},\mathrm{low}\} \times \{\mathrm{critical},\mathrm{non\text{-}critical}\}$ using frozen harm tiers and binary note quality ($\hat{q}(x) \ge \tau_q$). Because proxy definition affects risk stratification, we report both legacy \texttt{structure-damage-v1} (section-header integrity, calibration median $\tau_q = 0.8400$) and active template-free \texttt{ocr-noise-perplexity-v2} ($\tau_q = 0.8881$, combining letter-digit mix noise, mojibake density, character deflate perplexity above 3.5~bits/byte, and line duplication).
+
+Given risk/nonconformity scores $S_i \in [0, 1]$ (where larger $S_i$ denotes higher predicted error risk), stratum tolerance $\alpha_g \in (0, 1)$, calibration index set $I_g$ of size $n_g = |I_g|$, and analytical reviewer error $e_r \in [0, 1)$, Conformal Risk Control \cite{angelopoulos2024conformal} selects the maximum cutoff accepting predictions with $S_i \le \hat{\lambda}_g$:
+\begin{equation}
+  \hat{\lambda}_g = \max \left\{ \lambda \in \mathcal{S}_g \cup \{1.0\} :
+  \frac{\mathrm{w}(\lambda) + e_r \cdot \mathrm{esc}(\lambda) + 1}{n_g + 1} \le \alpha_g \right\},
+\end{equation}
+where $\mathrm{w}(\lambda) = \sum_{i \in I_g} \mathbf{1}[S_i \le \lambda \wedge y_i \neq \hat{y}_i]$ counts accepted errors and $\mathrm{esc}(\lambda) = \sum_{i \in I_g} \mathbf{1}[S_i > \lambda]$ counts escalated items. Failed notes default to $\mathrm{esc}$ (fail-safe escalation). Uniform $\alpha_g=\alpha$ forces unnecessary clinician review on non-critical fields to push critical miss below 2\%; decoupled CRC fixes $\alpha_{\mathrm{non}}=0.10$ and sweeps $\alpha_{\mathrm{crit}}$, choosing $\alpha_{\mathrm{crit}}=0.0075$ on \texttt{calibration}. Throughout evaluation, \emph{review volume} divides escalated fields over all evaluable fields ($18,918$ degraded-only in Pareto sweeps; $37,724$ combined in \texttt{ablation}), whereas \emph{critical miss} divides unescalated wrong critical assertions by stated critical labels ($4,800$ on degraded \texttt{dev}); the label-aware oracle review floor in stratum $g$ is $\max(0, \mathrm{err}_g - \alpha_g)$. A post-hoc diagnostic audits overlap against all 7 corruption families vs.\ an 85\% coverage floor.
+
+\subsection{Domain-Agnostic Scoring, OOD Recalibration \& Per-Stratum ACI}
+\paragraph{Why synthetic confidence fails OOD.} The rule-based \texttt{heuristic-v1} score penalizes negation, printed form, low $\hat{q}(x)$, and mojibake. Its learned replacement \texttt{calibrated-lr-v1} trains 5-fold patient-grouped $L_2$ logistic regression ($C=1.0$) over 19 \texttt{observable-v1} extraction features spanning field type, presence, quality, duplicates, character edits, and surface noise markers (\texttt{mojibake}, \texttt{digit\_words}, \texttt{midword}, \texttt{negcue}). Because real UTF-8 \textsc{CodiEsp} case reports lack synthetic mojibake and bullet structure, \texttt{calibrated-lr-v1} degrades severely OOD.
+
+\paragraph{Domain-agnostic coding uncertainty (\texttt{coder-v2}) \& OOD recalibration (\texttt{V2-04}).} For diagnosis coding, we replace surface cues with 12 completely distinct \texttt{coder-uncertainty-v1} features: retrieval and rerank top-1/top-2 margins and Shannon entropies, bi-encoder cosine similarity for both selected and top-1 codes, LLM status/rank/offline-agreement, optional logprobs or $N\ge 2$ self-consistency, and \texttt{view\_consistency} (agreement fraction across retrieval top-1, rerank top-1, and LLM-selected top-1 views). When OOD monitors trip ($\mathrm{AUC}<0.80$, review $>0.50$, or covariate drift), \texttt{V2-04} draws 150 disjoint \textsc{CodiEsp} \texttt{train} cases (zero \texttt{dev}/\texttt{test} overlap), refits 5-fold article-grouped \texttt{coder-v2} out-of-fold, and recalibrates Mondrian thresholds. Evaluating both all-mention and \emph{coded-only} streams separates scorer discrimination from LLM abstentions.
+
+\paragraph{Per-stratum online ACI.} When recalibration is absent under distribution shift, online ACI \cite{gibbs2021adaptive} independently adapts $\alpha_{t,g}$ across sequential 20-document windows ($\gamma=0.02$, clipped to $[0.001, 0.999]$). Auditing a random 10\% of auto-accepted items avoids escalation bias: once stratum $g$ gathers $\tilde{a}_{t,g} \ge \mathrm{MIN\_STRATUM\_AUDITS} = 5$ audited items (with $\tilde{e}_{t,g}$ audited wrong out of $A_{t,g}$ accepted, $E_{t,g}$ escalated, $N_{t,g}=A_{t,g}+E_{t,g}$), only $\alpha_{t,g}$ updates via
+\begin{align}
+  \hat{\ell}_{t,g} &= \frac{A_{t,g}(\tilde{e}_{t,g}/\tilde{a}_{t,g}) + e_r E_{t,g}}{N_{t,g}}, \\
+  \alpha_{t+1,g} &= \mathrm{clip}\!\left(\alpha_{t,g} + \gamma(\alpha_g^* - \hat{\ell}_{t,g}),\, 10^{-3},\, 0.999\right),
+\end{align}
+holding sparse strata fixed across horizon $T=5$ epochs.
+
+\section{Experimental Protocol}
+
+Primary extraction and batched reranking use \texttt{deepseek/deepseek-flash} (\texttt{--reasoning off}, \texttt{max\_tokens=8192}). Local capability checks run 4-bit \texttt{Qwen2.5-7B-Instruct-AWQ} under \texttt{vLLM} on rented Colab Pro A100 40~GB hardware (EUR~1.50/h amortised wall time---explicitly never an on-premise claim). Uncached variance checks run $N=3$ repeats at temperature 0.0 on \texttt{mistral/mistral-medium-latest}. All confidence intervals use paired document-cluster bootstraps (seed \texttt{20260101}; 1,000 resamples for synthetic \texttt{B1}--\texttt{B3}/\texttt{golden}; 2,000 for \textsc{CodiEsp}). Hyperparameters and cutoffs lock strictly on \texttt{calibration} or \texttt{train}; \texttt{golden} remained sealed until one single frozen read without re-tuning. Under explicit scope guardrails, we report analytical reviewer sensitivity alongside $e_r=0$ defaults, audit harm tiers solely via an unapplied LLM proxy (\texttt{deepseek/deepseek-chat}), and claim neither real discharge-summary extractability nor regulatory certification.
+
+\section{Results \& Analysis}
+
+\subsection{Synthetic Extraction, Mondrian CRC \& Sealed Golden}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\caption{Controlled synthetic \texttt{dev} ($400$ paired ES/EN notes), combined conformal ablation ($37,724$ clean+degraded fields), degraded-only Pareto ($18,918$ fields), and once-only \texttt{golden} ($60$ patients, $240$ variants) assuming $e_r=0$. Active (\texttt{ocr-noise-perplexity-v2}, cutoff $0.8881$) and legacy (\texttt{structure-damage-v1}, $0.8400$) proxy regimes are explicitly separated.}
+\label{tab:synth}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Policy / Baseline & Population \& Proxy & Clean (F1 / Cov / Miss / Rev) & Degraded / Stratum Readout & Critical / Stratum Highlight \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Panel A: Benchmark v1.0, Combined 37.7k Ablation \& Degraded 18.9k Pareto (\texttt{ocr-noise-perplexity-v2})}} \\
+\texttt{B1} Zero-shot (1 call) & \texttt{dev} pair (400, \texttt{ocr-v2}) & 99.7 / 99.7 / 0.1 / 0.0\% & 46.1 / 30.1 / 76.6 / 0.0\% (\texttt{dev deg}) & 223/400 schema fails \\
+\texttt{B2} + Bounded repair & \texttt{dev} pair (400, \texttt{ocr-v2}) & 99.8 / 99.8 / 0.0 / 0.0\% & 79.9 / 74.7 / 36.1 / 0.0\% (\texttt{dev deg}) & 43/400 fails; 5.1\% unsupp. \\
+\texttt{B3} + Heuristic Mondrian ($\alpha=0.10$) & \texttt{dev} pair + 37.7k (\texttt{ocr-v2}) & 99.8 / 99.8 / 0.0 / 1.6\% & 79.9 / 88.1 / 16.0 / 33.6\% (\texttt{dev deg}) & Comb.\ strata: 97.9/97.3/90.5/90.0\% \\
+\texttt{V2-08} Clean Prose Mirror & \texttt{dev-prose} (400 clean) & 99.9 / 99.9 / 0.0 / 3.0\% & --- & EUR 0.00122/var vs 0.00155 pooled V1 \\
+\texttt{calibrated-lr-v1} Global ($\alpha=0.10$) & Combined 37,724 flds & OOF AUC 0.938 / Brier 0.042 & \texttt{l/c} cov \textbf{75.1\% FAIL}, \texttt{l/n} \textbf{83.4\% FAIL} & Pooled rev 1.5\%, \texttt{l/c} rev 0.0\% \\
+\texttt{calibrated-lr-v1} Mondrian ($\alpha=0.10$) & Combined 37,724 flds & OOF AUC 0.938 / Brier 0.042 & \texttt{l/c} 90.5\%, \texttt{l/n} 89.1\%, 6.7\% pool rev & \texttt{l/c} stratum rev 15.5\% (oracle 14.9\%) \\
+Decoupled CRC ($\alpha_{\mathrm{c}}=0.0075,\alpha_{\mathrm{n}}=0.10$) & \texttt{dev deg} 18,918 flds & --- & Crit miss \textbf{1.54\%}, deg rev \textbf{42.9\%} & $-31.5$~pp rev vs uniform (74.4\%) \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Panel B: Frozen Legacy Proxy (\texttt{structure-damage-v1}) \& Once-Only Unsealed \texttt{golden}}} \\
+\texttt{calibrated-lr-v1} Global ($\alpha=0.10$) & Combined 37,724 flds & OOF AUC 0.921 / Brier 0.044 & \texttt{l/c} cov \textbf{67.8\% FAIL}, \texttt{l/n} \textbf{84.7\% FAIL} & Pooled rev 2.3\%, \texttt{l/c} rev 0.0\% \\
+\texttt{calibrated-lr-v1} Mondrian ($\alpha=0.10$) & Combined 37,724 flds & OOF AUC 0.921 / Brier 0.044 & \texttt{l/c} 89.0\%, \texttt{l/n} 88.7\%, 5.2\% pool rev & \texttt{l/c} stratum rev 21.4\% (oracle 22.2\%) \\
+Decoupled CRC ($0.0075/0.10$) & \texttt{dev deg} 18,918 flds & --- & Crit miss \textbf{1.46\%}, deg rev \textbf{37.1\%} & $-31.0$~pp rev vs uniform (68.1\%) \\
+Frozen \texttt{golden} ($0.0075/0.10$) & \texttt{golden} (60 pts) & 98.8 / --- / 0.0 / 17.2\% & Deg 77.4 F1 / \textbf{0.8\%} miss / \textbf{39.2\%} rev & \texttt{h/c} 99.1\%, \texttt{l/c} 99.1\%, \textbf{\texttt{h/n} 80.5\%} \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+Table~\ref{tab:synth} tracks extraction and conformal calibration across clean and corrupted variants (1,000 paired bootstraps). On clean templates, \texttt{B1}--\texttt{B3} saturate near 99.8\% Macro F1 with 0/15,762 unsupported claims. Under seeded degradations, zero-shot \texttt{B1} fails schemas on 223/400 documents (46.1\% Macro F1, 76.6\% critical miss). Bounded schema repair (\texttt{B2}; 1,069 ledger calls across 800 variants, 181 recovered, 43 still invalid) raises Macro F1 $+33.8$~pp (95\% CI $+29.2$ to $+38.6$) to 79.9\% and cuts critical miss $-40.5$~pp to 36.1\%, leaving 5.1\% unsupported spans (636/12,561), 64.9\% negation accuracy, and an ES/EN gap (76.9\% F1 / 46.7\% miss ES vs.\ 82.6\% / 25.9\% EN). Harm-weighted miss remains closely aligned across scaling rubrics (28.5\% clinical $5/3/1$, 26.4\% flat $1/1/1$, 30.9\% $10/3/1$). On 400 clean \texttt{dev-prose} notes (\texttt{V2-08}, 401 calls), extraction retains 99.9\% F1 at 3.0\% review and EUR~0.00122/variant (4.66~s/doc) vs.\ V1's pooled EUR~0.00155/variant across all 800 clean+degraded twins (EUR~1.241/800, or EUR~0.00310 / 16.86~s summed per patient pair). Adding uniform $\alpha=0.10$ Mondrian CRC (\texttt{B3}) increases degraded coverage $+13.4$~pp (95\% CI $+10.8$ to $+16.7$) to 88.1\% and lowers critical miss $-20.1$~pp ($-23.7$ to $-17.0$) to 16.0\% at 33.6\% degraded review.
+
+\paragraph{Global failure and decoupled budgets.} Across all 37,724 combined \texttt{dev} fields calibrated on 60,478 \texttt{calibration} fields (\texttt{calibrated-lr-v1}, OOF AUC 0.938 / Brier 0.042 under \texttt{ocr-noise-v2}; 0.921 / 0.044 under \texttt{structure-damage-v1}) at uniform $\alpha=0.10$, global CRC hits marginal coverage (88.8\%--89.5\%) by sending 0.0\% of \texttt{low/critical} fields to review, collapsing \texttt{low/critical} coverage to \textbf{75.1\%} ($n=8,307$, \texttt{ocr-noise-v2}) and \textbf{67.8\%} ($n=4,431$, \texttt{struct-v1}), while failing \texttt{low/non\_critical} too (83.4\%--84.7\%). Conditioning by Mondrian strata locks all groups near 90\% while keeping \texttt{low/critical} stratum review (15.5\% / 21.4\%) within 1~pp of the oracle minimum $\max(0,\mathrm{err}-\alpha)$ (14.9\% / 22.2\%). On the 18,918 degraded-only fields (Figure~\ref{fig:synth-pareto}), decoupled CRC ($\alpha_{\mathrm{crit}}=0.0075, \alpha_{\mathrm{non}}=0.10$) achieves $\le 2\%$ critical miss at \textbf{42.9\%} review (1.54\% miss; $-31.5$~pp vs.\ uniform 74.4\%) under \texttt{ocr-noise-v2}, and \textbf{37.1\%} review (1.46\% miss; 26.8\% across all 37,724 fields; $-31.0$~pp vs.\ 68.1\%) under legacy \texttt{structure-damage-v1}.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.78\linewidth,
+  scale only axis,
+  height=4.4cm,
+  xlabel={Degraded fields sent to review (\%)},
+  ylabel={Critical-field miss (\%)},
+  xmin=0, xmax=102,
+  ymin=0, ymax=38,
+  grid=both,
+  grid style={cdigrid, solid, line width=0.35pt},
+  tick label style={font=\scriptsize},
+  label style={font=\footnotesize},
+  legend style={font=\tiny, at={(0.98,0.97)}, anchor=north east, fill=white, fill opacity=0.92, draw=cdigrid, cells={anchor=west}},
+]
+\addplot[color=cdimuted, thick, dashed, forget plot] coordinates {(0,2) (102,2)};
+\node[font=\tiny, anchor=south west, color=cdimuted, fill=white, inner sep=1pt] at (axis cs:78,2.6) {2\% target};
+
+\addplot[color=cdimuted, thick, dotted] coordinates {
+  (99.44,0.0) (91.08,0.125) (78.61,0.5) (67.39,0.833) (61.91,1.0) (59.95,1.583)
+  (56.59,3.188) (52.19,5.938) (45.15,10.146) (39.88,14.646) (31.26,18.188)
+  (20.94,22.688) (12.02,27.562) (4.37,31.354) (0.0,36.083)
+};
+\addlegendentry{Heuristic threshold}
+
+\addplot[color=cdiamber, thick, dashdotted] coordinates {
+  (99.87,0.0) (93.18,0.792) (87.31,1.312) (83.20,1.5) (76.00,3.875) (65.65,5.146)
+  (52.55,7.187) (40.26,11.167) (33.61,16.0) (21.57,20.354) (8.09,29.083) (0.0,36.083)
+};
+\addlegendentry{Mondrian (uniform $\alpha$)}
+
+\addplot[color=cdinavy, thick, densely dashed] coordinates {
+  (98.13,0.0) (89.05,0.646) (80.56,1.229) (74.44,1.542) (62.43,2.271)
+  (53.44,3.458) (44.32,4.667) (34.24,7.042) (27.76,8.104) (17.85,12.0)
+  (13.34,15.417) (7.43,24.667) (0.0,36.083)
+};
+\addlegendentry{Calibrated Mondrian}
+
+\addplot[color=cditeal, very thick, mark=*, mark size=1.3pt] coordinates {
+  (50.26,0.0) (47.26,0.188) (44.34,0.646) (43.33,1.229) (42.91,1.542)
+  (35.44,2.271) (30.69,3.458) (27.37,4.667) (22.24,7.042) (19.86,8.104)
+  (15.79,12.0) (13.34,15.417) (10.94,24.667) (6.55,36.083)
+};
+\addlegendentry{Decoupled ($\alpha_{\mathrm{non}}=0.10$)}
+
+\addplot[only marks, mark=diamond*, mark size=2.6pt, color=cdiamber] coordinates {(37.15,1.458)};
+\addlegendentry{Legacy \texttt{struct-v1} opt.}
+
+\node[font=\tiny, color=cditeal, fill=white, inner sep=1pt] (dec) at (axis cs:66,15.5) {Decoupled: 42.9\% / 1.54\%};
+\draw[->, >=Stealth, ultra thin, color=cditeal] (dec.south west) -- (axis cs:43.4,1.95);
+\node[font=\tiny, color=cdiamber, fill=white, inner sep=1pt] (leg) at (axis cs:64,9.5) {Legacy: 37.1\% / 1.46\%};
+\draw[->, >=Stealth, ultra thin, color=cdiamber] (leg.south west) -- (axis cs:37.6,1.85);
+\end{axis}
+\end{tikzpicture}
+\caption{Synthetic \texttt{dev} degraded Pareto curves (\texttt{ocr-noise-perplexity-v2}; 18,918 fields, $e_r=0$). Decoupling $\alpha_{\mathrm{non}}=0.10$ cuts review by 31.5~pp vs.\ uniform calibrated CRC (and 31.0~pp under legacy \texttt{structure-damage-v1}).}
+\label{fig:synth-pareto}
+\end{figure}
+
+\paragraph{Once-only \texttt{golden} confirmation and caveat.} Freezing all parameters prior to one unsealed read of the 60-patient \texttt{golden} set (240 variants, EUR~0.9078, 93.8\% valid) reduces degraded critical miss from 42.7\% raw (610/1,427) to \textbf{0.8\% (11/1,427)} at 39.2\% degraded field review (100.0\% note-variant escalation; 0.4\% combined miss). Three degraded strata satisfy coverage bounds (99.1\% \texttt{h/c}, 99.1\% \texttt{l/c}, 89.5\% \texttt{l/n}), while degraded \texttt{high/non\_critical} honestly drops to \textbf{80.5\%} (95\% CI 71.5--87.8) at 0\% review under its frozen threshold (1.0000).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.60\linewidth,
+  scale only axis,
+  height=5.2cm,
+  xbar=0pt,
+  xmin=28, xmax=103,
+  ymin=-0.6, ymax=10.9,
+  xlabel={Post-review coverage (\%, 95\% CI)},
+  ytick={0,1,2,3,4,5,6,7,8,9,10},
+  yticklabels={
+    \textbf{Low / Non-crit.},
+    \textbf{Low / Critical},
+    \textbf{High / Non-crit.},
+    \textbf{High / Critical},
+    Redundancy / conf.,
+    Structural loss,
+    Layout split,
+    Negation cues,
+    Encoding noise,
+    Lexical typos,
+    Capture / trunc.
+  },
+  tick label style={font=\scriptsize},
+  label style={font=\footnotesize},
+  xmajorgrids=true,
+  grid style={cdigrid, solid, line width=0.3pt},
+  legend style={font=\tiny, at={(0.03,0.58)}, anchor=west, fill=white, fill opacity=0.92, draw=cdigrid},
+]
+\addplot[color=cdimuted, thick, dashed, forget plot] coordinates {(85,-0.6) (85,10.9)};
+\addplot[color=black!75, thick, dotted, forget plot] coordinates {(90,-0.6) (90,10.9)};
+\addplot[color=cdigrid, thick, forget plot] coordinates {(28,3.5) (103,3.5)};
+
+\node[font=\tiny, anchor=north east, color=cdimuted] at (axis cs:84.2,10.8) {85\%};
+\node[font=\tiny, anchor=north west, color=black!80] at (axis cs:90.6,10.8) {90\%};
+
+\addplot+[
+  only marks, mark=*, mark size=1.7pt, color=cdinavy,
+  error bars/.cd, x dir=both, x explicit, error bar style={line width=1.0pt, color=cdinavy}
+] coordinates {
+  (51.4,10.15) +- (3.2,3.3)
+  (65.3,9.15)  +- (6.9,6.5)
+  (76.9,8.15)  +- (5.0,4.7)
+  (83.0,7.15)  +- (3.0,3.0)
+  (86.9,6.15)  +- (2.2,2.1)
+  (87.1,5.15)  +- (3.9,3.2)
+  (87.8,4.15)  +- (3.2,2.8)
+  (97.9,3.15)  +- (1.3,1.1)
+  (97.3,2.15)  +- (1.7,1.3)
+  (90.5,1.15)  +- (1.2,1.0)
+  (90.0,0.15)  +- (1.7,1.4)
+};
+\addlegendentry{\texttt{ocr-noise-v2}}
+
+\addplot+[
+  only marks, mark=square*, mark size=1.5pt, color=cdiamber,
+  error bars/.cd, x dir=both, x explicit, error bar style={line width=1.0pt, color=cdiamber}
+] coordinates {
+  (37.6,9.85) +- (4.2,4.1)
+  (62.0,8.85) +- (7.7,7.1)
+  (50.7,7.85) +- (7.9,7.8)
+  (75.3,6.85) +- (3.5,3.2)
+  (85.5,5.85) +- (2.3,2.1)
+  (85.2,4.85) +- (4.1,3.7)
+  (85.6,3.85) +- (3.7,3.1)
+  (93.2,2.85) +- (1.3,1.2)
+  (93.9,1.85) +- (1.4,1.3)
+  (89.7,0.85) +- (2.3,2.0)
+  (88.7,-0.15) +- (2.6,2.4)
+};
+\addlegendentry{\texttt{struct-damage-v1}}
+\end{axis}
+\end{tikzpicture}
+\caption{Per-class coverage blind spots vs.\ observable Mondrian strata (\texttt{dev} degraded / combined strata, $\alpha=0.10$, \texttt{heuristic-v1}). Across both proxies, observable strata hold $\ge 88.7\%$, masking four token-level corruption classes below the 85\% floor.}
+\label{fig:class-diag}
+\end{figure}
+
+\paragraph{Residual class blind spots.} Figure~\ref{fig:class-diag} shows why pooled and even observable Mondrian metrics need adversarial attribution: under \texttt{ocr-noise-v2} (\texttt{struct-v1}), structural edits stay above the 85\% floor (\texttt{layout} 86.9\%, \texttt{structural\_loss} 87.1\%, \texttt{redundancy} 87.8\%), while all four token-level and semantic classes fail it: \texttt{capture} 51.4\% (37.6\%), \texttt{lexical} 65.3\% (62.0\%), \texttt{encoding} 76.9\% (50.7\%), and \texttt{negation} 83.0\% (75.3\%). Coarse layout checks under-detect token-level OCR noise and polarity inversions.
+
+\subsection{Real-Text OOD Diagnosis Coding (\textsc{CodiEsp})}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\caption{Real-text \textsc{CodiEsp} \texttt{dev} (250 case reports, 2,677 gold codes) end-to-end coding ablation with 2,000 paired document bootstraps (seed \texttt{20260101}). \texttt{V2} doubles exact micro F1 over \texttt{V1} ($+20.79$~pp, $p=0.0000$) and $+19.01$~pp over V2 BM25 base.}
+\label{tab:codiesp-coding}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllrrrrrrr@{}}
+\toprule
+Pipeline / Extraction Base & Retriever & Reranker & Xwalk & Ment.@1 & Micro P & Micro R & Exact F1 ($\Delta$ V1) & $\Delta$ V2 base & Macro F1 & 3-Char F1 \\
+\midrule
+V1 \texttt{FR-14} (223/250 valid, 2,796 m.) & BM25 & Lexical & No & 20.2\% & 21.7\% & 18.6\% & 20.0\% (ref.) & --- & 17.6\% & 23.9\% \\
+V1 + \texttt{V2-01} offline (+CE) & Hybrid RRF & CE + lex & Yes & 22.3\% & 22.2\% & 21.5\% & 21.9\% (+1.85~pp) & --- & 19.6\% & --- \\
+V1 + \texttt{V2-01} batched LLM & Hybrid RRF & LLM sel. & Yes & 30.0\% & 56.6\% & 28.7\% & 38.1\% (+18.10~pp) & --- & 33.8\% & 42.1\% \\
+\midrule
+V2 (\texttt{V2-02} 250/250 valid, 3,184 m.) base & BM25 & Lexical & No & 20.4\% & 22.0\% & 21.6\% & 21.8\% (+1.78~pp) & ref. & 19.8\% & --- \\
+V2 + Crosswalk only & BM25 & Lexical & Yes & 20.4\% & 23.5\% & 23.0\% & 23.3\% (+3.25~pp) & +1.47~pp & 21.3\% & --- \\
+V2 + Hybrid RRF ($w_{\mathrm{lex}}=0.8$) + Xwalk & Hybrid RRF & Lexical & Yes & 22.0\% & 22.0\% & 24.4\% & 23.1\% (+3.12~pp) & +1.34~pp & 21.5\% & --- \\
+V2 + ONNX Cross-Encoder & Hybrid RRF & CE + lex & Yes & 22.2\% & 22.2\% & 24.6\% & 23.3\% (+3.33~pp) & +1.55~pp & 21.8\% & --- \\
+\textbf{V2 End-to-End (\texttt{V2-02} + \texttt{V2-01})} & Hybrid RRF & \textbf{LLM sel.} & Yes & \textbf{29.5\%} & \textbf{55.5\%} & \textbf{32.3\%} & \textbf{40.8\% (+20.79~pp)} & \textbf{+19.01~pp} & \textbf{36.6\%} & \textbf{45.4\%} \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+Oracle-span experiments (\texttt{FR-02}) establish that lexical coding saturates on \textsc{CodiEsp} at 29.8\% \texttt{dev} / 30.0\% \texttt{test} exact micro F1 ($-6.0$ / $-5.8$~pp below ES synthetic), amplified by 8.1\% code retirement (217/2,677 retired 2020 labels). End-to-end V1 fails schemas on 27/250 notes (2,796 present mentions) and gets 20.0\% exact micro F1. Table~\ref{tab:codiesp-coding} isolates each improvement across consistent V1 (\texttt{20.02\%}) and V2-base (\texttt{21.80\%}) references:
+\begin{itemize}
+  \item \textbf{Vintage crosswalk \& context pooling:} The deterministic crosswalk recovers 217/217 retired gold mentions (index coverage $91.9\%\rightarrow 100\%$). Context-expanded BM25+dense union breaks bare-mention recall@20 ceilings from 40.7\% to \textbf{57.7\%@20} (63.8\%@50) over V1 mentions, and 40.2\%$\rightarrow$\textbf{57.0\%@20} (63.6\%@50; mean 34.2 candidates) across V2's 3,184 mentions.
+  \item \textbf{Partial grounding \& constrained LLM selection:} Mention-level grounding recovers all 250/250 notes (52 ungrounded fragments dropped). Batched constrained selection emits 1,813 valid codes and abstains on 1,371 ambiguous items (1,272 \texttt{null} + 99 invalid choices rejected), lifting exact micro F1 to \textbf{40.8\%} (95\% CI $+18.82$ to $+22.72$~pp vs.\ V1, $p=0.0000$; 45.4\% 3-char block). Regarding reranking compute: V1's Python lexical reranker costs EUR~0.00; EUR~0.00149/doc (1,068~ms/doc, 221 live + 29 cache hits) measured running the \texttt{V2-01} LLM reranker on V1 mentions, whereas V2 end-to-end's EUR~0.00026/doc (228~ms/doc) reflects 38 live + 212 cache-hit calls (84.8\% cached).
+\end{itemize}
+
+\subsection{OOD Scorer Collapse, Recalibration \& Per-Stratum ACI}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\caption{\textsc{CodiEsp} \texttt{dev} OOD scorer discrimination, Mondrian CRC operating points ($e_r \in \{0, 0.02, 0.05\}$), coded-only conditioning ($1,813$ coded mentions; deployed auto-accept exact precision is $69.8\%$ over $905$ accepted items), and online ACI.}
+\label{tab:codiesp-crc}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Method / Regime & Scope ($N$) & AUC / Brier / LogLoss & Review Vol. & Acc.\ Prec. & Coverage & Crit.\ Miss \\
+\midrule
+V1 Static (\texttt{calibrated-lr-v1}, $\alpha=0.10$) & 2,796 mentions (79.8\% err) & 0.445 / 0.755 / 3.336 & 0.07\% & --- & \textbf{20.24\% FAIL} & 79.76\% \\
+V1 Fail-Safe (no OOD fit) & 2,796 mentions & --- & 100.0\% & --- & 100.00\% & 0.00\% \\
+\texttt{V2-03} Zero-Shot (\texttt{coder-v2}, synth fit) & 3,184 (1,813 coded) & 0.693 / 0.202 / 0.708 (0.648 / 0.288 / 1.006) & --- & --- & --- & --- \\
+\texttt{V2-04} Recalibrated (150 train, $\alpha=0.10, e_r=0$) & 3,184 all mentions & \textbf{0.895 / 0.119 / 0.346} & \textbf{71.6\%} & 69.8\% & \textbf{91.43\%} & 8.57\% \\
+\texttt{V2-04} Target $\le 2\%$ miss ($\alpha=0.025, e_r=0$) & 3,184 all mentions & 0.895 / 0.119 / 0.346 & 89.0\% & 82.6\% & 98.08\% & \textbf{1.92\%} \\
+\texttt{V2-04} Coded-Only Deployed ($\alpha=0.10$) & 1,813 coded (48.2\% err) & 0.730 / 0.209 / 0.607 & 50.1\% & 69.8\% & 84.94\% & 15.06\% \\
+\texttt{V2-04} Coded-Only Mondrian ($\alpha=0.10 / 0.025$) & 1,813 coded mentions & 0.730 / 0.209 / 0.607 & \textbf{63.3\%} / 89.6\% & --- & \textbf{91.29\%} / 98.62\% & 8.71\% / \textbf{1.38\%} \\
+\texttt{V2-04} Reviewer Error ($e_r=0.02 / 0.05, \alpha=0.10$) & 3,184 all mentions & 0.895 / 0.119 / 0.346 & 73.6\% / 78.6\% & --- & 90.99\% / 90.82\% & 9.01\% / 9.18\% \\
+\midrule
+V1 Single-Budget ACI (1 ep / 5 ep) & 2,796 stream & online & 45.7\% / 87.0\% & --- & 89.8\% FAIL / 98.4\% & --- \\
+V2 Per-Stratum ACI (1 ep / 5 ep) & 3,184 stream & online & 70.8\% / \textbf{70.3\%} & --- & 90.4\% (\texttt{h/c} 89.9\%) / \textbf{90.4\% PASS} & --- \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.78\linewidth,
+  scale only axis,
+  height=4.4cm,
+  xlabel={Mention fields sent to review (\%)},
+  ylabel={Critical-field miss after review (\%)},
+  xmin=-2, xmax=104,
+  ymin=-2, ymax=85,
+  grid=both,
+  grid style={cdigrid, solid, line width=0.35pt},
+  tick label style={font=\scriptsize},
+  label style={font=\footnotesize},
+  legend style={font=\tiny, at={(0.98,0.97)}, anchor=north east, fill=white, fill opacity=0.92, draw=cdigrid, cells={anchor=west}},
+]
+\addplot[color=cdimuted, thick, dashed, forget plot] coordinates {(0,2) (102,2)};
+\node[font=\tiny, anchor=south west, color=cdimuted, fill=white, inner sep=1pt] at (axis cs:6,2.8) {2\% target};
+
+\addplot[color=cdinavy, very thick, mark=*, mark size=1.1pt] coordinates {
+  (100.0,0.0) (98.81,0.22) (94.22,0.75) (91.93,1.35) (89.01,1.92)
+  (82.88,3.71) (75.60,6.56) (71.58,8.57) (62.66,14.16) (54.21,19.57)
+  (40.61,29.90) (29.08,41.43) (22.74,47.77)
+};
+\addlegendentry{V2 Mondrian ($e_r=0$)}
+
+\addplot[color=cditeal, thick, densely dashed] coordinates {
+  (100.0,2.0) (94.66,2.52) (89.48,3.58) (85.62,4.38) (78.77,6.76)
+  (73.62,9.01) (64.45,14.35) (56.03,19.37) (41.21,30.13) (23.27,47.70)
+};
+\addlegendentry{V2 ($e_r=0.02$)}
+
+\addplot[color=cdimuted, thick, dotted] coordinates {
+  (100.0,5.0) (85.62,6.95) (78.64,9.18) (73.52,11.21) (68.66,14.08)
+  (58.76,19.33) (42.53,30.14) (23.27,48.40)
+};
+\addlegendentry{V2 ($e_r=0.05$)}
+
+\addplot[only marks, mark=triangle*, mark size=2.8pt, color=cdiamber] coordinates {(0.07,79.76)};
+\addlegendentry{V1 static FAIL}
+
+\addplot[only marks, mark=diamond*, mark size=2.6pt, color=cditeal] coordinates {(63.32,8.71)};
+\addlegendentry{V2 coded-only ($\alpha=0.10$)}
+
+\node[font=\tiny, anchor=west, color=cdiamber, fill=white, inner sep=1pt] at (axis cs:3.5,79.5) {V1 static: 0.07\% / 79.8\%};
+\node[font=\tiny, color=cdinavy, fill=white, inner sep=1pt] (p10) at (axis cs:42,10.5) {$\alpha=0.10$: 71.6\% / 8.57\%};
+\draw[->, >=Stealth, ultra thin, color=cdinavy] (p10.east) -- (axis cs:70.5,8.65);
+\node[font=\tiny, color=cdinavy, fill=white, inner sep=1pt] (ptgt) at (axis cs:80,26) {$\le 2\%$: 89.0\% / 1.92\%};
+\draw[->, >=Stealth, ultra thin, color=cdinavy] (ptgt.south) -- (axis cs:88.9,2.8);
+\end{axis}
+\end{tikzpicture}
+\caption{\textsc{CodiEsp} \texttt{dev} review cost vs.\ critical miss. V1 static confidence collapses (79.76\% miss); 150-note OOD recalibration restores control across $e_r \in \{0, 0.02, 0.05\}$. Note: the coded-only diamond (63.32\% / 8.71\%) is normalized over $1,813$ LLM-coded mentions rather than all $3,184$ mentions.}
+\label{fig:codiesp-pareto}
+\end{figure}
+
+Figure~\ref{fig:codiesp-pareto} and Table~\ref{tab:codiesp-crc} demonstrate OOD confidence collapse and recovery. Synthetic \texttt{calibrated-lr-v1} drops from 0.921--0.938 AUC in-domain to \textbf{0.445 AUC / 0.755 Brier} on \textsc{CodiEsp}, flagging 0.07\% (2/2,796) mentions and failing at \textbf{20.24\% coverage (79.76\% miss)} unless reverted to V1's 100\% manual fail-safe. Domain-agnostic \texttt{coder-v2} transfers zero-shot at 0.693 AUC (0.708 log loss; 0.648 / 1.006 coded-only) and rises with 150 disjoint \texttt{train} notes to \textbf{0.895 AUC} (0.119 Brier / 0.346 log loss; 0.730 / 0.209 / 0.607 coded-only). Mondrian CRC at $\alpha=0.10$ restores \textbf{91.43\% coverage} at 71.6\% review (\textbf{63.3\%} on the 1,813 coded mentions alone when routing abstentions separately; 1.92\% miss at 89.0\% review under $\alpha=0.025$), and holds 90.82\%--90.99\% coverage under reviewer errors $e_r \in \{0.02, 0.05\}$ by escalating 73.6\%--78.6\%. Notice that applying the all-mention threshold directly to coded outputs (Row~6) yields 50.1\% review (69.8\% exact precision over 905 accepted items) at 84.94\% coverage because abstention mass shifts stratum quantiles. Online without \texttt{train} refit, per-stratum ACI tracks \textbf{90.4\% coverage at 70.3\% review (PASS)} in 5 epochs (\texttt{h/c} 90.1\%, \texttt{l/c} 92.7\%), whereas V1 single-budget 1-epoch fails (89.8\% FAIL).
+
+\subsection{Negative Controls \& Methodological Audits}
+\label{sec:controls}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\caption{Negative controls and variance audits on \texttt{dev}: 4-bit \texttt{Qwen2.5-7B-AWQ} ($432/800$ valid) vs.\ frontier API ($757/800$ valid), and uncached $N=3$ stochastic provider drift. Reported document latencies are pooled across variants ($760$ live frontier; $800$ local).}
+\label{tab:controls}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Experiment / Model & Variant / Sample & Valid Docs & Macro F1 (Mean$\pm$SD) & Crit.\ Miss & Unsupp.\ / Grounding Fail & Cost (EUR/var) & Pooled Doc p50/p95 (s) \\
+\midrule
+Frontier (\texttt{deepseek-flash}) & Clean ($n=400$) & 400/400 (100.0\%) & 99.8\% & 0.0\% & 0.0\% / 0 (0.0\%) & 0.00155 & 7.80 / 22.93 \\
+Frontier (\texttt{deepseek-flash}) & Degraded ($n=400$) & 357/400 (89.3\%) & 79.9\% & 36.1\% & 5.1\% / 26 (6.5\%) & (1.241 total) & (call p50 6.45~s) \\
+Local \texttt{Qwen2.5-7B-AWQ} (A100) & Clean ($n=400$) & \textbf{303/400 (75.8\%)} & \textbf{59.6\%} & \textbf{61.7\%} & 3.4\% / 52 (13.0\%) & 0.00117 & \textbf{34.78 / 98.20} \\
+Local \texttt{Qwen2.5-7B-AWQ} (A100) & Degraded ($n=400$) & \textbf{129/400 (32.3\%)} & \textbf{23.5\%} & \textbf{94.0\%} & 14.1\% / 112 (28.0\%) & (0.935 @ 1.50/h) & (call p50 21.76~s) \\
+Uncached $N=3$ (\texttt{mistral-medium}) & Clean ($50 \times 3$) & 48--49 / 50 & $78.0\% \pm 2.7$~pp & --- & 19.6\% (402/2,051) spans & --- & 1.1--1.2~s/call (9/48 exact) \\
+Uncached $N=3$ (\texttt{mistral-medium}) & Degraded ($50 \times 3$) & 35--42 / 50 & $53.6\% \pm 3.4$~pp & --- & 18.9\% (209/1,107) spans & --- & (3/34 exact; 4 HTTP 402) \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+Table~\ref{tab:controls} details three negative controls:
+(1) \textbf{Local 4-bit 7B fails safety gates:} Across 800 attempted variants, \texttt{Qwen2.5-7B-Instruct-AWQ} validates on \textbf{303/400 (75.8\%)} clean and \textbf{129/400 (32.3\%)} degraded notes (54.0\% overall), with 61.7\% clean / 94.0\% degraded critical miss, 3.4\%/14.1\% unsupported claims, and 52/112 grounding failures. At amortised Colab A100 cost (EUR~0.00117 vs.\ 0.00155/variant), doc inference runs $4.5\times$ slower (34.78~s p50 / 98.20~s p95; call p50 21.76~s vs.\ 6.45~s; 113.9 vs.\ 319.0~tok/s).
+(2) \textbf{Uncached stochasticity ($N=3$):} Repeating 50 pairs on \texttt{mistral-medium-latest} at temperature 0.0 yields 5.0~pp clean F1 spread ($78.0\%\pm 2.7$~pp SD; 19.6\% span offset drift) and 6.6~pp degraded spread ($53.6\%\pm 3.4$~pp; 3.1~pp SD excluding four transient HTTP~402 errors), motivating deterministic replay for regression testing.
+(3) \textbf{Proxy harm audit:} Blind \texttt{deepseek-chat} scoring of 40/44 instantiated fields yields 0.600 exact agreement (24/40) and $\mathrm{QWK}=0.669$, proposing four shifts (\texttt{Patient.birthDate} and \texttt{Condition.onsetDateTime} $\mathrm{imp}\!\rightarrow\!\mathrm{ctx}$; \texttt{Condition.code} $\mathrm{crit}\!\rightarrow\!\mathrm{imp}$; \texttt{MedicationRequest.\allowbreak{}medicationCodeableConcept} $\mathrm{imp}\!\rightarrow\!\mathrm{crit}$) that remain unapplied pending clinical coder adjudication.
+
+\section{Related Work}
+
+\paragraph{Clinical Extraction \& Spanish Diagnosis Coding.} Benchmarks such as \textsc{CodiEsp} (CLEF eHealth 2020) \cite{miranda2020overview} standardized diagnosis coding of published Spanish clinical case reports into CIE-10-ES. Modern coding systems combine BM25 \cite{robertson2009probabilistic} and dense multilingual encoders \cite{reimers2019sentencebert} via Reciprocal Rank Fusion \cite{cormack2009reciprocal} with LLM selection. We claim zero task novelty over \textsc{CodiEsp}, treating it strictly as an unmodified real-text OOD testbed (mapped to 2026 codes \cite{sanidad2026cie10es}) for selective risk control.
+
+\paragraph{Conformal Risk Control \& Group-Conditional Shift.} Split conformal prediction \cite{vovk2005algorithmic}, Risk-Controlling Prediction Sets \cite{bates2021distribution}, and Conformal Risk Control (CRC) \cite{angelopoulos2024conformal} bound monotone deployment risk without distributional assumptions, while Adaptive Conformal Inference (ACI) \cite{gibbs2021adaptive} recovers coverage dynamically under distribution shift. Extending this family to structured clinical extraction, we partition strictly on \emph{observable} note-quality and harm strata, decouple critical vs.\ non-critical tolerances, incorporate analytical reviewer errors $e_r$, and maintain independent per-stratum adaptive updates $\alpha_{t,g}$.
+
+\paragraph{Selective Prediction \& Synthetic Clinical Realism.} Prior work shows synthetic records from Synthea \cite{walonoski2018synthea} diverge structurally from real hospital charts and uncalibrated selective scores misrank OOD inputs \cite{geifman2017selective}. Rather than omitting malformed generations or reporting marginal accuracy, we charge parse failures against risk bounds, surface token-level degradation blind spots, and validate retrieval-based uncertainty recalibration across real case narratives.
+
+\section{Conclusion}
+
+Aggregate metrics and global confidence thresholds conceal systematic clinical risks: corrupted notes break zero-shot schemas, global calibration strips protection from \texttt{low/critical} fields (67.8\%--75.1\% coverage), and layout-cued confidence collapses OOD on \textsc{CodiEsp} (0.445 AUC, 20.24\% static coverage). Pairing bounded span-grounded repair with decoupled observable Mondrian CRC restores critical-field safety (0.8\%--1.54\% degraded miss at 37.1\%--42.9\% review), while context-expanded hybrid coding, vintage crosswalks, and partial grounding double \textsc{CodiEsp} micro F1 (20.0\%$\rightarrow$40.8\%) and domain-agnostic OOD recalibration plus per-stratum ACI restore 90.4\%--91.4\% coverage without synthetic layout cues.
+
+\section*{Limitations}
+\begin{enumerate}
+  \item \textbf{Synthetic-vs-real scope gap:} Synthetic templates (116--125 median tokens) are 2.9$\times$ shorter than \textsc{CodiEsp} and omit lab panels; real-text extraction accuracy across full hospital discharge charts remains unmeasured (\textsc{CodiEsp} evaluates diagnosis coding only).
+  \item \textbf{Reviewer accuracy model:} Coverage bounds assume perfect human verification by default ($e_r=0$) plus analytical sensitivity sweeps ($e_r \in \{0.02, 0.05\}$), not empirical multi-clinician review trials.
+  \item \textbf{Harm-weight provenance:} The 5/3/1 tiers were audited by an LLM proxy ($\mathrm{QWK}=0.669$), not certified clinicians; the four proposed shifts remain unapplied.
+  \item \textbf{Residual noise and stratum caveats:} Token-level corruptions (\texttt{capture}, \texttt{lexical}, \texttt{encoding}, \texttt{negation}) remain below the 85\% floor under observable Mondrian gating, and \texttt{golden} \texttt{high/non\_critical} dipped to 80.5\% at 0\% review.
+  \item \textbf{Compute framing:} 4-bit 7B local benchmarks reflect rented Colab Pro A100 timing (EUR~1.50/h), not an on-premise hospital cluster, and fail safety budgets cleanly.
+\end{enumerate}
+
+\section*{Ethics Statement}
+All synthetic EHR notes use deterministic \texttt{tietai-synthea} generation containing zero real patient data, and \textsc{CodiEsp} uses publicly licensed research case reports (CC-BY-4.0) under checksum verification. Because silent negation inversions or hallucinated codes can compromise patient care, all outputs enforce verbatim text grounding, abstain or escalate when conformal risk caps bind, and treat artifact model cards strictly as defensible risk-management engineering rather than medical device certification or EU AI Act conformity assessment.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\section{Offline Reproduction \& Benchmark Artifacts}
+
+All tables and figures regenerate offline with zero API calls under \texttt{uv}:
+\begin{verbatim}
+uv run ruff check . && uv run pytest -q
+uv run benchmark
+uv run eval gate
+uv run eval pareto --non-critical-alpha 0.10
+uv run eval conformal
+uv run eval ablation
+uv run eval head-to-head --resamples 2000 \
+   --replay-only
+uv run python scripts/paper_figures.py
+\end{verbatim}
+
+The benchmark package distributes 1,739 JSON files (1,743 total files) across 200 patient-disjoint \texttt{dev} cases (400 clean/degraded ES+EN notes), \texttt{clinical-degradations} standalone corruption configs, frozen \texttt{B1}--\texttt{B3} baselines, \texttt{calibrated-lr-v1} / \texttt{coder-v2} artifacts, and deterministic SVG/PGFPlots coordinate builders (\texttt{scripts/paper\_figures.py}). Note on proxy and denominator provenance: \texttt{eval benchmark} and live \texttt{eval \{pareto,\allowbreak{}conformal,\allowbreak{}ablation\}} evaluate \texttt{ocr-noise-perplexity-v2} (cutoff $0.8881$), whereas legacy December F3 ablations and frozen \texttt{golden} evaluate \texttt{structure-damage-v1} ($0.8400$); \texttt{ablation} rows report the 37,724-field combined population, whereas Pareto sweeps report 18,918 degraded-only fields.
+
+\end{document}

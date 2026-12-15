@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="436" viewBox="0 0 980 436" role="img" aria-labelledby="arch-title">
+<title id="arch-title">Grounded Extraction, Coding, Mondrian CRC, and ACI</title>
+<defs><marker id="arrow-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#23211d"/></marker></defs>
+<rect width="980" height="436" fill="#fbfaf7"/>
+<text x="32" y="34" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#23211d">End-to-End Pipeline: Extraction, Coding, Decoupled Mondrian CRC, and Per-Stratum ACI</text>
+<text x="32" y="54" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#5e5a52">Strict [start:end] provenance -> observable strata -> finite-sample risk control -> 10% audited online shift recovery</text>
+<rect x="32" y="82" width="190" height="136" rx="6" fill="#ffffff" stroke="#cfc9bc" stroke-width="1.6"/>
+<rect x="32" y="82" width="190" height="6" rx="3" fill="#cfc9bc"/>
+<text x="44" y="108" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#23211d">1. Clinical Text Input</text>
+<text x="44" y="128" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#5e5a52">Synthea ES/EN notes (clean</text>
+<text x="44" y="145" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#5e5a52">+ 7 seeded degradations)</text>
+<text x="44" y="162" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#5e5a52">CodiEsp ES case reports</text>
+<text x="44" y="179" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#5e5a52">Template-free quality proxy</text>
+<text x="44" y="196" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#5e5a52">(ocr-noise-perplexity-v2)</text>
+<rect x="262" y="82" width="210" height="136" rx="6" fill="#ffffff" stroke="#1d4e6f" stroke-width="1.6"/>
+<rect x="262" y="82" width="210" height="6" rx="3" fill="#1d4e6f"/>
+<text x="274" y="108" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#23211d">2. Grounded Extraction</text>
+<text x="274" y="128" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#5e5a52">4 FHIR R4B resources (11 paths)</text>
+<text x="274" y="145" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#5e5a52">Verbatim [start:end] spans</text>
+<text x="274" y="162" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#5e5a52">V2-02 partial grounding drop</text>
+<text x="274" y="179" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#5e5a52">Bounded repair (max 2 retries)</text>
+<text x="274" y="196" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#5e5a52">Presence: present/absent/negated</text>
+<rect x="512" y="82" width="215" height="136" rx="6" fill="#ffffff" stroke="#1b786e" stroke-width="1.6"/>
+<rect x="512" y="82" width="215" height="6" rx="3" fill="#1b786e"/>
+<text x="524" y="108" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#23211d">3. Hybrid CIE-10-ES Coding</text>
+<text x="524" y="128" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#5e5a52">BM25 + MiniLM dense RRF</text>
+<text x="524" y="145" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#5e5a52">Context union pool (&lt;= 40)</text>
+<text x="524" y="162" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#5e5a52">2020 &lt;-&gt; 2026 crosswalk (1,726)</text>
+<text x="524" y="179" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#5e5a52">Batched constrained LLM selector</text>
+<text x="524" y="196" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#5e5a52">Explicit abstention on uncertain</text>
+<rect x="767" y="82" width="182" height="136" rx="6" fill="#ffffff" stroke="#1d4e6f" stroke-width="1.6"/>
+<rect x="767" y="82" width="182" height="6" rx="3" fill="#1d4e6f"/>
+<text x="779" y="108" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#23211d">4. Domain-Agnostic Score</text>
+<text x="779" y="128" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#5e5a52">5-fold L2 LR (coder-v2)</text>
+<text x="779" y="145" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#5e5a52">Retrieval/rerank margins &amp;</text>
+<text x="779" y="162" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#5e5a52">entropy, MiniLM cosine sim</text>
+<text x="779" y="179" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#5e5a52">Optional OOD refit on 150</text>
+<text x="779" y="196" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#5e5a52">disjoint target notes (V2-04)</text>
+<rect x="262" y="258" width="320" height="128" rx="6" fill="#ffffff" stroke="#b5532c" stroke-width="1.6"/>
+<rect x="262" y="258" width="320" height="6" rx="3" fill="#b5532c"/>
+<text x="274" y="284" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#23211d">5. Observable Mondrian CRC Gate</text>
+<text x="274" y="304" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#5e5a52">4 strata: {high, low} x {critical, non_critical}</text>
+<text x="274" y="321" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#5e5a52">Split bound: (wrong + e_r * esc + 1)/(n+1) &lt;= alpha_g</text>
+<text x="274" y="338" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#5e5a52">Decoupled budgets: alpha_crit=0.0075, alpha_non=0.10</text>
+<text x="274" y="355" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#5e5a52">Zero label leakage; fail-safe escalated above cap</text>
+<rect x="628" y="258" width="321" height="128" rx="6" fill="#ffffff" stroke="#1b786e" stroke-width="1.6"/>
+<rect x="628" y="258" width="321" height="6" rx="3" fill="#1b786e"/>
+<text x="640" y="284" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#23211d">6. Decision &amp; Per-Stratum ACI</text>
+<text x="640" y="304" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#5e5a52">Accept high-confidence predictions; escalate rest</text>
+<text x="640" y="321" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#5e5a52">Audit 10% of accepted fields (horizon T=5 epochs)</text>
+<text x="640" y="338" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#5e5a52">Inverse-propensity update of alpha_{t,g} per stratum</text>
+<text x="640" y="355" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#5e5a52">Prevents silent collapse under OOD or OCR drift</text>
+<line x1="222" y1="150" x2="260" y2="150" stroke="#23211d" stroke-width="1.8" marker-end="url(#arrow-head)"/>
+<line x1="472" y1="150" x2="510" y2="150" stroke="#23211d" stroke-width="1.8" marker-end="url(#arrow-head)"/>
+<line x1="727" y1="150" x2="765" y2="150" stroke="#23211d" stroke-width="1.8" marker-end="url(#arrow-head)"/>
+<line x1="858" y1="218" x2="422" y2="256" stroke="#1d4e6f" stroke-width="1.8" marker-end="url(#arrow-head)"/>
+<line x1="582" y1="322" x2="626" y2="322" stroke="#b5532c" stroke-width="1.8" marker-end="url(#arrow-head)"/>
+<path d="M 788 386 L 788 402 L 422 402 L 422 390" fill="none" stroke="#1b786e" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrow-head)"/>
+<text x="605" y="420" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1b786e">10% sampled acceptance audit -> alpha_{t+1,g} threshold feedback</text>
+</svg>
