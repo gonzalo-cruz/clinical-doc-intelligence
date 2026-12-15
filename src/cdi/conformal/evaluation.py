@@ -75,8 +75,8 @@ DEFAULT_ALPHA = 0.1
 DEFAULT_RESAMPLES = 1000
 DEFAULT_CONFIDENCE = 0.95
 DEFAULT_SEED = 20260101
-# The Gate 3 tolerance from docs/07-build-plan.md: coverage may fall 5 pp below
-# 1 - alpha in a stratum and still pass; below that, the gate fails.
+# Coverage may fall 5 pp below 1 - alpha in a stratum and still pass; below
+# that, the evaluation gate fails.
 GATE_TOLERANCE = 0.05
 
 
