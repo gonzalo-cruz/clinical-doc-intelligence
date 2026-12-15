@@ -4471,3 +4471,44 @@ replay cache-hit trace, Langfuse sink mirror), `tests/test_code_coder.py`
 (mention selection, lexical fallback, eval trace with coder and reconciliation)
 and `tests/test_observe_trace.py` (code span parent/mirror) pass; full suite,
 ruff check and format pass.
+
+
+## D95 — CodiEsp-train recalibration, per-stratum ACI and reviewer-error bound (V2-04)
+
+**Decided 2026-12-15.** `V2-04` closes the production OOD recovery loop:
+
+- `cdi.eval.codiesp_recalibration` implements trigger-driven refit on 100–200
+  labelled CodiEsp `train` notes (150 default, deterministic seed `20260101`,
+  article-id disjointness from dev/test enforced). It fits the V2-03 coder
+  scorer out-of-fold with patient-grouped folds, calibrates Mondrian CRC
+  thresholds from those OOF scores, emits a pure-JSON `CoderScoreWeights`
+  package plus provenance/trigger, SHA-256 seals it, registers it as an
+  immutable `cdi-coder-scorer` version and promotes `@production` through the
+  local MLflow Registry. `uv run eval codiesp-recalibrate` is the CLI.
+- `cdi.conformal.aci.run_aci` now updates an independent `alpha_{t,g}` per
+  Mondrian stratum (each with its own threshold refit), so a drifting stratum
+  does not over-review healthy ones. `per_stratum=False` preserves the old
+  single-budget loop for callers that need it.
+- `calibrate`/`risk_controlled_threshold` accept `reviewer_error_rate` and fold
+  expected errors on escalated fields into the finite-sample bound
+  `(wrong_accepted + e_r * escalated + 1) / (n + 1) <= alpha`. ACI charges the
+  same term in window loss and coverage. At `e_r = 0` the serialized
+  `MondrianCalibration` is unchanged, keeping committed benchmark releases
+  byte-identical.
+
+**Result (offline CodiEsp dev, `--no-dense`).** Trigger fired on the 100 %
+fail-safe review volume; 150 train notes yielded 1,113 rows, OOF AUC 0.864;
+dev 1,723 mentions AUC 0.889. At alpha 0.10 the recalibrated policy reviews
+49.0 % of mentions at 90.9 % coverage (high/critical 90.6 %, low/critical
+93.2 %, both pass), and the dev Pareto curve reaches ≤2 % miss at 74.3 % review
+(alpha 0.03). Full report and limits: `docs/22-codesp-recalibration.md`.
+
+**Verified.** `uv run eval codiesp-recalibrate --no-dense` offline with a local
+MLflow store (v1 registered/promoted), `tests/test_codiesp_recalibration.py`,
+full `uv run pytest -q`, `uv run ruff check .` and `uv run ruff format --check .`.
+
+**Revisit.** Supply an empirically audited clinical reviewer error rate when a
+real review stream exists; evaluate the refit on the FR-14 LLM-extracted
+mentions once a CodiEsp-train extraction run is cached; wire per-stratum
+`alpha_{t,g}` into serving's `OnlineACI` when online multi-stratum budgets are
+promoted.

@@ -131,6 +131,33 @@ from cdi.eval.codiesp_llm_rerank import (
     make_cached_client,
     run_llm_rerank,
 )
+from cdi.eval.codiesp_recalibration import (
+    DEFAULT_TARGET_CRITICAL_MISS,
+    DEFAULT_TRAIN_NOTES,
+    DEFAULT_TRAIN_SEED,
+    DEFAULT_TRIGGER_MAX_REVIEW_VOLUME,
+    DEFAULT_TRIGGER_MIN_AUC,
+    CoderModelRegistry,
+    CoderRegistryError,
+    RecalibrationTriggerConfig,
+    RecalibrationTriggerMetrics,
+    RegistryInfo,
+    render_recalibration_markdown,
+    run_recalibration,
+    write_recalibration_report,
+)
+from cdi.eval.codiesp_recalibration import (
+    EXPERIMENT_NAME as CODER_EXPERIMENT_NAME,
+)
+from cdi.eval.codiesp_recalibration import (
+    MAX_TRAIN_NOTES as CODER_MAX_TRAIN_NOTES,
+)
+from cdi.eval.codiesp_recalibration import (
+    MIN_TRAIN_NOTES as CODER_MIN_TRAIN_NOTES,
+)
+from cdi.eval.codiesp_recalibration import (
+    MODEL_NAME as CODER_MODEL_NAME,
+)
 from cdi.eval.coding import build_coding_cases, evaluate_coding, render_coding_report
 from cdi.eval.copy_code import check_copy_code
 from cdi.eval.extraction import TRACES_FILE, default_run_id, write_llm_run
@@ -1475,6 +1502,225 @@ def build_parser() -> argparse.ArgumentParser:
         help="Report output directory (default data/reports/codiesp-scorer-<split>).",
     )
     codiesp_scorer.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=("DEBUG", "INFO", "WARNING", "ERROR"),
+        help="Logging verbosity (default INFO).",
+    )
+
+    codiesp_recalibrate = subparsers.add_parser(
+        "codiesp-recalibrate",
+        help="Trigger-driven CodiEsp-train refit of the coder scorer and CRC.",
+        description=(
+            "Close the OOD recovery loop: when the trigger fires, sample "
+            f"{CODER_MIN_TRAIN_NOTES}-{CODER_MAX_TRAIN_NOTES} labelled CodiEsp "
+            "train notes (disjoint from dev/test), refit the coder scorer and "
+            "Mondrian CRC thresholds with an optional reviewer-error bound, "
+            "register/promote the package in the MLflow Registry, and report "
+            "the CodiEsp dev Pareto curve and per-stratum coverage offline."
+        ),
+    )
+    codiesp_recalibrate.add_argument(
+        "--split",
+        default=CodiEspSplit.DEV.value,
+        choices=(CodiEspSplit.DEV.value, CodiEspSplit.TEST.value),
+        help="Held-out CodiEsp split to evaluate (default dev).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--archive",
+        type=Path,
+        default=CODIESP_ARCHIVE,
+        help=f"Downloaded codiesp.zip (default {CODIESP_ARCHIVE}).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--checksum-file",
+        type=Path,
+        default=CODIESP_CHECKSUM_FILE,
+        help=f"Committed provenance record (default {CODIESP_CHECKSUM_FILE}).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--index",
+        type=Path,
+        default=DEFAULT_INDEX_PATH,
+        help=f"Coding index artifact (default {DEFAULT_INDEX_PATH}).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--calibration-split-dir",
+        type=Path,
+        default=Path("data/splits/calibration"),
+        help="Frozen synthetic calibration split (default data/splits/calibration).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--calibration-predictions",
+        type=Path,
+        default=Path("data/runs/llm-calibration-deepseek-flash-v1"),
+        help=(
+            "Frozen synthetic calibration run whose quality cutoff is reused "
+            "(default data/runs/llm-calibration-deepseek-flash-v1)."
+        ),
+    )
+    codiesp_recalibrate.add_argument(
+        "--train-notes",
+        type=int,
+        default=DEFAULT_TRAIN_NOTES,
+        help=(
+            f"CodiEsp train notes to sample, {CODER_MIN_TRAIN_NOTES}-"
+            f"{CODER_MAX_TRAIN_NOTES} (default {DEFAULT_TRAIN_NOTES})."
+        ),
+    )
+    codiesp_recalibrate.add_argument(
+        "--train-seed",
+        type=int,
+        default=DEFAULT_TRAIN_SEED,
+        help=f"Train sampling seed (default {DEFAULT_TRAIN_SEED}).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--alpha",
+        type=float,
+        default=DEFAULT_ALPHA,
+        help=f"Operating accepted-error budget (default {DEFAULT_ALPHA}).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--reviewer-error-rate",
+        type=float,
+        default=0.0,
+        help="Empirical reviewer error rate e_r in [0, 1) (default 0.0).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--target-miss",
+        type=float,
+        default=DEFAULT_TARGET_CRITICAL_MISS,
+        help=(
+            "Critical-miss target for the Pareto at-target row "
+            f"(default {DEFAULT_TARGET_CRITICAL_MISS})."
+        ),
+    )
+    codiesp_recalibrate.add_argument(
+        "--trigger-ood-auc",
+        type=float,
+        default=None,
+        help="Optional observed OOD AUC for the refit trigger.",
+    )
+    codiesp_recalibrate.add_argument(
+        "--trigger-review-volume",
+        type=float,
+        default=1.0,
+        help=(
+            "Observed review volume for the refit trigger; default 1.0 is the "
+            "fail-safe baseline when no CodiEsp-calibrated threshold exists."
+        ),
+    )
+    codiesp_recalibrate.add_argument(
+        "--trigger-drift-alerts",
+        type=int,
+        default=0,
+        help="Observed drift alerts for the refit trigger (default 0).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--trigger-min-auc",
+        type=float,
+        default=DEFAULT_TRIGGER_MIN_AUC,
+        help=f"Trigger floor on OOD AUC (default {DEFAULT_TRIGGER_MIN_AUC}).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--trigger-max-review-volume",
+        type=float,
+        default=DEFAULT_TRIGGER_MAX_REVIEW_VOLUME,
+        help=(
+            "Trigger ceiling on review volume "
+            f"(default {DEFAULT_TRIGGER_MAX_REVIEW_VOLUME})."
+        ),
+    )
+    codiesp_recalibrate.add_argument(
+        "--trigger-max-drift-alerts",
+        type=int,
+        default=0,
+        help="Trigger ceiling on drift alerts (default 0).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--pool",
+        type=int,
+        default=20,
+        help="Candidate pool depth for retrieval/reranker features (default 20).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--dense-model",
+        default=DEFAULT_DENSE_MODEL,
+        help=f"Embedding model for semantic alignment (default {DEFAULT_DENSE_MODEL}).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--embedding-cache",
+        type=Path,
+        default=Path("data/cache/coding-dense"),
+        help="Directory for cached dense matrices (default data/cache/coding-dense).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--model-cache",
+        type=Path,
+        default=Path("data/cache/coding-models"),
+        help="Directory for downloaded model files (default data/cache/coding-models).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--no-dense",
+        action="store_true",
+        help="Use BM25-only retrieval and leave embedding similarity as na.",
+    )
+    codiesp_recalibrate.add_argument(
+        "--lexical-weight",
+        type=float,
+        default=DEFAULT_LEXICAL_WEIGHT,
+        help=f"Hybrid RRF lexical weight (default {DEFAULT_LEXICAL_WEIGHT}).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--folds",
+        type=int,
+        default=5,
+        help="Patient-grouped CV folds (default 5).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--fold-seed",
+        type=int,
+        default=20260101,
+        help="Patient fold-assignment seed (default 20260101).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--threads",
+        type=int,
+        default=8,
+        help="CPU threads for ONNX embedding inference (default 8).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--tracking-uri",
+        default=None,
+        help="MLflow tracking/registry URI (default local data/mlflow store).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--experiment",
+        default=CODER_EXPERIMENT_NAME,
+        help=f"MLflow experiment (default {CODER_EXPERIMENT_NAME}).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--model-name",
+        default=CODER_MODEL_NAME,
+        help=f"MLflow registered model name (default {CODER_MODEL_NAME}).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--no-register",
+        action="store_true",
+        help="Skip MLflow registration/promotion (report only).",
+    )
+    codiesp_recalibrate.add_argument(
+        "--no-promote",
+        action="store_true",
+        help="Register @candidate but do not move @production.",
+    )
+    codiesp_recalibrate.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="Report output directory (default data/reports/codiesp-recalibrate-<split>).",
+    )
+    codiesp_recalibrate.add_argument(
         "--log-level",
         default="INFO",
         choices=("DEBUG", "INFO", "WARNING", "ERROR"),
@@ -4118,6 +4364,149 @@ def _run_codiesp_scorer(args: argparse.Namespace) -> int:
     return 0
 
 
+def _run_codiesp_recalibration(args: argparse.Namespace) -> int:
+    """Run the trigger-driven CodiEsp-train refit and dev verification."""
+    logging.basicConfig(level=args.log_level, format="%(message)s")
+    if not CODER_MIN_TRAIN_NOTES <= args.train_notes <= CODER_MAX_TRAIN_NOTES:
+        logger.error(
+            "--train-notes must be between %d and %d",
+            CODER_MIN_TRAIN_NOTES,
+            CODER_MAX_TRAIN_NOTES,
+        )
+        return 2
+    if not 0.0 < args.alpha < 1.0:
+        logger.error("--alpha must be within (0, 1)")
+        return 2
+    if not 0.0 <= args.reviewer_error_rate < 1.0:
+        logger.error("--reviewer-error-rate must be within [0, 1)")
+        return 2
+    if not 0.0 <= args.target_miss <= 1.0:
+        logger.error("--target-miss must be within [0, 1]")
+        return 2
+    if args.pool <= 0:
+        logger.error("--pool must be positive")
+        return 2
+    if args.folds < 2:
+        logger.error("--folds must be at least 2")
+        return 2
+    try:
+        trigger_config = RecalibrationTriggerConfig(
+            min_ood_auc=args.trigger_min_auc,
+            max_review_volume=args.trigger_max_review_volume,
+            max_drift_alerts=args.trigger_max_drift_alerts,
+        )
+        trigger_metrics = RecalibrationTriggerMetrics(
+            ood_auc=args.trigger_ood_auc,
+            review_volume=args.trigger_review_volume,
+            drift_alerts=args.trigger_drift_alerts,
+        )
+    except ValueError as error:
+        logger.error("invalid trigger settings: %s", error)
+        return 2
+    try:
+        terminology = load_artifact(args.index)
+        lexical = CodeIndex(terminology)
+        corpus = load_codiesp_corpus(
+            args.archive,
+            args.checksum_file,
+            splits=CODIESP_SPLIT_ORDER,
+        )
+        cal_gt, cal_run, cal_predictions = load_run(
+            args.calibration_split_dir,
+            args.calibration_predictions,
+        )
+        base, _samples = calibration_and_samples(
+            cal_gt,
+            cal_run,
+            cal_predictions,
+            alpha=args.alpha,
+        )
+        dense: DenseIndex | None = None
+        retriever: Any
+        if args.no_dense:
+            retriever = lexical
+        else:
+            dense_encoder = FastEmbedEncoder(
+                args.dense_model,
+                cache_dir=args.model_cache,
+                threads=args.threads,
+            )
+            dense = DenseIndex.build(
+                terminology,
+                dense_encoder,
+                cache_dir=args.embedding_cache,
+            )
+            retriever = HybridIndex(
+                lexical,
+                dense,
+                lexical_weight=args.lexical_weight,
+            )
+        report, package = run_recalibration(
+            corpus=corpus,
+            split=args.split,
+            index=lexical,
+            retriever=retriever,
+            reranker=CodeReranker(lexical),
+            dense=dense,
+            pool_size=args.pool,
+            quality_threshold=base.quality_threshold,
+            train_notes=args.train_notes,
+            train_seed=args.train_seed,
+            alpha=args.alpha,
+            reviewer_error_rate=args.reviewer_error_rate,
+            target_critical_miss=args.target_miss,
+            folds=args.folds,
+            fold_seed=args.fold_seed,
+            trigger_config=trigger_config,
+            trigger_metrics=trigger_metrics,
+        )
+        if package is not None and not args.no_register:
+            registry = CoderModelRegistry(
+                tracking_uri=args.tracking_uri,
+                model_name=args.model_name,
+                experiment=args.experiment,
+            )
+            loaded = registry.register(package, alias=CANDIDATE_ALIAS)
+            alias = CANDIDATE_ALIAS
+            if not args.no_promote:
+                registry.promote(loaded.version, alias=PRODUCTION_ALIAS)
+                alias = PRODUCTION_ALIAS
+            report = report.model_copy(
+                update={
+                    "registry": RegistryInfo(
+                        model_name=registry.model_name,
+                        version=loaded.version,
+                        alias=alias,
+                        package_sha256=loaded.package_sha256,
+                        run_id=loaded.run_id,
+                        source=loaded.source,
+                    )
+                }
+            )
+        out_dir = (
+            args.out
+            if args.out is not None
+            else Path("data/reports") / f"codiesp-recalibrate-{args.split}"
+        )
+        json_path, md_path = write_recalibration_report(report, out_dir)
+    except (
+        DenseError,
+        TerminologyError,
+        CodiEspError,
+        ConformalError,
+        HarnessError,
+        PredictionError,
+        CoderRegistryError,
+        ValueError,
+        OSError,
+    ) as error:
+        logger.error("CodiEsp recalibration failed: %s", error)
+        return 1
+    print(render_recalibration_markdown(report))
+    logger.info("wrote %s and %s", json_path, md_path)
+    return 0
+
+
 def _run_review(args: argparse.Namespace) -> int:
     """Build a review queue, collect verdicts and write the review artifacts."""
     logging.basicConfig(level=args.log_level, format="%(message)s")
@@ -4532,6 +4921,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _run_codiesp_hybrid(parsed)
     if parsed.command == "codiesp-scorer":
         return _run_codiesp_scorer(parsed)
+    if parsed.command == "codiesp-recalibrate":
+        return _run_codiesp_recalibration(parsed)
     if parsed.command == "review":
         return _run_review(parsed)
     if parsed.command == "bundle":

@@ -43,6 +43,7 @@ from cdi.conformal.aci import (
     aci_update,
     run_aci,
     thresholds_for,
+    thresholds_for_alphas,
     write_aci_report,
 )
 from cdi.conformal.calibrated import (
@@ -225,6 +226,7 @@ __all__ = [
     "threshold_for",
     "threshold_grid",
     "thresholds_for",
+    "thresholds_for_alphas",
     "write_ablation_report",
     "write_aci_report",
     "write_conformal_report",
