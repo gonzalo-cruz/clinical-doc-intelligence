@@ -77,6 +77,11 @@ from cdi.eval.ci_gate import (
     GateError,
     run_gate,
 )
+from cdi.eval.coder_scorer import (
+    render_coder_scorer_markdown,
+    run_coder_scorer_evaluation,
+    write_coder_scorer_report,
+)
 from cdi.eval.codesp_coding import (
     IDF_FLOOR as CODIESP_IDF_FLOOR,
 )
@@ -1324,6 +1329,152 @@ def build_parser() -> argparse.ArgumentParser:
         help="Report output directory (default data/reports/codiesp-hybrid-<split>).",
     )
     codiesp_hybrid.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=("DEBUG", "INFO", "WARNING", "ERROR"),
+        help="Logging verbosity (default INFO).",
+    )
+
+    codiesp_scorer = subparsers.add_parser(
+        "codiesp-scorer",
+        help="Fit the domain-agnostic coder scorer OOF and measure CodiEsp OOD.",
+        description=(
+            "Replace formatting-only uncertainty cues with retrieval/reranker "
+            "margins, top-k entropy and mention-to-description embedding "
+            "cosine similarity; fit out-of-fold with patient-grouped CV on "
+            "synthetic calibration and report both synthetic and zero-shot "
+            "CodiEsp OOD AUC/Brier."
+        ),
+    )
+    codiesp_scorer.add_argument(
+        "--split",
+        default=CodiEspSplit.DEV.value,
+        choices=[split.value for split in CODIESP_SPLIT_ORDER],
+        help="CodiEsp split to evaluate (default dev).",
+    )
+    codiesp_scorer.add_argument(
+        "--archive",
+        type=Path,
+        default=CODIESP_ARCHIVE,
+        help=f"Downloaded codiesp.zip (default {CODIESP_ARCHIVE}).",
+    )
+    codiesp_scorer.add_argument(
+        "--checksum-file",
+        type=Path,
+        default=CODIESP_CHECKSUM_FILE,
+        help=f"Committed provenance record (default {CODIESP_CHECKSUM_FILE}).",
+    )
+    codiesp_scorer.add_argument(
+        "--index",
+        type=Path,
+        default=DEFAULT_INDEX_PATH,
+        help=f"Coding index artifact (default {DEFAULT_INDEX_PATH}).",
+    )
+    codiesp_scorer.add_argument(
+        "--calibration-split-dir",
+        type=Path,
+        default=Path("data/splits/calibration"),
+        help="Frozen synthetic calibration split (default data/splits/calibration).",
+    )
+    codiesp_scorer.add_argument(
+        "--calibration-predictions",
+        type=Path,
+        default=Path("data/runs/llm-calibration-deepseek-flash-v1"),
+        help=(
+            "Frozen synthetic calibration prediction run "
+            "(default data/runs/llm-calibration-deepseek-flash-v1)."
+        ),
+    )
+    codiesp_scorer.add_argument(
+        "--from-run",
+        type=Path,
+        default=Path("data/runs/codiesp-dev-deepseek-flash-v1-replay"),
+        help=(
+            "CodiEsp diagnosis run to score zero-shot "
+            "(default data/runs/codiesp-dev-deepseek-flash-v1-replay)."
+        ),
+    )
+    codiesp_scorer.add_argument(
+        "--rerank-run-dir",
+        type=Path,
+        default=None,
+        help="Optional batched LLM rerank run directory for LLM-stage OOD metrics.",
+    )
+    codiesp_scorer.add_argument(
+        "--consistency-run-dir",
+        action="append",
+        type=Path,
+        default=None,
+        help=(
+            "Repeatable LLM rerank run directory; two or three runs enable "
+            "the N-sample self-consistency feature on critical mentions."
+        ),
+    )
+    codiesp_scorer.add_argument(
+        "--limit",
+        type=int,
+        default=None,
+        help="Optional maximum number of CodiEsp cases for a smoke test.",
+    )
+    codiesp_scorer.add_argument(
+        "--pool",
+        type=int,
+        default=20,
+        help="Candidate pool depth for retrieval/reranker features (default 20).",
+    )
+    codiesp_scorer.add_argument(
+        "--dense-model",
+        default=DEFAULT_DENSE_MODEL,
+        help=f"Embedding model for semantic alignment (default {DEFAULT_DENSE_MODEL}).",
+    )
+    codiesp_scorer.add_argument(
+        "--embedding-cache",
+        type=Path,
+        default=Path("data/cache/coding-dense"),
+        help="Directory for cached dense matrices (default data/cache/coding-dense).",
+    )
+    codiesp_scorer.add_argument(
+        "--model-cache",
+        type=Path,
+        default=Path("data/cache/coding-models"),
+        help="Directory for downloaded model files (default data/cache/coding-models).",
+    )
+    codiesp_scorer.add_argument(
+        "--lexical-weight",
+        type=float,
+        default=DEFAULT_LEXICAL_WEIGHT,
+        help=f"RRF weight on BM25 vs dense (default {DEFAULT_LEXICAL_WEIGHT}).",
+    )
+    codiesp_scorer.add_argument(
+        "--no-dense",
+        action="store_true",
+        help="Use BM25-only retrieval and leave embedding similarity as na.",
+    )
+    codiesp_scorer.add_argument(
+        "--folds",
+        type=int,
+        default=5,
+        help="Patient-grouped CV folds (default 5).",
+    )
+    codiesp_scorer.add_argument(
+        "--fold-seed",
+        type=int,
+        default=20260101,
+        help="Patient fold-assignment seed (default 20260101).",
+    )
+    codiesp_scorer.add_argument(
+        "--threads",
+        type=int,
+        default=8,
+        help="CPU threads for ONNX embedding inference (default 8).",
+    )
+    codiesp_scorer.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="Report output directory (default data/reports/codiesp-scorer-<split>).",
+    )
+    codiesp_scorer.add_argument(
         "--log-level",
         default="INFO",
         choices=("DEBUG", "INFO", "WARNING", "ERROR"),
@@ -3883,6 +4034,90 @@ def _run_codiesp_hybrid(args: argparse.Namespace) -> int:
     return 0
 
 
+def _run_codiesp_scorer(args: argparse.Namespace) -> int:
+    """Fit the domain-agnostic coder scorer and report OOD AUC/Brier."""
+    logging.basicConfig(level=args.log_level, format="%(message)s")
+    if args.pool <= 0:
+        logger.error("--pool must be positive")
+        return 2
+    if args.folds < 2:
+        logger.error("--folds must be at least 2")
+        return 2
+    if args.limit is not None and args.limit < 1:
+        logger.error("--limit must be positive")
+        return 2
+    try:
+        terminology = load_artifact(args.index)
+        lexical = CodeIndex(terminology)
+        corpus = load_codiesp_corpus(
+            args.archive,
+            args.checksum_file,
+            splits=(args.split,),
+        )
+    except (TerminologyError, CodiEspError) as error:
+        logger.error("%s", error)
+        return 1
+    cases = list(corpus.for_split(args.split))
+    if args.limit is not None:
+        cases = cases[: args.limit]
+    try:
+        extractions, _grounding, _costs = load_diagnosis_run(args.from_run, cases)
+    except (OSError, ValueError) as error:
+        logger.error("could not load run %s: %s", args.from_run, error)
+        return 1
+    if not extractions:
+        logger.error("no extractions found in %s", args.from_run)
+        return 1
+    try:
+        dense: DenseIndex | None = None
+        retriever: Any
+        if args.no_dense:
+            retriever = lexical
+        else:
+            dense_encoder = FastEmbedEncoder(
+                args.dense_model,
+                cache_dir=args.model_cache,
+                threads=args.threads,
+            )
+            dense = DenseIndex.build(
+                terminology,
+                dense_encoder,
+                cache_dir=args.embedding_cache,
+            )
+            retriever = HybridIndex(
+                lexical,
+                dense,
+                lexical_weight=args.lexical_weight,
+            )
+        report = run_coder_scorer_evaluation(
+            cases=cases,
+            extractions=extractions,
+            calibration_split_dir=args.calibration_split_dir,
+            calibration_predictions=args.calibration_predictions,
+            retriever=retriever,
+            reranker=CodeReranker(lexical),
+            dense=dense,
+            rerank_run_dir=args.rerank_run_dir,
+            consistency_run_dirs=args.consistency_run_dir,
+            split=args.split,
+            folds=args.folds,
+            fold_seed=args.fold_seed,
+            pool_size=args.pool,
+        )
+        out_dir = (
+            args.out
+            if args.out is not None
+            else Path("data/reports") / f"codiesp-scorer-{args.split}"
+        )
+        json_path, md_path = write_coder_scorer_report(report, out_dir)
+    except (DenseError, ValueError, OSError) as error:
+        logger.error("CodiEsp coder scorer failed: %s", error)
+        return 1
+    print(render_coder_scorer_markdown(report))
+    logger.info("wrote %s and %s", json_path, md_path)
+    return 0
+
+
 def _run_review(args: argparse.Namespace) -> int:
     """Build a review queue, collect verdicts and write the review artifacts."""
     logging.basicConfig(level=args.log_level, format="%(message)s")
@@ -4295,6 +4530,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _run_codesp_llm(parsed)
     if parsed.command == "codiesp-hybrid":
         return _run_codiesp_hybrid(parsed)
+    if parsed.command == "codiesp-scorer":
+        return _run_codiesp_scorer(parsed)
     if parsed.command == "review":
         return _run_review(parsed)
     if parsed.command == "bundle":

@@ -4395,3 +4395,42 @@ candidate recall, cross-encoder score and abstention flag as features; V2-07
 wires the hybrid coder into live `/v1/extract`. Before production, evaluate on
 a mention-annotated real corpus (not oracle spans) and consider reducing the
 mean 34.2-candidate prompt or batching across documents for cost.
+
+## D93 — Domain-agnostic coder scorer replaces formatting cues with retrieval/rerank/semantic uncertainty (V2-03)
+
+**Decided 2026-12-15.** `V2-03` adds `cdi.conformal.coder` and
+`cdi.eval.coder_scorer` + `uv run eval codiesp-scorer`. The old
+`calibrated-lr-v1` learned OCR/formatting cues that vanish on clean real prose
+(synthetic OOF AUC 0.921 -> CodiEsp OOD 0.458, Brier 0.750). The replacement
+buckets domain-agnostic uncertainty instead: hybrid retrieval top1-top2
+relative margin and normalised top-k entropy, lexical reranker top1-top2
+margin and entropy, mention-to-selected/top1-description dense cosine
+similarity, LLM selection status/rank/offline-agreement, view consistency
+across retrieval/rerank/LLM, and optional `llm_logprob` or N=2-3
+`llm_self_consistency` (majority agreement helper + repeatable
+`--consistency-run-dir`). It is an L2 logistic regression fitted out-of-fold
+with 5 patient-grouped folds (seed `20260101`) on 3,360 mapped Spanish
+synthetic calibration mentions from 247 patients, then applied zero-shot to
+the 2,796 FR-14 CodiEsp dev mentions.
+
+**Result.** Synthetic OOF AUC 0.872 / Brier 0.144 / log loss 0.428; zero-shot
+CodiEsp OOD AUC **0.707** / Brier **0.202** offline and AUC **0.691** / Brier
+**0.203** with the V2-01 LLM reranker. The OOD collapse is closed (+0.249 AUC
+and -0.548 Brier vs FR-14 `calibrated-lr-v1`) on the same mentions; the lower
+synthetic AUC than the old formatting score is intentional because no
+formatting cues are learned.
+
+**Honest limits.** The frozen single-sample rerank artifact leaves
+`llm_logprob` and `llm_self_consistency` at `na` in the committed report;
+`view_consistency` is populated and the N=2-3/logprob paths are implemented
+and tested. Unmapped SNOMED concepts are excluded from synthetic training.
+Full report and caveats: `docs/21-coder-scorer.md`.
+
+**Verified.** `uv run eval codiesp-scorer` offline on calibration + CodiEsp
+dev, `tests/test_coder_scorer.py`, full `pytest`, `ruff check` and
+`ruff format --check`.
+
+**Revisit.** V2-04 can recalibrate this scorer on CodiEsp train and add
+per-stratum ACI; when a provider exposes token logprobs or a 2-3 sample rerank
+run is cached, wire those signals through `consistency_from_artifacts` and
+re-fit.
