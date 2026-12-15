@@ -1,19 +1,20 @@
-"""CodiEsp end-to-end ablation: BM25 baseline vs hybrid + contextual + crosswalk.
+"""CodiEsp end-to-end ablation: BM25 -> crosswalk -> hybrid/ONNX -> LLM rerank.
 
-Runs the same extracted mentions through four coding configurations offline
-(no LLM calls):
+Runs the same extracted mentions through each coding configuration:
 
 1. ``baseline`` — FR-14 BM25 + lexical reranker, no crosswalk.
-2. ``hybrid_retrieval`` — BM25 + dense RRF retrieval, lexical reranker.
-3. ``hybrid_retrieval_crosswalk`` — adds the 2020<->2026 retired-code
-   crosswalk to gold equivalence.
-4. ``full`` — adds the contextual cross-encoder top-20 reranker.
+2. ``baseline_crosswalk`` — adds the 2020<->2026 retired-code crosswalk.
+3. ``hybrid_retrieval`` — BM25 + dense RRF retrieval, lexical reranker.
+4. ``hybrid_retrieval_crosswalk`` — hybrid retrieval + crosswalk.
+5. ``full`` — adds the contextual ONNX cross-encoder signal.
+6. ``full_llm_rerank`` — batched contextual LLM selection from the
+   context-expanded candidate pool (when an LLM run is supplied).
 
 Every configuration is scored with the FR-14 document-level micro/macro P/R/F1
 contract. Paired document bootstrap intervals resample the 250 CodiEsp case
 reports (same draw for baseline and variant), so the reported delta and CI
-respect within-document correlation. Metadata, per-stage metrics, crosswalk
-recovery and the paired comparison table are written to JSON and Markdown.
+respect within-document correlation. Candidate-pool recall@20/@50 is measured
+explicitly beside the ablation so the reranker ceiling is visible.
 """
 
 from __future__ import annotations
@@ -28,8 +29,10 @@ from typing import Any, Final
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field
 
+from cdi.code.context_rerank import sentence_context
 from cdi.code.crosswalk import Crosswalk
-from cdi.code.retrieval import CodeIndex
+from cdi.code.hybrid import context_retrieval_query
+from cdi.code.retrieval import Candidate, CodeIndex
 from cdi.eval.codiesp import CodiEspCase
 from cdi.eval.codiesp_llm import (
     CodedMention,
@@ -39,8 +42,9 @@ from cdi.eval.codiesp_llm import (
     _ratio,
     evaluate_codiesp_end_to_end_coding,
 )
+from cdi.eval.codiesp_llm_rerank import LLMRerankResult
 from cdi.eval.coding import hierarchy_credit
-from cdi.extract import DocumentExtraction
+from cdi.extract import DocumentExtraction, Presence, ResourceType
 
 DEFAULT_BOOTSTRAP_RESAMPLES: Final = 2000
 DEFAULT_BOOTSTRAP_SEED: Final = 20260101
@@ -70,6 +74,47 @@ class CrosswalkRecovery(BaseModel):
     crosswalk_coverage: float = Field(ge=0.0, le=1.0)
     vintage_gap_instances: int = Field(ge=0)
     vintage_gap_recovered_share: float = Field(ge=0.0, le=1.0)
+
+
+class CandidateRecallSummary(BaseModel):
+    """Candidate-pool recall@20/@50 for mention, sentence and union queries."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    mentions: int = Field(ge=0)
+    gold_mode: str
+    mention_recall_at_20: float = Field(ge=0.0, le=1.0)
+    mention_recall_at_50: float = Field(ge=0.0, le=1.0)
+    context_recall_at_20: float = Field(ge=0.0, le=1.0)
+    context_recall_at_50: float = Field(ge=0.0, le=1.0)
+    union_recall_at_20: float = Field(ge=0.0, le=1.0)
+    union_recall_at_50: float = Field(ge=0.0, le=1.0)
+    llm_pool_recall: float = Field(ge=0.0, le=1.0)
+    llm_pool_mean_candidates: float = Field(ge=0.0)
+    pool_per_query: int = Field(ge=1)
+    max_candidates: int = Field(ge=1)
+
+
+class LLMRerankSummary(BaseModel):
+    """Deterministic summary of the batched contextual LLM rerank run."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    run_id: str
+    model: str
+    prompt_version: str
+    schema_name: str
+    documents: int = Field(ge=0)
+    calls: int = Field(ge=0)
+    mentions: int = Field(ge=0)
+    selected_mentions: int = Field(ge=0)
+    null_selections: int = Field(ge=0)
+    invalid_choices: int = Field(ge=0)
+    missing_selections: int = Field(ge=0)
+    failed_documents: int = Field(ge=0)
+    pool_per_query: int = Field(ge=1)
+    max_candidates: int = Field(ge=1)
+    mean_candidates: float = Field(ge=0.0)
 
 
 class CodingStageSummary(BaseModel):
@@ -116,6 +161,8 @@ class HybridCodingReport(BaseModel):
     seed: int
     confidence: float = Field(gt=0.0, lt=1.0)
     crosswalk: CrosswalkRecovery
+    candidate_recall: CandidateRecallSummary
+    llm_rerank: LLMRerankSummary | None = None
     stages: tuple[CodingStageSummary, ...]
     paired_bootstrap: tuple[PairedBootstrapRow, ...]
 
@@ -312,6 +359,115 @@ def crosswalk_recovery(
     )
 
 
+def _gold_equivalents(case: CodiEspCase, crosswalk: Crosswalk) -> frozenset[str]:
+    """Return every active successor of a case's annotated gold codes."""
+    return frozenset(
+        code for gold in case.codes for code in crosswalk.equivalents(gold)
+    )
+
+
+def _hit(codes: Sequence[str], equivalents: frozenset[str]) -> bool:
+    return any(code in equivalents for code in codes)
+
+
+def measure_candidate_recall(
+    cases: Sequence[CodiEspCase],
+    extractions: Mapping[str, DocumentExtraction],
+    retriever: Any,
+    crosswalk: Crosswalk,
+    *,
+    pool_per_query: int = 20,
+    max_candidates: int = 40,
+) -> CandidateRecallSummary:
+    """Measure candidate-pool recall@20 and recall@50 on every present mention.
+
+    Gold membership is evaluated against the active 2026 equivalents of every
+    gold code in the owning document (via the crosswalk). Three query modes are
+    reported separately: the bare mention, the mention + surrounding sentence,
+    and their deduplicated union (the pool handed to the LLM reranker).
+    """
+    if pool_per_query <= 0 or max_candidates <= 0:
+        raise ValueError("pool sizes must be positive")
+    prepared_queries: list[str] = []
+    rows: list[tuple[str, str, frozenset[str], str]] = []
+    for case in cases:
+        extraction = extractions.get(case.article_id)
+        if extraction is None:
+            continue
+        equivalents = _gold_equivalents(case, crosswalk)
+        for field in sorted(
+            (
+                item
+                for item in extraction.fields
+                if item.resource_type is ResourceType.CONDITION
+                and item.field_path == "code"
+                and item.presence is Presence.PRESENT
+                and item.value
+            ),
+            key=lambda item: item.occurrence_index,
+        ):
+            mention = field.value or ""
+            context = (
+                sentence_context(case.text, field.evidence.start, field.evidence.end)
+                if field.evidence is not None
+                else sentence_context(case.text, None, None)
+            )
+            query = context_retrieval_query(mention, context)
+            rows.append((mention, query, equivalents, context))
+            prepared_queries.extend((mention, query))
+    if prepared_queries and hasattr(retriever, "dense"):
+        retriever.dense.prepare_queries(list(dict.fromkeys(prepared_queries)))
+    mentions = len(rows)
+    if not mentions:
+        return CandidateRecallSummary(
+            mentions=0,
+            gold_mode="es2026_successors_via_crosswalk",
+            mention_recall_at_20=0.0,
+            mention_recall_at_50=0.0,
+            context_recall_at_20=0.0,
+            context_recall_at_50=0.0,
+            union_recall_at_20=0.0,
+            union_recall_at_50=0.0,
+            llm_pool_recall=0.0,
+            llm_pool_mean_candidates=0.0,
+            pool_per_query=pool_per_query,
+            max_candidates=max_candidates,
+        )
+    mention20 = mention50 = context20 = context50 = 0
+    union20 = union50 = llm_pool = 0
+    pool_sizes = 0
+    for mention, query, equivalents, _ in rows:
+        mention_codes = retriever.retrieve_codes(mention, k=50)
+        context_codes = (
+            mention_codes if query == mention else retriever.retrieve_codes(query, k=50)
+        )
+        mention20 += _hit(mention_codes[:20], equivalents)
+        mention50 += _hit(mention_codes[:50], equivalents)
+        context20 += _hit(context_codes[:20], equivalents)
+        context50 += _hit(context_codes[:50], equivalents)
+        union_20_codes = tuple(dict.fromkeys(mention_codes[:20] + context_codes[:20]))
+        union_50_codes = tuple(dict.fromkeys(mention_codes[:50] + context_codes[:50]))
+        union20 += _hit(union_20_codes, equivalents)
+        union50 += _hit(union_50_codes, equivalents)
+        llm_codes = list(union_20_codes[:max_candidates])
+        llm_pool += _hit(llm_codes, equivalents)
+        pool_sizes += len(llm_codes)
+    return CandidateRecallSummary(
+        mentions=mentions,
+        gold_mode="es2026_successors_via_crosswalk",
+        mention_recall_at_20=mention20 / mentions,
+        mention_recall_at_50=mention50 / mentions,
+        context_recall_at_20=context20 / mentions,
+        context_recall_at_50=context50 / mentions,
+        union_recall_at_20=union20 / mentions,
+        union_recall_at_50=union50 / mentions,
+        llm_pool_recall=llm_pool / mentions,
+        llm_pool_mean_candidates=pool_sizes / mentions,
+        pool_per_query=pool_per_query,
+        max_candidates=max_candidates,
+    )
+
+
 def evaluate_stage(
     name: str,
     cases: Sequence[CodiEspCase],
@@ -324,6 +480,8 @@ def evaluate_stage(
     reranker: Any | None = None,
     crosswalk: Crosswalk | None = None,
     pool_size: int,
+    candidate_lookup: Any | None = None,
+    selection_overrides: Mapping[tuple[str, int], str | None] | None = None,
 ) -> StageEvaluation:
     """Evaluate one coding configuration and keep its coded mentions."""
     result, mentions = evaluate_codiesp_end_to_end_coding(
@@ -334,6 +492,8 @@ def evaluate_stage(
         retriever=retriever,
         reranker=reranker,
         crosswalk=crosswalk,
+        candidate_lookup=candidate_lookup,
+        selection_overrides=selection_overrides,
     )
     summary = CodingStageSummary(
         name=name,
@@ -358,10 +518,12 @@ def run_hybrid_coding_ablation(
     hybrid_retriever: Any | None = None,
     contextual_reranker: Any | None = None,
     crosswalk: Crosswalk | None = None,
+    llm_rerank_result: LLMRerankResult | None = None,
     pool_size: int = 20,
     resamples: int = DEFAULT_BOOTSTRAP_RESAMPLES,
     seed: int = DEFAULT_BOOTSTRAP_SEED,
     confidence: float = DEFAULT_BOOTSTRAP_CONFIDENCE,
+    measure_recall: bool = True,
 ) -> HybridCodingReport:
     """Run the four-stage CodiEsp ablation with paired bootstrap CIs."""
     if resamples <= 0:
@@ -382,6 +544,17 @@ def run_hybrid_coding_ablation(
         pool_size=pool_size,
     )
     stages.append(baseline)
+    baseline_crosswalk = evaluate_stage(
+        "baseline_crosswalk",
+        cases,
+        extractions,
+        index,
+        retriever_name="bm25",
+        reranker_name="lexical",
+        crosswalk=crosswalk,
+        pool_size=pool_size,
+    )
+    stages.append(baseline_crosswalk)
     if hybrid_retriever is not None:
         hybrid_lexical = evaluate_stage(
             "hybrid_retrieval",
@@ -425,6 +598,47 @@ def run_hybrid_coding_ablation(
                 pool_size=pool_size,
             )
         )
+        if llm_rerank_result is not None:
+            artifact = llm_rerank_result.artifact
+            selections: dict[tuple[str, int], str | None] = {}
+            candidate_codes: dict[tuple[str, int], tuple[str, ...]] = {}
+            for document in artifact.documents:
+                for selection in document.selections:
+                    key = (document.document_id, selection.occurrence_index)
+                    selections[key] = selection.selected_code
+                    candidate_codes[key] = selection.candidate_codes
+
+            def _candidate_lookup(
+                document_id: str,
+                occurrence_index: int,
+                mention: str,
+                context: str,
+            ) -> list[Candidate]:
+                codes = candidate_codes.get((document_id, occurrence_index), ())
+                return [
+                    Candidate(
+                        code=code,
+                        description=index.terminology.require(code).description,
+                        score=0.0,
+                    )
+                    for code in codes
+                ]
+
+            stages.append(
+                evaluate_stage(
+                    "full_llm_rerank",
+                    cases,
+                    extractions,
+                    index,
+                    retriever_name="hybrid_rrf",
+                    reranker_name="llm_contextual_batched",
+                    retriever=hybrid_retriever,
+                    crosswalk=crosswalk,
+                    pool_size=pool_size,
+                    candidate_lookup=_candidate_lookup,
+                    selection_overrides=selections,
+                )
+            )
 
     samples = _bootstrap_indices(len(cases), resamples, seed)
     rows: list[PairedBootstrapRow] = []
@@ -444,6 +658,71 @@ def run_hybrid_coding_ablation(
                 )
             )
 
+    recall_retriever = hybrid_retriever if hybrid_retriever is not None else index
+    pool_per_query = (
+        llm_rerank_result.artifact.pool_per_query
+        if llm_rerank_result is not None
+        else 20
+    )
+    max_candidates = (
+        llm_rerank_result.artifact.max_candidates
+        if llm_rerank_result is not None
+        else 40
+    )
+    recall = (
+        measure_candidate_recall(
+            cases,
+            extractions,
+            recall_retriever,
+            crosswalk,
+            pool_per_query=pool_per_query,
+            max_candidates=max_candidates,
+        )
+        if measure_recall
+        else CandidateRecallSummary(
+            mentions=0,
+            gold_mode="es2026_successors_via_crosswalk",
+            mention_recall_at_20=0.0,
+            mention_recall_at_50=0.0,
+            context_recall_at_20=0.0,
+            context_recall_at_50=0.0,
+            union_recall_at_20=0.0,
+            union_recall_at_50=0.0,
+            llm_pool_recall=0.0,
+            llm_pool_mean_candidates=0.0,
+            pool_per_query=pool_per_query,
+            max_candidates=max_candidates,
+        )
+    )
+    llm_summary: LLMRerankSummary | None = None
+    if llm_rerank_result is not None:
+        artifact = llm_rerank_result.artifact
+        candidate_counts = [
+            len(selection.candidate_codes)
+            for document in artifact.documents
+            for selection in document.selections
+        ]
+        llm_summary = LLMRerankSummary(
+            run_id=artifact.run_id,
+            model=artifact.model,
+            prompt_version=artifact.prompt_version,
+            schema_name=artifact.schema_name,
+            documents=len(artifact.documents),
+            calls=artifact.calls,
+            mentions=artifact.mentions,
+            selected_mentions=artifact.selected_mentions,
+            null_selections=artifact.null_selections,
+            invalid_choices=artifact.invalid_choices,
+            missing_selections=artifact.missing_selections,
+            failed_documents=artifact.failed_documents,
+            pool_per_query=artifact.pool_per_query,
+            max_candidates=artifact.max_candidates,
+            mean_candidates=(
+                sum(candidate_counts) / len(candidate_counts)
+                if candidate_counts
+                else 0.0
+            ),
+        )
     return HybridCodingReport(
         split=split,
         documents=len(cases),
@@ -451,6 +730,8 @@ def run_hybrid_coding_ablation(
         seed=seed,
         confidence=confidence,
         crosswalk=crosswalk_recovery(cases, index, crosswalk),
+        candidate_recall=recall,
+        llm_rerank=llm_summary,
         stages=tuple(stage.summary for stage in stages),
         paired_bootstrap=tuple(rows),
     )
@@ -500,11 +781,52 @@ def render_markdown(report: HybridCodingReport) -> str:
         f"recovered {_pct(cw.vintage_gap_recovered_share)} "
         f"({cw.resolved_retired_instances}/{cw.vintage_gap_instances})",
         "",
-        "## Stages (all gold, exact micro F1)",
+        "## Candidate-pool recall (gold via 2020-2026 crosswalk successors)",
         "",
-        "| Stage | Retriever | Reranker | Crosswalk | Mention top-1 | Micro P | Micro R | Micro F1 | Macro F1 |",
-        "|---|---|---|---|---:|---:|---:|---:|---:|",
+        f"- Mentions: {report.candidate_recall.mentions} | gold equivalence: "
+        f"`{report.candidate_recall.gold_mode}` | pooled pool size: "
+        f"{report.candidate_recall.pool_per_query} per query, cap "
+        f"{report.candidate_recall.max_candidates} "
+        f"(mean {report.candidate_recall.llm_pool_mean_candidates:.1f} candidates)",
+        "",
+        "| Query mode | Recall@20 | Recall@50 |",
+        "|---|---:|---:|",
+        f"| Mention only | {_pct(report.candidate_recall.mention_recall_at_20)} | "
+        f"{_pct(report.candidate_recall.mention_recall_at_50)} |",
+        f"| Mention + sentence context | {_pct(report.candidate_recall.context_recall_at_20)} | "
+        f"{_pct(report.candidate_recall.context_recall_at_50)} |",
+        f"| Union (LLM candidate pool) | {_pct(report.candidate_recall.union_recall_at_20)} | "
+        f"{_pct(report.candidate_recall.union_recall_at_50)} |",
+        f"| Actual LLM pool (cap {report.candidate_recall.max_candidates}) | "
+        f"{_pct(report.candidate_recall.llm_pool_recall)} | — |",
     ]
+    if report.llm_rerank is not None:
+        llm = report.llm_rerank
+        lines.extend(
+            [
+                "",
+                "## Batched contextual LLM rerank",
+                "",
+                f"- Run: `{llm.run_id}` | Model: `{llm.model}` | Prompt: "
+                f"`{llm.prompt_version}` | Documents/calls: "
+                f"{llm.documents}/{llm.calls} | Mentions: {llm.mentions}",
+                f"- Selected: {llm.selected_mentions} | Null/NONE: "
+                f"{llm.null_selections} | Invalid choices rejected: "
+                f"{llm.invalid_choices} | Missing: {llm.missing_selections} | "
+                f"Failed docs: {llm.failed_documents} | Candidate pool: "
+                f"{llm.pool_per_query} per query, cap {llm.max_candidates} "
+                f"(mean {llm.mean_candidates:.1f})",
+            ]
+        )
+    lines.extend(
+        [
+            "",
+            "## Stages (all gold, exact micro F1)",
+            "",
+            "| Stage | Retriever | Reranker | Crosswalk | Mention top-1 | Micro P | Micro R | Micro F1 | Macro F1 |",
+            "|---|---|---|---|---:|---:|---:|---:|---:|",
+        ]
+    )
     for stage in report.stages:
         row = next(
             metric
@@ -570,13 +892,16 @@ __all__ = [
     "DEFAULT_BOOTSTRAP_SEED",
     "JSON_REPORT",
     "MARKDOWN_REPORT",
+    "CandidateRecallSummary",
     "CodingStageSummary",
     "CrosswalkRecovery",
     "HybridCodingReport",
+    "LLMRerankSummary",
     "PairedBootstrapRow",
     "StageEvaluation",
     "crosswalk_recovery",
     "evaluate_stage",
+    "measure_candidate_recall",
     "render_markdown",
     "run_hybrid_coding_ablation",
     "write_hybrid_coding_report",

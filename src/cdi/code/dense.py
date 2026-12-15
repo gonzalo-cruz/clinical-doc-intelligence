@@ -270,6 +270,20 @@ class DenseIndex:
         """Attach the encoder used for query texts not yet cached."""
         self._encoder = encoder
 
+    def prepare_queries(self, texts: Sequence[str]) -> None:
+        """Batch-embed query texts with the attached encoder and cache them.
+
+        Raises:
+            DenseError: If no encoder is attached or the encoder returns a
+                malformed matrix.
+        """
+        if self._encoder is None:
+            raise DenseError(
+                "no query encoder attached; pass one to `DenseIndex.build` "
+                "or call `set_encoder` before preparing queries"
+            )
+        self.vectorize_queries(self._encoder, texts)
+
     def vectorize_queries(
         self, encoder: EmbeddingEncoder, texts: Sequence[str]
     ) -> None:

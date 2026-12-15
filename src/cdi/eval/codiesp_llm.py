@@ -359,6 +359,8 @@ def evaluate_codiesp_end_to_end_coding(
     retriever: Any | None = None,
     reranker: Any | None = None,
     crosswalk: Crosswalk | None = None,
+    candidate_lookup: Any | None = None,
+    selection_overrides: Mapping[tuple[str, int], str | None] | None = None,
 ) -> tuple[CodingBenchmarkResult, list[CodedMention]]:
     """Code every extracted present diagnosis mention and score document-level P/R/F1."""
     if pool_size <= 0:
@@ -400,8 +402,6 @@ def evaluate_codiesp_end_to_end_coding(
             )
             for field in present_fields:
                 mention = field.value or ""
-                candidates = retrieval.retrieve(mention, k=pool_size)
-                ret_top1 = candidates[0].code if candidates else None
                 if field.evidence is not None:
                     context = sentence_context(
                         case.text,
@@ -410,9 +410,29 @@ def evaluate_codiesp_end_to_end_coding(
                     )
                 else:
                     context = sentence_context(case.text, None, None)
-                reranked = active_reranker.rerank(mention, candidates, context=context)
-                rerank_top1 = reranked[0].code if reranked else None
-                top5 = tuple(item.code for item in reranked[:5])
+                if candidate_lookup is not None:
+                    candidates = list(
+                        candidate_lookup(
+                            case.article_id,
+                            field.occurrence_index,
+                            mention,
+                            context,
+                        )
+                    )
+                else:
+                    candidates = retrieval.retrieve(mention, k=pool_size)
+                ret_top1 = candidates[0].code if candidates else None
+                if selection_overrides is not None:
+                    rerank_top1 = selection_overrides.get(
+                        (case.article_id, field.occurrence_index)
+                    )
+                    top5 = (rerank_top1,) if rerank_top1 is not None else ()
+                else:
+                    reranked = active_reranker.rerank(
+                        mention, candidates, context=context
+                    )
+                    rerank_top1 = reranked[0].code if reranked else None
+                    top5 = tuple(item.code for item in reranked[:5])
                 if rerank_top1 is not None:
                     doc_codes.append(rerank_top1)
 

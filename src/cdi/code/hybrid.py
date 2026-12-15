@@ -102,10 +102,6 @@ class HybridIndex:
             for code, score in ranked[:k]
         ]
 
-    def retrieve_codes(self, mention: str, k: int = DEFAULT_TOP_K) -> list[str]:
-        """Return only the codes of :meth:`retrieve`, in the same order."""
-        return [candidate.code for candidate in self.retrieve(mention, k=k)]
-
     def _exact_code(self, mention: str) -> Candidate | None:
         """Return the mention as a candidate when it is an active code."""
         try:
@@ -117,10 +113,71 @@ class HybridIndex:
         entry = self.lexical.terminology.require(code)
         return Candidate(code=entry.code, description=entry.description, score=1.0)
 
+    def retrieve_codes(self, mention: str, k: int = DEFAULT_TOP_K) -> list[str]:
+        """Return only the codes of :meth:`retrieve`, in the same order."""
+        return [candidate.code for candidate in self.retrieve(mention, k=k)]
+
+    def retrieve_contextual(
+        self,
+        mention: str,
+        context: str | None,
+        *,
+        per_query_k: int = 20,
+        max_candidates: int = 40,
+    ) -> list[Candidate]:
+        """Retrieve the union of mention-only and sentence-context rankings.
+
+        A mention and its surrounding clinical sentence often name complementary
+        aspects (e.g. ``cefalea`` in ``cefalea intensa de tres días`` or
+        ``dolor`` in ``dolor torácico opresivo``). Retrieving once with the bare
+        mention and once with mention + sentence and taking their deduplicated
+        union raises candidate-pool recall while keeping the downstream reranker
+        bounded. Mention-only candidates come first, then context-only ones.
+
+        Args:
+            mention: Extracted diagnosis mention.
+            context: Surrounding sentence, or ``None``.
+            per_query_k: Top-k taken from each of the two rankings.
+            max_candidates: Hard cap on the deduplicated union size.
+
+        Returns:
+            Distinct candidates in mention-first order, capped.
+
+        Raises:
+            ValueError: If a k/cap is not positive.
+        """
+        if per_query_k <= 0 or max_candidates <= 0:
+            raise ValueError("per_query_k and max_candidates must be positive")
+        mention_hits = self.retrieve(mention, k=per_query_k)
+        query = context_retrieval_query(mention, context)
+        context_hits = (
+            mention_hits if query == mention else self.retrieve(query, k=per_query_k)
+        )
+        merged: list[Candidate] = []
+        seen: set[str] = set()
+        for candidate in [*mention_hits, *context_hits]:
+            if candidate.code in seen:
+                continue
+            seen.add(candidate.code)
+            merged.append(candidate)
+            if len(merged) >= max_candidates:
+                break
+        return merged
+
+
+def context_retrieval_query(mention: str, context: str | None) -> str:
+    """Return the verbatim mention followed by its surrounding sentence."""
+    clean_mention = " ".join(mention.split())
+    clean_context = " ".join((context or "").split())
+    if not clean_context:
+        return clean_mention
+    return f"{clean_mention}. {clean_context}"
+
 
 __all__ = [
     "DEFAULT_LEXICAL_WEIGHT",
     "HYBRID_DEPTH",
     "RRF_K",
     "HybridIndex",
+    "context_retrieval_query",
 ]

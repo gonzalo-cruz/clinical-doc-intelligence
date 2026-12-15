@@ -28,7 +28,7 @@ from cdi.code.dense import (
     DenseIndex,
     FastEmbedEncoder,
 )
-from cdi.code.hybrid import HybridIndex
+from cdi.code.hybrid import HybridIndex, context_retrieval_query
 from cdi.code.rerank import (
     QUALIFIERS,
     RERANK_POOL,
@@ -94,6 +94,7 @@ __all__ = [
     "TerminologyError",
     "build_rerank_query",
     "canonical_code",
+    "context_retrieval_query",
     "load_artifact",
     "load_crosswalk",
     "read_official_table",

@@ -204,3 +204,35 @@ def test_hybrid_returns_candidate_descriptions_from_official_table() -> None:
     for candidate in hybrid.retrieve("asma", k=3):
         assert isinstance(candidate, Candidate)
         assert candidate.description == terminology.description(candidate.code)
+
+
+def test_contextual_retrieval_unions_mention_and_context_rankings() -> None:
+    """Sentence context adds candidates, deduplicates and honours the cap."""
+    terminology = _terminology()
+    hybrid = HybridIndex(
+        CodeIndex(terminology),
+        DenseIndex.build(terminology, _KeywordEncoder()),
+    )
+    from cdi.code.hybrid import context_retrieval_query
+
+    assert context_retrieval_query("cefalea", "  cefalea   intensa ") == (
+        "cefalea. cefalea intensa"
+    )
+    assert context_retrieval_query("cefalea", None) == "cefalea"
+    mention_hits = [c.code for c in hybrid.retrieve("asma", k=2)]
+    context_hits = [c.code for c in hybrid.retrieve("asma. asma diabetes glucosa", k=2)]
+    union = hybrid.retrieve_contextual(
+        "asma", "asma diabetes glucosa", per_query_k=2, max_candidates=4
+    )
+    union_codes = [candidate.code for candidate in union]
+    assert union_codes == list(dict.fromkeys([*mention_hits, *context_hits]))
+    assert len(union_codes) == len(set(union_codes))
+    assert len(union_codes) <= 4
+    capped = hybrid.retrieve_contextual(
+        "asma", "asma diabetes glucosa", per_query_k=4, max_candidates=1
+    )
+    assert len(capped) == 1
+    with pytest.raises(ValueError, match="positive"):
+        hybrid.retrieve_contextual("asma", None, per_query_k=0)
+    with pytest.raises(ValueError, match="positive"):
+        hybrid.retrieve_contextual("asma", None, max_candidates=0)

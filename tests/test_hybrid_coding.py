@@ -177,6 +177,7 @@ def test_ablation_reports_stages_and_paired_bootstrap(tmp_path: Path) -> None:
     )
     assert [stage.name for stage in report.stages] == [
         "baseline",
+        "baseline_crosswalk",
         "hybrid_retrieval",
         "hybrid_retrieval_crosswalk",
         "full",
@@ -186,7 +187,12 @@ def test_ablation_reports_stages_and_paired_bootstrap(tmp_path: Path) -> None:
     assert report.crosswalk.retired_instances == 1
     assert report.crosswalk.resolved_retired_instances == 1
     assert report.crosswalk.vintage_gap_recovered_share == pytest.approx(1.0)
-    assert len(report.paired_bootstrap) == 3 * 4
+    assert report.candidate_recall.mentions == 4
+    assert report.candidate_recall.union_recall_at_20 >= (
+        report.candidate_recall.mention_recall_at_20
+    )
+    assert report.llm_rerank is None
+    assert len(report.paired_bootstrap) == 4 * 4
     for row in report.paired_bootstrap:
         assert row.stage_micro_f1 >= 0.0
         assert row.delta_micro_f1 == pytest.approx(
@@ -239,6 +245,16 @@ def test_cli_codiesp_hybrid_rejects_bad_flags() -> None:
     assert parsed.split == "dev"
     assert parsed.pool == 20
     assert parsed.resamples == 2000
+    assert parsed.llm_model == "deepseek/deepseek-flash"
+    assert parsed.llm_reasoning == "off"
+    assert parsed.llm_workers == 24
+    assert parsed.llm_pool_per_query == 20
+    assert parsed.llm_max_candidates == 40
+    assert parsed.llm_rerank is False
+    assert parsed.replay_only is False
     assert parsed.from_run == Path("data/runs/codiesp-dev-deepseek-flash-v1-replay")
     assert main(["codiesp-hybrid", "--pool", "0"]) == 2
     assert main(["codiesp-hybrid", "--confidence", "1.5"]) == 2
+    assert main(["codiesp-hybrid", "--llm-workers", "0"]) == 2
+    assert main(["codiesp-hybrid", "--llm-max-tokens", "0"]) == 2
+    assert main(["codiesp-hybrid", "--llm-pool-per-query", "0"]) == 2

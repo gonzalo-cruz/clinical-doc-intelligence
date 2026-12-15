@@ -115,6 +115,17 @@ from cdi.eval.codiesp_llm import (
 from cdi.eval.codiesp_llm import (
     render_markdown as render_codesp_llm_markdown,
 )
+from cdi.eval.codiesp_llm_rerank import (
+    DEFAULT_LLM_RERANK_MAX_TOKENS,
+    DEFAULT_LLM_RERANK_MODEL,
+    DEFAULT_LLM_RERANK_WORKERS,
+    DEFAULT_MAX_CANDIDATES,
+    DEFAULT_POOL_PER_QUERY,
+    LLMRerankError,
+    default_llm_rerank_run_id,
+    make_cached_client,
+    run_llm_rerank,
+)
 from cdi.eval.coding import build_coding_cases, evaluate_coding, render_coding_report
 from cdi.eval.copy_code import check_copy_code
 from cdi.eval.extraction import TRACES_FILE, default_run_id, write_llm_run
@@ -1222,6 +1233,82 @@ def build_parser() -> argparse.ArgumentParser:
         type=int,
         default=8,
         help="CPU threads for ONNX models (default 8).",
+    )
+    codiesp_hybrid.add_argument(
+        "--llm-rerank",
+        action="store_true",
+        help=(
+            "Run/replay the batched contextual LLM candidate reranker "
+            "(one JSON-schema call per document)."
+        ),
+    )
+    codiesp_hybrid.add_argument(
+        "--replay-only",
+        action="store_true",
+        help=(
+            "Use the LLM rerank replay cache only; fail on a miss with zero "
+            "live provider calls (implies --llm-rerank)."
+        ),
+    )
+    codiesp_hybrid.add_argument(
+        "--llm-model",
+        default=DEFAULT_LLM_RERANK_MODEL,
+        help=f"LiteLLM model for batched reranking (default {DEFAULT_LLM_RERANK_MODEL}).",
+    )
+    codiesp_hybrid.add_argument(
+        "--llm-reasoning",
+        choices=("off", "low", "high", "max"),
+        default="off",
+        help="Reasoning effort for the LLM reranker (default off).",
+    )
+    codiesp_hybrid.add_argument(
+        "--llm-max-tokens",
+        type=int,
+        default=DEFAULT_LLM_RERANK_MAX_TOKENS,
+        help=(
+            "Max output tokens per batched rerank call "
+            f"(default {DEFAULT_LLM_RERANK_MAX_TOKENS})."
+        ),
+    )
+    codiesp_hybrid.add_argument(
+        "--llm-workers",
+        type=int,
+        default=DEFAULT_LLM_RERANK_WORKERS,
+        help=f"Concurrent LLM rerank calls (default {DEFAULT_LLM_RERANK_WORKERS}).",
+    )
+    codiesp_hybrid.add_argument(
+        "--llm-cache-dir",
+        type=Path,
+        default=None,
+        help="Replay cache directory for LLM rerank calls (default $CDI_CACHE_DIR).",
+    )
+    codiesp_hybrid.add_argument(
+        "--llm-run-dir",
+        type=Path,
+        default=None,
+        help="Directory for rerank.json/manifest.json/costs.json (default data/runs/<llm-run-id>).",
+    )
+    codiesp_hybrid.add_argument(
+        "--llm-run-id",
+        default=None,
+        help="Run id for the LLM rerank artifact (default derived from split/model).",
+    )
+    codiesp_hybrid.add_argument(
+        "--llm-pool-per-query",
+        type=int,
+        default=DEFAULT_POOL_PER_QUERY,
+        help=f"Candidates from each mention/context ranking (default {DEFAULT_POOL_PER_QUERY}).",
+    )
+    codiesp_hybrid.add_argument(
+        "--llm-max-candidates",
+        type=int,
+        default=DEFAULT_MAX_CANDIDATES,
+        help=f"Max deduplicated candidates sent per mention (default {DEFAULT_MAX_CANDIDATES}).",
+    )
+    codiesp_hybrid.add_argument(
+        "--force",
+        action="store_true",
+        help="Allow overwriting an existing --llm-run-dir.",
     )
     codiesp_hybrid.add_argument(
         "--out",
@@ -3512,6 +3599,17 @@ def _run_codiesp_hybrid(args: argparse.Namespace) -> int:
     if not 0.0 < args.confidence < 1.0:
         logger.error("--confidence must be within (0, 1)")
         return 2
+    if args.llm_workers < 1:
+        logger.error("--llm-workers must be positive")
+        return 2
+    if args.llm_max_tokens < 1:
+        logger.error("--llm-max-tokens must be positive")
+        return 2
+    if args.llm_pool_per_query < 1 or args.llm_max_candidates < 1:
+        logger.error("--llm-pool-per-query and --llm-max-candidates must be positive")
+        return 2
+    if args.replay_only:
+        args.llm_rerank = True
     try:
         terminology = load_artifact(args.index)
         lexical = CodeIndex(terminology)
@@ -3583,6 +3681,51 @@ def _run_codiesp_hybrid(args: argparse.Namespace) -> int:
                 additive_weight=args.cross_encoder_additive_weight,
                 context_weight=args.context_bonus_weight,
             )
+        llm_result = None
+        if args.llm_rerank:
+            if args.replay_only:
+                inner = CodiEspReplayOnlyClient(
+                    model=args.llm_model,
+                    reasoning=args.llm_reasoning,
+                )
+            else:
+                inner = LiteLlmClient(
+                    model=args.llm_model,
+                    max_tokens=args.llm_max_tokens,
+                    reasoning=args.llm_reasoning,
+                )
+            cache_dir = args.llm_cache_dir or cache_dir_from_env()
+            llm_client = make_cached_client(inner, cache_dir)
+            llm_run_id = args.llm_run_id or default_llm_rerank_run_id(
+                args.split, args.llm_model
+            )
+            llm_run_dir = (
+                args.llm_run_dir
+                if args.llm_run_dir is not None
+                else Path("data/runs") / llm_run_id
+            )
+            llm_result = run_llm_rerank(
+                cases,
+                extractions,
+                hybrid,
+                llm_client,
+                run_id=llm_run_id,
+                split=args.split,
+                pool_per_query=args.llm_pool_per_query,
+                max_candidates=args.llm_max_candidates,
+                workers=args.llm_workers,
+                replay_only=args.replay_only,
+                run_dir=llm_run_dir,
+                force=args.force,
+            )
+            totals = llm_result.costs_payload.get("totals", {})
+            logger.info(
+                "LLM rerank calls=%s live=%s cache_hits=%s cost_eur=%s",
+                totals.get("calls"),
+                totals.get("live_calls"),
+                totals.get("cache_hit_calls"),
+                totals.get("cost_eur"),
+            )
         report = run_hybrid_coding_ablation(
             cases,
             extractions,
@@ -3591,6 +3734,7 @@ def _run_codiesp_hybrid(args: argparse.Namespace) -> int:
             hybrid_retriever=hybrid,
             contextual_reranker=contextual,
             crosswalk=crosswalk,
+            llm_rerank_result=llm_result,
             pool_size=args.pool,
             resamples=args.resamples,
             seed=args.seed,
@@ -3602,7 +3746,15 @@ def _run_codiesp_hybrid(args: argparse.Namespace) -> int:
             else Path("data/reports") / f"codiesp-hybrid-{args.split}"
         )
         json_path, md_path = write_hybrid_coding_report(report, out_dir)
-    except (DenseError, RerankError, ValueError, OSError) as error:
+    except (
+        DenseError,
+        RerankError,
+        LLMRerankError,
+        ExtractionError,
+        CacheError,
+        ValueError,
+        OSError,
+    ) as error:
         logger.error("CodiEsp hybrid coding failed: %s", error)
         return 1
     print(render_hybrid_coding_markdown(report))
