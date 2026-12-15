@@ -13,12 +13,21 @@ per-stratum risk-controlled thresholds are refit at that tighter budget, and
 more fields escalate to review. When loss is below target, ``alpha`` rises and
 the policy spends the budget it has.
 
-``loss_t`` is the **worst populated stratum's** audit-reweighted accepted-error
-loss, not the pooled average. There is one deployed ``alpha_t``, so it has to
-react when a single stratum starts to slip even if the others hide the breach
-in the pool. A stratum enters the signal only with at least
-``MIN_STRATUM_AUDITS`` audited fields; below that the pooled rate is the
-fallback, because one unlucky label must not move the budget.
+Each stratum now carries its **own** ``alpha_{t,g}`` and its own refit
+threshold. The update is
+
+    alpha_{t+1,g} = clip(alpha_{t,g} + gamma * (alpha_target - loss_{t,g}))
+
+so a stratum that starts slipping tightens only its own threshold; healthy
+strata keep their budget and are not over-reviewed. A stratum enters the signal
+only with at least ``MIN_STRATUM_AUDITS`` audited fields, because one unlucky
+label must not move the budget; with no signal its ``alpha_{t,g}`` holds.
+
+``loss_{t,g}`` is the audit-reweighted accepted-error loss plus the expected
+reviewer error on escalated fields, ``e_r * escalated / fields``. An empirical
+reviewer error rate ``e_r`` is therefore folded into both the coverage bound
+and the controller: post-review coverage is
+``1 - accepted_errors / fields - e_r * review_volume``.
 
 **What the loop can observe.** An escalated field is resolved by the reviewer,
 so it is covered after review and its verdict does not count as loss. An
@@ -43,9 +52,11 @@ reported over the whole stream and over its second half, the post-warm-up
 ``meets_target``; the first half is adaptation.
 
 The stream runner is a simulation over a labelled split, not a live reviewer:
-the reviewer resolves every escalated field perfectly and the audit draws from
-latent labels. That is the "estimate its update on a labelled split" branch
-D57 allows. It reads local predictions only and never calls a model.
+by default the reviewer resolves every escalated field perfectly; a nonzero
+``reviewer_error_rate`` charges the expected reviewer mistake on the escalated
+share. The audit draws from latent labels. That is the "estimate its update on
+a labelled split" branch D57 allows. It reads local predictions only and never
+calls a model.
 """
 
 from __future__ import annotations
@@ -157,12 +168,21 @@ def _increment(
     )
 
 
-def _loss(counts: _StratumTotals) -> float | None:
-    """Return the audit-reweighted accepted-error loss of some counts."""
-    if counts.audited == 0 or counts.fields == 0:
+def _loss(
+    counts: _StratumTotals,
+    *,
+    reviewer_error_rate: float = 0.0,
+) -> float | None:
+    """Return accepted-error loss plus expected reviewer errors on escalations."""
+    if counts.fields == 0:
+        return None
+    reviewer_loss = reviewer_error_rate * counts.escalated / counts.fields
+    if counts.audited == 0:
+        if counts.accepted == 0 and reviewer_error_rate > 0.0:
+            return reviewer_loss
         return None
     accepted_wrong = counts.accepted * counts.audited_wrong / counts.audited
-    return accepted_wrong / counts.fields
+    return accepted_wrong / counts.fields + reviewer_loss
 
 
 def _ratio(numerator: int, denominator: int) -> float | None:
@@ -224,6 +244,7 @@ def thresholds_for(
     samples: Mapping[MondrianStratum, Sequence[CalibrationSample]],
     *,
     alpha: float,
+    reviewer_error_rate: float = 0.0,
 ) -> dict[MondrianStratum, float | None]:
     """Refit every stratum's risk-controlled threshold at one budget.
 
@@ -234,19 +255,69 @@ def thresholds_for(
     Args:
         samples: Labelled calibration fields keyed by stratum.
         alpha: Accepted-error budget in ``(0, 1)``.
+        reviewer_error_rate: Empirical reviewer error rate in ``[0, 1)``.
 
     Returns:
         A threshold per supplied stratum; ``None`` means uncalibrated.
 
     Raises:
-        ValueError: If ``alpha`` is outside ``(0, 1)``.
+        ValueError: If ``alpha`` is outside ``(0, 1)`` or the reviewer error
+            rate is outside ``[0, 1)``.
     """
     if not 0.0 < alpha < 1.0:
         raise ValueError("alpha must be within (0, 1)")
+    if not 0.0 <= reviewer_error_rate < 1.0:
+        raise ValueError("reviewer_error_rate must be within [0, 1)")
     return {
-        stratum: risk_controlled_threshold(values, alpha=alpha)
+        stratum: risk_controlled_threshold(
+            values,
+            alpha=alpha,
+            reviewer_error_rate=reviewer_error_rate,
+        )
         for stratum, values in samples.items()
     }
+
+
+def thresholds_for_alphas(
+    samples: Mapping[MondrianStratum, Sequence[CalibrationSample]],
+    alphas: Mapping[MondrianStratum, float],
+    *,
+    reviewer_error_rate: float = 0.0,
+) -> dict[MondrianStratum, float | None]:
+    """Refit each stratum's threshold at its own budget ``alpha_{t,g}``.
+
+    Args:
+        samples: Labelled calibration fields keyed by stratum.
+        alphas: Per-stratum accepted-error budgets in ``(0, 1)``.
+        reviewer_error_rate: Empirical reviewer error rate in ``[0, 1)``.
+
+    Returns:
+        A threshold per supplied stratum; ``None`` means uncalibrated.
+
+    Raises:
+        ValueError: If any stratum budget is outside ``(0, 1)`` or the
+            reviewer error rate is outside ``[0, 1)``.
+    """
+    if not 0.0 <= reviewer_error_rate < 1.0:
+        raise ValueError("reviewer_error_rate must be within [0, 1)")
+    for alpha in alphas.values():
+        _validated_alpha(alpha)
+    return {
+        stratum: risk_controlled_threshold(
+            values,
+            alpha=alphas[stratum],
+            reviewer_error_rate=reviewer_error_rate,
+        )
+        for stratum, values in samples.items()
+        if stratum in alphas
+    }
+
+
+def _validated_alpha(alpha: float) -> float:
+    """Return ``alpha`` after checking it is a valid error budget."""
+    if not 0.0 < alpha < 1.0:
+        raise ValueError("alpha must be within (0, 1)")
+    return alpha
 
 
 class ACIStep(BaseModel):
@@ -292,6 +363,18 @@ class ACIStep(BaseModel):
     )
     alpha_before: float = Field(gt=0.0, lt=1.0)
     alpha_after: float = Field(gt=0.0, lt=1.0)
+    stratum_losses: dict[str, float] = Field(
+        default_factory=dict,
+        description="Observed loss per stratum that carried an audit signal.",
+    )
+    stratum_alpha_before: dict[str, float] = Field(
+        default_factory=dict,
+        description="Per-stratum budget before this window's independent update.",
+    )
+    stratum_alpha_after: dict[str, float] = Field(
+        default_factory=dict,
+        description="Per-stratum budget after this window's independent update.",
+    )
 
     @model_validator(mode="after")
     def _check_counts(self) -> ACIStep:
@@ -302,10 +385,6 @@ class ACIStep(BaseModel):
             raise ValueError("audited fields cannot exceed accepted fields")
         if not self.audited_wrong <= self.audited:
             raise ValueError("audited wrong fields cannot exceed audited fields")
-        if self.observed_loss is None and self.audited != 0:
-            raise ValueError("an audited window must carry an observed loss")
-        if self.observed_loss is not None and self.audited == 0:
-            raise ValueError("an unaudited window cannot carry an observed loss")
         if (self.observed_loss is None) != (self.observed_stratum is None):
             raise ValueError("observed loss and stratum must be set together")
         return self
@@ -335,6 +414,20 @@ class ACIStratumRow(BaseModel):
             "them; the controller never sees the unaudited ones."
         ),
     )
+    reviewer_errors: float = Field(
+        default=0.0,
+        ge=0.0,
+        description=(
+            "Expected reviewer errors over the escalated fields at the "
+            "empirical reviewer error rate."
+        ),
+    )
+    final_alpha: float | None = Field(
+        default=None,
+        gt=0.0,
+        lt=1.0,
+        description="This stratum's own budget alphas_t,g at the end of the loop.",
+    )
     coverage: float | None = Field(
         default=None,
         ge=0.0,
@@ -353,9 +446,8 @@ class ACIStratumRow(BaseModel):
     meets_target: bool | None = Field(
         default=None,
         description=(
-            "Long-run stratum coverage is at least the target. Descriptive: "
-            "the controller holds one pooled alpha and does not adapt per "
-            "stratum."
+            "Long-run stratum coverage is at least the target under this "
+            "stratum's own budget."
         ),
     )
 
@@ -374,6 +466,7 @@ class ACIReport(BaseModel):
     target_coverage: float = Field(gt=0.0, lt=1.0)
     gamma: float = Field(gt=0.0)
     audit_rate: float = Field(ge=0.0, le=1.0)
+    reviewer_error_rate: float = Field(default=0.0, ge=0.0, lt=1.0)
     seed: int
     window_documents: int = Field(ge=1)
     epochs: int = Field(ge=1)
@@ -389,6 +482,10 @@ class ACIReport(BaseModel):
     fields: int = Field(ge=0, description="Scored fields over every epoch.")
     steps: tuple[ACIStep, ...] = ()
     final_alpha: float = Field(gt=0.0, lt=1.0)
+    final_alphas: dict[str, float] = Field(
+        default_factory=dict,
+        description="Final independent budget alpha_{t,g} per stratum label.",
+    )
     cumulative_coverage: float | None = Field(default=None, ge=0.0, le=1.0)
     long_run_coverage: float | None = Field(
         default=None,
@@ -415,8 +512,8 @@ class ACIReport(BaseModel):
     strata_meet_target: bool | None = Field(
         default=None,
         description=(
-            "Every populated stratum's latent coverage is at least the "
-            "target. Descriptive: the controller holds one pooled alpha."
+            "Every populated stratum's latent coverage is at least the target "
+            "under its own independent budget."
         ),
     )
     strata: tuple[ACIStratumRow, ...] = Field(min_length=4, max_length=4)
@@ -441,6 +538,7 @@ def _score_document(
     totals: dict[MondrianStratum, _StratumTotals],
     rng: random.Random,
     audit_rate: float,
+    reviewer_error_rate: float = 0.0,
 ) -> None:
     """Score one note into the window, the audit and the stratum totals."""
     for item in document.fields:
@@ -451,7 +549,10 @@ def _score_document(
         threshold = thresholds.get(item.stratum)
         accepted = threshold is not None and item.score <= threshold
         window.fields += 1
-        window.covered += int((not accepted) or item.correct)
+        if accepted:
+            window.covered += int(item.correct)
+        else:
+            window.covered += 1.0 - reviewer_error_rate
         if accepted:
             window.accepted += 1
         else:
@@ -488,9 +589,17 @@ def _combine(first: _StratumTotals, second: _StratumTotals) -> _StratumTotals:
     )
 
 
-def _coverage(counts: _StratumTotals) -> float | None:
-    """Return latent post-review coverage of a count block."""
-    covered = counts.escalated + counts.accepted - counts.accepted_errors
+def _coverage(
+    counts: _StratumTotals,
+    *,
+    reviewer_error_rate: float = 0.0,
+) -> float | None:
+    """Return latent post-review coverage, including reviewer mistakes."""
+    covered = (
+        counts.escalated * (1.0 - reviewer_error_rate)
+        + counts.accepted
+        - counts.accepted_errors
+    )
     return _ratio(covered, counts.fields)
 
 
@@ -499,6 +608,8 @@ def _stratum_rows(
     long_run_totals: Mapping[MondrianStratum, _StratumTotals],
     *,
     target_coverage: float,
+    reviewer_error_rate: float = 0.0,
+    final_alphas: Mapping[MondrianStratum, float] | None = None,
 ) -> tuple[ACIStratumRow, ...]:
     """Build the four stratum rows in the report's stable order.
 
@@ -511,7 +622,10 @@ def _stratum_rows(
         for criticality in CriticalityStratum:
             stratum = MondrianStratum(quality=quality, criticality=criticality)
             counts = totals.get(stratum, _StratumTotals())
-            long_run = _coverage(long_run_totals.get(stratum, _StratumTotals()))
+            long_run = _coverage(
+                long_run_totals.get(stratum, _StratumTotals()),
+                reviewer_error_rate=reviewer_error_rate,
+            )
             rows.append(
                 ACIStratumRow(
                     quality=quality.value,
@@ -522,8 +636,14 @@ def _stratum_rows(
                     audited=counts.audited,
                     audited_wrong=counts.audited_wrong,
                     accepted_errors=counts.accepted_errors,
+                    reviewer_errors=counts.escalated * reviewer_error_rate,
+                    final_alpha=(
+                        None if final_alphas is None else final_alphas.get(stratum)
+                    ),
                     coverage=long_run,
-                    cumulative_coverage=_coverage(counts),
+                    cumulative_coverage=_coverage(
+                        counts, reviewer_error_rate=reviewer_error_rate
+                    ),
                     meets_target=None
                     if long_run is None
                     else long_run >= target_coverage,
@@ -539,6 +659,7 @@ def run_aci(
     alpha: float = DEFAULT_ALPHA,
     gamma: float = DEFAULT_GAMMA,
     audit_rate: float = DEFAULT_AUDIT_RATE,
+    reviewer_error_rate: float = 0.0,
     window_documents: int = DEFAULT_WINDOW_DOCUMENTS,
     epochs: int = 1,
     seed: int = DEFAULT_SEED,
@@ -552,23 +673,27 @@ def run_aci(
     score_version: str = "n/a",
     min_alpha: float = MIN_ALPHA,
     max_alpha: float = MAX_ALPHA,
+    per_stratum: bool = True,
 ) -> ACIReport:
     """Replay a labelled stream through the online ACI loop.
 
-    The stream is scored with the thresholds refit at the current ``alpha``.
-    After each window of ``window_documents`` notes the audit estimates the
-    worst stratum's accepted-error loss and ``alpha`` is updated; the next
-    window refits its thresholds at the new budget. An epoch is one pass over
-    ``documents``; more than one epoch turns a finite dev split into a
-    long-run trace, and the report records the replay count.
+    The stream is scored with the thresholds refit at each stratum's current
+    ``alpha_{t,g}``. After each window of ``window_documents`` notes each
+    stratum with at least :data:`MIN_STRATUM_AUDITS` audited auto-accepted
+    fields updates its own budget; the next window refits that stratum's
+    threshold. A drifting stratum therefore tightens alone instead of
+    over-reviewing healthy strata. With ``per_stratum=False`` the historical
+    one-budget worst-stratum update is used.
 
     Args:
         documents: Stream documents in processing order.
         samples: Labelled calibration fields the thresholds are refit from.
-        alpha: Initial accepted-error budget and the target the loop holds.
+        alpha: Initial per-stratum accepted-error budget and the target.
         gamma: ACI step size.
         audit_rate: Probability that an auto-accepted field's latent label is
-            observed. ``0`` makes the loop blind and leaves alpha unchanged.
+            observed. ``0`` makes the loop blind and leaves budgets unchanged.
+        reviewer_error_rate: Empirical reviewer error rate in ``[0, 1)`` folded
+            into the coverage accounting and the window loss.
         window_documents: Notes per update.
         epochs: Passes over the stream.
         seed: Fixed audit seed, so a trace replays byte for byte.
@@ -582,6 +707,8 @@ def run_aci(
         score_version: Version of the nonconformity score.
         min_alpha: Lower clip for the budget.
         max_alpha: Upper clip for the budget.
+        per_stratum: Update each stratum's own alpha_{t,g} (default). Set
+            ``False`` for the historical single-budget loop.
 
     Returns:
         The typed ACI report.
@@ -596,6 +723,8 @@ def run_aci(
         raise ValueError("gamma must be positive")
     if not 0.0 <= audit_rate <= 1.0:
         raise ValueError("audit_rate must be within [0, 1]")
+    if not 0.0 <= reviewer_error_rate < 1.0:
+        raise ValueError("reviewer_error_rate must be within [0, 1)")
     if window_documents < 1:
         raise ValueError("window_documents must be positive")
     if epochs < 1:
@@ -607,57 +736,119 @@ def run_aci(
     if not alpha < max_alpha < 1.0:
         raise ValueError("max_alpha must be inside (alpha, 1)")
 
+    all_strata = [
+        MondrianStratum(quality=quality, criticality=criticality)
+        for quality in QualityBucket
+        for criticality in CriticalityStratum
+    ]
+    strata_set = tuple(all_strata)
     rng = random.Random(seed)
-    current = alpha
-    thresholds = thresholds_for(samples, alpha=current)
+    current = dict.fromkeys(strata_set, alpha)
+    single_alpha = alpha
+    thresholds = thresholds_for_alphas(
+        samples,
+        current,
+        reviewer_error_rate=reviewer_error_rate,
+    )
     totals: dict[MondrianStratum, _StratumTotals] = defaultdict(_StratumTotals)
     steps: list[ACIStep] = []
     step_fields: list[int] = []
-    step_covered: list[int] = []
+    step_covered: list[float] = []
     step_strata: list[dict[MondrianStratum, _StratumTotals]] = []
-    covered_total = 0
+    covered_total = 0.0
     window = _Window()
 
+    def mean_alpha(values: Mapping[MondrianStratum, float]) -> float:
+        """Return the mean tracked budget as the scalar summary."""
+        return sum(values.get(stratum, alpha) for stratum in strata_set) / max(
+            len(strata_set), 1
+        )
+
     def flush() -> None:
-        """Close the current window, update alpha and record the step."""
-        nonlocal current, thresholds, covered_total, window
-        pooled = _loss(
-            _StratumTotals(
+        """Close the current window, update budgets and record the step."""
+        nonlocal single_alpha, thresholds, covered_total, window
+        before_map = {stratum: current.get(stratum, alpha) for stratum in strata_set}
+        losses: dict[MondrianStratum, float] = {}
+        signals = {
+            stratum: value
+            for stratum, counts in window.strata.items()
+            if counts.audited >= MIN_STRATUM_AUDITS
+            if (value := _loss(counts, reviewer_error_rate=reviewer_error_rate))
+            is not None
+        }
+        if per_stratum:
+            for stratum, value in signals.items():
+                losses[stratum] = value
+                current[stratum] = aci_update(
+                    before_map[stratum],
+                    value,
+                    target_alpha=alpha,
+                    gamma=gamma,
+                    min_alpha=min_alpha,
+                    max_alpha=max_alpha,
+                )
+        else:
+            pooled_totals = _StratumTotals(
                 fields=window.fields,
                 accepted=window.accepted,
                 escalated=window.escalated,
                 audited=window.audited,
                 audited_wrong=window.audited_wrong,
             )
-        )
-        signals = {
-            stratum: value
-            for stratum, counts in window.strata.items()
-            if counts.audited >= MIN_STRATUM_AUDITS
-            if (value := _loss(counts)) is not None
-        }
-        if signals:
+            pooled = _loss(pooled_totals, reviewer_error_rate=reviewer_error_rate)
+            if signals:
+                _worst, loss_signal = max(
+                    signals.items(), key=lambda item: (item[1], item[0].label)
+                )
+            elif pooled is not None:
+                loss_signal = pooled
+            else:
+                loss_signal = None
+            if loss_signal is not None:
+                single_alpha = aci_update(
+                    single_alpha,
+                    loss_signal,
+                    target_alpha=alpha,
+                    gamma=gamma,
+                    min_alpha=min_alpha,
+                    max_alpha=max_alpha,
+                )
+                for stratum in strata_set:
+                    current[stratum] = single_alpha
+
+        if losses:
+            worst, loss = max(losses.items(), key=lambda item: (item[1], item[0].label))
+            observed_stratum: str | None = worst.label
+        elif signals and not per_stratum:
             worst, loss = max(
                 signals.items(), key=lambda item: (item[1], item[0].label)
             )
-            observed_stratum: str | None = worst.label
-        elif pooled is not None:
-            loss = pooled
+            observed_stratum = worst.label
+        elif (
+            not per_stratum
+            and (
+                pooled_value := _loss(
+                    _StratumTotals(
+                        fields=window.fields,
+                        accepted=window.accepted,
+                        escalated=window.escalated,
+                        audited=window.audited,
+                        audited_wrong=window.audited_wrong,
+                    ),
+                    reviewer_error_rate=reviewer_error_rate,
+                )
+            )
+            is not None
+        ):
+            loss = pooled_value
             observed_stratum = "pooled"
         else:
             loss = None
             observed_stratum = None
-        before = current
-        after = before
-        if loss is not None:
-            after = aci_update(
-                before,
-                loss,
-                target_alpha=alpha,
-                gamma=gamma,
-                min_alpha=min_alpha,
-                max_alpha=max_alpha,
-            )
+
+        before = mean_alpha(before_map)
+        after_map = {stratum: current.get(stratum, alpha) for stratum in strata_set}
+        after = mean_alpha(after_map)
         covered_total += window.covered
         step_fields.append(window.fields)
         step_covered.append(window.covered)
@@ -677,16 +868,36 @@ def run_aci(
                 cumulative_coverage=_ratio(covered_total, sum(step_fields)),
                 alpha_before=before,
                 alpha_after=after,
+                stratum_losses={
+                    stratum.label: value for stratum, value in losses.items()
+                },
+                stratum_alpha_before={
+                    stratum.label: before_map[stratum] for stratum in strata_set
+                },
+                stratum_alpha_after={
+                    stratum.label: after_map[stratum] for stratum in strata_set
+                },
             )
         )
-        if after != current:
-            current = after
-            thresholds = thresholds_for(samples, alpha=current)
+        if any(after_map[stratum] != before_map[stratum] for stratum in strata_set):
+            thresholds = thresholds_for_alphas(
+                samples,
+                current,
+                reviewer_error_rate=reviewer_error_rate,
+            )
         window = _Window()
 
     for _ in range(epochs):
         for document in documents:
-            _score_document(document, thresholds, window, totals, rng, audit_rate)
+            _score_document(
+                document,
+                thresholds,
+                window,
+                totals,
+                rng,
+                audit_rate,
+                reviewer_error_rate,
+            )
             window.documents += 1
             if window.documents == window_documents:
                 flush()
@@ -710,7 +921,13 @@ def run_aci(
             long_run_totals[stratum] = _combine(
                 long_run_totals.get(stratum, _StratumTotals()), counts
             )
-    strata = _stratum_rows(totals, long_run_totals, target_coverage=target_coverage)
+    strata = _stratum_rows(
+        totals,
+        long_run_totals,
+        target_coverage=target_coverage,
+        reviewer_error_rate=reviewer_error_rate,
+        final_alphas=current,
+    )
     populated = [row for row in strata if row.coverage is not None]
     strata_meet = (
         None if not populated else all(row.meets_target is True for row in populated)
@@ -720,11 +937,13 @@ def run_aci(
         if long_run is None or strata_meet is None
         else (long_run >= target_coverage and strata_meet)
     )
+    final_alpha = mean_alpha(current)
     return ACIReport(
         target_alpha=alpha,
         target_coverage=target_coverage,
         gamma=gamma,
         audit_rate=audit_rate,
+        reviewer_error_rate=reviewer_error_rate,
         seed=seed,
         window_documents=window_documents,
         epochs=epochs,
@@ -739,7 +958,10 @@ def run_aci(
         documents=len(documents),
         fields=fields,
         steps=tuple(steps),
-        final_alpha=current,
+        final_alpha=final_alpha,
+        final_alphas={
+            stratum.label: current.get(stratum, alpha) for stratum in all_strata
+        },
         cumulative_coverage=_ratio(sum(step_covered), fields),
         long_run_coverage=long_run,
         minimum_window_coverage=min(window_coverages, default=None),
@@ -816,7 +1038,8 @@ def render_markdown(report: ACIReport) -> str:
             f"- `{report.documents}` documents per epoch, `{report.epochs}` "
             "epoch(s), one update per "
             f"{report.window_documents} documents; gamma = {report.gamma:g}, "
-            f"audit rate = {report.audit_rate * 100:.0f}%, seed = "
+            f"audit rate = {report.audit_rate * 100:.0f}%, reviewer error "
+            f"rate = {report.reviewer_error_rate * 100:.1f}%, seed = "
             f"{report.seed}."
         ),
         (
@@ -825,15 +1048,16 @@ def render_markdown(report: ACIReport) -> str:
             "on the labelled split, not an input to the update."
         ),
         "",
-        "## Coverage by stratum (latent, descriptive)",
+        "## Coverage by stratum (latent, independent budgets)",
         "",
         (
             "Counts are cumulative over the stream; coverage is the same "
-            "second-half window as the pooled verdict."
+            "second-half window as the pooled verdict. Each stratum keeps its "
+            "own `alpha_{t,g}`."
         ),
         "",
-        "| Stratum | Fields | Accepted | Escalated | Audited | Accepted errors | Long-run | Cumulative | Target |",
-        "|---|---:|---:|---:|---:|---:|---|---|---|",
+        "| Stratum | Fields | Accepted | Escalated | Audited | Accepted errors | Reviewer errors | Final alpha | Long-run | Cumulative | Target |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---|---|---|",
     ]
     for row in report.strata:
         status = (
@@ -841,19 +1065,20 @@ def render_markdown(report: ACIReport) -> str:
             if row.meets_target is None
             else ("pass" if row.meets_target else "FAIL")
         )
+        alpha_text = "—" if row.final_alpha is None else f"{row.final_alpha:.4f}"
         lines.append(
             f"| {row.label} | {row.fields} | {row.accepted} | {row.escalated} | "
             f"{row.audited} | {row.accepted_errors} | "
+            f"{row.reviewer_errors:.2f} | {alpha_text} | "
             f"{_format_ratio(row.coverage)} | "
             f"{_format_ratio(row.cumulative_coverage)} | {status} |"
         )
     lines += [
         "",
         (
-            "- The controller holds one pooled `alpha_t`; the per-stratum rows "
-            "check where the pooled signal could hide a breach. They do not "
-            "adapt separately, so a stratum can miss the target while the "
-            "pooled verdict passes."
+            "- Each stratum updates its own `alpha_{t,g}` from its own audited "
+            "loss, so a drifting stratum tightens alone and does not "
+            "over-review healthy strata."
         ),
         "",
         "## Trace",
@@ -876,32 +1101,33 @@ def render_markdown(report: ACIReport) -> str:
         "## Method notes",
         "",
         (
-            "- The update is `alpha_t + gamma * (alpha_target - loss_t)`, "
-            "clipped to `(0, 1)`. Loss above target tightens the budget; below "
-            "target spends it. The next window refits every stratum's "
-            "risk-controlled threshold on the same calibration labels."
+            "- Each stratum applies `alpha_{t+1,g} = clip(alpha_{t,g} + gamma * "
+            "(alpha_target - loss_{t,g}), min, max)`. Loss above target "
+            "tightens that stratum's budget; below target spends it. The next "
+            "window refits that stratum's risk-controlled threshold on the "
+            "same calibration labels."
         ),
         (
-            "- The window signal is the **worst stratum** with at least "
-            "5 audited fields, not the pooled average; a single stratum "
-            "cannot drift below target while the others hide it. When no "
-            "stratum clears that audit floor the pooled rate is used."
+            "- A stratum enters the signal with at least 5 audited fields; "
+            "below that its budget holds rather than chasing one noisy label."
         ),
         (
-            "- An escalated field is covered after review and contributes no "
-            "loss. An auto-accepted field contributes one only when the audit "
-            "drew it, and the window loss reweights the audited share by the "
-            "accepted count: `accepted * wrong / audited / fields`."
+            "- An escalated field contributes expected reviewer error "
+            "`e_r` when the reviewer is imperfect. An auto-accepted field "
+            "contributes accepted-error loss only when the audit drew it, "
+            "reweighted by the accepted share: `accepted * wrong / audited / "
+            "fields`."
         ),
         (
-            "- A window with no audited field records `None` and leaves alpha "
-            "unchanged rather than inventing a zero loss."
+            "- A window with no audited field records `None` and leaves the "
+            "budget unchanged rather than inventing a zero loss."
         ),
         (
-            "- The reviewer is simulated as perfect and the audit reads latent "
-            "labels from the labelled split (the branch D57 allows). This is "
-            "not a live review stream and not a claim that a real reviewer is "
-            "perfect; a wrong edit lowers coverage outside this model."
+            "- The reviewer is simulated as perfect when the reviewer error "
+            "rate is zero (the default), and the audit reads latent labels "
+            "from the labelled split (the branch D57 allows). This is not a "
+            "live review stream; a nonzero reviewer error rate charges its "
+            "expected loss on escalated fields."
         ),
         "",
     ]
@@ -947,5 +1173,6 @@ __all__ = [
     "render_markdown",
     "run_aci",
     "thresholds_for",
+    "thresholds_for_alphas",
     "write_aci_report",
 ]

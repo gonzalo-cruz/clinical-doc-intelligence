@@ -38,6 +38,18 @@ accepts an optional ``non_critical_alpha``; the two critical strata stay on
 ``alpha`` and the two non-critical strata use the looser budget. With ``None``
 (the default) every stratum uses ``alpha``, so existing artifacts and calls are
 unchanged.
+
+A reviewer is not universally perfect. If an escalated field is resolved with
+an empirical error rate ``e_r``, post-review coverage is
+``1 - accepted_errors / n - e_r * review_volume``. ``calibrate`` accepts an
+optional ``reviewer_error_rate`` and counts the expected reviewer errors on
+escalated calibration fields in the same finite-sample loss:
+
+    (wrong_accepted + e_r * escalated + 1) / (n + 1) <= alpha
+
+With ``e_r = 0`` (the default) this is exactly the existing binary rule; a
+nonzero rate tightens the thresholds — or refuses to certify a stratum whose
+review-all loss ``e_r + 1 / (n + 1)`` already exceeds ``alpha``.
 """
 
 from __future__ import annotations
@@ -48,7 +60,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from fractions import Fraction
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_serializer, model_validator
 
 from cdi.conformal.quality import QualityBucket
 from cdi.conformal.scores import MondrianStratum
@@ -161,6 +173,15 @@ class MondrianCalibration(BaseModel):
     calibration_run: str = Field(min_length=1)
     calibration_documents: int = Field(ge=0)
     calibration_fields: int = Field(ge=0)
+    reviewer_error_rate: float = Field(
+        default=0.0,
+        ge=0.0,
+        lt=1.0,
+        description=(
+            "Empirical reviewer error rate counted against escalated fields "
+            "in the finite-sample coverage bound; zero is a perfect reviewer."
+        ),
+    )
     strata: tuple[StratumCalibration, ...] = Field(min_length=4, max_length=4)
 
     @model_validator(mode="after")
@@ -174,6 +195,14 @@ class MondrianCalibration(BaseModel):
         if {row.label for row in self.strata} != expected:
             raise ValueError("calibration must carry each Mondrian stratum once")
         return self
+
+    @model_serializer(mode="wrap")
+    def _serialize(self, handler):
+        """Keep historical artifacts byte-identical when e_r is the default."""
+        payload = handler(self)
+        if self.reviewer_error_rate == 0.0 and isinstance(payload, Mapping):
+            payload.pop("reviewer_error_rate", None)
+        return payload
 
     def row(self, stratum: MondrianStratum) -> StratumCalibration:
         """Return the fitted row of one stratum.
@@ -241,19 +270,68 @@ def error_budget(fields: int, alpha: float) -> int:
     return math.floor(alpha_fraction * (fields + 1) - 1)
 
 
+def _certified_loss_bound(
+    *,
+    wrong: int,
+    escalated: int,
+    fields: int,
+    reviewer_error_rate: float,
+) -> bool:
+    """Return whether the finite-sample loss bound with reviewer error meets alpha.
+
+    The caller checks the bound against the stratum's budget by using
+    :func:`_within_loss_bound`; this helper validates the shared domain.
+    """
+    return (
+        0 <= wrong <= fields
+        and 0 <= escalated <= fields
+        and wrong + escalated <= fields
+        and reviewer_error_rate >= 0.0
+    )
+
+
+def _within_loss_bound(
+    *,
+    wrong: int,
+    escalated: int,
+    fields: int,
+    alpha: float,
+    reviewer_error_rate: float,
+) -> bool:
+    """Check ``(wrong + e_r * escalated + 1) / (n + 1) <= alpha`` exactly."""
+    if not _certified_loss_bound(
+        wrong=wrong,
+        escalated=escalated,
+        fields=fields,
+        reviewer_error_rate=reviewer_error_rate,
+    ):
+        return False
+    loss = (
+        Fraction(wrong)
+        + Fraction(str(reviewer_error_rate)) * Fraction(escalated)
+        + Fraction(1)
+    )
+    return loss / Fraction(fields + 1) <= Fraction(str(alpha))
+
+
 def risk_controlled_threshold(
     samples: Sequence[CalibrationSample],
     *,
     alpha: float,
+    reviewer_error_rate: float = 0.0,
 ) -> float | None:
     """Return the broadest threshold whose accepted-error bound meets alpha.
 
     Thresholds are the observed calibration scores, so no cutoff is invented
     between observed values. Accepting every field is represented by ``1.0``.
+    A nonzero ``reviewer_error_rate`` adds ``e_r * escalated`` expected
+    reviewer errors to the finite-sample loss, so the threshold must leave room
+    for both accepted errors and mistakes on the reviewed tail.
 
     Args:
         samples: Labelled calibration fields of one stratum.
         alpha: Accepted-error budget in ``(0, 1)``.
+        reviewer_error_rate: Empirical reviewer error rate in ``[0, 1)``.
 
     Returns:
         The largest certified threshold, or ``None`` when no acceptance set can
@@ -263,33 +341,62 @@ def risk_controlled_threshold(
         can be accepted and ``None`` is returned instead.
 
     Raises:
-        ValueError: If ``alpha`` is outside ``(0, 1)`` or a score is outside
-            ``[0, 1]``.
+        ValueError: If ``alpha`` is outside ``(0, 1)``, a score is outside
+            ``[0, 1]`` or ``reviewer_error_rate`` is outside ``[0, 1)``.
     """
     if not 0.0 < alpha < 1.0:
         raise ValueError("alpha must be within (0, 1)")
+    if not 0.0 <= reviewer_error_rate < 1.0:
+        raise ValueError("reviewer_error_rate must be within [0, 1)")
     ordered = sorted(samples, key=lambda sample: sample.score)
     for sample in ordered:
         if not 0.0 <= sample.score <= 1.0:
             raise ValueError("calibration scores must be within [0, 1]")
 
-    allowed = error_budget(len(ordered), alpha)
-    if allowed < 0:
+    fields = len(ordered)
+    # With a perfect reviewer this is the existing integer error budget. The
+    # explicit bound check below handles the fractional reviewer term too.
+    if reviewer_error_rate == 0.0 and error_budget(fields, alpha) < 0:
+        return None
+    if not _within_loss_bound(
+        wrong=0,
+        escalated=fields,
+        fields=fields,
+        alpha=alpha,
+        reviewer_error_rate=reviewer_error_rate,
+    ):
         return None
 
-    errors = 0
+    wrong = 0
+    accepted = 0
     best: float | None = None
     index = 0
-    while index < len(ordered):
+    while index < fields:
         score = ordered[index].score
-        while index < len(ordered) and ordered[index].score == score:
-            errors += 0 if ordered[index].correct else 1
+        group = 0
+        while index < fields and ordered[index].score == score:
+            wrong += 0 if ordered[index].correct else 1
+            group += 1
             index += 1
-        if errors > allowed:
+        candidate_accepted = accepted + group
+        if not _within_loss_bound(
+            wrong=wrong,
+            escalated=fields - candidate_accepted,
+            fields=fields,
+            alpha=alpha,
+            reviewer_error_rate=reviewer_error_rate,
+        ):
             break
+        accepted = candidate_accepted
         best = score
 
-    if errors <= allowed:
+    if accepted == fields and _within_loss_bound(
+        wrong=wrong,
+        escalated=0,
+        fields=fields,
+        alpha=alpha,
+        reviewer_error_rate=reviewer_error_rate,
+    ):
         # Every calibration field fits the budget: accept everything, including
         # scores above the largest one the calibration observed.
         return 1.0
@@ -322,6 +429,7 @@ def calibrate(
     *,
     alpha: float,
     non_critical_alpha: float | None = None,
+    reviewer_error_rate: float = 0.0,
     quality_threshold: float,
     calibration_split: str,
     calibration_run: str,
@@ -338,6 +446,9 @@ def calibrate(
             ``non_critical_alpha`` is ``None`` it applies to every stratum.
         non_critical_alpha: Optional accepted-error budget in ``(0, 1)`` for
             the two non-critical strata. ``None`` keeps the uniform default.
+        reviewer_error_rate: Empirical reviewer error rate in ``[0, 1)``
+            folded into the coverage bound. Zero keeps the perfect-reviewer
+            rule unchanged.
         quality_threshold: Score cutoff that produced the quality buckets.
         calibration_split: Split name the calibration run read.
         calibration_run: Run id of the calibration predictions.
@@ -349,14 +460,16 @@ def calibrate(
         The complete calibration artifact.
 
     Raises:
-        ValueError: If ``alpha`` or ``non_critical_alpha`` is outside
-            ``(0, 1)``, the quality threshold is outside ``[0, 1]`` or a score
-            is outside ``[0, 1]``.
+        ValueError: If ``alpha``, ``non_critical_alpha`` or
+            ``reviewer_error_rate`` is outside its domain, the quality
+            threshold is outside ``[0, 1]`` or a score is outside ``[0, 1]``.
     """
     if not 0.0 < alpha < 1.0:
         raise ValueError("alpha must be within (0, 1)")
     if non_critical_alpha is not None and not 0.0 < non_critical_alpha < 1.0:
         raise ValueError("non_critical_alpha must be within (0, 1)")
+    if not 0.0 <= reviewer_error_rate < 1.0:
+        raise ValueError("reviewer_error_rate must be within [0, 1)")
     if not 0.0 <= quality_threshold <= 1.0:
         raise ValueError("quality_threshold must be within [0, 1]")
 
@@ -371,7 +484,11 @@ def calibrate(
                 and non_critical_alpha is not None
                 else alpha
             )
-            threshold = risk_controlled_threshold(values, alpha=stratum_alpha)
+            threshold = risk_controlled_threshold(
+                values,
+                alpha=stratum_alpha,
+                reviewer_error_rate=reviewer_error_rate,
+            )
             accepted, errors = _accepted_counts(values, threshold)
             rows.append(
                 StratumCalibration(
@@ -388,6 +505,7 @@ def calibrate(
     return MondrianCalibration(
         alpha=alpha,
         non_critical_alpha=non_critical_alpha,
+        reviewer_error_rate=reviewer_error_rate,
         quality_threshold=quality_threshold,
         quality_proxy=quality_proxy,
         score_version=score_version,

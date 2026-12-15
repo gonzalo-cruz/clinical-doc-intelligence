@@ -24,16 +24,18 @@ import math
 import random
 from collections import Counter
 from collections.abc import Mapping, Sequence
+from contextlib import suppress
 from dataclasses import dataclass
 from typing import Final
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import OneHotEncoder
 
 from cdi.conformal.calibrated import _auc, _brier, _log_loss
 
 CALIBRATED_CODER_VERSION: Final = "calibrated-coder-v1"
+OOD_RECALIBRATED_CODER_VERSION: Final = "calibrated-coder-ood-v1"
 CODER_FEATURE_VERSION: Final = "coder-uncertainty-v1"
 DEFAULT_FOLDS: Final = 5
 DEFAULT_FOLD_SEED: Final = 20260101
@@ -340,15 +342,18 @@ def fit_coder_score(
     seed: int = DEFAULT_FOLD_SEED,
     regularisation: float = DEFAULT_REGULARISATION,
     max_iter: int = DEFAULT_MAX_ITER,
+    version: str = CALIBRATED_CODER_VERSION,
 ) -> tuple[CoderScore, tuple[float, ...]]:
     """Fit the coder score out-of-fold with patient-grouped CV.
 
     Args:
-        rows: Labelled coded mentions from the synthetic calibration split.
+        rows: Labelled coded mentions from a calibration split.
         folds: Patient-grouped folds.
         seed: Fixed fold-assignment and estimator seed.
         regularisation: Inverse L2 strength (``C`` in scikit-learn).
         max_iter: Solver iteration cap.
+        version: Model version recorded in the fitted artifact. Defaults to
+            the synthetic zero-shot version; an OOD refit passes its own.
 
     Returns:
         The fitted score and each row's out-of-fold probability, aligned with
@@ -364,6 +369,8 @@ def fit_coder_score(
         raise ValueError("regularisation must be positive")
     if max_iter < 1:
         raise ValueError("max_iter must be positive")
+    if not version:
+        raise ValueError("version must not be empty")
     for row in rows:
         missing = set(FEATURES) - set(row.features)
         if missing:
@@ -396,7 +403,7 @@ def fit_coder_score(
         )
     correct = [row.correct for row in rows]
     artifact = CoderScoreArtifact(
-        version=CALIBRATED_CODER_VERSION,
+        version=version,
         feature_version=CODER_FEATURE_VERSION,
         estimator=ESTIMATOR,
         regularisation=regularisation,
@@ -416,6 +423,89 @@ def fit_coder_score(
     )
 
 
+def _sigmoid(logit: float) -> float:
+    """Return a numerically stable logistic sigmoid probability."""
+    if logit >= 0.0:
+        return 1.0 / (1.0 + math.exp(-logit))
+    exp_val = math.exp(logit)
+    return exp_val / (1.0 + exp_val)
+
+
+class CoderFoldWeights(BaseModel):
+    """One fold's L2 logistic regression intercept and one-hot weights."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    intercept: float
+    coefficients: tuple[float, ...] = Field(min_length=1)
+
+
+class CoderScoreWeights(BaseModel):
+    """Pure-JSON, zero-pickle portable representation of a fitted CoderScore."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    artifact: CoderScoreArtifact
+    categories: tuple[tuple[str, ...], ...] = Field(min_length=1)
+    folds: tuple[CoderFoldWeights, ...] = Field(min_length=2)
+
+    @model_validator(mode="after")
+    def _check_dimensions(self) -> CoderScoreWeights:
+        """Verify categories align with feature names and every fold vector."""
+        if len(self.categories) != len(self.artifact.features):
+            raise ValueError("categories count must match artifact.features count")
+        width = sum(len(cats) for cats in self.categories)
+        for index, fold in enumerate(self.folds):
+            if len(fold.coefficients) != width:
+                raise ValueError(
+                    f"fold {index} has {len(fold.coefficients)} weights, "
+                    f"expected {width}"
+                )
+        return self
+
+    def score_features(self, features: Mapping[str, str]) -> float:
+        """Return the fold-averaged error probability for one feature mapping."""
+        active_indices: list[int] = []
+        offset = 0
+        for name, cats in zip(self.artifact.features, self.categories, strict=True):
+            value = features.get(name)
+            if value is not None:
+                with suppress(ValueError):
+                    active_indices.append(offset + cats.index(value))
+            offset += len(cats)
+
+        total = 0.0
+        for fold in self.folds:
+            logit = fold.intercept + sum(
+                fold.coefficients[idx] for idx in active_indices
+            )
+            total += _sigmoid(logit)
+        return max(0.0, min(1.0, total / len(self.folds)))
+
+    def score_rows(self, rows: Sequence[CoderScoreRow]) -> tuple[float, ...]:
+        """Return the fold-averaged error probability for each row."""
+        return tuple(self.score_features(row.features) for row in rows)
+
+
+def export_coder_weights(score: CoderScore) -> CoderScoreWeights:
+    """Export a fitted :class:`CoderScore` into pure JSON-safe weights."""
+    categories = tuple(
+        tuple(str(cat) for cat in cats.tolist()) for cats in score.encoder.categories_
+    )
+    folds = tuple(
+        CoderFoldWeights(
+            intercept=float(model.intercept_[0]),
+            coefficients=tuple(float(w) for w in model.coef_[0].tolist()),
+        )
+        for model in score.folds
+    )
+    return CoderScoreWeights(
+        artifact=score.artifact,
+        categories=categories,
+        folds=folds,
+    )
+
+
 __all__ = [
     "CALIBRATED_CODER_VERSION",
     "CODER_FEATURE_VERSION",
@@ -425,11 +515,15 @@ __all__ = [
     "DEFAULT_REGULARISATION",
     "ESTIMATOR",
     "FEATURES",
+    "OOD_RECALIBRATED_CODER_VERSION",
+    "CoderFoldWeights",
     "CoderScore",
     "CoderScoreArtifact",
     "CoderScoreRow",
+    "CoderScoreWeights",
     "CoderSignals",
     "coder_features",
+    "export_coder_weights",
     "fit_coder_score",
     "normalised_entropy",
     "patient_grouped_folds",
