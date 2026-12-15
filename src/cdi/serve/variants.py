@@ -62,6 +62,7 @@ DEFAULT_PROSE_FIXTURE = REPO_ROOT / "evals" / "deploy" / "prose_fixture.json"
 DEFAULT_SMOKE_NOTE = REPO_ROOT / "evals" / "smoke" / "degraded_note_es.txt"
 DEFAULT_POLICIES_PATH = REPO_ROOT / "evals" / "deploy" / "policies.json"
 DEFAULT_REAL_FIXTURE = REPO_ROOT / "data" / "demo" / "codiesp_fixture.json"
+DEFAULT_DEPLOY_REAL_FIXTURE = REPO_ROOT / "evals" / "deploy" / "codiesp_fixture.json"
 DEFAULT_DEMO_MODEL_ID = "deepseek/deepseek-flash"
 POLICIES_FORMAT = "cdi-demo-policies-v1"
 
@@ -134,8 +135,8 @@ class DemoNotesResponse(BaseModel):
     demo_mode: str
     real_available: bool = False
     real_hint: str = (
-        "Real CodiEsp prose is never committed to git (D27). Run FR-14 locally "
-        "to populate data/demo/codiesp_fixture.json or set CDI_REAL_FIXTURE."
+        "CodiEsp case reports (CLEF eHealth 2020, CC-BY-4.0) load from "
+        "evals/deploy/codiesp_fixture.json or CDI_REAL_FIXTURE."
     )
     notes: tuple[DemoNoteView, ...] = ()
 
@@ -455,8 +456,10 @@ def resolve_variant(
 
 
 def _load_real_fixture_rows(path: Path | None) -> list[dict[str, Any]]:
-    """Read optional gitignored real-data (CodiEsp) fixture rows if present."""
+    """Read CodiEsp fixture rows from ``path``, local demo, or deploy bundle."""
     resolved = _resolve_candidate(path, DEFAULT_REAL_FIXTURE)
+    if resolved is None and path is None:
+        resolved = _resolve_candidate(None, DEFAULT_DEPLOY_REAL_FIXTURE)
     if resolved is None:
         return []
     try:
@@ -486,6 +489,23 @@ def lookup_precomputed_real_prediction(
         except ValidationError as exc:
             logger.warning("invalid prediction for %s: %s", document_id, exc)
             return None
+    return None
+
+
+def lookup_precomputed_real_coding(
+    settings: ServiceSettings,
+    *,
+    document_id: str,
+    text: str,
+) -> tuple[dict[str, Any], ...] | None:
+    """Return pre-recorded CIE-10-ES coding candidates from the CodiEsp fixture."""
+    for row in _load_real_fixture_rows(settings.real_fixture_path):
+        if row.get("document_id") != document_id or row.get("text") != text:
+            continue
+        raw_coding = row.get("coding")
+        if not isinstance(raw_coding, list) or not raw_coding:
+            return None
+        return tuple(entry for entry in raw_coding if isinstance(entry, dict))
     return None
 
 
@@ -736,7 +756,9 @@ def load_demo_notes(
         )
     )
 
-    if settings.replay and not any(note.cached for note in notes):
+    if settings.replay and not any(
+        note.cached and note.domain == "synthetic" for note in notes
+    ):
         smoke_path = _resolve_candidate(None, DEFAULT_SMOKE_NOTE)
         if smoke_path is not None:
             smoke_text = smoke_path.read_text(encoding="utf-8")
@@ -797,6 +819,7 @@ __all__ = [
     "DEFAULT_CLEAN_FIXTURE",
     "DEFAULT_DEMO_MODEL_ID",
     "DEFAULT_DEPLOY_FIXTURE",
+    "DEFAULT_DEPLOY_REAL_FIXTURE",
     "DEFAULT_POLICIES_PATH",
     "DEFAULT_PROSE_FIXTURE",
     "DEFAULT_REAL_FIXTURE",
@@ -817,6 +840,7 @@ __all__ = [
     "list_variants",
     "load_demo_notes",
     "load_policy_pack",
+    "lookup_precomputed_real_coding",
     "lookup_precomputed_real_prediction",
     "resolve_variant",
     "run_variant_extraction",

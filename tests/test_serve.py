@@ -910,7 +910,7 @@ def test_demo_notes_loads_v2_prose_fixture_with_aemps_names(tmp_path: Path) -> N
 def test_demo_notes_returns_preloaded_degraded_and_clean_replay_fixtures(
     tmp_path: Path,
 ) -> None:
-    """GET /v1/demo-notes surfaces degraded + clean + prose synthetic fixtures."""
+    """GET /v1/demo-notes surfaces synthetic (degraded/clean/prose) + CodiEsp deploy fixtures."""
     deploy_cache = (
         Path(__file__).resolve().parents[1] / "evals" / "deploy" / "cache" / "llm"
     )
@@ -925,16 +925,19 @@ def test_demo_notes_returns_preloaded_degraded_and_clean_replay_fixtures(
     assert response.status_code == 200, response.text
     body = response.json()
     assert body["demo_mode"] == "replay"
-    assert body["real_available"] is False
+    assert body["real_available"] is True
     notes = body["notes"]
-    assert [(n["language"], n["split_variant"]) for n in notes] == [
+    syn_notes = [n for n in notes if n["domain"] == "synthetic"]
+    real_notes = [n for n in notes if n["domain"] == "real"]
+    assert [(n["language"], n["split_variant"]) for n in syn_notes] == [
         ("es", "degraded"),
         ("en", "degraded"),
         ("es", "clean"),
         ("en", "clean"),
         ("es", "prose"),
     ]
-    assert all(note["domain"] == "synthetic" for note in notes)
+    assert len(real_notes) == 5
+    assert all(n["extraction_mode"] == "diagnosis_only" for n in real_notes)
     assert all(note["cached"] is True for note in notes)
     assert all(note["text"].strip() for note in notes)
 
@@ -1085,6 +1088,23 @@ def test_real_codiesp_fixture_loads_and_extracts_in_diagnosis_only_mode(
                                 }
                             ],
                         },
+                        "coding": [
+                            {
+                                "occurrence_index": 0,
+                                "mention": span_text,
+                                "context": real_text,
+                                "candidates": [
+                                    {
+                                        "rank": 1,
+                                        "code": "J18.9",
+                                        "description": "Neumonía, microorganismo no especificado",
+                                        "score": 1.0,
+                                    }
+                                ],
+                                "codes": ["J18.9"],
+                                "top_code": "J18.9",
+                            }
+                        ],
                     }
                 ],
             }
@@ -1120,6 +1140,7 @@ def test_real_codiesp_fixture_loads_and_extracts_in_diagnosis_only_mode(
         assert ext_body["fhir"] == {}
         assert len(ext_body["items"]) == 1
         assert ext_body["items"][0]["claim"]["resource_type"] == "Condition"
+        assert ext_body["coding"][0]["top_code"] == "J18.9"
 
 
 def test_extract_response_includes_per_field_items_when_all_auto_accepted(

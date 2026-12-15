@@ -113,6 +113,7 @@ from cdi.serve.variants import (
     list_variants,
     load_demo_notes,
     load_policy_pack,
+    lookup_precomputed_real_coding,
     resolve_variant,
     run_variant_extraction,
 )
@@ -1052,11 +1053,40 @@ def create_app(
                     ):
                         active_recorder.mark_cache_hit(root.trace_id)
 
-                    coding = _run_coding(
-                        ready.coder,
-                        text,
-                        outcome.extraction,
-                    )
+                    if ready.coder is not None:
+                        coding = _run_coding(
+                            ready.coder,
+                            text,
+                            outcome.extraction,
+                        )
+                    elif extraction_mode == "diagnosis_only":
+                        precomputed_coding = lookup_precomputed_real_coding(
+                            resolved,
+                            document_id=document_id,
+                            text=text,
+                        )
+                        if precomputed_coding:
+                            with stage_span(
+                                "code",
+                                SpanKind.CODE,
+                                available=True,
+                                coder="codiesp-precomputed",
+                            ) as code_span:
+                                coding = _normalise_coding(precomputed_coding)
+                                if code_span is not None:
+                                    code_span.set_attribute("mentions", len(coding))
+                                    code_span.set_attribute(
+                                        "candidates",
+                                        sum(len(view.candidates) for view in coding),
+                                    )
+                        else:
+                            coding = _run_coding(None, text, outcome.extraction)
+                    else:
+                        coding = _run_coding(
+                            ready.coder,
+                            text,
+                            outcome.extraction,
+                        )
 
                     queue, signals = _build_queue(
                         text,

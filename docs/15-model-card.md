@@ -76,7 +76,9 @@ security work, and EHDS/GDPR review. None of that is claimed here.
   `clinical-degradations` package (capture, layout, lexical, negation/conflict,
   structural loss, encoding).
 - **Real-text OOD:** CodiEsp (CLEF eHealth 2020, CC-BY-4.0) diagnosis annotations
-  used for coding-only measurement; downloaded locally and never redistributed.
+  used for coding-only measurement; the full archive is downloaded locally,
+  while 5 attributed CC-BY-4.0 `dev` case reports are bundled in
+  `evals/deploy/codiesp_fixture.json` for the live demo.
 - **Reproducibility regime:** reported predictions are replayed from the
   committed/cached replay store; live provider noise is measured separately.
 
@@ -268,7 +270,7 @@ strata, method notes and caveats: `19-golden-results.md` (D84).
 | M-06 | CI eval gate on frozen dev replay, versioned MLflow bundle registry (`@candidate`/`@production`), digest checks, promotion gate and rollback | L-09, L-10; change control |
 | M-07 | Reconciled `traces.json` ledger (tokens/cost), MLflow run metadata, optional Langfuse mirror, Prometheus metrics | Transparency, record-keeping, cost accounting |
 | M-08 | This model card, declared limits, realism-gap and CodiEsp reports, local-vs-frontier report, decision log, ops runbook | L-01, L-02, L-08, L-11; transparency |
-| M-09 | Synthetic data only; CodiEsp downloaded/checksummed and never redistributed; secrets via environment only; no PHI in commits | L-13; data protection |
+| M-09 | Synthetic data only; full CodiEsp archive downloaded/checksummed locally (5 attributed CC-BY-4.0 demo cases in `evals/deploy/`); secrets via environment only; no PHI in commits | L-13; data protection |
 | M-10 | Local model is reported as a gap, not a parity claim; frontier remains the evaluated default; Colab compute assumption stamped in the report | L-08, L-09 |
 | M-11 | Ops runbook: rollback first, bundle restart, alert triage, replay-only demo fallback (`503` on cache miss), single-writer constraint | Operational incidents, L-13 |
 | M-12 | Pending gates before release: clinical confirmation of the FR-08 proxy review, Benchmark v1.0 DOI deposit (dataset card and licences shipped), shared state/auth/spend controls | Open governance and validation work |
