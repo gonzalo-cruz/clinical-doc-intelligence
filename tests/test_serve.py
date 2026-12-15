@@ -848,13 +848,69 @@ def test_demo_index_serves_static_workbench_html(tmp_path: Path) -> None:
     assert "/v1/variants" in html
     assert "/v1/demo-notes" in html
     assert "/v1/extract" in html
+    assert "/v1/extract/file" in html
     assert "/v1/review" in html
+    assert "40.8%" in html
+    assert "0.895 AUC" in html
+    assert "CIE-10-ES" in html
+    assert "trace_id" in html
+
+
+def test_demo_notes_loads_v2_prose_fixture_with_aemps_names(tmp_path: Path) -> None:
+    """load_demo_notes surfaces an optional V2-08 Spanish prose fixture."""
+    from cdi.serve.variants import load_demo_notes
+
+    prose_text = (
+        "Epicrisis de alta\n\nPaciente: Ana Ruiz. Sexo: mujer. "
+        "Fecha de nacimiento: 01/04/1970.\n\n"
+        "Tratamiento al alta: se prescribe fenoximetilpenicilina; amlodipino.\n"
+    )
+    prose_fixture = tmp_path / "prose_fixture.json"
+    prose_fixture.write_text(
+        json.dumps(
+            {
+                "format": 1,
+                "model_id": MODEL_ID,
+                "documents": [
+                    {
+                        "document_id": "syn-es-prose-demo",
+                        "language": "es",
+                        "text": prose_text,
+                        "truth": [],
+                        "prediction": {"fields": []},
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    cache_dir = tmp_path / "cache"
+    key = cache_key(
+        model=MODEL_ID,
+        messages=build_messages(prose_text, Language.ES),
+        response_schema=extraction_json_schema(),
+        schema_name=SCHEMA_NAME,
+        temperature=0.0,
+    )
+    ReplayCache(directory=cache_dir).write(key, PAYLOAD)
+
+    resp = load_demo_notes(
+        _settings(tmp_path, demo_mode="replay", cache_dir=cache_dir),
+        model_id=MODEL_ID,
+        prose_fixture_override=prose_fixture,
+    )
+    prose_notes = [n for n in resp.notes if n.split_variant == "prose"]
+    assert len(prose_notes) == 1
+    assert prose_notes[0].document_id == "syn-es-prose-demo"
+    assert prose_notes[0].label == "ES · Prose (AEMPS)"
+    assert prose_notes[0].cached is True
+    assert "fenoximetilpenicilina" in prose_notes[0].text
 
 
 def test_demo_notes_returns_preloaded_degraded_and_clean_replay_fixtures(
     tmp_path: Path,
 ) -> None:
-    """GET /v1/demo-notes surfaces degraded + clean ES/EN synthetic fixtures."""
+    """GET /v1/demo-notes surfaces degraded + clean + prose synthetic fixtures."""
     deploy_cache = (
         Path(__file__).resolve().parents[1] / "evals" / "deploy" / "cache" / "llm"
     )
@@ -876,6 +932,7 @@ def test_demo_notes_returns_preloaded_degraded_and_clean_replay_fixtures(
         ("en", "degraded"),
         ("es", "clean"),
         ("en", "clean"),
+        ("es", "prose"),
     ]
     assert all(note["domain"] == "synthetic" for note in notes)
     assert all(note["cached"] is True for note in notes)
@@ -1104,6 +1161,7 @@ def test_file_upload_pdf_runs_end_to_end_extract_review_fhir(
         assert body["ingestion"]["engine"] == "stdlib-pdf"
         assert body["ingestion"]["scanned"] is True
         assert body["ingestion"]["ocr_confidence"] == pytest.approx(0.93)
+        assert body["source_text"].strip() == TEXT.strip()
         # OCR confidence 0.93 lowers the clean note's score from 1.0 to ~0.9755.
         assert 0.97 < body["review"]["quality_score"] < 0.98
         assert body["extraction"]["document_id"] == "syn-es-000123"

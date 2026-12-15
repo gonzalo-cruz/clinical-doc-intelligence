@@ -58,6 +58,7 @@ logger = logging.getLogger("cdi.serve.variants")
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_DEPLOY_FIXTURE = REPO_ROOT / "evals" / "deploy" / "fixture.json"
 DEFAULT_CLEAN_FIXTURE = REPO_ROOT / "evals" / "deploy" / "clean_fixture.json"
+DEFAULT_PROSE_FIXTURE = REPO_ROOT / "evals" / "deploy" / "prose_fixture.json"
 DEFAULT_SMOKE_NOTE = REPO_ROOT / "evals" / "smoke" / "degraded_note_es.txt"
 DEFAULT_POLICIES_PATH = REPO_ROOT / "evals" / "deploy" / "policies.json"
 DEFAULT_REAL_FIXTURE = REPO_ROOT / "data" / "demo" / "codiesp_fixture.json"
@@ -75,7 +76,7 @@ PipelineVariantId = Literal[
 ]
 ExtractionMode = Literal["full", "diagnosis_only"]
 DemoDomain = Literal["synthetic", "real"]
-SplitVariant = Literal["degraded", "clean", "real"]
+SplitVariant = Literal["degraded", "clean", "prose", "real"]
 
 DEFAULT_UI_VARIANT: PipelineVariantId = "calibrated-mondrian-decoupled"
 
@@ -690,8 +691,9 @@ def load_demo_notes(
     *,
     model_id: str,
     deploy_fixture_override: Path | None = None,
+    prose_fixture_override: Path | None = None,
 ) -> DemoNotesResponse:
-    """Return synthetic (degraded + clean) and optional local real CodiEsp notes."""
+    """Return synthetic (degraded + clean + prose) and optional real notes."""
     effective_model = model_id or DEFAULT_DEMO_MODEL_ID
     notes: list[DemoNoteView] = []
     notes.extend(
@@ -715,6 +717,19 @@ def load_demo_notes(
             labels={
                 Language.ES: "ES · Clean",
                 Language.EN: "EN · Clean",
+            },
+            settings=settings,
+            model_id=effective_model,
+        )
+    )
+    notes.extend(
+        _load_fixture_documents(
+            prose_fixture_override,
+            default=DEFAULT_PROSE_FIXTURE,
+            split_variant="prose",
+            labels={
+                Language.ES: "ES · Prose (AEMPS)",
+                Language.EN: "EN · Prose",
             },
             settings=settings,
             model_id=effective_model,
@@ -783,6 +798,7 @@ __all__ = [
     "DEFAULT_DEMO_MODEL_ID",
     "DEFAULT_DEPLOY_FIXTURE",
     "DEFAULT_POLICIES_PATH",
+    "DEFAULT_PROSE_FIXTURE",
     "DEFAULT_REAL_FIXTURE",
     "DEFAULT_SMOKE_NOTE",
     "DEFAULT_UI_VARIANT",

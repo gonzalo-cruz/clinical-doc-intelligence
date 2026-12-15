@@ -234,6 +234,7 @@ class ExtractResponse(BaseModel):
     items: tuple[ReviewItem, ...] = ()
     coding: tuple[CodingMentionView, ...] = ()
     ingestion: IngestionView | None = None
+    source_text: str | None = None
     trace_id: str | None = None
 
 
@@ -1109,6 +1110,7 @@ def create_app(
                         items=queue.escalated + queue.auto_accepted,
                         coding=coding,
                         ingestion=ingestion,
+                        source_text=text if ingestion is not None else None,
                         trace_id=None if root is None else root.trace_id,
                     )
             finally:

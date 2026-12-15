@@ -326,29 +326,10 @@ decision with its own venue and its own tutor conversation.
 
 **Guard:** do not conflate the two in the narrative or the CV. Different contribution, different venue.
 
-## D17 — Kanvas for task state (markdown keeps rationale)
-
-**Why:** the build plan is a ~50-task DAG across four build phases plus the paper, one release — exactly the shape a
-board handles and prose does not. Kanvas also puts a **review gate on every task**: agents can
-propose and finish, only a human marks done. That targets the actual failure mode (projects that
-never finish) rather than productivity.
-
-**Scope:** this project, the thesis (technical workstream only — not academic admin), DE6, and
-future projects with ≥20 h of work and real dependencies. **Not** coursework or hobby repos.
-
-**The split:** `kanvas.json` owns **state** (what's left, dependencies, status); the markdown owns
-**rationale** (why, decisions, metrics, gates). Disagreement about state → Kanvas. Disagreement
-about why → the markdown. Do not migrate prose into cards.
-
-**Risk:** a beautiful board is the most comfortable form of procrastination. Guard: a session
-either finishes a task or it is over.
-
-**Revisit:** if the board and `07-build-plan.md` diverge twice, drop one of them.
-
 ## D22 — Budget v3: 235 h, split 140 / 95
 
 **Decided 2026-11-25.** The v3 build plan is **235 h**, not 175. D18 counted the cuts but not the
-additions; the arithmetic is in D18 and in `07-build-plan.md` §Budget.
+additions.
 
 **Split:** F1–F3 (140 h) in Phase 1, inside the 150–180 h career-prep budget; F4–F5 (95 h) in
 Phase 2, where capacity is 8–10 h/week.
@@ -655,17 +636,15 @@ edition is available, replace the hand translations and declare the source.
 ## D31 — Production, deployment, monitoring & experiment tracking phase (`FO`, 55 h)
 
 **Decided 2026-11-27.** Add a dedicated production and MLOps phase — **`FO · Producción, despliegue y
-observabilidad`** (Kanvas group `FO · Production & MLOps`, tasks `FO-01`–`FO-12`, human gate
-**Gate O · `GT-05`**) — positioned after `F3 · El contrato` and before `F4 · Realidad y soberanía`,
+observabilidad`** — positioned after `F3 · El contrato` and before `F4 · Realidad y soberanía`,
 with early tracking hooks wired into `F1`/`F2`.
 
-**Why.** `AGENTS.md`, `00-master-plan.md`, `01-project-spec.md`, `02-resources.md`, and
-`05-general-skills.md` already committed to **MLflow**, **Langfuse**, **observability**, a **live
-public deploy**, and **Kubernetes + Terraform** (25 h separately budgeted), yet `07-build-plan.md`
-and `kanvas.json` had zero tasks for them — leaving only 11 h of local stubs (`F3-10` FastAPI,
-`F3-11` local Docker Compose, `F3-12` CI eval gate) tacked onto `F3`. Without real tracking,
-versioned bundle promotion/rollback, drift/coverage monitoring, and cloud/IaC deployment, the
-flagship reads as an evaluation prototype rather than an end-to-end production AI system.
+**Why.** The project already committed to **MLflow**, **Langfuse**, **observability**, a **live
+public deploy**, and **Kubernetes + Terraform**, yet the earlier work plan had zero tasks for
+them — leaving only 11 h of local stubs (`F3-10` FastAPI, `F3-11` local Docker Compose,
+`F3-12` CI eval gate) tacked onto `F3`. Without real tracking, versioned bundle
+promotion/rollback, drift/coverage monitoring, and cloud/IaC deployment, the flagship reads as
+an evaluation prototype rather than an end-to-end production AI system.
 
 **Design (four rules).**
 1. **No retroactive experiment-tracking theatre.** `FO-01` (MLflow wired into `uv run eval`) hooks
@@ -690,18 +669,16 @@ flagship reads as an evaluation prototype rather than an end-to-end production A
    + GHCR image publish (see `[[MLOps — Model Deployment]]`, `[[MLOps — CI-CD for ML]]`). `FO-09`
    ships a live public HTTPS URL (Render or Fly.io); `FO-10` (Helm + local `kind` cluster) and
    `FO-11` (Terraform for Azure Container Apps, scale-to-zero, <€5/mo idle) absorb the standalone
-   25 h Kubernetes + Terraform module from `00-master-plan.md`.
+   25 h Kubernetes + Terraform module.
 
-**Why `FO` instead of renumbering `F4`/`F5`.** `kanvas.py` does not expose a group-rename CLI
-command and repo rules forbid hand-editing `kanvas.json`. Keeping `F1`–`F5` numbers untouched and
-adding `FO` preserves 100% Kanvas CLI validity and keeps every historical decision (`D18`–`D30`)
-consistent with current IDs.
+**Why `FO` instead of renumbering `F4`/`F5`.** Keeping `F1`–`F5` numbers untouched and adding
+`FO` keeps every historical decision (`D18`–`D30`) consistent with current IDs.
 
 **Alternatives considered.**
 - Putting all experiment tracking in a post-F4 phase (rejected — turns MLflow/Langfuse into
   retroactive screenshot theatre after F2–F4 runs already finished).
-- Dropping Langfuse for MLflow-only tracing (rejected — Langfuse is already in `AGENTS.md`,
-  `00-master-plan.md`, and `02-resources.md`, and the Compose `--profile tracing` flag keeps 16 GB
+- Dropping Langfuse for MLflow-only tracing (rejected — Langfuse is part of the
+  observability stack, and the Compose `--profile tracing` flag keeps 16 GB
   laptop overhead optional).
 - Keeping Kubernetes + Terraform outside the flagship as standalone exercises (rejected — folding
   them into `FO-10`/`FO-11` turns study hours into verifiable portfolio code with CI lint/validate).
@@ -711,10 +688,10 @@ consistent with current IDs.
 - `FO` adds **55 h** (`FO-01`–`FO-12`).
 - Flagship total moves from 242 h (D28) to **286 h** (`+44 h` inside the flagship): Phase 1
   (`F1–F3 + FO`) is **193 h**, Phase 2 (`F4–F5`) stays **93 h**.
-- Across the overall career plan (`00-master-plan.md`), absorbing the standalone 25 h K8s/Terraform
-  block makes the net addition **+19 h**. Because `F1` (49 h) finishes in Nov 2026 rather than
-  Feb 2027, ~49 h of Dec–Feb Phase-1 headroom opens up — leaving **144 h** (`F2 45 + F3 44 + FO 55`)
-  across six active months (Dec 2026 + Feb–Jun 2027, Jan 2027 exams still 0 h).
+- Absorbing the standalone 25 h K8s/Terraform block makes the net addition **+19 h**. Because
+  `F1` (49 h) finishes in Nov 2026 rather than Feb 2027, ~49 h of Dec–Feb Phase-1 headroom opens
+  up — leaving **144 h** (`F2 45 + F3 44 + FO 55`) across six active months (Dec 2026 + Feb–Jun
+  2027, Jan 2027 exams still 0 h).
 
 **Revisit / safety valve.** If June thesis defense compresses bandwidth, slide `FO-10` (Helm/K8s,
 6 h) and `FO-11` (Terraform, 6 h) into early July (Phase 2) without blocking `FO-06` (CI eval gate),
@@ -3974,8 +3951,8 @@ regeneration source.
 the synthetic benchmark data, predictions, labels and documentation under
 `evals/benchmark/` are CC-BY-4.0 (full legal text in `evals/benchmark/LICENSE`).
 Synthetic data only, no real patient data/PHI; CodiEsp (CC-BY-4.0) remains
-downloaded/checksummed and is never redistributed. FR-13 can still revisit the
-repo-wide licence choice for the public cleanup, but v1.0 itself is unambiguous.
+downloaded/checksummed and is never redistributed. The repository code licence is
+MIT and the benchmark licence is CC-BY-4.0; v1.0 itself is unambiguous.
 
 **Versioning, metadata and DOI.** `dataset_card` (`evals/benchmark/DATASET_CARD.md`),
 `CITATION.cff` (dataset, version `1.0`) and `LICENSE` ship inside `v1.0/` and

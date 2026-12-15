@@ -231,6 +231,7 @@ agreement · an MCP server exposing terminology + FHIR validation.
 ## Related
 
 - `03-decisions.md` — D18–D21 are the v3 decisions
-- `07-build-plan.md` — tasks and acceptance criteria
 - `08-evaluation-design.md` — splits, metrics, Mondrian protocol
-- `09-narrative.md` — the interview story
+- `10-realism-gap.md` — synthetic vs CodiEsp surface gap
+- `15-model-card.md` — model card and risk register
+- `11-ops-runbook.md` — serving, alerts, bundles and cost
