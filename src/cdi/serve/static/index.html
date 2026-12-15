@@ -1426,6 +1426,7 @@
           <div class="fixture-bar" id="fixture-bar">
             <span class="hint-text">Loading fixtures&hellip;</span>
           </div>
+          <button type="button" class="btn btn-sm hidden" id="next-fixture-btn" title="Switch to the next preloaded note in this domain">Next note &orarr;</button>
         </div>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <span class="hint-text mono" id="composer-status-hint"></span>
@@ -1786,22 +1787,36 @@
       function renderFixtureButtons() {
         const bar = el("fixture-bar");
         const notice = el("real-notice");
+        const nextBtn = el("next-fixture-btn");
         const domainNotes = state.demoNotes.filter(
           (n) => (n.domain || "synthetic") === state.activeDomain
         );
 
         if (state.activeDomain === "real" && !domainNotes.length) {
-          bar.innerHTML = `<span class="hint-text">No real CodiEsp cache mounted</span>`;
-          el("real-notice-text").textContent = state.realHint || "Run FR-14 locally to populate data/demo/codiesp_fixture.json.";
+          bar.innerHTML = `<span class="hint-text">No real CodiEsp fixture mounted</span>`;
+          el("real-notice-text").textContent = state.realHint || "CodiEsp case reports (CC-BY-4.0) load from evals/deploy/codiesp_fixture.json or CDI_REAL_FIXTURE.";
           notice.classList.remove("hidden");
+          nextBtn.classList.add("hidden");
           return;
         }
 
-        notice.classList.add("hidden");
+        if (state.activeDomain === "real" && domainNotes.length) {
+          notice.style.background = "var(--surface-subtle)";
+          notice.style.color = "var(--ink-secondary)";
+          el("real-notice-text").textContent = "CodiEsp (CLEF eHealth 2020, CC-BY-4.0, Miranda-Escalada et al.) · 5 real Spanish case reports with V2 extraction & CIE-10-ES coding.";
+          notice.classList.remove("hidden");
+        } else {
+          notice.style.background = "";
+          notice.style.color = "";
+          notice.classList.add("hidden");
+        }
         if (!domainNotes.length) {
           bar.innerHTML = `<span class="hint-text">No fixtures found</span>`;
+          nextBtn.classList.add("hidden");
           return;
         }
+        nextBtn.classList.toggle("hidden", domainNotes.length < 2);
+        nextBtn.disabled = state.extracting;
         bar.innerHTML = "";
         domainNotes.forEach((note) => {
           const btn = document.createElement("button");
@@ -1815,10 +1830,22 @@
             btn.title = "Not in the currently mounted replay cache (B0 Regex still works offline).";
           } else if (note.split_variant === "prose") {
             btn.title = "V2-08 Spanish free-prose note with AEMPS/CIMA generic drug names.";
+          } else if (note.domain === "real") {
+            btn.title = `CodiEsp dev case ${note.document_id} (CC-BY-4.0)`;
           }
           btn.addEventListener("click", () => selectFixture(note, { autoExtract: true }));
           bar.appendChild(btn);
         });
+      }
+
+      function cycleFixture() {
+        const domainNotes = state.demoNotes.filter(
+          (n) => (n.domain || "synthetic") === state.activeDomain
+        );
+        if (domainNotes.length < 2) return;
+        const currentIdx = domainNotes.findIndex((n) => n.document_id === state.activeFixtureId);
+        const nextIdx = currentIdx >= 0 ? (currentIdx + 1) % domainNotes.length : 0;
+        selectFixture(domainNotes[nextIdx], { autoExtract: true });
       }
 
       function selectFixture(note, { autoExtract = false } = {}) {
@@ -2897,6 +2924,7 @@
           }
         });
       });
+      el("next-fixture-btn").addEventListener("click", cycleFixture);
       el("back-to-synthetic-btn").addEventListener("click", () => {
         state.activeDomain = "synthetic";
         renderDomainTabs();

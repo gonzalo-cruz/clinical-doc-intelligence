@@ -1,0 +1,2927 @@
+{
+  "format": 1,
+  "source": {
+    "corpus": "CodiEsp (CLEF eHealth 2020)",
+    "doi": "10.5281/zenodo.3837305",
+    "license": "CC-BY-4.0",
+    "citation": "Miranda-Escalada A, Gonzalez-Agirre A, Armengol-Estapé J, Krallinger M. Overview of automatic clinical coding at CodiEsp, CLEF eHealth 2020."
+  },
+  "documents": [
+    {
+      "document_id": "S1130-01082009000500015-1",
+      "language": "es",
+      "label": "Case 1 · S1130",
+      "extraction_mode": "diagnosis_only",
+      "text": "Mujer de 92 años de edad, sin alergias medicamentosas conocidas, con antecedentes personales de hipertensión arterial, diabetes mellitus tipo 2, fibrilación auricular crónica y enfermedad de Alzheimer. Ingresó por vómitos en posos de café, epigastralgia y pérdida de de peso en el último mes. La exploración física era irrelevante.\nEn la analítica destacaba: hemoglobina 7,1 g/dl, hematocrito 23,8%, VCM 77, leucocitos 11.940, VSG 40 mm. Glucosa 206 mg/dl. Hierro 28 ug/dl.\nSe realizó una endoscopia oral en la que se visualizó una gran hernia de hiato y en tercio distal esofágico una úlcera profunda de aproximadamente 2 cm de diámetro con abundante exudado blanquecino en el cráter. Se realizó una biopsia y citología de la lesión. La histología demostró mucosa escamosa esofágica y numerosos gránulos de sulfuro conteniendo abundantes hifas consistentes con actinomicosis.\n\nSe inició tratamiento con penicilina G intravenosa durante unos días y posteriormente dada de alta con penicilina oral. La paciente fue perdida en el seguimiento.\n\n",
+      "gold_codes": [
+        "A42.1",
+        "A42.9",
+        "E11.9",
+        "F02.80",
+        "G30.9",
+        "I10",
+        "I48.2",
+        "I48.91",
+        "K22.10",
+        "K44.9",
+        "R10.13",
+        "R11.10",
+        "R63.4",
+        "R69"
+      ],
+      "prediction": {
+        "document_id": "S1130-01082009000500015-1",
+        "fields": [
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 117,
+              "start": 96,
+              "text": "hipertensión arterial"
+            },
+            "field_path": "code",
+            "occurrence_index": 0,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "hipertensión arterial"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 143,
+              "start": 119,
+              "text": "diabetes mellitus tipo 2"
+            },
+            "field_path": "code",
+            "occurrence_index": 1,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "diabetes mellitus tipo 2"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 174,
+              "start": 145,
+              "text": "fibrilación auricular crónica"
+            },
+            "field_path": "code",
+            "occurrence_index": 2,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "fibrilación auricular crónica"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 200,
+              "start": 177,
+              "text": "enfermedad de Alzheimer"
+            },
+            "field_path": "code",
+            "occurrence_index": 3,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "enfermedad de Alzheimer"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 238,
+              "start": 214,
+              "text": "vómitos en posos de café"
+            },
+            "field_path": "code",
+            "occurrence_index": 4,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "vómitos en posos de café"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 253,
+              "start": 240,
+              "text": "epigastralgia"
+            },
+            "field_path": "code",
+            "occurrence_index": 5,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "epigastralgia"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 274,
+              "start": 256,
+              "text": "pérdida de de peso"
+            },
+            "field_path": "code",
+            "occurrence_index": 6,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "pérdida de de peso"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 552,
+              "start": 532,
+              "text": "gran hernia de hiato"
+            },
+            "field_path": "code",
+            "occurrence_index": 7,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "hernia de hiato"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 637,
+              "start": 586,
+              "text": "úlcera profunda de aproximadamente 2 cm de diámetro"
+            },
+            "field_path": "code",
+            "occurrence_index": 8,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "úlcera profunda"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 875,
+              "start": 839,
+              "text": "hifas consistentes con actinomicosis"
+            },
+            "field_path": "code",
+            "occurrence_index": 9,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "actinomicosis"
+          }
+        ],
+        "language": "es"
+      },
+      "coding": [
+        {
+          "occurrence_index": 0,
+          "mention": "hipertensión arterial",
+          "context": "Mujer de 92 años de edad, sin alergias medicamentosas conocidas, con antecedentes personales de hipertensión arterial, diabetes mellitus tipo 2, fibrilación auricular crónica y enfermedad de Alzheimer.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "R03.0",
+              "description": "Medida de presión arterial elevada, sin diagnóstico de hipertensión",
+              "score": 0.8341
+            },
+            {
+              "rank": 2,
+              "code": "I76",
+              "description": "Embolia arterial séptica",
+              "score": 0.8099
+            },
+            {
+              "rank": 3,
+              "code": "Z01.30",
+              "description": "Contacto para control de presión arterial sin resultados anómalos",
+              "score": 0.7732
+            },
+            {
+              "rank": 4,
+              "code": "R03.1",
+              "description": "Medida de presión arterial baja inespecífica",
+              "score": 0.6573
+            },
+            {
+              "rank": 5,
+              "code": "I77.3",
+              "description": "Displasia fibromuscular arterial",
+              "score": 0.6121
+            }
+          ],
+          "codes": [
+            "R03.0",
+            "I76",
+            "Z01.30",
+            "R03.1",
+            "I77.3"
+          ],
+          "top_code": "R03.0"
+        },
+        {
+          "occurrence_index": 1,
+          "mention": "diabetes mellitus tipo 2",
+          "context": "Mujer de 92 años de edad, sin alergias medicamentosas conocidas, con antecedentes personales de hipertensión arterial, diabetes mellitus tipo 2, fibrilación auricular crónica y enfermedad de Alzheimer.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "E11.9",
+              "description": "Diabetes mellitus tipo 2 sin complicaciones",
+              "score": 1.0
+            },
+            {
+              "rank": 2,
+              "code": "E11.10",
+              "description": "Diabetes mellitus tipo 2 con cetoacidosis sin coma",
+              "score": 0.8518
+            },
+            {
+              "rank": 3,
+              "code": "E11.65",
+              "description": "Diabetes mellitus tipo 2 con hiperglucemia",
+              "score": 0.8113
+            },
+            {
+              "rank": 4,
+              "code": "E11.649",
+              "description": "Diabetes mellitus tipo 2 con hipoglucemia sin coma",
+              "score": 0.804
+            },
+            {
+              "rank": 5,
+              "code": "E11.21",
+              "description": "Diabetes mellitus tipo 2 con nefropatía diabética",
+              "score": 0.7761
+            }
+          ],
+          "codes": [
+            "E11.9",
+            "E11.10",
+            "E11.65",
+            "E11.649",
+            "E11.21"
+          ],
+          "top_code": "E11.9"
+        },
+        {
+          "occurrence_index": 2,
+          "mention": "fibrilación auricular crónica",
+          "context": "Mujer de 92 años de edad, sin alergias medicamentosas conocidas, con antecedentes personales de hipertensión arterial, diabetes mellitus tipo 2, fibrilación auricular crónica y enfermedad de Alzheimer.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "I48.20",
+              "description": "Fibrilación auricular crónica, no especificada",
+              "score": 1.0
+            },
+            {
+              "rank": 2,
+              "code": "I48.91",
+              "description": "Fibrilación auricular no especificada",
+              "score": 0.9807
+            },
+            {
+              "rank": 3,
+              "code": "I48.21",
+              "description": "Fibrilación auricular permanente",
+              "score": 0.8607
+            },
+            {
+              "rank": 4,
+              "code": "I48.0",
+              "description": "Fibrilación paroxística auricular",
+              "score": 0.854
+            },
+            {
+              "rank": 5,
+              "code": "I49.01",
+              "description": "Fibrilación ventricular",
+              "score": 0.7789
+            }
+          ],
+          "codes": [
+            "I48.20",
+            "I48.91",
+            "I48.21",
+            "I48.0",
+            "I49.01"
+          ],
+          "top_code": "I48.20"
+        },
+        {
+          "occurrence_index": 3,
+          "mention": "enfermedad de Alzheimer",
+          "context": "Mujer de 92 años de edad, sin alergias medicamentosas conocidas, con antecedentes personales de hipertensión arterial, diabetes mellitus tipo 2, fibrilación auricular crónica y enfermedad de Alzheimer.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "G30.9",
+              "description": "Enfermedad de Alzheimer, no especificada",
+              "score": 1.0
+            },
+            {
+              "rank": 2,
+              "code": "G30.8",
+              "description": "Otros tipos de enfermedad de Alzheimer",
+              "score": 0.8554
+            },
+            {
+              "rank": 3,
+              "code": "G30.0",
+              "description": "Enfermedad de Alzheimer de comienzo temprano",
+              "score": 0.8128
+            },
+            {
+              "rank": 4,
+              "code": "G30.1",
+              "description": "Enfermedad de Alzheimer de comienzo tardío",
+              "score": 0.8054
+            },
+            {
+              "rank": 5,
+              "code": "A48.1",
+              "description": "Enfermedad de los legionarios",
+              "score": 0.5321
+            }
+          ],
+          "codes": [
+            "G30.9",
+            "G30.8",
+            "G30.0",
+            "G30.1",
+            "A48.1"
+          ],
+          "top_code": "G30.9"
+        },
+        {
+          "occurrence_index": 4,
+          "mention": "vómitos en posos de café",
+          "context": "Ingresó por vómitos en posos de café, epigastralgia y pérdida de de peso en el último mes.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "R11.10",
+              "description": "Vómitos, no especificados",
+              "score": 0.9306
+            },
+            {
+              "rank": 2,
+              "code": "L81.3",
+              "description": "Manchas café con leche",
+              "score": 0.8103
+            },
+            {
+              "rank": 3,
+              "code": "R11.11",
+              "description": "Vómitos sin náuseas",
+              "score": 0.7746
+            },
+            {
+              "rank": 4,
+              "code": "R11.12",
+              "description": "Vómitos en escopetazo",
+              "score": 0.6908
+            },
+            {
+              "rank": 5,
+              "code": "O21.9",
+              "description": "Vómitos del embarazo, no especificados",
+              "score": 0.6581
+            }
+          ],
+          "codes": [
+            "R11.10",
+            "L81.3",
+            "R11.11",
+            "R11.12",
+            "O21.9"
+          ],
+          "top_code": "R11.10"
+        },
+        {
+          "occurrence_index": 5,
+          "mention": "epigastralgia",
+          "context": "Ingresó por vómitos en posos de café, epigastralgia y pérdida de de peso en el último mes.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "R10.13",
+              "description": "Dolor epigástrico",
+              "score": 0.7674
+            },
+            {
+              "rank": 2,
+              "code": "R11.11",
+              "description": "Vómitos sin náuseas",
+              "score": 0.7674
+            },
+            {
+              "rank": 3,
+              "code": "R11.2",
+              "description": "Náuseas con vómitos, no especificados",
+              "score": 0.7
+            },
+            {
+              "rank": 4,
+              "code": "R63.4",
+              "description": "Pérdida anormal de peso",
+              "score": 0.6485
+            },
+            {
+              "rank": 5,
+              "code": "L81.3",
+              "description": "Manchas café con leche",
+              "score": 0.6332
+            }
+          ],
+          "codes": [
+            "R10.13",
+            "R11.11",
+            "R11.2",
+            "R63.4",
+            "L81.3"
+          ],
+          "top_code": "R10.13"
+        },
+        {
+          "occurrence_index": 6,
+          "mention": "pérdida de de peso",
+          "context": "Ingresó por vómitos en posos de café, epigastralgia y pérdida de de peso en el último mes.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "R63.4",
+              "description": "Pérdida anormal de peso",
+              "score": 0.8922
+            },
+            {
+              "rank": 2,
+              "code": "R63.5",
+              "description": "Aumento anormal de peso",
+              "score": 0.7573
+            },
+            {
+              "rank": 3,
+              "code": "R63.6",
+              "description": "Peso inferior al normal",
+              "score": 0.7047
+            },
+            {
+              "rank": 4,
+              "code": "P05.00",
+              "description": "Recién nacido de bajo peso para la edad gestacional, peso no especificado",
+              "score": 0.674
+            },
+            {
+              "rank": 5,
+              "code": "O26.10",
+              "description": "Aumento insuficiente de peso en el embarazo, trimestre no especificado",
+              "score": 0.6339
+            }
+          ],
+          "codes": [
+            "R63.4",
+            "R63.5",
+            "R63.6",
+            "P05.00",
+            "O26.10"
+          ],
+          "top_code": "R63.4"
+        },
+        {
+          "occurrence_index": 7,
+          "mention": "hernia de hiato",
+          "context": "Se realizó una endoscopia oral en la que se visualizó una gran hernia de hiato y en tercio distal esofágico una úlcera profunda de aproximadamente 2 cm de diámetro con abundante exudado blanquecino en el cráter.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "K44.9",
+              "description": "Hernia diafragmática sin obstrucción ni gangrena",
+              "score": 0.7461
+            },
+            {
+              "rank": 2,
+              "code": "K42.9",
+              "description": "Hernia umbilical sin obstrucción ni gangrena",
+              "score": 0.8112
+            },
+            {
+              "rank": 3,
+              "code": "K43.2",
+              "description": "Hernia incisional sin obstrucción ni gangrena",
+              "score": 0.7902
+            },
+            {
+              "rank": 4,
+              "code": "K43.5",
+              "description": "Hernia paraestomal sin obstrucción ni gangrena",
+              "score": 0.7746
+            },
+            {
+              "rank": 5,
+              "code": "K43.9",
+              "description": "Hernia ventral sin obstrucción ni gangrena",
+              "score": 0.7602
+            }
+          ],
+          "codes": [
+            "K44.9",
+            "K42.9",
+            "K43.2",
+            "K43.5",
+            "K43.9"
+          ],
+          "top_code": "K44.9"
+        },
+        {
+          "occurrence_index": 8,
+          "mention": "úlcera profunda",
+          "context": "Se realizó una endoscopia oral en la que se visualizó una gran hernia de hiato y en tercio distal esofágico una úlcera profunda de aproximadamente 2 cm de diámetro con abundante exudado blanquecino en el cráter.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "L74.2",
+              "description": "Miliaria profunda",
+              "score": 0.8284
+            },
+            {
+              "rank": 2,
+              "code": "N94.12",
+              "description": "Dispareunia profunda",
+              "score": 0.8122
+            },
+            {
+              "rank": 3,
+              "code": "N80.02",
+              "description": "Endometriosis profunda de útero",
+              "score": 0.7597
+            },
+            {
+              "rank": 4,
+              "code": "F73",
+              "description": "Discapacidad intelectual profunda",
+              "score": 0.7544
+            },
+            {
+              "rank": 5,
+              "code": "N80.512",
+              "description": "Endometriosis profunda del recto",
+              "score": 0.7421
+            }
+          ],
+          "codes": [
+            "L74.2",
+            "N94.12",
+            "N80.02",
+            "F73",
+            "N80.512"
+          ],
+          "top_code": "L74.2"
+        },
+        {
+          "occurrence_index": 9,
+          "mention": "actinomicosis",
+          "context": "La histología demostró mucosa escamosa esofágica y numerosos gránulos de sulfuro conteniendo abundantes hifas consistentes con actinomicosis.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "A42.9",
+              "description": "Actinomicosis, no especificada",
+              "score": 1.5
+            },
+            {
+              "rank": 2,
+              "code": "A42.1",
+              "description": "Actinomicosis abdominal",
+              "score": 0.8575
+            },
+            {
+              "rank": 3,
+              "code": "A42.0",
+              "description": "Actinomicosis pulmonar",
+              "score": 0.8519
+            },
+            {
+              "rank": 4,
+              "code": "A42.89",
+              "description": "Otras formas de actinomicosis",
+              "score": 0.7923
+            },
+            {
+              "rank": 5,
+              "code": "A42.2",
+              "description": "Actinomicosis cervicofacial",
+              "score": 0.7906
+            }
+          ],
+          "codes": [
+            "A42.9",
+            "A42.1",
+            "A42.0",
+            "A42.89",
+            "A42.2"
+          ],
+          "top_code": "A42.9"
+        }
+      ]
+    },
+    {
+      "document_id": "S0211-69952011000500011-3",
+      "language": "es",
+      "label": "Case 2 · S0211",
+      "extraction_mode": "diagnosis_only",
+      "text": "Hombre de 47 años, con diabetes tipo 2 de larga evolución en tratamiento con metformina (850 mg/8 h) y glimepirida (4 mg/día), fumador activo y bebedor habitual. Había tenido varios episodios de pancreatitis aguda no litiásica. Una semana antes de su ingreso tuvo un cuadro sincopal mientras trabajaba en el campo. Posteriormente presentó astenia intensa, hipoorexia y malestar general con ortostatismo. Acudió al centro de salud con una presión arterial de 70/35 mmHg y glucemia capilar de 20 mg/dl, por lo que se administró glucagón i.v. En urgencias persistía la hipotensión, con signos de depleción de volumen extracelular y taquipnea. En la analítica tenía Cr plasmática de 10,3 mg/dl, glucemia de 287 mg/dl y ácido láctico de 20 mmol/l. La gasometría arterial reveló un pH de 6.87 con bicarbonato de 2,2 mEq/l. Se realizó intubación orotraqueal e ingresó en la UCI con ventilación asistida y administración de inotrópicos. Posteriormente se realizó hemodiálisis durante cuatro horas seguida de hemofiltración venovenosa continua con mejoría analítica. En el momento del alta tenía una Cr de 1,20 mg/dl, pH de 7,46 y bicarbonato de 24,6 mEq/l.\n",
+      "gold_codes": [
+        "E11.9",
+        "F10.10",
+        "F17.210",
+        "I95.9",
+        "K85.10",
+        "K85.90",
+        "R06.82",
+        "R53.1",
+        "R53.81",
+        "R55",
+        "Z79.84"
+      ],
+      "prediction": {
+        "document_id": "S0211-69952011000500011-3",
+        "fields": [
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 57,
+              "start": 23,
+              "text": "diabetes tipo 2 de larga evolución"
+            },
+            "field_path": "code",
+            "occurrence_index": 0,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "diabetes tipo 2"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 226,
+              "start": 175,
+              "text": "varios episodios de pancreatitis aguda no litiásica"
+            },
+            "field_path": "code",
+            "occurrence_index": 1,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "pancreatitis aguda no litiásica"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 282,
+              "start": 259,
+              "text": "tuvo un cuadro sincopal"
+            },
+            "field_path": "code",
+            "occurrence_index": 2,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "cuadro sincopal"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 354,
+              "start": 330,
+              "text": "presentó astenia intensa"
+            },
+            "field_path": "code",
+            "occurrence_index": 3,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "astenia intensa"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 366,
+              "start": 356,
+              "text": "hipoorexia"
+            },
+            "field_path": "code",
+            "occurrence_index": 4,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "hipoorexia"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 385,
+              "start": 369,
+              "text": "malestar general"
+            },
+            "field_path": "code",
+            "occurrence_index": 5,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "malestar general"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 577,
+              "start": 553,
+              "text": "persistía la hipotensión"
+            },
+            "field_path": "code",
+            "occurrence_index": 6,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "hipotensión"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 626,
+              "start": 583,
+              "text": "signos de depleción de volumen extracelular"
+            },
+            "field_path": "code",
+            "occurrence_index": 7,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "signos de depleción de volumen extracelular"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 638,
+              "start": 629,
+              "text": "taquipnea"
+            },
+            "field_path": "code",
+            "occurrence_index": 8,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "taquipnea"
+          }
+        ],
+        "language": "es"
+      },
+      "coding": [
+        {
+          "occurrence_index": 0,
+          "mention": "diabetes tipo 2",
+          "context": "Hombre de 47 años, con diabetes tipo 2 de larga evolución en tratamiento con metformina (850 mg/8 h) y glimepirida (4 mg/día), fumador activo y bebedor habitual.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "E11.9",
+              "description": "Diabetes mellitus tipo 2 sin complicaciones",
+              "score": 0.9353
+            },
+            {
+              "rank": 2,
+              "code": "E11.10",
+              "description": "Diabetes mellitus tipo 2 con cetoacidosis sin coma",
+              "score": 0.7998
+            },
+            {
+              "rank": 3,
+              "code": "E11.649",
+              "description": "Diabetes mellitus tipo 2 con hipoglucemia sin coma",
+              "score": 0.7648
+            },
+            {
+              "rank": 4,
+              "code": "E11.65",
+              "description": "Diabetes mellitus tipo 2 con hiperglucemia",
+              "score": 0.7544
+            },
+            {
+              "rank": 5,
+              "code": "E11.21",
+              "description": "Diabetes mellitus tipo 2 con nefropatía diabética",
+              "score": 0.7294
+            }
+          ],
+          "codes": [
+            "E11.9",
+            "E11.10",
+            "E11.649",
+            "E11.65",
+            "E11.21"
+          ],
+          "top_code": "E11.9"
+        },
+        {
+          "occurrence_index": 1,
+          "mention": "pancreatitis aguda no litiásica",
+          "context": "Había tenido varios episodios de pancreatitis aguda no litiásica.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "K85.90",
+              "description": "Pancreatitis aguda sin necrosis ni infección, no especificada",
+              "score": 0.8675
+            },
+            {
+              "rank": 2,
+              "code": "K85.91",
+              "description": "Pancreatitis aguda con necrosis no infectada, no especificada",
+              "score": 0.9425
+            },
+            {
+              "rank": 3,
+              "code": "K85.01",
+              "description": "Pancreatitis aguda idiopática con necrosis no infectada",
+              "score": 0.8698
+            },
+            {
+              "rank": 4,
+              "code": "K85.00",
+              "description": "Pancreatitis aguda idiopática sin necrosis ni infección",
+              "score": 0.8395
+            },
+            {
+              "rank": 5,
+              "code": "K85.11",
+              "description": "Pancreatitis aguda biliar con necrosis no infectada",
+              "score": 0.801
+            }
+          ],
+          "codes": [
+            "K85.90",
+            "K85.91",
+            "K85.01",
+            "K85.00",
+            "K85.11"
+          ],
+          "top_code": "K85.90"
+        },
+        {
+          "occurrence_index": 2,
+          "mention": "cuadro sincopal",
+          "context": "Una semana antes de su ingreso tuvo un cuadro sincopal mientras trabajaba en el campo.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "Y93.57",
+              "description": "Pruebas en pista y campo sin correr",
+              "score": 0.7635
+            },
+            {
+              "rank": 2,
+              "code": "H53.40",
+              "description": "Defectos de campo visual no especificados",
+              "score": 0.7
+            },
+            {
+              "rank": 3,
+              "code": "Z72.823",
+              "description": "Riesgo de asfixia (sofocación) debajo de otro mientras duerme",
+              "score": 0.6531
+            },
+            {
+              "rank": 4,
+              "code": "H53.459",
+              "description": "Otro defecto localizado de campo visual, ojo no especificado",
+              "score": 0.6242
+            },
+            {
+              "rank": 5,
+              "code": "R91.8",
+              "description": "Otros resultados inespecíficos anormales del campo pulmonar",
+              "score": 0.6104
+            }
+          ],
+          "codes": [
+            "Y93.57",
+            "H53.40",
+            "Z72.823",
+            "H53.459",
+            "R91.8"
+          ],
+          "top_code": "Y93.57"
+        },
+        {
+          "occurrence_index": 3,
+          "mention": "astenia intensa",
+          "context": "Posteriormente presentó astenia intensa, hipoorexia y malestar general con ortostatismo.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "R53.1",
+              "description": "Astenia",
+              "score": 1.0
+            },
+            {
+              "rank": 2,
+              "code": "R53.81",
+              "description": "Otros tipos de malestar",
+              "score": 0.6839
+            },
+            {
+              "rank": 3,
+              "code": "Z00.00",
+              "description": "Contacto para reconocimiento médico general del adulto sin resultados anómalos",
+              "score": 0.683
+            },
+            {
+              "rank": 4,
+              "code": "Z01.419",
+              "description": "Contacto para reconocimiento ginecológico (general) (de rutina) sin resultados anómalos",
+              "score": 0.6704
+            },
+            {
+              "rank": 5,
+              "code": "A52.17",
+              "description": "Parálisis general",
+              "score": 0.6683
+            }
+          ],
+          "codes": [
+            "R53.1",
+            "R53.81",
+            "Z00.00",
+            "Z01.419",
+            "A52.17"
+          ],
+          "top_code": "R53.1"
+        },
+        {
+          "occurrence_index": 4,
+          "mention": "hipoorexia",
+          "context": "Posteriormente presentó astenia intensa, hipoorexia y malestar general con ortostatismo.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "R53.1",
+              "description": "Astenia",
+              "score": 0.7
+            },
+            {
+              "rank": 2,
+              "code": "R53.81",
+              "description": "Otros tipos de malestar",
+              "score": 0.6839
+            },
+            {
+              "rank": 3,
+              "code": "Z00.00",
+              "description": "Contacto para reconocimiento médico general del adulto sin resultados anómalos",
+              "score": 0.683
+            },
+            {
+              "rank": 4,
+              "code": "Z01.419",
+              "description": "Contacto para reconocimiento ginecológico (general) (de rutina) sin resultados anómalos",
+              "score": 0.6704
+            },
+            {
+              "rank": 5,
+              "code": "A52.17",
+              "description": "Parálisis general",
+              "score": 0.6683
+            }
+          ],
+          "codes": [
+            "R53.1",
+            "R53.81",
+            "Z00.00",
+            "Z01.419",
+            "A52.17"
+          ],
+          "top_code": "R53.1"
+        },
+        {
+          "occurrence_index": 5,
+          "mention": "malestar general",
+          "context": "Posteriormente presentó astenia intensa, hipoorexia y malestar general con ortostatismo.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "R53.81",
+              "description": "Otros tipos de malestar",
+              "score": 0.8797
+            },
+            {
+              "rank": 2,
+              "code": "A52.17",
+              "description": "Parálisis general",
+              "score": 0.7895
+            },
+            {
+              "rank": 3,
+              "code": "A50.45",
+              "description": "Paresia general juvenil",
+              "score": 0.5855
+            },
+            {
+              "rank": 4,
+              "code": "Z00.00",
+              "description": "Contacto para reconocimiento médico general del adulto sin resultados anómalos",
+              "score": 0.5644
+            },
+            {
+              "rank": 5,
+              "code": "Z00.8",
+              "description": "Contacto para otro reconocimiento médico general",
+              "score": 0.5476
+            }
+          ],
+          "codes": [
+            "R53.81",
+            "A52.17",
+            "A50.45",
+            "Z00.00",
+            "Z00.8"
+          ],
+          "top_code": "R53.81"
+        },
+        {
+          "occurrence_index": 6,
+          "mention": "hipotensión",
+          "context": "En urgencias persistía la hipotensión, con signos de depleción de volumen extracelular y taquipnea.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "I95.9",
+              "description": "Hipotensión, no especificada",
+              "score": 1.3617
+            },
+            {
+              "rank": 2,
+              "code": "G96.810",
+              "description": "Hipotensión intracraneal, no especificada",
+              "score": 1.2227
+            },
+            {
+              "rank": 3,
+              "code": "I95.89",
+              "description": "Otra hipotensión",
+              "score": 0.9201
+            },
+            {
+              "rank": 4,
+              "code": "G96.819",
+              "description": "Otra hipotensión intracraneal",
+              "score": 0.7966
+            },
+            {
+              "rank": 5,
+              "code": "I95.0",
+              "description": "Hipotensión idiopática",
+              "score": 0.7096
+            }
+          ],
+          "codes": [
+            "I95.9",
+            "G96.810",
+            "I95.89",
+            "G96.819",
+            "I95.0"
+          ],
+          "top_code": "I95.9"
+        },
+        {
+          "occurrence_index": 7,
+          "mention": "signos de depleción de volumen extracelular",
+          "context": "En urgencias persistía la hipotensión, con signos de depleción de volumen extracelular y taquipnea.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "E86.9",
+              "description": "Depleción de volumen, no especificada",
+              "score": 1.0
+            },
+            {
+              "rank": 2,
+              "code": "C81.30",
+              "description": "Linfoma de Hodgkin con depleción linfocítica, localización no especificada",
+              "score": 0.5633
+            },
+            {
+              "rank": 3,
+              "code": "N64.59",
+              "description": "Otros signos y síntomas de mama",
+              "score": 0.5499
+            },
+            {
+              "rank": 4,
+              "code": "C81.37",
+              "description": "Linfoma de Hodgkin con depleción linfocítica, bazo",
+              "score": 0.546
+            },
+            {
+              "rank": 5,
+              "code": "C81.3A",
+              "description": "Linfoma de Hodgkin con depleción linfocítica, en remisión",
+              "score": 0.5349
+            }
+          ],
+          "codes": [
+            "E86.9",
+            "C81.30",
+            "N64.59",
+            "C81.37",
+            "C81.3A"
+          ],
+          "top_code": "E86.9"
+        },
+        {
+          "occurrence_index": 8,
+          "mention": "taquipnea",
+          "context": "En urgencias persistía la hipotensión, con signos de depleción de volumen extracelular y taquipnea.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "R06.82",
+              "description": "Taquipnea, no clasificada bajo otro concepto",
+              "score": 0.8858
+            },
+            {
+              "rank": 2,
+              "code": "P22.1",
+              "description": "Taquipnea transitoria del recién nacido",
+              "score": 0.618
+            },
+            {
+              "rank": 3,
+              "code": "G96.819",
+              "description": "Otra hipotensión intracraneal",
+              "score": 0.5781
+            },
+            {
+              "rank": 4,
+              "code": "E86.9",
+              "description": "Depleción de volumen, no especificada",
+              "score": 0.5105
+            },
+            {
+              "rank": 5,
+              "code": "I95.9",
+              "description": "Hipotensión, no especificada",
+              "score": 0.4974
+            }
+          ],
+          "codes": [
+            "R06.82",
+            "P22.1",
+            "G96.819",
+            "E86.9",
+            "I95.9"
+          ],
+          "top_code": "R06.82"
+        }
+      ]
+    },
+    {
+      "document_id": "S0210-56912007000900007-6",
+      "language": "es",
+      "label": "Case 3 · S0210",
+      "extraction_mode": "diagnosis_only",
+      "text": "Mujer de 61 años trasladada desde un hospital comarcal por fallo renal agudo. La enferma refirió que había tenido diarrea intensa y vómitos desde hacía una semana. Sus antecedentes incluían hipertensión arterial y DM tratadas con irbesartán, amlodipino y metformina (850 mg/12 h). La exploración puso de manifiesto intensa deshidratación, taquipnea y bradipsiquia, aunque respondía a órdenes. El abdomen estaba blando y no doloroso. La presión arterial fue de 90/40 mmHg, la frecuencia cardíaca de 70 latidos/minuto y la temperatura de 35,8º C. La tabla 2 muestra los principales datos analíticos. La amilasa sérica era de 94 U/l. El aporte de fluidos normalizó la presión arterial y la administración de 165 mEq de bicarbonato elevó el pH a 7,06 y el bicarbonato a 4 mEq/l. La paciente fue sometida a una sesión de hemodiálisis urgente y se suprimió el tratamiento con metformina. A las 12 horas del ingreso la creatinina era de 2,2 mg/dl y el pH de 7,43, pero la amilasa ascendió a 1.319 U/l, con normalidad del calcio iónico y de los triglicéridos. Una tomografía computarizada abdominal descubrió una infiltración de la grasa peripancreática con líquido libre abdominal compatible con pancreatitis aguda. No se encontraron causas conocidas de pancreatitis, incluyendo hipertrigliceridemia, hipercalcemia, alcoholismo, litiasis biliar o trauma. La paciente tuvo una evolución favorable y fue trasladada a planta a las 72 horas del ingreso.\n\n",
+      "gold_codes": [
+        "E11.9",
+        "E78.1",
+        "E83.52",
+        "E86.0",
+        "F10.20",
+        "I10",
+        "K80.20",
+        "K85.90",
+        "N17.9",
+        "N19",
+        "R06.82",
+        "R11.10",
+        "R19.7",
+        "Z79.84"
+      ],
+      "prediction": {
+        "document_id": "S0210-56912007000900007-6",
+        "fields": [
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 76,
+              "start": 17,
+              "text": "trasladada desde un hospital comarcal por fallo renal agudo"
+            },
+            "field_path": "code",
+            "occurrence_index": 0,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "fallo renal agudo"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 139,
+              "start": 101,
+              "text": "había tenido diarrea intensa y vómitos"
+            },
+            "field_path": "code",
+            "occurrence_index": 1,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "diarrea intensa"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 162,
+              "start": 114,
+              "text": "diarrea intensa y vómitos desde hacía una semana"
+            },
+            "field_path": "code",
+            "occurrence_index": 2,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "vómitos"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 216,
+              "start": 164,
+              "text": "Sus antecedentes incluían hipertensión arterial y DM"
+            },
+            "field_path": "code",
+            "occurrence_index": 3,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "hipertensión arterial"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 240,
+              "start": 190,
+              "text": "hipertensión arterial y DM tratadas con irbesartán"
+            },
+            "field_path": "code",
+            "occurrence_index": 4,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "DM"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 363,
+              "start": 315,
+              "text": "intensa deshidratación, taquipnea y bradipsiquia"
+            },
+            "field_path": "code",
+            "occurrence_index": 5,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "deshidratación"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 363,
+              "start": 315,
+              "text": "intensa deshidratación, taquipnea y bradipsiquia"
+            },
+            "field_path": "code",
+            "occurrence_index": 6,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "taquipnea"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 391,
+              "start": 339,
+              "text": "taquipnea y bradipsiquia, aunque respondía a órdenes"
+            },
+            "field_path": "code",
+            "occurrence_index": 7,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "bradipsiquia"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 1207,
+              "start": 1150,
+              "text": "líquido libre abdominal compatible con pancreatitis aguda"
+            },
+            "field_path": "code",
+            "occurrence_index": 8,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "pancreatitis aguda"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 1347,
+              "start": 1208,
+              "text": " No se encontraron causas conocidas de pancreatitis, incluyendo hipertrigliceridemia, hipercalcemia, alcoholismo, litiasis biliar o trauma."
+            },
+            "field_path": "code",
+            "occurrence_index": 9,
+            "presence": "negated",
+            "resource_type": "Condition",
+            "value": "hipertrigliceridemia"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 1347,
+              "start": 1208,
+              "text": " No se encontraron causas conocidas de pancreatitis, incluyendo hipertrigliceridemia, hipercalcemia, alcoholismo, litiasis biliar o trauma."
+            },
+            "field_path": "code",
+            "occurrence_index": 10,
+            "presence": "negated",
+            "resource_type": "Condition",
+            "value": "hipercalcemia"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 1347,
+              "start": 1208,
+              "text": " No se encontraron causas conocidas de pancreatitis, incluyendo hipertrigliceridemia, hipercalcemia, alcoholismo, litiasis biliar o trauma."
+            },
+            "field_path": "code",
+            "occurrence_index": 11,
+            "presence": "negated",
+            "resource_type": "Condition",
+            "value": "alcoholismo"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 1347,
+              "start": 1208,
+              "text": " No se encontraron causas conocidas de pancreatitis, incluyendo hipertrigliceridemia, hipercalcemia, alcoholismo, litiasis biliar o trauma."
+            },
+            "field_path": "code",
+            "occurrence_index": 12,
+            "presence": "negated",
+            "resource_type": "Condition",
+            "value": "litiasis biliar"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 1347,
+              "start": 1208,
+              "text": " No se encontraron causas conocidas de pancreatitis, incluyendo hipertrigliceridemia, hipercalcemia, alcoholismo, litiasis biliar o trauma."
+            },
+            "field_path": "code",
+            "occurrence_index": 13,
+            "presence": "negated",
+            "resource_type": "Condition",
+            "value": "trauma"
+          }
+        ],
+        "language": "es"
+      },
+      "coding": [
+        {
+          "occurrence_index": 0,
+          "mention": "fallo renal agudo",
+          "context": "Mujer de 61 años trasladada desde un hospital comarcal por fallo renal agudo.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "N17.9",
+              "description": "Fallo renal agudo, no especificado",
+              "score": 1.0
+            },
+            {
+              "rank": 2,
+              "code": "N17.8",
+              "description": "Otros tipos de fallo renal agudo",
+              "score": 0.8591
+            },
+            {
+              "rank": 3,
+              "code": "N99.0",
+              "description": "Fallo renal (agudo) (crónico) posprocedimiento",
+              "score": 0.8185
+            },
+            {
+              "rank": 4,
+              "code": "N17.0",
+              "description": "Fallo renal agudo con necrosis tubular",
+              "score": 0.7486
+            },
+            {
+              "rank": 5,
+              "code": "N17.2",
+              "description": "Fallo renal agudo con necrosis medular",
+              "score": 0.7437
+            }
+          ],
+          "codes": [
+            "N17.9",
+            "N17.8",
+            "N99.0",
+            "N17.0",
+            "N17.2"
+          ],
+          "top_code": "N17.9"
+        },
+        {
+          "occurrence_index": 1,
+          "mention": "diarrea intensa",
+          "context": "La enferma refirió que había tenido diarrea intensa y vómitos desde hacía una semana.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "R19.7",
+              "description": "Diarrea, no especificada",
+              "score": 1.0
+            },
+            {
+              "rank": 2,
+              "code": "P78.3",
+              "description": "Diarrea neonatal no infecciosa",
+              "score": 0.8645
+            },
+            {
+              "rank": 3,
+              "code": "K59.1",
+              "description": "Diarrea funcional",
+              "score": 0.8389
+            },
+            {
+              "rank": 4,
+              "code": "R11.11",
+              "description": "Vómitos sin náuseas",
+              "score": 0.5917
+            },
+            {
+              "rank": 5,
+              "code": "Z28.81",
+              "description": "Vacunación no realizada debido a que el paciente había tenido la enfermedad",
+              "score": 0.578
+            }
+          ],
+          "codes": [
+            "R19.7",
+            "P78.3",
+            "K59.1",
+            "R11.11",
+            "Z28.81"
+          ],
+          "top_code": "R19.7"
+        },
+        {
+          "occurrence_index": 2,
+          "mention": "vómitos",
+          "context": "La enferma refirió que había tenido diarrea intensa y vómitos desde hacía una semana.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "R11.10",
+              "description": "Vómitos, no especificados",
+              "score": 1.5
+            },
+            {
+              "rank": 2,
+              "code": "O21.9",
+              "description": "Vómitos del embarazo, no especificados",
+              "score": 1.1727
+            },
+            {
+              "rank": 3,
+              "code": "R11.11",
+              "description": "Vómitos sin náuseas",
+              "score": 0.7896
+            },
+            {
+              "rank": 4,
+              "code": "R11.14",
+              "description": "Vómitos biliosos",
+              "score": 0.7781
+            },
+            {
+              "rank": 5,
+              "code": "R11.12",
+              "description": "Vómitos en escopetazo",
+              "score": 0.778
+            }
+          ],
+          "codes": [
+            "R11.10",
+            "O21.9",
+            "R11.11",
+            "R11.14",
+            "R11.12"
+          ],
+          "top_code": "R11.10"
+        },
+        {
+          "occurrence_index": 3,
+          "mention": "hipertensión arterial",
+          "context": "Sus antecedentes incluían hipertensión arterial y DM tratadas con irbesartán, amlodipino y metformina (850 mg/12 h).",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "R03.0",
+              "description": "Medida de presión arterial elevada, sin diagnóstico de hipertensión",
+              "score": 0.8341
+            },
+            {
+              "rank": 2,
+              "code": "I76",
+              "description": "Embolia arterial séptica",
+              "score": 0.8099
+            },
+            {
+              "rank": 3,
+              "code": "Z01.30",
+              "description": "Contacto para control de presión arterial sin resultados anómalos",
+              "score": 0.7732
+            },
+            {
+              "rank": 4,
+              "code": "R03.1",
+              "description": "Medida de presión arterial baja inespecífica",
+              "score": 0.6573
+            },
+            {
+              "rank": 5,
+              "code": "I77.3",
+              "description": "Displasia fibromuscular arterial",
+              "score": 0.6121
+            }
+          ],
+          "codes": [
+            "R03.0",
+            "I76",
+            "Z01.30",
+            "R03.1",
+            "I77.3"
+          ],
+          "top_code": "R03.0"
+        },
+        {
+          "occurrence_index": 4,
+          "mention": "DM",
+          "context": "Sus antecedentes incluían hipertensión arterial y DM tratadas con irbesartán, amlodipino y metformina (850 mg/12 h).",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "R03.0",
+              "description": "Medida de presión arterial elevada, sin diagnóstico de hipertensión",
+              "score": 0.745
+            },
+            {
+              "rank": 2,
+              "code": "Z01.30",
+              "description": "Contacto para control de presión arterial sin resultados anómalos",
+              "score": 0.7088
+            },
+            {
+              "rank": 3,
+              "code": "I76",
+              "description": "Embolia arterial séptica",
+              "score": 0.6924
+            },
+            {
+              "rank": 4,
+              "code": "R03.1",
+              "description": "Medida de presión arterial baja inespecífica",
+              "score": 0.6008
+            },
+            {
+              "rank": 5,
+              "code": "R29.712",
+              "description": "Puntuación NIHSS 12",
+              "score": 0.5537
+            }
+          ],
+          "codes": [
+            "R03.0",
+            "Z01.30",
+            "I76",
+            "R03.1",
+            "R29.712"
+          ],
+          "top_code": "R03.0"
+        },
+        {
+          "occurrence_index": 5,
+          "mention": "deshidratación",
+          "context": "La exploración puso de manifiesto intensa deshidratación, taquipnea y bradipsiquia, aunque respondía a órdenes.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "E86.0",
+              "description": "Deshidratación",
+              "score": 1.0
+            },
+            {
+              "rank": 2,
+              "code": "P74.1",
+              "description": "Deshidratación del recién nacido",
+              "score": 0.8271
+            },
+            {
+              "rank": 3,
+              "code": "R06.82",
+              "description": "Taquipnea, no clasificada bajo otro concepto",
+              "score": 0.6221
+            },
+            {
+              "rank": 4,
+              "code": "P22.1",
+              "description": "Taquipnea transitoria del recién nacido",
+              "score": 0.4746
+            },
+            {
+              "rank": 5,
+              "code": "Y62.4",
+              "description": "Fallo en las precauciones estériles durante exploración endoscópica",
+              "score": 0.4508
+            }
+          ],
+          "codes": [
+            "E86.0",
+            "P74.1",
+            "R06.82",
+            "P22.1",
+            "Y62.4"
+          ],
+          "top_code": "E86.0"
+        },
+        {
+          "occurrence_index": 6,
+          "mention": "taquipnea",
+          "context": "La exploración puso de manifiesto intensa deshidratación, taquipnea y bradipsiquia, aunque respondía a órdenes.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "R06.82",
+              "description": "Taquipnea, no clasificada bajo otro concepto",
+              "score": 0.8729
+            },
+            {
+              "rank": 2,
+              "code": "E86.0",
+              "description": "Deshidratación",
+              "score": 0.7
+            },
+            {
+              "rank": 3,
+              "code": "P22.1",
+              "description": "Taquipnea transitoria del recién nacido",
+              "score": 0.6075
+            },
+            {
+              "rank": 4,
+              "code": "P74.1",
+              "description": "Deshidratación del recién nacido",
+              "score": 0.4871
+            },
+            {
+              "rank": 5,
+              "code": "Y62.4",
+              "description": "Fallo en las precauciones estériles durante exploración endoscópica",
+              "score": 0.4508
+            }
+          ],
+          "codes": [
+            "R06.82",
+            "E86.0",
+            "P22.1",
+            "P74.1",
+            "Y62.4"
+          ],
+          "top_code": "R06.82"
+        },
+        {
+          "occurrence_index": 7,
+          "mention": "bradipsiquia",
+          "context": "La exploración puso de manifiesto intensa deshidratación, taquipnea y bradipsiquia, aunque respondía a órdenes.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "E86.0",
+              "description": "Deshidratación",
+              "score": 0.7
+            },
+            {
+              "rank": 2,
+              "code": "R06.82",
+              "description": "Taquipnea, no clasificada bajo otro concepto",
+              "score": 0.5439
+            },
+            {
+              "rank": 3,
+              "code": "P74.1",
+              "description": "Deshidratación del recién nacido",
+              "score": 0.4871
+            },
+            {
+              "rank": 4,
+              "code": "P22.1",
+              "description": "Taquipnea transitoria del recién nacido",
+              "score": 0.4746
+            },
+            {
+              "rank": 5,
+              "code": "Y62.4",
+              "description": "Fallo en las precauciones estériles durante exploración endoscópica",
+              "score": 0.4508
+            }
+          ],
+          "codes": [
+            "E86.0",
+            "R06.82",
+            "P74.1",
+            "P22.1",
+            "Y62.4"
+          ],
+          "top_code": "E86.0"
+        },
+        {
+          "occurrence_index": 8,
+          "mention": "pancreatitis aguda",
+          "context": "Una tomografía computarizada abdominal descubrió una infiltración de la grasa peripancreática con líquido libre abdominal compatible con pancreatitis aguda.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "K85.90",
+              "description": "Pancreatitis aguda sin necrosis ni infección, no especificada",
+              "score": 0.8631
+            },
+            {
+              "rank": 2,
+              "code": "K85.00",
+              "description": "Pancreatitis aguda idiopática sin necrosis ni infección",
+              "score": 0.8499
+            },
+            {
+              "rank": 3,
+              "code": "K85.91",
+              "description": "Pancreatitis aguda con necrosis no infectada, no especificada",
+              "score": 0.8371
+            },
+            {
+              "rank": 4,
+              "code": "K85.92",
+              "description": "Pancreatitis aguda con necrosis infectada, no especificada",
+              "score": 0.8067
+            },
+            {
+              "rank": 5,
+              "code": "K85.01",
+              "description": "Pancreatitis aguda idiopática con necrosis no infectada",
+              "score": 0.7998
+            }
+          ],
+          "codes": [
+            "K85.90",
+            "K85.00",
+            "K85.91",
+            "K85.92",
+            "K85.01"
+          ],
+          "top_code": "K85.90"
+        }
+      ]
+    },
+    {
+      "document_id": "S0210-48062006000700012-1",
+      "language": "es",
+      "label": "Case 4 · S0210",
+      "extraction_mode": "diagnosis_only",
+      "text": "Varón de 38 años que acude a urgencias de nuestro hospital por empeoramiento de la clínica miccional y fiebre de hasta 38ºC. Llevaba en tratamiento antibiótico con levofloxacino 5 días, por un diagnóstico mediante sedimento patológico y cortejo clínico de disuria y polaquiuria de prostatitis aguda, sin obtener urocultivo.\nAcude al hospital por mala evolución clínica con imposibilidad para la micción, dolor testicular bilateral y perineal y empeoramiento del estado general.\nA la exploración, se evidencia una temperatura de 38,6ºC, constantes vitales mantenidas y presencia de una tumefacción en la zona perineal con enrojecimiento y calor local. No se pudo realizar tacto rectal debido al intenso dolor que le produjo el intento.\n\nEn las pruebas complementarias realizadas, se evidencia una leucocitosis: 18.000 leuc/mm3, piocitos en el sedimento de orina estando el resto de parámetros dentro de la normalidad.\nLa prueba de imagen diagnostica llevada a cabo es una ecografía abdominal y transperineal, en las que se evidencia presencia de orina en vejiga y un absceso multiloculado prostático.\nSin contraindicación general previa y bajo sedación se realiza de urgencia un drenaje percutáneo del absceso y colocación de un catéter suprapúbico. Se realiza una punción transperineal ecodirigida obteniendo contenido purulento y se deja \"pig-tail\" de 7 French como drenaje.\n\nLos cultivos del contenido purulento y de la orina salieron negativos, probablemente falseados por el antibiótico administrado previamente.\nLa evolución del paciente fue favorable, disminuyendo el débito del \"pig-tail\" durante 24 horas y retirándose posteriormente. Encontrándose afebril y con micción uretral normal fue dado de alta comprobándose ecográficamente al mes la normalidad de la zona prostática.\n\n",
+      "gold_codes": [
+        "D72.829",
+        "L02.91",
+        "N41.0",
+        "N41.2",
+        "N50.819",
+        "R10.2",
+        "R30.0",
+        "R35.0",
+        "R39.198",
+        "R50.9",
+        "R52",
+        "R60.9"
+      ],
+      "prediction": {
+        "document_id": "S0210-48062006000700012-1",
+        "fields": [
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 298,
+              "start": 281,
+              "text": "prostatitis aguda"
+            },
+            "field_path": "code",
+            "occurrence_index": 0,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "prostatitis aguda"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 277,
+              "start": 256,
+              "text": "disuria y polaquiuria"
+            },
+            "field_path": "code",
+            "occurrence_index": 1,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "disuria"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 277,
+              "start": 256,
+              "text": "disuria y polaquiuria"
+            },
+            "field_path": "code",
+            "occurrence_index": 2,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "polaquiuria"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 402,
+              "start": 373,
+              "text": "imposibilidad para la micción"
+            },
+            "field_path": "code",
+            "occurrence_index": 3,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "imposibilidad para la micción"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 430,
+              "start": 404,
+              "text": "dolor testicular bilateral"
+            },
+            "field_path": "code",
+            "occurrence_index": 4,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "dolor testicular bilateral"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 616,
+              "start": 585,
+              "text": "tumefacción en la zona perineal"
+            },
+            "field_path": "code",
+            "occurrence_index": 6,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "tumefacción en la zona perineal"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 808,
+              "start": 796,
+              "text": "leucocitosis"
+            },
+            "field_path": "code",
+            "occurrence_index": 7,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "leucocitosis"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 860,
+              "start": 827,
+              "text": "piocitos en el sedimento de orina"
+            },
+            "field_path": "code",
+            "occurrence_index": 8,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "piocitos en el sedimento de orina"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 1098,
+              "start": 1066,
+              "text": "absceso multiloculado prostático"
+            },
+            "field_path": "code",
+            "occurrence_index": 9,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "absceso multiloculado prostático"
+          }
+        ],
+        "language": "es"
+      },
+      "coding": [
+        {
+          "occurrence_index": 0,
+          "mention": "prostatitis aguda",
+          "context": "Llevaba en tratamiento antibiótico con levofloxacino 5 días, por un diagnóstico mediante sedimento patológico y cortejo clínico de disuria y polaquiuria de prostatitis aguda, sin obtener urocultivo.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "N41.0",
+              "description": "Prostatitis aguda",
+              "score": 1.0
+            },
+            {
+              "rank": 2,
+              "code": "A54.22",
+              "description": "Prostatitis gonocócica",
+              "score": 0.7415
+            },
+            {
+              "rank": 3,
+              "code": "A59.02",
+              "description": "Prostatitis por tricomonas",
+              "score": 0.7102
+            },
+            {
+              "rank": 4,
+              "code": "N41.4",
+              "description": "Prostatitis granulomatosa",
+              "score": 0.6885
+            },
+            {
+              "rank": 5,
+              "code": "A80.9",
+              "description": "Poliomielitis aguda, no especificada",
+              "score": 0.6292
+            }
+          ],
+          "codes": [
+            "N41.0",
+            "A54.22",
+            "A59.02",
+            "N41.4",
+            "A80.9"
+          ],
+          "top_code": "N41.0"
+        },
+        {
+          "occurrence_index": 1,
+          "mention": "disuria",
+          "context": "Llevaba en tratamiento antibiótico con levofloxacino 5 días, por un diagnóstico mediante sedimento patológico y cortejo clínico de disuria y polaquiuria de prostatitis aguda, sin obtener urocultivo.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "R30.0",
+              "description": "Disuria",
+              "score": 1.0
+            },
+            {
+              "rank": 2,
+              "code": "Z79.632",
+              "description": "Uso prolongado (actual) de antibiótico antitumoral",
+              "score": 0.5026
+            },
+            {
+              "rank": 3,
+              "code": "R35.0",
+              "description": "Polaquiuria",
+              "score": 0.4746
+            },
+            {
+              "rank": 4,
+              "code": "Z16.20",
+              "description": "Resistencia a antibiótico no especificado",
+              "score": 0.4625
+            },
+            {
+              "rank": 5,
+              "code": "A54.22",
+              "description": "Prostatitis gonocócica",
+              "score": 0.4508
+            }
+          ],
+          "codes": [
+            "R30.0",
+            "Z79.632",
+            "R35.0",
+            "Z16.20",
+            "A54.22"
+          ],
+          "top_code": "R30.0"
+        },
+        {
+          "occurrence_index": 2,
+          "mention": "polaquiuria",
+          "context": "Llevaba en tratamiento antibiótico con levofloxacino 5 días, por un diagnóstico mediante sedimento patológico y cortejo clínico de disuria y polaquiuria de prostatitis aguda, sin obtener urocultivo.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "R35.0",
+              "description": "Polaquiuria",
+              "score": 1.0
+            },
+            {
+              "rank": 2,
+              "code": "Z79.632",
+              "description": "Uso prolongado (actual) de antibiótico antitumoral",
+              "score": 0.4983
+            },
+            {
+              "rank": 3,
+              "code": "R30.0",
+              "description": "Disuria",
+              "score": 0.4871
+            },
+            {
+              "rank": 4,
+              "code": "Z16.20",
+              "description": "Resistencia a antibiótico no especificado",
+              "score": 0.4625
+            },
+            {
+              "rank": 5,
+              "code": "A54.22",
+              "description": "Prostatitis gonocócica",
+              "score": 0.4508
+            }
+          ],
+          "codes": [
+            "R35.0",
+            "Z79.632",
+            "R30.0",
+            "Z16.20",
+            "A54.22"
+          ],
+          "top_code": "R35.0"
+        },
+        {
+          "occurrence_index": 3,
+          "mention": "imposibilidad para la micción",
+          "context": "Acude al hospital por mala evolución clínica con imposibilidad para la micción, dolor testicular bilateral y perineal y empeoramiento del estado general.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "R39.198",
+              "description": "Otras dificultades para la micción",
+              "score": 0.813
+            },
+            {
+              "rank": 2,
+              "code": "N50.819",
+              "description": "Dolor testicular, no especificado",
+              "score": 0.7
+            },
+            {
+              "rank": 3,
+              "code": "R10.2",
+              "description": "Dolor pélvico y perineal",
+              "score": 0.6906
+            },
+            {
+              "rank": 4,
+              "code": "R30.9",
+              "description": "Micción dolorosa, no especificada",
+              "score": 0.6587
+            },
+            {
+              "rank": 5,
+              "code": "R39.11",
+              "description": "Dificultad para iniciar la micción",
+              "score": 0.5991
+            }
+          ],
+          "codes": [
+            "R39.198",
+            "N50.819",
+            "R10.2",
+            "R30.9",
+            "R39.11"
+          ],
+          "top_code": "R39.198"
+        },
+        {
+          "occurrence_index": 4,
+          "mention": "dolor testicular bilateral",
+          "context": "Acude al hospital por mala evolución clínica con imposibilidad para la micción, dolor testicular bilateral y perineal y empeoramiento del estado general.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "N50.819",
+              "description": "Dolor testicular, no especificado",
+              "score": 1.0
+            },
+            {
+              "rank": 2,
+              "code": "Q53.02",
+              "description": "Ectopia testicular bilateral",
+              "score": 0.8177
+            },
+            {
+              "rank": 3,
+              "code": "R52",
+              "description": "Dolor, no especificado",
+              "score": 0.7781
+            },
+            {
+              "rank": 4,
+              "code": "R10.2",
+              "description": "Dolor pélvico y perineal",
+              "score": 0.7593
+            },
+            {
+              "rank": 5,
+              "code": "Q53.22",
+              "description": "Ectopia testicular perineal bilateral",
+              "score": 0.7434
+            }
+          ],
+          "codes": [
+            "N50.819",
+            "Q53.02",
+            "R52",
+            "R10.2",
+            "Q53.22"
+          ],
+          "top_code": "N50.819"
+        },
+        {
+          "occurrence_index": 6,
+          "mention": "tumefacción en la zona perineal",
+          "context": "A la exploración, se evidencia una temperatura de 38,6ºC, constantes vitales mantenidas y presencia de una tumefacción en la zona perineal con enrojecimiento y calor local.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "R22.9",
+              "description": "Tumefacción, masa y bulto localizados, no especificados",
+              "score": 0.773
+            },
+            {
+              "rank": 2,
+              "code": "Q54.3",
+              "description": "Hipospadias perineal",
+              "score": 0.773
+            },
+            {
+              "rank": 3,
+              "code": "R19.05",
+              "description": "Tumefacción, masa o bulto abdominal, periumbilical",
+              "score": 0.7681
+            },
+            {
+              "rank": 4,
+              "code": "O70.9",
+              "description": "Desgarro perineal en el parto, no especificado",
+              "score": 0.7624
+            },
+            {
+              "rank": 5,
+              "code": "R10.2",
+              "description": "Dolor pélvico y perineal",
+              "score": 0.7166
+            }
+          ],
+          "codes": [
+            "R22.9",
+            "Q54.3",
+            "R19.05",
+            "O70.9",
+            "R10.2"
+          ],
+          "top_code": "R22.9"
+        },
+        {
+          "occurrence_index": 7,
+          "mention": "leucocitosis",
+          "context": "En las pruebas complementarias realizadas, se evidencia una leucocitosis: 18.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "D72.89",
+              "description": "Otros trastornos específicos de los leucocitos",
+              "score": 0.806
+            },
+            {
+              "rank": 2,
+              "code": "Q91.0",
+              "description": "Trisomía 18, sin mosaicismo (no disyunción meiótica)",
+              "score": 0.806
+            },
+            {
+              "rank": 3,
+              "code": "Y93.57",
+              "description": "Pruebas en pista y campo sin correr",
+              "score": 0.7479
+            },
+            {
+              "rank": 4,
+              "code": "Q91.3",
+              "description": "Trisomía 18, no especificada",
+              "score": 0.6839
+            },
+            {
+              "rank": 5,
+              "code": "Z01.82",
+              "description": "Contacto para pruebas de alergias",
+              "score": 0.6531
+            }
+          ],
+          "codes": [
+            "D72.89",
+            "Q91.0",
+            "Y93.57",
+            "Q91.3",
+            "Z01.82"
+          ],
+          "top_code": "D72.89"
+        },
+        {
+          "occurrence_index": 8,
+          "mention": "piocitos en el sedimento de orina",
+          "context": "000 leuc/mm3, piocitos en el sedimento de orina estando el resto de parámetros dentro de la normalidad.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "R82.90",
+              "description": "Hallazgos anormales en orina, no especificados",
+              "score": 0.7984
+            },
+            {
+              "rank": 2,
+              "code": "R39.0",
+              "description": "Extravasación de orina",
+              "score": 0.848
+            },
+            {
+              "rank": 3,
+              "code": "R82.91",
+              "description": "Otras alteraciones en la coloración de orina",
+              "score": 0.7563
+            },
+            {
+              "rank": 4,
+              "code": "R82.998",
+              "description": "Otros hallazgos anormales en orina",
+              "score": 0.7552
+            },
+            {
+              "rank": 5,
+              "code": "E71.0",
+              "description": "Enfermedad de la orina con olor a jarabe de arce",
+              "score": 0.6976
+            }
+          ],
+          "codes": [
+            "R82.90",
+            "R39.0",
+            "R82.91",
+            "R82.998",
+            "E71.0"
+          ],
+          "top_code": "R82.90"
+        },
+        {
+          "occurrence_index": 9,
+          "mention": "absceso multiloculado prostático",
+          "context": "La prueba de imagen diagnostica llevada a cabo es una ecografía abdominal y transperineal, en las que se evidencia presencia de orina en vejiga y un absceso multiloculado prostático.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "K04.6",
+              "description": "Absceso periapical absceso con sinus",
+              "score": 0.7692
+            },
+            {
+              "rank": 2,
+              "code": "K61.2",
+              "description": "Absceso anorrectal",
+              "score": 0.7537
+            },
+            {
+              "rank": 3,
+              "code": "L02.211",
+              "description": "Absceso cutáneo en pared abdominal",
+              "score": 0.7225
+            },
+            {
+              "rank": 4,
+              "code": "R93.41",
+              "description": "Resultados radiológicos anormales en diagnóstico por imagen de pelvis renal, uréter o vejiga",
+              "score": 0.6842
+            },
+            {
+              "rank": 5,
+              "code": "J85.2",
+              "description": "Absceso pulmonar sin neumonía",
+              "score": 0.684
+            }
+          ],
+          "codes": [
+            "K04.6",
+            "K61.2",
+            "L02.211",
+            "R93.41",
+            "J85.2"
+          ],
+          "top_code": "K04.6"
+        }
+      ]
+    },
+    {
+      "document_id": "S0365-66912008000700011-1",
+      "language": "es",
+      "label": "Case 5 · S0365",
+      "extraction_mode": "diagnosis_only",
+      "text": "Mujer de 94 años de edad que acude por chalazión y blefaritis unilateral de ojo izquierdo de 8 meses de evolución, habiendo sido tratada tópicamente con pomada antibiótica y lavados palpebrales.\nEn la exploración presenta tumefacción eritematosa del párpado superior izquierdo, de consistencia dura, que afecta principalmente al área pretarsal, con engrosamiento de la zona afectada y madarosis de la zona. La biomicroscopía muestra una superficie ocular inalterada, sin indicio de afectación conjuntival o corneal. Presenta una adenopatía preauricular ipsilateral. Se realiza una biopsia incisional de la lesión, que el patólogo informa de carcinoma sebáceo palpebral. La tomografía axial computarizada (TC) orbitaria muestra una gran tumoración de párpado superior izquierdo con infiltración de la grasa preseptal, sin infiltración ósea ni de grasa retroorbitaria.\nLa paciente se deriva a oncología para estudio de extensión. No se encuentran metástasis a distancia. Dada la edad de la paciente y la presencia de adenopatías se indica radioterapia paliativa. La tumoración local disminuyó pero la radioterapia resultó intolerable para la paciente y dejó de tratarse. Un año después la paciente fallece por insuficiencia cardíaca.\n\n",
+      "gold_codes": [
+        "C44.199",
+        "H01.006",
+        "H02.726",
+        "I50.9",
+        "L53.9",
+        "R59.0",
+        "R59.9",
+        "R60.9"
+      ],
+      "prediction": {
+        "document_id": "S0365-66912008000700011-1",
+        "fields": [
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 72,
+              "start": 29,
+              "text": "acude por chalazión y blefaritis unilateral"
+            },
+            "field_path": "code",
+            "occurrence_index": 0,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "chalazión"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 89,
+              "start": 39,
+              "text": "chalazión y blefaritis unilateral de ojo izquierdo"
+            },
+            "field_path": "code",
+            "occurrence_index": 1,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "blefaritis unilateral de ojo izquierdo"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 276,
+              "start": 213,
+              "text": "presenta tumefacción eritematosa del párpado superior izquierdo"
+            },
+            "field_path": "code",
+            "occurrence_index": 2,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "tumefacción eritematosa del párpado superior izquierdo"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 405,
+              "start": 385,
+              "text": "madarosis de la zona"
+            },
+            "field_path": "code",
+            "occurrence_index": 3,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "madarosis de la zona"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 515,
+              "start": 406,
+              "text": " La biomicroscopía muestra una superficie ocular inalterada, sin indicio de afectación conjuntival o corneal."
+            },
+            "field_path": "code",
+            "occurrence_index": 4,
+            "presence": "negated",
+            "resource_type": "Condition",
+            "value": "afectación conjuntival o corneal"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 564,
+              "start": 516,
+              "text": "Presenta una adenopatía preauricular ipsilateral"
+            },
+            "field_path": "code",
+            "occurrence_index": 5,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "adenopatía preauricular ipsilateral"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 668,
+              "start": 618,
+              "text": "el patólogo informa de carcinoma sebáceo palpebral"
+            },
+            "field_path": "code",
+            "occurrence_index": 6,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "carcinoma sebáceo palpebral"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 815,
+              "start": 727,
+              "text": "una gran tumoración de párpado superior izquierdo con infiltración de la grasa preseptal"
+            },
+            "field_path": "code",
+            "occurrence_index": 7,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "gran tumoración de párpado superior izquierdo con infiltración de la grasa preseptal"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 866,
+              "start": 669,
+              "text": " La tomografía axial computarizada (TC) orbitaria muestra una gran tumoración de párpado superior izquierdo con infiltración de la grasa preseptal, sin infiltración ósea ni de grasa retroorbitaria."
+            },
+            "field_path": "code",
+            "occurrence_index": 8,
+            "presence": "negated",
+            "resource_type": "Condition",
+            "value": "infiltración ósea ni de grasa retroorbitaria"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 968,
+              "start": 927,
+              "text": " No se encuentran metástasis a distancia."
+            },
+            "field_path": "code",
+            "occurrence_index": 9,
+            "presence": "negated",
+            "resource_type": "Condition",
+            "value": "metástasis a distancia"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 1059,
+              "start": 999,
+              "text": "la presencia de adenopatías se indica radioterapia paliativa"
+            },
+            "field_path": "code",
+            "occurrence_index": 10,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "adenopatías"
+          },
+          {
+            "conflict_present": false,
+            "evidence": {
+              "end": 1230,
+              "start": 1196,
+              "text": "fallece por insuficiencia cardíaca"
+            },
+            "field_path": "code",
+            "occurrence_index": 11,
+            "presence": "present",
+            "resource_type": "Condition",
+            "value": "insuficiencia cardíaca"
+          }
+        ],
+        "language": "es"
+      },
+      "coding": [
+        {
+          "occurrence_index": 0,
+          "mention": "chalazión",
+          "context": "Mujer de 94 años de edad que acude por chalazión y blefaritis unilateral de ojo izquierdo de 8 meses de evolución, habiendo sido tratada tópicamente con pomada antibiótica y lavados palpebrales.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "H00.16",
+              "description": "Chalazión, ojo izquierdo, párpado no especificado",
+              "score": 0.6951
+            },
+            {
+              "rank": 2,
+              "code": "H00.19",
+              "description": "Chalazión, ojo no especificado, párpado no especificado",
+              "score": 1.2413
+            },
+            {
+              "rank": 3,
+              "code": "H00.13",
+              "description": "Chalazión, ojo derecho, párpado no especificado",
+              "score": 0.7089
+            },
+            {
+              "rank": 4,
+              "code": "H01.009",
+              "description": "Blefaritis no especificada, ojo no especificado, párpado no especificado",
+              "score": 0.6127
+            },
+            {
+              "rank": 5,
+              "code": "H01.029",
+              "description": "Blefaritis escamosa, ojo no especificado, párpado no especificado",
+              "score": 0.578
+            }
+          ],
+          "codes": [
+            "H00.16",
+            "H00.19",
+            "H00.13",
+            "H01.009",
+            "H01.029"
+          ],
+          "top_code": "H00.16"
+        },
+        {
+          "occurrence_index": 1,
+          "mention": "blefaritis unilateral de ojo izquierdo",
+          "context": "Mujer de 94 años de edad que acude por chalazión y blefaritis unilateral de ojo izquierdo de 8 meses de evolución, habiendo sido tratada tópicamente con pomada antibiótica y lavados palpebrales.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "H01.006",
+              "description": "Blefaritis no especificada, ojo izquierdo, párpado no especificado",
+              "score": 0.9202
+            },
+            {
+              "rank": 2,
+              "code": "H01.004",
+              "description": "Blefaritis no especificada, ojo izquierdo, párpado superior",
+              "score": 0.8804
+            },
+            {
+              "rank": 3,
+              "code": "H01.005",
+              "description": "Blefaritis no especificada, ojo izquierdo, párpado inferior",
+              "score": 0.8557
+            },
+            {
+              "rank": 4,
+              "code": "H01.026",
+              "description": "Blefaritis escamosa, ojo izquierdo, párpado no especificado",
+              "score": 0.8067
+            },
+            {
+              "rank": 5,
+              "code": "H01.009",
+              "description": "Blefaritis no especificada, ojo no especificado, párpado no especificado",
+              "score": 0.8046
+            }
+          ],
+          "codes": [
+            "H01.006",
+            "H01.004",
+            "H01.005",
+            "H01.026",
+            "H01.009"
+          ],
+          "top_code": "H01.006"
+        },
+        {
+          "occurrence_index": 2,
+          "mention": "tumefacción eritematosa del párpado superior izquierdo",
+          "context": "En la exploración presenta tumefacción eritematosa del párpado superior izquierdo, de consistencia dura, que afecta principalmente al área pretarsal, con engrosamiento de la zona afectada y madarosis de la zona.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "H02.844",
+              "description": "Edema de párpado, ojo izquierdo, párpado superior",
+              "score": 0.8051
+            },
+            {
+              "rank": 2,
+              "code": "R19.02",
+              "description": "Tumefacción, masa y bulto abdominal, cuadrante superior izquierdo",
+              "score": 0.8051
+            },
+            {
+              "rank": 3,
+              "code": "H00.034",
+              "description": "Absceso de párpado, ojo izquierdo, párpado superior",
+              "score": 0.8021
+            },
+            {
+              "rank": 4,
+              "code": "H01.144",
+              "description": "Xerodermia de párpado, ojo izquierdo, párpado superior",
+              "score": 0.6781
+            },
+            {
+              "rank": 5,
+              "code": "H02.004",
+              "description": "Entropión no especificado de párpado, ojo izquierdo, párpado superior",
+              "score": 0.6748
+            }
+          ],
+          "codes": [
+            "H02.844",
+            "R19.02",
+            "H00.034",
+            "H01.144",
+            "H02.004"
+          ],
+          "top_code": "H02.844"
+        },
+        {
+          "occurrence_index": 3,
+          "mention": "madarosis de la zona",
+          "context": "En la exploración presenta tumefacción eritematosa del párpado superior izquierdo, de consistencia dura, que afecta principalmente al área pretarsal, con engrosamiento de la zona afectada y madarosis de la zona.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "H02.724",
+              "description": "Madarosis de párpado y zona periocular, ojo izquierdo, párpado superior",
+              "score": 0.8544
+            },
+            {
+              "rank": 2,
+              "code": "H02.729",
+              "description": "Madarosis de párpado y zona periocular, ojo no especificado, párpado no especificado",
+              "score": 0.8544
+            },
+            {
+              "rank": 3,
+              "code": "L49.0",
+              "description": "Exfoliación por afección eritematosa que afecta a menos del 10 por ciento de la superficie corporal",
+              "score": 0.5714
+            },
+            {
+              "rank": 4,
+              "code": "L49.1",
+              "description": "Exfoliación por afección eritematosa que afecta al 10-19 por ciento de la superficie corporal",
+              "score": 0.5592
+            },
+            {
+              "rank": 5,
+              "code": "L49.2",
+              "description": "Exfoliación por afección eritematosa que afecta al 20-29 por ciento de la superficie corporal",
+              "score": 0.5472
+            }
+          ],
+          "codes": [
+            "H02.724",
+            "H02.729",
+            "L49.0",
+            "L49.1",
+            "L49.2"
+          ],
+          "top_code": "H02.724"
+        },
+        {
+          "occurrence_index": 5,
+          "mention": "adenopatía preauricular ipsilateral",
+          "context": "Presenta una adenopatía preauricular ipsilateral.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "R59.0",
+              "description": "Adenomegalia localizada",
+              "score": 0.8328
+            },
+            {
+              "rank": 2,
+              "code": "Q18.1",
+              "description": "Seno y quiste preauricular",
+              "score": 0.8328
+            },
+            {
+              "rank": 3,
+              "code": "F98.9",
+              "description": "Trastornos de conducta y emociones no especificados cuyo inicio se presenta habitualmente en infancia y adolescencia",
+              "score": 0.6839
+            },
+            {
+              "rank": 4,
+              "code": "K37",
+              "description": "Apendicitis no especificada",
+              "score": -0.05
+            },
+            {
+              "rank": 5,
+              "code": "Q80.3",
+              "description": "Eritrodermia ampollosa ictiosiforme congénita",
+              "score": -0.0579
+            }
+          ],
+          "codes": [
+            "R59.0",
+            "Q18.1",
+            "F98.9",
+            "K37",
+            "Q80.3"
+          ],
+          "top_code": "R59.0"
+        },
+        {
+          "occurrence_index": 6,
+          "mention": "carcinoma sebáceo palpebral",
+          "context": "Se realiza una biopsia incisional de la lesión, que el patólogo informa de carcinoma sebáceo palpebral.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "L72.3",
+              "description": "Quiste sebáceo",
+              "score": 0.797
+            },
+            {
+              "rank": 2,
+              "code": "C44.01",
+              "description": "Carcinoma basocelular de piel de labio",
+              "score": 0.7696
+            },
+            {
+              "rank": 3,
+              "code": "C22.0",
+              "description": "Carcinoma de células hepáticas",
+              "score": 0.6741
+            },
+            {
+              "rank": 4,
+              "code": "C44.511",
+              "description": "Carcinoma basocelular de piel de mama",
+              "score": 0.672
+            },
+            {
+              "rank": 5,
+              "code": "C4A.9",
+              "description": "Carcinoma de células de Merkel, no especificado",
+              "score": 0.6699
+            }
+          ],
+          "codes": [
+            "L72.3",
+            "C44.01",
+            "C22.0",
+            "C44.511",
+            "C4A.9"
+          ],
+          "top_code": "L72.3"
+        },
+        {
+          "occurrence_index": 7,
+          "mention": "gran tumoración de párpado superior izquierdo con infiltración de la grasa preseptal",
+          "context": "La tomografía axial computarizada (TC) orbitaria muestra una gran tumoración de párpado superior izquierdo con infiltración de la grasa preseptal, sin infiltración ósea ni de grasa retroorbitaria.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "H00.034",
+              "description": "Absceso de párpado, ojo izquierdo, párpado superior",
+              "score": 0.859
+            },
+            {
+              "rank": 2,
+              "code": "H01.144",
+              "description": "Xerodermia de párpado, ojo izquierdo, párpado superior",
+              "score": 0.8218
+            },
+            {
+              "rank": 3,
+              "code": "H02.004",
+              "description": "Entropión no especificado de párpado, ojo izquierdo, párpado superior",
+              "score": 0.8161
+            },
+            {
+              "rank": 4,
+              "code": "H02.104",
+              "description": "Ectropión no especificado del párpado, ojo izquierdo, párpado superior",
+              "score": 0.8023
+            },
+            {
+              "rank": 5,
+              "code": "H02.534",
+              "description": "Retracción de párpado, ojo izquierdo, párpado superior",
+              "score": 0.7812
+            }
+          ],
+          "codes": [
+            "H00.034",
+            "H01.144",
+            "H02.004",
+            "H02.104",
+            "H02.534"
+          ],
+          "top_code": "H00.034"
+        },
+        {
+          "occurrence_index": 10,
+          "mention": "adenopatías",
+          "context": "Dada la edad de la paciente y la presencia de adenopatías se indica radioterapia paliativa.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "R59.9",
+              "description": "Adenomegalia, no especificada",
+              "score": 0.6719
+            },
+            {
+              "rank": 2,
+              "code": "Z51.0",
+              "description": "Contacto para radioterapia antineoplásica",
+              "score": 0.6719
+            },
+            {
+              "rank": 3,
+              "code": "N52.35",
+              "description": "Disfunción eréctil tras radioterapia",
+              "score": 0.6567
+            },
+            {
+              "rank": 4,
+              "code": "Z91.130",
+              "description": "Infradosificación no intencionada del paciente de la prescripción médica debido a discapacidad relacionada con la edad",
+              "score": 0.4978
+            },
+            {
+              "rank": 5,
+              "code": "Z53.21",
+              "description": "Procedimiento y tratamiento no realizados debido a que el paciente se marcha antes de ser visto por el profesional sanitario",
+              "score": 0.4874
+            }
+          ],
+          "codes": [
+            "R59.9",
+            "Z51.0",
+            "N52.35",
+            "Z91.130",
+            "Z53.21"
+          ],
+          "top_code": "R59.9"
+        },
+        {
+          "occurrence_index": 11,
+          "mention": "insuficiencia cardíaca",
+          "context": "Un año después la paciente fallece por insuficiencia cardíaca.",
+          "candidates": [
+            {
+              "rank": 1,
+              "code": "I50.9",
+              "description": "Insuficiencia cardiaca, no especificada",
+              "score": 1.0
+            },
+            {
+              "rank": 2,
+              "code": "I50.89",
+              "description": "Otra insuficiencia cardíaca",
+              "score": 0.8843
+            },
+            {
+              "rank": 3,
+              "code": "I09.81",
+              "description": "Insuficiencia cardiaca reumática",
+              "score": 0.8243
+            },
+            {
+              "rank": 4,
+              "code": "I11.0",
+              "description": "Enfermedad cardíaca hipertensiva con insuficiencia cardiaca",
+              "score": 0.8074
+            },
+            {
+              "rank": 5,
+              "code": "I50.20",
+              "description": "Insuficiencia cardiaca sistólica (congestiva), no especificada",
+              "score": 0.7721
+            }
+          ],
+          "codes": [
+            "I50.9",
+            "I50.89",
+            "I09.81",
+            "I11.0",
+            "I50.20"
+          ],
+          "top_code": "I50.9"
+        }
+      ]
+    }
+  ]
+}

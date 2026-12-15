@@ -256,7 +256,7 @@ The standalone degradation engine lives under
 |---|---|
 | `POST /v1/extract` | Note → validated FHIR R4 + `coding` (CIE-10-ES) + review queue + `alpha_t` + `trace_id` |
 | `POST /v1/extract/file` | Uploaded `.txt`/`.pdf`/image → OCR ingestion + full pipeline (`ingestion`, `source_text`) |
-| `GET /v1/demo-notes` | Preloaded synthetic (degraded/clean/prose) and optional local CodiEsp fixtures |
+| `GET /v1/demo-notes` | Preloaded synthetic (degraded/clean/prose) and 5 attributed CodiEsp CC-BY-4.0 cases |
 | `GET /v1/variants` | Selectable pipeline variants (`calibrated-mondrian-decoupled` default) |
 | `GET /v1/review` / `GET /v1/review/{id}` | Pending or completed review tickets |
 | `POST /v1/review` | Accept/edit/reject verdicts + auto-accepted audits → online `alpha_t` update |
@@ -286,8 +286,9 @@ Live mode (`CDI_DEMO_MODE=live`) fails closed without `CDI_API_KEYS` (constant-t
   precision.
 - **Held-out golden split was unsealed once.** All tuning uses `dev` /
   `calibration`; `golden` is never gated.
-- **No real patient data.** Synthetic (Synthea) only; CodiEsp and CIE-10-ES
-  artifacts are downloaded locally and never redistributed.
+- **No real patient data.** Synthetic (Synthea) + 5 attributed CodiEsp
+  (CC-BY-4.0) published case reports for the live demo; full CodiEsp and
+  CIE-10-ES archives are downloaded locally.
 - **Research prototype.** Not medical guidance, diagnosis, triage, or autonomous
   clinical coding; not an EU AI Act conformity claim
   ([`docs/15-model-card.md`](docs/15-model-card.md)).
