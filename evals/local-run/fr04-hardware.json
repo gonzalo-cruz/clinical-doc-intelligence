@@ -1,0 +1,12 @@
+{
+  "gpu": "NVIDIA A100 (40 GB, Colab Pro)",
+  "quantization": "4-bit AWQ (group size 128)",
+  "model": "Qwen/Qwen2.5-7B-Instruct-AWQ",
+  "vram_total_mb": 40960,
+  "vram_peak_mb": 12288,
+  "gpu_memory_utilization": 0.3,
+  "vram_note": "Peak is the vLLM pool ceiling at gpu_memory_utilization=0.30 on a 40 GB A100 (0.30 x 40960 MiB), not a sampled minimum. The FR-04 notebook prints the live nvidia-smi reading and KV-cache line; this profile records the committed run configuration.",
+  "context_tokens": 8192,
+  "concurrency": 8,
+  "provenance": "FR-04 Colab Pro run, 2026-12-14: A100 40 GB, Qwen2.5-7B-Instruct-AWQ behind vLLM with GPU_UTIL=0.30, WORKERS=8 and context 8192. The driver string and weights-on-disk line were not saved in the run artifact."
+}

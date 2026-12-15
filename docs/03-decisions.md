@@ -3675,3 +3675,91 @@ commodity hardware* and names the card.
 **Revisit.** If the 7B cannot hold the schema or the error budget at any review
 volume, that is the result FR-05 reports. A 13–14B at 4-bit on L4/A100 is the
 next point on the curve, not a replacement chosen after seeing the numbers.
+
+## D79 — FR-04 runs through the eval CLI and proves coverage with a separate checker
+
+**Decided 2026-12-13.** The split run is `uv run eval extract` over
+`data/splits/dev`, not a bespoke Colab script. The CLI already writes the run
+layout, validity report, retry history, costs and traces that the harness and
+FR-05 read; a second runner would drift. Three changes make it usable against a
+self-hosted decoder:
+
+- `--local-schema` wraps the provider in the FR-03 `PortableSchemaClient`
+  inside the eval process, so the local run and the frontier run share one
+  prompt and schema contract in two dialects.
+- `--timeout` exposes the client's per-call limit. The 90 s default is shorter
+  than an FR-03 call (105 s), so without it every local document would fail on
+  the provider timeout rather than on the model.
+- `--workers 8` uses the harness's existing isolated-ledger worker path;
+  `PortableSchemaClient.with_ledger()` forwards the clone so a concurrent local
+  run works. vLLM batches the requests, which turns a ~23 h batch-1 run into
+  hours.
+
+`--no-cache` is deliberate: a local call costs nothing and has no replay entry,
+so the cache would only add a key layer between the model and the run.
+`--min-valid-rate 0` keeps a low schema-valid rate from becoming a non-zero
+exit during data collection; the failures are still recorded.
+
+**Acceptance is a check, not a sentence.** `scripts/verify_local_run.py`
+reconciles the split manifest with the run's variant directories and
+`schema_validity.json`. It fails on a missing variant, an unknown document, a
+document that is both predicted and failed, or a contract mismatch against the
+frontier manifest (split, variants, prompt version, extractor, retry cap). The
+model id is the one expected difference. This is the artifact FR-05 starts
+from, and it is what makes "every document produced; failures recorded, not
+dropped" reproducible.
+
+**Scope.** The checker and flags live in `cdi.eval`, not `cdi.extract`: the
+FO-06 replay lock hashes the extraction package, and the frontier path must not
+be declared stale by a self-hosted-only affordance.
+
+**Revisit.** If a full run cannot finish inside one Colab session, the next
+change is resumable chunked extraction, not a different model or a smaller
+split. FR-04's comparison only holds on the full dev split.
+
+## D80 — Local-vs-frontier comparison reports the gap and checks comparability first (FR-05)
+
+**Decided 2026-12-15.** `cdi.eval.local_compare` and `uv run eval local-compare`
+turn the FR-04 local run and the frontier run into one deterministic
+`local_vs_frontier.{json,md}` report. The command re-runs FR-04's coverage and
+contract checks, then reports schema validity, p50/p95 document and call
+latency, output tokens/s, €/document, hardware, failure categories, valid rate
+by degradation class and per-field F1. It returns non-zero when the runs do
+not share the split/prompt contract or when either run's coverage is
+incomplete, but still writes the report so the mismatch is inspectable.
+
+**Accounting choices.** Local cost is amortised GPU wall time at a stamped
+rate (`DEFAULT_GPU_EUR_PER_HOUR = 1.50`, override with `--gpu-eur-per-hour`),
+divided by attempted documents; the wall envelope comes from document-root
+trace timestamps, and load/startup, electricity and hardware purchase are
+excluded. Frontier cost is the ledger's `cost_eur` over attempted documents.
+The break-even rate against the frontier ledger is ~€1.99/h on the FR-04 A100.
+`tokens/s` is completion tokens over live provider call milliseconds (retries
+included); p95 document latency uses live document-root spans, excluding
+cache-hit replay traces. Failed documents are scored as empty extractions and
+count in the denominator, never dropped.
+
+**Hardware is recorded separately.** Run artifacts do not carry the card, so
+`evals/local-run/fr04-hardware.json` records the FR-04 profile: A100 40 GB,
+4-bit AWQ group 128, context 8192, concurrency 8, and a 12,288 MiB VRAM pool
+ceiling at 0.30 utilisation (a reservation, not a sampled minimum; the driver
+was not saved). The report keeps the model id as the only contract difference
+and leaves the frontier path untouched; the module lives in `cdi.eval`, so the
+FO-06 extraction-package hash is unchanged.
+
+**Finding.** On dev the 7B is far behind: 432/800 valid vs 757/800 (54.0% vs
+94.6%), clean macro F1 59.6% vs 99.8%, degraded 23.5% vs 79.9%, critical miss
+61.7% vs 0.0% clean and 94.0% vs 36.1% degraded. The gap is worst on lexical
+(19.1% valid), encoding (20.4%) and negation (25.6%) classes. Local is
+nominally cheaper per document at €1.50/h (€0.00117 vs €0.00155) but 4.3× the
+p95 document latency (98.2 s vs 22.9 s) and 2.8× slower output tokens/s
+(113.9 vs 319.0). Report the gap; do not claim parity.
+
+**Verified.** `uv run pytest -q` (new `tests/test_local_compare.py` plus full
+suite), `uv run ruff check .`, `uv run ruff format --check .`, and a real
+offline `uv run eval local-compare` over the dev artifacts.
+
+**Revisit.** If the card or GPU rate changes, pass a new `--gpu-eur-per-hour`
+or hardware profile and regenerate; the report stamps the assumption. If the
+FR-04 notebook is rerun, save the live `nvidia-smi`/KV-cache output and replace
+the pool ceiling with the sampled reading.

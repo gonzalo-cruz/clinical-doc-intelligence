@@ -432,8 +432,29 @@ uv run python scripts/local_model_setup.py \
 The Colab notebook is `notebooks/fr03_local_model_colab.ipynb`. It prints GPU,
 VRAM, quantization, load time and tokens/s as JSON. `docs/14-local-model.md`
 explains the model choice, the JSON Schema dialect guided decoders need, and
-why peak VRAM is a pool ceiling. FR-04 reuses the same wrapper for the split
-run.
+why peak VRAM is a pool ceiling.
+
+The split run (FR-04) reuses the same wrapper through the normal eval CLI:
+`--local-schema` sends the portable dialect, `--no-cache` keeps local calls out
+of the replay store, `--workers` lets vLLM batch, and `--timeout 600` covers a
+call slower than the 90 s default. The Colab path is
+`notebooks/fr04_local_run_colab.ipynb`; `scripts/verify_local_run.py` proves
+every dev variant is either predicted or recorded as a failure and that the
+prompt contract matches the frontier run.
+
+The local-vs-frontier comparison (FR-05) reads those two runs offline and
+writes the acceptance table (hardware, VRAM, quantization, tokens/s, €/doc,
+p95, plus field and degradation-class gaps):
+
+```bash
+uv run eval local-compare \
+    --split-dir data/splits/dev \
+    --local-run data/runs/llm-dev-qwen2.5-7b-instruct-awq \
+    --frontier-run data/runs/llm-dev-deepseek-flash-v1 \
+    --out data/reports/local-vs-frontier
+```
+
+See `docs/14-local-model.md` for the result and the €1.50/h GPU assumption.
 
 ## Configuration
 

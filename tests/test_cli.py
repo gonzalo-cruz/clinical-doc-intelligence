@@ -65,6 +65,63 @@ def test_extract_can_disable_the_cache_for_a_sampling_run() -> None:
     assert args.cache_dir == Path("/tmp/cdi-cache")
 
 
+def test_extract_accepts_the_local_decoder_contract() -> None:
+    """FR-04 needs the portable schema and a longer per-call timeout."""
+    args = build_parser().parse_args(["extract", "--local-schema", "--timeout", "600"])
+
+    assert args.local_schema is True
+    assert args.timeout == 600.0
+
+
+def test_extract_local_schema_wraps_the_provider(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The CLI sends standard JSON Schema to a self-hosted decoder."""
+    from types import SimpleNamespace
+
+    import cdi.eval.cli as cli
+    from cdi.eval.extraction import CorrectionReport, SchemaValidityReport
+    from cdi.eval.local_model import PortableSchemaClient
+    from cdi.extract.llm import LiteLlmClient
+
+    (tmp_path / "manifest.json").write_text("{}", encoding="utf-8")
+    ground_truth = SimpleNamespace(
+        manifest=SimpleNamespace(split=SimpleNamespace(value="dev"))
+    )
+    monkeypatch.setattr(cli, "load_split_ground_truth", lambda _path: ground_truth)
+    captured: dict[str, object] = {}
+
+    def fake_write(
+        _ground_truth: object, _run_dir: Path, client: object, **_kwargs: object
+    ) -> tuple[SchemaValidityReport, CorrectionReport]:
+        """Capture the client the CLI built."""
+        captured["client"] = client
+        return SchemaValidityReport(1, 1, ()), CorrectionReport(2, ())
+
+    monkeypatch.setattr(cli, "write_llm_run", fake_write)
+    args = build_parser().parse_args(
+        [
+            "extract",
+            "--split-dir",
+            str(tmp_path),
+            "--run-id",
+            "llm-dev-local",
+            "--model",
+            "hosted_vllm/qwen2.5-7b-instruct-awq",
+            "--local-schema",
+            "--no-cache",
+            "--timeout",
+            "600",
+        ]
+    )
+
+    assert cli._run_extract(args) == 0
+    client = captured["client"]
+    assert isinstance(client, PortableSchemaClient)
+    assert isinstance(client.client, LiteLlmClient)
+    assert client.client.timeout == 600.0
+
+
 def test_help_exits_zero(capsys: pytest.CaptureFixture[str]) -> None:
     """``eval --help`` prints usage and exits cleanly."""
     with pytest.raises(SystemExit) as excinfo:

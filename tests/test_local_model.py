@@ -113,6 +113,50 @@ def test_wrapper_sends_the_portable_schema() -> None:
     assert "nullable" not in json.dumps(spy.schema)
 
 
+def test_wrapper_forwards_with_ledger_for_concurrent_workers() -> None:
+    """A worker clone keeps the dialect and gets its own ledger."""
+
+    class LedgerClient:
+        """Minimal client implementing the worker-clone contract."""
+
+        model = "fake/local"
+
+        def __init__(self, ledger: CallLedger | None = None) -> None:
+            self.ledger = ledger if ledger is not None else CallLedger()
+
+        def complete(self, **_kwargs: object) -> str:
+            """Return an empty payload."""
+            return "{}"
+
+        def with_ledger(self, ledger: CallLedger) -> LedgerClient:
+            """Return a copy recording into ``ledger``."""
+            return LedgerClient(ledger)
+
+    ledger = CallLedger()
+    clone = PortableSchemaClient(LedgerClient()).with_ledger(ledger)
+
+    assert isinstance(clone, PortableSchemaClient)
+    assert clone.ledger is ledger
+    assert clone.model == "fake/local"
+
+
+def test_wrapper_refuses_a_client_without_worker_clones() -> None:
+    """The failure names the missing contract instead of surfacing later."""
+
+    class NoClone:
+        """A client that cannot isolate a worker ledger."""
+
+        model = "fake/local"
+        ledger = CallLedger()
+
+        def complete(self, **_kwargs: object) -> str:
+            """Return an empty payload."""
+            return "{}"
+
+    with pytest.raises(TypeError, match="per-worker ledgers"):
+        PortableSchemaClient(NoClone()).with_ledger(CallLedger())
+
+
 def test_read_vram_parses_nvidia_smi(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

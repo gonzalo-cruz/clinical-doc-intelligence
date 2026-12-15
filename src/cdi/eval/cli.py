@@ -100,6 +100,15 @@ from cdi.eval.copy_code import check_copy_code
 from cdi.eval.extraction import TRACES_FILE, default_run_id, write_llm_run
 from cdi.eval.gate import check_gate1
 from cdi.eval.harness import HarnessError, evaluate, load_split_ground_truth
+from cdi.eval.local_compare import (
+    DEFAULT_GPU_EUR_PER_HOUR,
+    DEFAULT_HARDWARE_PATH,
+    ComparisonError,
+    build_comparison,
+    load_hardware,
+    write_comparison_report,
+)
+from cdi.eval.local_model import PortableSchemaClient
 from cdi.eval.predictions import PredictionError, Variant
 from cdi.eval.report import EvalReport, write_report
 from cdi.eval.splits import (
@@ -432,6 +441,23 @@ def build_parser() -> argparse.ArgumentParser:
         help="Optional output token cap per provider call (guards runaway loops).",
     )
     extract.add_argument(
+        "--timeout",
+        type=float,
+        default=None,
+        help=(
+            "Per-call timeout in seconds (default: the client's 90 s). A "
+            "self-hosted model can take minutes per document; raise it."
+        ),
+    )
+    extract.add_argument(
+        "--local-schema",
+        action="store_true",
+        help=(
+            "Send standard JSON Schema instead of OpenAPI nullable, for "
+            "guided decoders such as vLLM (FR-04)."
+        ),
+    )
+    extract.add_argument(
         "--reasoning",
         choices=("off", "low", "high", "max"),
         default=None,
@@ -508,6 +534,71 @@ def build_parser() -> argparse.ArgumentParser:
         help="Logging verbosity (default INFO).",
     )
     _add_tracking_arguments(score)
+
+    local_compare = subparsers.add_parser(
+        "local-compare",
+        help="Compare the self-hosted and frontier runs (FR-05).",
+        description=(
+            "Verify the two runs share the split, prompt and correction cap, "
+            "then compare schema validity, field quality, hardware, cost per "
+            "document, p95 latency and tokens/s. Writes local_vs_frontier.json "
+            "and local_vs_frontier.md. Reads local artifacts only; never calls "
+            "a model."
+        ),
+    )
+    local_compare.add_argument(
+        "--split-dir",
+        type=Path,
+        default=Path("data/splits/dev"),
+        help="Split both runs were extracted from (default data/splits/dev).",
+    )
+    local_compare.add_argument(
+        "--local-run",
+        type=Path,
+        required=True,
+        help="Self-hosted prediction run directory.",
+    )
+    local_compare.add_argument(
+        "--frontier-run",
+        type=Path,
+        required=True,
+        help="Frontier prediction run directory.",
+    )
+    local_compare.add_argument(
+        "--hardware",
+        type=Path,
+        default=None,
+        help=(
+            "Recorded self-hosted hardware JSON; defaults to the committed "
+            f"profile at {DEFAULT_HARDWARE_PATH} when present."
+        ),
+    )
+    local_compare.add_argument(
+        "--gpu-eur-per-hour",
+        type=float,
+        default=DEFAULT_GPU_EUR_PER_HOUR,
+        help=(
+            "Amortised GPU hourly rate for the local €/doc assumption "
+            f"(default €{DEFAULT_GPU_EUR_PER_HOUR:.2f}/h)."
+        ),
+    )
+    local_compare.add_argument(
+        "--no-quality",
+        action="store_true",
+        help="Skip scoring both runs against the split labels.",
+    )
+    local_compare.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="Report directory (default data/reports/local-vs-frontier).",
+    )
+    local_compare.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=("DEBUG", "INFO", "WARNING", "ERROR"),
+        help="Logging verbosity (default INFO).",
+    )
 
     coding = subparsers.add_parser(
         "coding",
@@ -1756,11 +1847,16 @@ def _run_extract(args: argparse.Namespace) -> int:
         if not (args.split_dir / "manifest.json").exists():
             _ensure_split(args.split_dir, args.corpus)
         ground_truth = load_split_ground_truth(args.split_dir)
-        provider = LiteLlmClient(
-            model=args.model or "",
-            max_tokens=args.max_tokens,
-            reasoning=args.reasoning,
-        )
+        provider_kwargs: dict[str, Any] = {
+            "model": args.model or "",
+            "max_tokens": args.max_tokens,
+            "reasoning": args.reasoning,
+        }
+        if args.timeout is not None:
+            provider_kwargs["timeout"] = args.timeout
+        provider: CompletionClient = LiteLlmClient(**provider_kwargs)
+        if args.local_schema:
+            provider = PortableSchemaClient(provider)
         cache: CachedClient | None = None
         client: CompletionClient = provider
         if not args.no_cache:
@@ -1941,6 +2037,90 @@ def _run_score(args: argparse.Namespace) -> int:
         )
     logger.info("wrote %s and %s", json_path, markdown_path)
     _track(report, (json_path, markdown_path), args)
+    return 0
+
+
+def _run_local_compare(args: argparse.Namespace) -> int:
+    """Compare the local and frontier runs and write the FR-05 report."""
+    logging.basicConfig(level=args.log_level, format="%(message)s")
+    hardware = None
+    try:
+        hardware_path = args.hardware
+        if hardware_path is None and DEFAULT_HARDWARE_PATH.is_file():
+            hardware_path = DEFAULT_HARDWARE_PATH
+        if hardware_path is not None:
+            hardware = load_hardware(hardware_path)
+        report = build_comparison(
+            args.split_dir,
+            args.local_run,
+            args.frontier_run,
+            hardware=hardware,
+            gpu_eur_per_hour=args.gpu_eur_per_hour,
+            include_quality=not args.no_quality,
+        )
+    except (ComparisonError, OSError, ValueError) as exc:
+        logger.error("%s", exc)
+        return 1
+
+    out_dir = (
+        args.out if args.out is not None else Path("data/reports") / "local-vs-frontier"
+    )
+    try:
+        json_path, markdown_path = write_comparison_report(report, out_dir)
+    except OSError as exc:
+        logger.error("could not write the comparison report: %s", exc)
+        return 1
+
+    logger.info(
+        "local %s: %d/%d valid, %s/doc, p95 %s, %s tok/s",
+        report.local.run_id,
+        report.local.documents_valid,
+        report.local.documents_expected,
+        (
+            f"EUR {report.local.euros_per_document:.5f}"
+            if report.local.euros_per_document is not None
+            else "n/a"
+        ),
+        (
+            f"{report.local.document_latency_p95_ms / 1000:.1f} s"
+            if report.local.document_latency_p95_ms is not None
+            else "n/a"
+        ),
+        (
+            f"{report.local.output_tokens_per_second:.1f}"
+            if report.local.output_tokens_per_second is not None
+            else "n/a"
+        ),
+    )
+    logger.info(
+        "frontier %s: %d/%d valid, %s/doc, p95 %s, %s tok/s",
+        report.frontier.run_id,
+        report.frontier.documents_valid,
+        report.frontier.documents_expected,
+        (
+            f"EUR {report.frontier.euros_per_document:.5f}"
+            if report.frontier.euros_per_document is not None
+            else "n/a"
+        ),
+        (
+            f"{report.frontier.document_latency_p95_ms / 1000:.1f} s"
+            if report.frontier.document_latency_p95_ms is not None
+            else "n/a"
+        ),
+        (
+            f"{report.frontier.output_tokens_per_second:.1f}"
+            if report.frontier.output_tokens_per_second is not None
+            else "n/a"
+        ),
+    )
+    logger.info("wrote %s and %s", json_path, markdown_path)
+    if not report.comparable:
+        logger.error(
+            "runs are not comparable or a run has incomplete coverage; "
+            "see the contract/coverage rows in %s",
+            markdown_path,
+        )
+        return 1
     return 0
 
 
@@ -3094,6 +3274,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _run_extract(parsed)
     if parsed.command == "score":
         return _run_score(parsed)
+    if parsed.command == "local-compare":
+        return _run_local_compare(parsed)
     if parsed.command == "conformal":
         return _run_conformal(parsed)
     if parsed.command == "gate":

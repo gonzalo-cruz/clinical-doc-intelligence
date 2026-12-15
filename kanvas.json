@@ -1257,37 +1257,78 @@
     {
       "id": "FR-04",
       "title": "Local run: same documents and prompts as the frontier run",
-      "state": "todo",
+      "state": "done",
       "group": "FR",
       "deps": ["FR-03"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 4 h. Acceptance: every document produced; failures recorded, not dropped."
+      "desc": "Budget 4 h. Acceptance: every document produced; failures recorded, not dropped.",
+      "notes": [
+        {
+          "at": "2026-12-13T16:23:58Z",
+          "by": "DeepSeek Volume",
+          "text": "Prepared and verified the local split-run path; the GPU run itself is not executed here (this host has no CUDA GPU).\n\nChanged:\n- `eval extract` gains `--local-schema` (PortableSchemaClient, draft-07) and\n  `--timeout` (the local call is >90 s, the client default). `--local-schema`\n  wraps the provider before the replay cache; `PortableSchemaClient.with_ledger`\n  now forwards worker clones so `--workers` works.\n- `cdi/eval/local_run.py` + `scripts/verify_local_run.py`: reconcile the split\n  with the run's predictions and `schema_validity.json` (missing / unknown /\n  overlap), and compare split, variants, prompt_version, extractor and\n  max_retries against the frontier manifest. Model id may differ.\n- `notebooks/fr04_local_run_colab.ipynb`: start vLLM, smoke 2 docs, run all 800\n  dev variants with `--no-cache --workers 8 --timeout 600`, verify, download.\n- Docs: D79, `docs/14-local-model.md` split-run section, README command.\n\nVerified:\n- `uv run pytest -q` -> 1072 passed.\n- `uv run ruff check .` and `uv run ruff format --check .` -> clean.\n- New tests: coverage accounting, contract comparison, CLI wrapper/timeout,\n  worker-ledger forwarding.\n\nNot verified: the actual 800-variant local run and its coverage report. Run\n`notebooks/fr04_local_run_colab.ipynb` on Colab Pro (A100 recommended) and paste\nthe downloaded run/coverage JSON; FR-05 needs those artifacts."
+        },
+        {
+          "at": "2026-12-13T16:42:57Z",
+          "by": "Reviewer",
+          "text": "Reviewed the full diff (8 modified, 5 new files) plus the untracked cdi-fr04.zip bundle.\n\nVerified against real code, not just the diff:\n- with_ledger forwarding is exactly the contract run_extraction requires for workers>1 (extraction.py:341); LiteLlmClient accepts and forwards timeout (llm.py:168/225/277). The CLI wiring test captures the built client, and PortableSchemaClient wraps INSIDE CachedClient, so no replay-key bleed between dialects (moot anyway: the run uses --no-cache).\n- The coverage checker reads what the harness actually writes: schema_validity.json failure rows do carry document_id/variant, and I confirmed the real frontier manifest in the bundle carries all four CONTRACT_KEYS (prompt_version v1, extractor llm-v0, max_retries '2', self_correction on), so compare_run_contract is non-vacuous for this run.\n- Scope discipline holds: local_run.py imports only cdi.eval.predictions/splits, so the FO-06 extraction-package hash is untouched, as D79 claims.\n- uv run pytest -q -> 1072 passed (one transient host-level crash on the first invocation; two clean full runs after). ruff check + format --check clean.\n- New tests cover the real behaviors: missing/unknown/overlap coverage accounting, contract mismatch, missing validity file = error not green, script exit codes, CLI flag wiring, worker-ledger clone + refusal.\n- Zip spot-check: synthetic Synthea split + frontier manifest only. No secrets, no PHI.\n\nFindings:\n1. cdi-fr04.zip (2.6 MB, untracked, repo root) is NOT gitignored. It embeds the gitignored data/splits/ and data/runs/ trees; an accidental commit would smuggle ignored data back in as a binary blob. Gitignore it or move it out of the repo before the FR-04 commit.\n2. Minor, non-blocking: check_run_coverage derives expected variants from the Variant enum, not from the split/run's declared variants — a future third enum value would make an old split fail coverage in a confusing way. Safe direction; fine for v1.\n3. Minor: compare_run_contract passes vacuously if a CONTRACT_KEY is missing from BOTH manifests (None == None). Not live today.\n\nThe GPU run itself has not happened (host has no CUDA) and the note says so honestly; acceptance is still unproven until the Colab artifacts + coverage.json land. The prep work itself is sound and FR-05 stays blocked on those artifacts, not on this code."
+        },
+        {
+          "at": "2026-12-14T16:21:10Z",
+          "by": "DeepSeek Volume",
+          "text": "Colab A100 run completed and verified. coverage.complete=true: 800/800 expected variants accounted for (432 valid predictions, 368 recorded failures), no missing/unknown/overlap. Contract matches llm-dev-deepseek-flash-v1 (split, variants, prompt_version, extractor, max_retries). Valid rate 54.0% vs frontier 94.6% (-40.6 pp). Coverage artifact: fr04_coverage.json. Run zip still needs to be added to data/runs/ for FR-05 scoring."
+        }
+      ],
+      "started": {
+        "at": "2026-12-13T16:12:54Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "FR-05",
       "title": "Local vs frontier: comparison and report",
-      "state": "todo",
+      "state": "done",
       "group": "FR",
       "deps": ["FR-04"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 4 h. Acceptance: same docs and prompts; GPU, VRAM, quant, tokens/s, euros/doc, p95."
+      "desc": "Budget 4 h. Acceptance: same docs and prompts; GPU, VRAM, quant, tokens/s, euros/doc, p95.",
+      "notes": [
+        {
+          "at": "2026-12-15T07:50:13Z",
+          "by": "DeepSeek Volume",
+          "text": "Implemented the FR-05 local-vs-frontier comparison and report.\n\nChanged:\n- Added cdi/eval/local_compare.py and : re-checks\n  FR-04 contract/coverage (same split, variants, prompt v1, extractor, retry\n  cap), reports hardware/VRAM/quant, €/doc (frontier ledger; local amortised GPU\n  wall time at stamped €1.50/h), p50/p95 document and call latency, tokens/s,\n  schema validity, field-level F1, failure categories and valid rate by\n  degradation class. Writes local_vs_frontier.{json,md}; exits non-zero when\n  runs are not comparable/incomplete.\n- Added evals/local-run/fr04-hardware.json recording the FR-04 A100 profile\n  (A100 40 GB, 4-bit AWQ, context 8192, concurrency 8, 12,288 MiB pool ceiling\n  at 0.30 utilisation; driver not recorded).\n- Updated docs/14-local-model.md with the FR-05 numbers, README command, and\n  D80 in docs/03-decisions.md.\n- Added tests/test_local_compare.py.\n\nResults on dev: 432/800 (54.0%) valid vs 757/800 (94.6%); €0.00117 vs €0.00155\nper doc; p95 document latency 98.20 s vs 22.93 s; 113.9 vs 319.0 output\ntokens/s; clean macro F1 59.6% vs 99.8%, degraded 23.5% vs 79.9%.\n\nVerified: ........................................................................ [  6%]\n........................................................................ [ 13%]\n........................................................................ [ 19%]\n........................................................................ [ 26%]\n........................................................................ [ 33%]\n........................................................................ [ 39%]\n........................................................................ [ 46%]\n........................................................................ [ 53%]\n........................................................................ [ 59%]\n........................................................................ [ 66%]\n........................................................................ [ 73%]\n........................................................................ [ 79%]\n........................................................................ [ 86%]\n........................................................................ [ 93%]\n........................................................................ [ 99%]\n.                                                                        [100%]\n=============================== warnings summary ===============================\ntests/test_bundle.py::test_alias_rollback_changes_version_without_code_edits\n  /home/gonzalo/code/clinical-doc-intelligence/.venv/lib/python3.11/site-packages/mlflow/store/tracking/sqlalchemy_store.py:356: SADeprecationWarning: The ``noload`` loader strategy is deprecated and will be removed in a future release.  This option produces incorrect results by returning ``None`` for related items. (deprecated since: 2.1)\n    sqlalchemy.orm.configure_mappers()\n\ntests/test_extract_llm.py::test_litellm_client_prices_a_model_response_with_the_bundled_map\n  /home/gonzalo/code/clinical-doc-intelligence/.venv/lib/python3.11/site-packages/pydantic/_internal/_generate_schema.py:1574: UserWarning: Item 'index' on TypedDict class 'ChatCompletionThinkingBlock' is using the `ReadOnly` qualifier. Pydantic will not protect items from any mutation on dictionary instances.\n    warnings.warn(\n\ntests/test_extract_llm.py::test_litellm_client_prices_a_model_response_with_the_bundled_map\n  /home/gonzalo/code/clinical-doc-intelligence/.venv/lib/python3.11/site-packages/pydantic/_internal/_generate_schema.py:1574: UserWarning: Item 'index' on TypedDict class 'ChatCompletionRedactedThinkingBlock' is using the `ReadOnly` qualifier. Pydantic will not protect items from any mutation on dictionary instances.\n    warnings.warn(\n\ntests/test_extract_llm.py::test_litellm_client_prices_a_model_response_with_the_bundled_map\n  /home/gonzalo/code/clinical-doc-intelligence/.venv/lib/python3.11/site-packages/pydantic/_internal/_generate_schema.py:1574: UserWarning: Item 'summary' on TypedDict class 'ChatCompletionReasoningItem' is using the `ReadOnly` qualifier. Pydantic will not protect items from any mutation on dictionary instances.\n    warnings.warn(\n\ntests/test_local_model.py::test_script_sends_the_portable_schema_and_reports_tokens\n  /home/gonzalo/code/clinical-doc-intelligence/.venv/lib/python3.11/site-packages/pydantic/_internal/_generate_schema.py:1574: UserWarning: Items 'device_code', 'user_code', 'verification_uri' on TypedDict class '_DeviceCode' are using the `ReadOnly` qualifier. Pydantic will not protect items from any mutation on dictionary instances.\n    warnings.warn(\n\ntests/test_local_model.py::test_script_sends_the_portable_schema_and_reports_tokens\n  /home/gonzalo/code/clinical-doc-intelligence/.venv/lib/python3.11/site-packages/pydantic/_internal/_generate_schema.py:1574: UserWarning: Items 'access_token', 'error' on TypedDict class '_AccessTokenPoll' are using the `ReadOnly` qualifier. Pydantic will not protect items from any mutation on dictionary instances.\n    warnings.warn(\n\ntests/test_local_model.py::test_script_sends_the_portable_schema_and_reports_tokens\n  /home/gonzalo/code/clinical-doc-intelligence/.venv/lib/python3.11/site-packages/pydantic/_internal/_generate_schema.py:1574: UserWarning: Items 'access_type_sku', 'chat_enabled', 'endpoints' on TypedDict class '_CopilotUserPayload' are using the `ReadOnly` qualifier. Pydantic will not protect items from any mutation on dictionary instances.\n    warnings.warn(\n\ntests/test_local_model.py::test_script_sends_the_portable_schema_and_reports_tokens\n  /home/gonzalo/code/clinical-doc-intelligence/.venv/lib/python3.11/site-packages/pydantic/_internal/_generate_schema.py:1574: UserWarning: Items 'device_code', 'user_code', 'verification_uri', 'expires_in', 'interval' on TypedDict class '_DeviceCodePayload' are using the `ReadOnly` qualifier. Pydantic will not protect items from any mutation on dictionary instances.\n    warnings.warn(\n\ntests/test_local_model.py::test_script_sends_the_portable_schema_and_reports_tokens\n  /home/gonzalo/code/clinical-doc-intelligence/.venv/lib/python3.11/site-packages/pydantic/_internal/_generate_schema.py:1574: UserWarning: Items 'access_token', 'error', 'error_description', 'interval' on TypedDict class '_AccessTokenPollPayload' are using the `ReadOnly` qualifier. Pydantic will not protect items from any mutation on dictionary instances.\n    warnings.warn(\n\ntests/test_local_model.py::test_script_sends_the_portable_schema_and_reports_tokens\n  /home/gonzalo/code/clinical-doc-intelligence/.venv/lib/python3.11/site-packages/pydantic/_internal/_generate_schema.py:1574: UserWarning: Item 'login' on TypedDict class '_GithubUserPayload' is using the `ReadOnly` qualifier. Pydantic will not protect items from any mutation on dictionary instances.\n    warnings.warn(\n\ntests/test_local_model.py::test_script_sends_the_portable_schema_and_reports_tokens\n  /home/gonzalo/code/clinical-doc-intelligence/.venv/lib/python3.11/site-packages/pydantic/_internal/_generate_schema.py:1574: UserWarning: Item 'api' on TypedDict class '_CopilotEndpointsPayload' is using the `ReadOnly` qualifier. Pydantic will not protect items from any mutation on dictionary instances.\n    warnings.warn(\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1081 passed, 11 warnings in 79.20s (0:01:19) -> 1081 passed; All checks passed! and\n205 files already formatted clean; real offline local-compare over dev\nartifacts wrote both reports with comparable=true."
+        },
+        {
+          "at": "2026-12-15T07:50:32Z",
+          "by": "DeepSeek Volume",
+          "text": "Correcting the previous finish note: backticks in the shell argument were expanded, so the command text and pytest output got substituted. Actual summary: added cdi/eval/local_compare.py and the eval local-compare subcommand, re-checking FR-04 contract and coverage and reporting hardware/VRAM/quant, euros/doc (local amortized GPU wall time at stamped 1.50 EUR/h; frontier ledger), p50/p95 document and call latency, tokens/s, schema validity, field-level F1, failure categories and valid rate by degradation class. Added evals/local-run/fr04-hardware.json (A100 40 GB, 4-bit AWQ, context 8192, concurrency 8, 12288 MiB pool ceiling at 0.30 utilization; driver not recorded). Updated docs/14-local-model.md, README.md, docs/03-decisions.md D80 and tests/test_local_compare.py. Results: local 432/800 valid (54.0%) vs frontier 757/800 (94.6%); 0.00117 vs 0.00155 EUR/doc; p95 document latency 98.20 s vs 22.93 s; 113.9 vs 319.0 output tokens/s; clean macro F1 59.6% vs 99.8%, degraded 23.5% vs 79.9%. Verified: uv run pytest -q -> 1081 passed; uv run ruff check . and uv run ruff format --check . clean; real offline eval local-compare over dev artifacts wrote both reports with comparable=true."
+        }
+      ],
+      "started": {
+        "at": "2026-12-15T07:34:17Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "FR-06",
       "title": "Model card + risk register",
-      "state": "proposed",
+      "state": "doing",
       "group": "FR",
       "deps": ["FR-05"],
       "at": "2026-11-25T12:18:18Z",
       "by": "Planner",
-      "desc": "Budget 4 h. Acceptance: intended use, limits, mitigations; EU AI Act framing."
+      "desc": "Budget 4 h. Acceptance: intended use, limits, mitigations; EU AI Act framing.",
+      "started": {
+        "at": "2026-12-15T07:55:15Z",
+        "by": "DeepSeek Volume"
+      }
     },
     {
       "id": "FR-07",
       "title": "Blind expert review: recruit coder + protocol",
-      "state": "proposed",
+      "state": "todo",
       "group": "FR",
       "deps": ["FR-06"],
       "at": "2026-11-25T12:18:18Z",
@@ -1297,7 +1338,7 @@
     {
       "id": "FR-08",
       "title": "Blind expert review: 30-50 fields, validate harm weights",
-      "state": "proposed",
+      "state": "todo",
       "group": "FR",
       "deps": ["FR-07"],
       "at": "2026-11-25T12:18:18Z",
@@ -1307,7 +1348,7 @@
     {
       "id": "FR-09",
       "title": "Final golden run (unsealed, once)",
-      "state": "proposed",
+      "state": "todo",
       "group": "FR",
       "deps": ["FR-08"],
       "at": "2026-11-25T12:18:18Z",
@@ -1317,7 +1358,7 @@
     {
       "id": "FR-10",
       "title": "Benchmark v1.0: package, DOI, dataset card",
-      "state": "proposed",
+      "state": "todo",
       "group": "FR",
       "deps": ["FR-09"],
       "at": "2026-11-25T12:18:18Z",

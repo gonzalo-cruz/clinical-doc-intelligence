@@ -122,6 +122,20 @@ class PortableSchemaClient:
             schema_name=schema_name,
         )
 
+    def with_ledger(self, ledger: CallLedger) -> PortableSchemaClient:
+        """Return a worker copy sharing the dialect and isolating its ledger.
+
+        The split runner supports concurrent workers by cloning the client per
+        thread. The wrapper has to forward that contract, or a local run with
+        ``--workers`` fails before the first call.
+        """
+        clone = getattr(self.client, "with_ledger", None)
+        if not callable(clone):
+            raise TypeError(
+                f"{type(self.client).__name__} does not support per-worker ledgers"
+            )
+        return PortableSchemaClient(clone(ledger))
+
 
 class GpuInfo(BaseModel):
     """The card a measurement ran on."""
